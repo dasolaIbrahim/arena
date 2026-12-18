@@ -18,7 +18,7 @@ export function nairaParts(kobo: number): { symbol: "₦"; amount: string } {
 }
 
 function parts(hhmm: string): { h: number; m: number; suffix: "am" | "pm"; hour12: number } {
-  const [h, m] = hhmm.split(":").map(Number);
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
   return { h, m, suffix: h >= 12 ? "pm" : "am", hour12: h % 12 === 0 ? 12 : h % 12 };
 }
 
@@ -41,22 +41,24 @@ export function hour(hhmm: string): string {
   return `${hour12} ${suffix}`;
 }
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+const day = (d: Date): string => DAYS[d.getDay()] ?? "";
+const month = (d: Date): string => MONTHS[d.getMonth()] ?? "";
 
-/** "Thu 18 Dec" for chips, cards and tickets. */
+/** "Fri 18 Dec" for chips, cards and tickets. */
 export function dateShort(d: Date): string {
-  return `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+  return `${day(d).slice(0, 3)} ${d.getDate()} ${month(d).slice(0, 3)}`;
 }
 
-/** "Thursday 18 December" for confirmations and receipts. */
+/** "Friday 18 December" for confirmations and receipts. */
 export function dateLong(d: Date): string {
-  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return `${day(d)} ${d.getDate()} ${month(d)}`;
 }
 
 /** "Thursday, 7 pm" the way a teammate says it. */
 export function dayTime(d: Date, hhmm: string): string {
-  return `${DAYS[d.getDay()]}, ${time(hhmm)}`;
+  return `${day(d)}, ${time(hhmm)}`;
 }
 
 /** 2.4 km under 10 km · 13 km from 10 km up · 640 m under 1 km (check-in only, pass metres). */
