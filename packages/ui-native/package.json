@@ -11,6 +11,20 @@
   "dependencies": {
     "@arena/tokens": "workspace:*",
     "@arena/brand": "workspace:*",
-    "@arena/icons": "workspace:*"
+    "@arena/icons": "workspace:*",
+    "@arena/api": "workspace:*",
+    "@arena/copy": "workspace:*",
+    "@arena/format": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "react-native-svg": "*",
+    "react-native-reanimated": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-safe-area-context": "*",
+    "expo-blur": "*",
+    "expo-haptics": "*",
+    "expo-image": "*"
   }
 }

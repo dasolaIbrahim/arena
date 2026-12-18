@@ -52,6 +52,9 @@ importers:
       '@arena/ui-native':
         specifier: workspace:*
         version: link:../../packages/ui-native
+      '@expo-google-fonts/sora':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@shopify/flash-list':
         specifier: ~2.3.2
         version: 2.3.3(@babel/runtime@7.29.20)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -222,6 +225,15 @@ importers:
       '@arena/tokens':
         specifier: workspace:*
         version: link:../tokens
+      react-native:
+        specifier: '*'
+        version: 0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)
+      react-native-reanimated:
+        specifier: '*'
+        version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-svg:
+        specifier: '*'
+        version: 15.16.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
     devDependencies:
       '@types/react':
         specifier: ~19.3.0
@@ -230,12 +242,19 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
-  packages/copy: {}
+  packages/copy:
+    dependencies:
+      '@arena/api':
+        specifier: workspace:*
+        version: link:../api
 
   packages/format: {}
 
   packages/icons:
     dependencies:
+      '@arena/api':
+        specifier: workspace:*
+        version: link:../api
       '@arena/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -250,27 +269,79 @@ importers:
 
   packages/ui-native:
     dependencies:
+      '@arena/api':
+        specifier: workspace:*
+        version: link:../api
       '@arena/brand':
         specifier: workspace:*
         version: link:../brand
+      '@arena/copy':
+        specifier: workspace:*
+        version: link:../copy
+      '@arena/format':
+        specifier: workspace:*
+        version: link:../format
       '@arena/icons':
         specifier: workspace:*
         version: link:../icons
       '@arena/tokens':
         specifier: workspace:*
         version: link:../tokens
+      expo-blur:
+        specifier: '*'
+        version: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-haptics:
+        specifier: '*'
+        version: 58.0.8(expo@58.1.4)
+      expo-image:
+        specifier: '*'
+        version: 58.0.19(expo@58.1.4)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-native:
+        specifier: '*'
+        version: 0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)
+      react-native-gesture-handler:
+        specifier: '*'
+        version: 3.3.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-reanimated:
+        specifier: '*'
+        version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-safe-area-context:
+        specifier: '*'
+        version: 5.11.1(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-svg:
+        specifier: '*'
+        version: 15.16.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
 
   packages/ui-web:
     dependencies:
+      '@arena/api':
+        specifier: workspace:*
+        version: link:../api
       '@arena/brand':
         specifier: workspace:*
         version: link:../brand
+      '@arena/copy':
+        specifier: workspace:*
+        version: link:../copy
+      '@arena/format':
+        specifier: workspace:*
+        version: link:../format
       '@arena/icons':
         specifier: workspace:*
         version: link:../icons
       '@arena/tokens':
         specifier: workspace:*
         version: link:../tokens
+    devDependencies:
+      '@types/react':
+        specifier: ~19.3.0
+        version: 19.3.4
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
 
 packages:
 
@@ -718,6 +789,9 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@expo-google-fonts/sora@0.4.2':
+    resolution: {integrity: sha512-X86Kl1cfObcSUzTLIbtmrPCLRlIbCNh0uBOo8bjmXb8gWgVVhnI8CZJEK2btsdq85JPn5k4P6sbV9JLbAm7dqQ==}
 
   '@expo/cli@58.1.26':
     resolution: {integrity: sha512-RjJS4DdZyaZUYOuukWvIYM4eJxZoRwjpBk+L7yGex70VBuOeaCMKz4aGaUF5VcNKi9X8ePksRMcMbt7HmolkQg==}
@@ -5396,6 +5470,8 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@expo-google-fonts/sora@0.4.2': {}
 
   '@expo/cli@58.1.26(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo-router@58.1.1)(expo@58.1.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)':
     dependencies:

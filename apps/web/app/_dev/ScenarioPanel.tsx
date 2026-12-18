@@ -1,17 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { SCENARIOS, initScenarios, onScenarios, scenarios, setScenarios, toggleScenario, type Scenario } from "@arena/mocks";
+import { SCENARIOS, SCENARIO_GROUPS, initScenarios, onScenarios, scenarios, setScenarios, toggleScenario, type Scenario } from "@arena/mocks";
 import { Icon } from "@arena/ui-web";
 import s from "./dev.module.css";
 
-const GROUPS: Array<[string, Scenario[]]> = [
-  ["You", ["new_user", "returning_user"]],
-  ["Bookings", ["has_upcoming_booking", "checkin_open", "checkin_far", "checkin_too_early", "checkin_closed", "location_denied"]],
-  ["Standing", ["strike_1", "prepay_required", "blocked_by_arena"]],
-  ["Checkout", ["hold_expiring", "hold_expired", "payment_failed", "late_payment_refund", "slot_conflict_realtime"]],
-  ["Network", ["offline", "slow_network", "server_error", "empty_everything"]],
-  ["Owner", ["merchant_unverified", "merchant_pending", "merchant_rejected", "tournament_pending_approval", "owner_cancelled_booking"]],
-];
+const GROUPS = SCENARIO_GROUPS;
 
 /**
  * The scenario switcher (dev only): every state a screen can be in, one tap away. Saved in localStorage and readable

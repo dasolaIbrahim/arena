@@ -1,0 +1,137 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { AccessibilityInfo, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
+import { BlurView } from "expo-blur";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TAB_ICON } from "@arena/icons";
+import { c, dur, ease, g, glass, radius, space } from "./theme";
+import { Icon, Press, Row, T } from "./primitives";
+import { IconButton } from "./buttons";
+import { buzz } from "./now";
+
+export type GlassVariant = "bar" | "control" | "card" | "toast" | "sheetHeader";
+const SHAPE: Record<GlassVariant, ViewStyle> = {
+  bar: { borderRadius: radius.pill },
+  control: { borderRadius: radius.pill },
+  card: { borderRadius: radius.md },
+  toast: { borderRadius: radius.lg },
+  sheetHeader: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+};
+
+function useReduceTransparency() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceTransparencyEnabled?.().then(setOn).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener("reduceTransparencyChanged", setOn);
+    return () => sub.remove();
+  }, []);
+  return on;
+}
+
+/**
+ * The one glass material (docs/04 §9), for floating chrome only. iOS and web blur the content beneath;
+ * Android, and anyone with Reduce Transparency on, get the frosted solid. Never animate the blur.
+ */
+export function Glass({ variant = "card", style, children }: { variant?: GlassVariant; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+  const reduce = useReduceTransparency();
+  const live = !reduce && Platform.OS !== "android";
+  return (
+    <View style={[SHAPE[variant], { overflow: "hidden", backgroundColor: reduce ? g.reduceTransparency : live ? "transparent" : g.frostedSolid }, style]}>
+      {/* Blur and tint sit behind the content (zIndex -1): on the web an unpositioned child, like an SVG icon, would paint under them. */}
+      {live && <BlurView tint={g.iosBlurTint as "dark"} intensity={g.iosBlurIntensity} style={[StyleSheet.absoluteFill, { zIndex: -1 }]} />}
+      {live && <View style={[StyleSheet.absoluteFill, { backgroundColor: g.tint, zIndex: -1 }]} />}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, SHAPE[variant], { borderWidth: 1, borderColor: g.border, borderTopColor: g.highlight }]} />
+      {children}
+    </View>
+  );
+}
+void glass;
+
+export type TabKey = keyof typeof TAB_ICON;
+
+/**
+ * Four icon-only tabs floating over content (owner: "icon only"). The lens (a quiet raised pill) slides to the
+ * active tab; the bar slides away on scroll down and back on scroll up.
+ */
+export function FloatingTabBar({ tabs, value, onChange, hidden, label }: { tabs: ReadonlyArray<{ key: TabKey; label: string; badge?: boolean }>; value: TabKey; onChange: (k: TabKey) => void; hidden?: boolean; label: string }) {
+  const i = Math.max(0, tabs.findIndex((t) => t.key === value));
+  const SLOT = 64;
+  const lens = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(i * SLOT, { duration: dur.change, easing: ease }) }] }), [i]);
+  const hide = useAnimatedStyle(() => ({ transform: [{ translateY: withTiming(hidden ? 120 : 0, { duration: dur.change, easing: ease }) }], opacity: withTiming(hidden ? 0 : 1, { duration: dur.change }) }), [hidden]);
+  return (
+    <Animated.View style={[{ alignSelf: "center" }, hide]} accessibilityRole="tablist" accessibilityLabel={label}>
+      <Glass variant="bar" style={{ padding: space[1] }}>
+        <Row>
+          <Animated.View style={[{ position: "absolute", left: 0, width: SLOT, height: 52, borderRadius: radius.pill, backgroundColor: c.surface.selected }, lens]} />
+          {tabs.map((t) => (
+            <Press key={t.key} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: t.key === value }}
+              onPress={() => { buzz("light"); onChange(t.key); }} style={{ width: SLOT, height: 52, alignItems: "center", justifyContent: "center" }}>
+              <Icon name={TAB_ICON[t.key]} size={24} color={t.key === value ? c.text.primary : c.text.secondary} />
+              {t.badge && <View style={{ position: "absolute", top: 12, right: 18, width: 8, height: 8, borderRadius: 4, backgroundColor: c.status.live.dot }} />}
+            </Press>
+          ))}
+        </Row>
+      </Glass>
+    </Animated.View>
+  );
+}
+
+/**
+ * A sheet from the bottom. Drag the header down to dismiss: a critically damped spring that carries the release
+ * velocity (owner: "best gestures possible"). Tap the scrim to close.
+ */
+export function BottomSheet({ open, onClose, title, children, footer, closeLabel = "Close" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string }) {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const y = useSharedValue(height);
+  const [mounted, setMounted] = useState(open);
+  const spring = (v: number) => ({ velocity: v, mass: 1, stiffness: 484, damping: 44, reduceMotion: ReduceMotion.System }) // critically damped: damping = 2·√(k·m), ω = 22;
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      y.value = height;
+      y.value = withSpring(0, spring(0));
+    } else if (mounted) {
+      y.value = withTiming(height, { duration: dur.change, easing: ease }, (ok) => { if (ok) runOnJS(setMounted)(false); });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const pan = Gesture.Pan()
+    .onChange((e) => { y.value = Math.max(0, y.value + e.changeY); })
+    .onEnd((e) => {
+      if (y.value > 120 || e.velocityY > 800) {
+        y.value = withSpring(height, spring(e.velocityY), (ok) => { if (ok) runOnJS(onClose)(); });
+      } else {
+        y.value = withSpring(0, spring(e.velocityY));
+      }
+    });
+
+  const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const scrim = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, y.value / (height * 0.6)) }));
+  if (!mounted) return null;
+  return (
+    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.scrim }, scrim]}>
+          <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={closeLabel} />
+        </Animated.View>
+        <Animated.View accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: height * 0.9, backgroundColor: c.surface.base, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }, sheet]}>
+          <GestureDetector gesture={pan}>
+            <View style={{ paddingTop: space[2], paddingHorizontal: space[6], paddingBottom: space[2] }}>
+              <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: c.line.strong, marginBottom: space[3] }} />
+              <Row style={{ justifyContent: "space-between" }}>
+                <T v="titleM" accessibilityRole="header">{title}</T>
+                <IconButton icon="close" label={closeLabel} tone="plain" onPress={onClose} />
+              </Row>
+            </View>
+          </GestureDetector>
+          <View style={{ paddingHorizontal: space[6], gap: space[6] }}>{children}</View>
+          {footer && <View style={{ paddingHorizontal: space[6], paddingTop: space[6] }}>{footer}</View>}
+        </Animated.View>
+      </GestureHandlerRootView>
+    </Modal>
+  );
+}

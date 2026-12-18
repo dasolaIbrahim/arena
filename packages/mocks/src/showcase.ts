@@ -1,7 +1,8 @@
-// Demo data for the Kitchen Sink, from the same fixtures the mock API serves. "Now" is pinned to 5:20 pm Lagos so
-// screenshots are repeatable.
+// Sample data for both Kitchen Sinks (web and mobile), from the same fixtures the mock API serves. "Now" is pinned to
+// 5:20 pm Lagos so screenshots are repeatable.
 import type { Arena, Booking, Slot } from "@arena/api";
-import { ARENAS, demoBooking, priceBreakdown } from "@arena/mocks";
+import { ARENAS, demoBooking } from "./fixtures";
+import { priceBreakdown } from "./rules";
 
 const lagosYmd = (t: number) => new Date(t + 36e5).toISOString().slice(0, 10);
 export const at = (ymd: string, hhmm: string) => new Date(`${ymd}T${hhmm}:00+01:00`).toISOString();

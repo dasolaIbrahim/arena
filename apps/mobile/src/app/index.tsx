@@ -1,23 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+// Phase 2: the app opens on the Kitchen Sink until the real Home lands in Phase 3.
+import { KitchenSink } from "@/dev/KitchenSink";
 
 export default function Index() {
-  return (
-    <View style={styles.root}>
-      <Text style={styles.text}>ARENA</Text>
-    </View>
-  );
+  return <KitchenSink />;
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "black",
-  },
-  text: {
-    color: "white",
-    fontSize: 32,
-    fontWeight: "700",
-  },
-});

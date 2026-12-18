@@ -36,6 +36,16 @@ export const SCENARIOS = {
 } as const;
 
 export type Scenario = keyof typeof SCENARIOS;
+
+/** The switcher's groups, shared by the web panel and the mobile sheet. */
+export const SCENARIO_GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Scenario>]> = [
+  ["You", ["new_user", "returning_user"]],
+  ["Bookings", ["has_upcoming_booking", "checkin_open", "checkin_far", "checkin_too_early", "checkin_closed", "location_denied"]],
+  ["Standing", ["strike_1", "prepay_required", "blocked_by_arena"]],
+  ["Checkout", ["hold_expiring", "hold_expired", "payment_failed", "late_payment_refund", "slot_conflict_realtime"]],
+  ["Network", ["offline", "slow_network", "server_error", "empty_everything"]],
+  ["Owner", ["merchant_unverified", "merchant_pending", "merchant_rejected", "tournament_pending_approval", "owner_cancelled_booking"]],
+];
 const KEY = "arena.scenarios";
 let active = new Set<Scenario>();
 const listeners = new Set<(s: ReadonlySet<Scenario>) => void>();
