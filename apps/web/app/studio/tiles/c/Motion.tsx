@@ -3,9 +3,10 @@ import { hour, naira } from "@arena/format";
 import type { TileData } from "../data";
 import { StatusPill } from "../../_shared/StatusPill";
 import { Icon, type IconName } from "./icons";
+import { TABS } from "./chrome";
 import s from "./tile.module.css";
 
-const TAB_ICON: IconName[] = ["home", "explore", "bookings", "live", "profile"];
+const TAB_ICON: IconName[] = ["home", "explore", "bookings", "live"];
 
 /**
  * The motion sample, three ideas on one Night stage, all on the one easing and looping every 3 s:
@@ -59,7 +60,7 @@ export function Motion({ data }: { data: TileData }) {
 
       <div className={`${s.glass} ${s.miniDock}`} aria-label="Tab bar lens">
         <span className={`${s.lens} ${s.lensDemo}`} aria-hidden="true" />
-        {data.tabs.map((t, i) => (
+        {TABS.map((t, i) => (
           <span key={t} className={`${s.tab} ${i <= 1 ? s.tabDemo : ""}`} data-tab={i} aria-label={t}>
             <Icon name={TAB_ICON[i] ?? "home"} />
           </span>

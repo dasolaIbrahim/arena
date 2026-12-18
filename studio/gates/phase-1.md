@@ -20,6 +20,7 @@
 | "the homepage/dashboard should be more interesting and have more tjings…" | Your next game added to the home |
 | "some of the screen is too busiy … each arena should be the full width of the screen like instagram … simplicity is the ultimate sophistication" · "apply for the entire product" | Home rebuilt as a calm feed: one arena per row at full width, no outlines, sport tiles removed. The rule now covers every screen |
 | "tone down the white containers used for things like date, time slot selected etc, they are too loud" | Selected date, hours, active tab and active filter now sit on a quiet raised grey (new token `surface.selected`, Chalk at 12 %) with Chalk text |
+| "let the app have a hambugger menu that opens a beautiful menu page … remove the profile icon from the main menu … use avatar image" | Menu button on Home opens a Menu page: your photo and profile link, four quick actions (Book, Join a game, Check in, Invite), the rest of the app in three quiet groups, and "List your arena" for owners. Four icon tabs |
 | "always use refractoring ui skill before designing each screen" | Refactoring UI is checked before and after each screen (it moved the price off the arena name on the home cards) |
 | "lets focus on this direction to not waste tokens" | C picked; A and B closed. The local models draft notes and critiques |
 | "arena's own brand visual library for more inspiration.." | The 16 posters lead every tile: poster 02 for the map, 08 for the arena card, 10 for the ticket, 11 for the badge row |
@@ -35,7 +36,7 @@ The brand specimen is at `/studio/brand` (shot: `studio/shots/phase1/brand-speci
 |---|---|---|
 | A · Faithful Floodlight | The brand book applied straight: Black ground, chalk cards, poster 10's ticket | Closed at round 2 (shot `r2-a.png`) |
 | B · Editorial, poster-led | Poster 01's pin as the photo container, 56 px type interlocking with it | Closed at round 2 (shot `r2-b.png`) |
-| **C · Minimal, Apple-calm** | **Content first: one photo, quiet type, glass only on floating chrome** | **Picked. Shots `r4-c.png` (1440) and `r4-c-390.png`; critique `studio/critiques/tile-c-2026-12-18.md`** |
+| **C · Minimal, Apple-calm** | **Content first: one photo, quiet type, glass only on floating chrome** | **Picked. Shots `r5-c.png` (1440); critique `studio/critiques/tile-c-2026-12-18.md`** |
 
 Measured on C: Signal covers 0.1 % of home, 0.1 % of the map and 5.2 % of Book (the Pay button). Only a disabled past hour falls below AA contrast (allowed for disabled items). Display text is never under 24 px. The typecheck is clean.
 
@@ -44,7 +45,7 @@ Go to Phase 2 with C as it stands, with tab labels added (decision 2).
 
 ## Decisions needing you
 1. **The logo's wordmark.** Sora is now the UI typeface. The "ARENA" in the logo is still Archivo Expanded 800, because it is part of the mark. Keep it, or redraw the wordmark in Sora?
-2. **Tab labels.** C's tab bar shows icons only. Apple labels every tab, and labels help first-time players. The studio proposes adding the five labels in Phase 2.
+2. ~~Tab labels.~~ **Answered 21:03: "this should be icon only".** Four icon tabs; Profile moved into the menu.
 3. **Night as a player ground.** The original kit kept dark green for the merchant's Dugout chrome. The brand book uses Night on 7 of 16 posters as a ground for everyone; C's map uses it. The studio proposes following the book. Merchant mode stays distinct through its mode pill and its own tab set.
 4. **Dark only in Phase 2.** The studio proposes building and reviewing dark only, with the light tokens kept for later.
 5. **Springs for drag gestures.** The brand says one easing, no springs. The studio proposes the brand easing everywhere, plus critically damped springs (no bounce) for things you drag: sheets, the map peek card, swiping days.

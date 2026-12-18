@@ -16,3 +16,4 @@ Added 18 Dec 2026 (night games with African players; replace pitch-player.jpg an
 | night-stride.jpg | sammy swae | https://unsplash.com/photos/gwVm10wXNv4 |
 | night-trophy.jpg | sammy swae | https://unsplash.com/photos/cneBYhGBUtM |
 | day-touch.jpg | Skiking Photos | https://unsplash.com/photos/d-f7hjdjNjw |
+| avatar.jpg | Skiking Photos (crop of day-touch.jpg) | https://unsplash.com/photos/d-f7hjdjNjw |

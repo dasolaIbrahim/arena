@@ -2,9 +2,11 @@ import type { CSSProperties } from "react";
 import { Icon, type IconName } from "./icons";
 import s from "./tile.module.css";
 
-const TAB_ICON: Record<string, IconName> = { Home: "home", Explore: "explore", Bookings: "bookings", Live: "live", Profile: "profile" };
+const TAB_ICON: Record<string, IconName> = { Home: "home", Explore: "explore", Bookings: "bookings", Live: "live" };
+/** Four tabs, icons only (owner, 18 Dec 2026: "this should be icon only"). Profile lives in the menu, shown by your avatar. */
+export const TABS = ["Home", "Explore", "Bookings", "Live"] as const;
 
-/** The floating glass tab bar (docs/04 §9): inset 12, pill, a solid chalk lens behind the active icon. Icons only, no labels. */
+/** The floating glass tab bar (docs/04 §9): inset 12, pill, a quiet lens behind the active icon. Icons only, no labels. */
 export function TabBar({ tabs, active, className, style }: { tabs: readonly string[]; active: number; className?: string; style?: CSSProperties }) {
   return (
     <nav className={`${s.glass} ${s.tabbar} ${className ?? ""}`} aria-label="Tabs" style={style}>

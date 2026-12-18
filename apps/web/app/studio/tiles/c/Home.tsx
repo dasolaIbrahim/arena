@@ -4,7 +4,7 @@ import { PhoneFrame } from "../PhoneFrame";
 import type { TileData } from "../data";
 import { StatusPill } from "../../_shared/StatusPill";
 import { Icon } from "./icons";
-import { Photo, TabBar } from "./chrome";
+import { Photo, TABS, TabBar } from "./chrome";
 import s from "./tile.module.css";
 
 /** Tile-only feed rows. Phase 2 reads these from the mock API (arenas near you, what's on now first). */
@@ -25,6 +25,9 @@ export function Home({ data }: { data: TileData }) {
       <div className={s.screen}>
         <header className={s.homeHead}>
           <Logo size={28} />
+          <a className={s.iconBtn} href="#menu" aria-label="Menu">
+            <Icon name="menu" />
+          </a>
         </header>
 
         <h1 className={`t-display-m ${s.homeTitle}`}>Game on near you</h1>
@@ -61,7 +64,7 @@ export function Home({ data }: { data: TileData }) {
           ))}
         </div>
       </div>
-      <TabBar tabs={data.tabs} active={0} />
+      <TabBar tabs={TABS} active={0} />
     </PhoneFrame>
   );
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** Navigation icons on the brand's 24-unit grid: drawn inside 2 to 22, stroke 1.75, round caps and joins (docs/15 §5). */
-export type IconName = "home" | "explore" | "bookings" | "live" | "profile" | "search" | "back" | "star" | "pitch" | "hoop" | "racket" | "ball" | "chevron";
+export type IconName = "home" | "explore" | "bookings" | "live" | "profile" | "search" | "back" | "star" | "pitch" | "hoop" | "racket" | "ball" | "chevron" | "menu" | "close" | "plus" | "team" | "scan" | "share";
 
 const STROKE: CSSProperties = { strokeWidth: "var(--icon-stroke)" };
 
@@ -73,6 +73,17 @@ export function Icon({ name, size = 24, className, style }: { name: IconName; si
           <path {...common} d="M4.5 8.5c3.6.6 6 3.6 6 7.2 0 1.3-.3 2.6-.8 3.7M19.5 15.5c-3.6-.6-6-3.6-6-7.2 0-1.3.3-2.6.8-3.7" />
         </>
       )}
+      {name === "menu" && <path {...common} d="M4 8.5h16M4 15.5h16" />}
+      {name === "close" && <path {...common} d="M6.5 6.5l11 11M17.5 6.5l-11 11" />}
+      {name === "plus" && <path {...common} d="M12 5v14M5 12h14" />}
+      {name === "team" && (
+        <>
+          <circle {...common} cx={9} cy={8.5} r={3} />
+          <path {...common} d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8M15.5 5.8a3 3 0 010 5.4M17 14.4c1.8.6 3 2.2 3.5 4.6" />
+        </>
+      )}
+      {name === "scan" && <path {...common} d="M4 9V6.5A2.5 2.5 0 016.5 4H9M15 4h2.5A2.5 2.5 0 0120 6.5V9M20 15v2.5a2.5 2.5 0 01-2.5 2.5H15M9 20H6.5A2.5 2.5 0 014 17.5V15M8 12h8" />}
+      {name === "share" && <path {...common} d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v4.5A2.5 2.5 0 007.5 20h9a2.5 2.5 0 002.5-2.5V13" />}
       {name === "chevron" && <path {...common} d="M9.5 6l6 6-6 6" />}
       {name === "star" && <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" />}
     </svg>

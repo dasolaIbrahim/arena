@@ -4,7 +4,7 @@ import { PhoneFrame } from "../PhoneFrame";
 import type { TileData } from "../data";
 import { StatusPill } from "../../_shared/StatusPill";
 import { Icon } from "./icons";
-import { Photo, TabBar } from "./chrome";
+import { Photo, TABS, TabBar } from "./chrome";
 import s from "./tile.module.css";
 
 /** The data's 390 × 520 map sits under the search chrome; its origin is this far down the phone. */
@@ -82,7 +82,7 @@ export function Explore({ data }: { data: TileData }) {
         </div>
       </article>
 
-      <TabBar tabs={data.tabs} active={1} />
+      <TabBar tabs={TABS} active={1} />
     </PhoneFrame>
   );
 }
