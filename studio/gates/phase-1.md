@@ -14,6 +14,7 @@
 | "arena's own brand visual library for more inspiration.." | The 16 posters lead every tile: poster 02 for the map, 08 for the arena card, 10 for the ticket, 11 for the badge row |
 | "arena is dark mode" | The tiles are dark only and judged dark. The light theme stays in the tokens and is not shown |
 | "again the goal is, a high quality aesthetically pleasing UI world class beautiful UI" | All three tiles went back for another round against that bar: one hero per screen, floodlit photography with atmosphere, confident type scale |
+| "apple design taste skill should haave heavy impact on the UI" | The Apple design skill now leads all three tiles: content first, glass with depth, Apple-style type tracking, press feedback, interactive pickers. See decision 6 on springs |
 | "no AI slop pleasse" | Each tile is audited against the slop catalogue below; the tells found went back to the designers |
 
 The brand specimen is at `/studio/brand` (shot: `studio/shots/phase1/brand-specimen-dark.png`).
@@ -29,7 +30,8 @@ The brand specimen is at `/studio/brand` (shot: `studio/shots/phase1/brand-speci
 2. **Night as a player ground.** The original kit kept dark green for the merchant's Dugout chrome. The final brand book uses Night on 7 of 16 posters as a ground for everyone: maps, cards, the app icon. The studio proposes following the book. Merchant mode stays distinct through its mode pill, its own tab set and a Pitch strip.
 3. **Light theme in Phase 2.** The build plan reviews every component "in both themes". After "arena is dark mode", the studio proposes building and reviewing dark only, with the light tokens kept for later. Confirm, or say if light should still be built.
 4. **The final asset files (07_Final_Assets, 558 files)** have not arrived. The studio redrew the pin from the book's numbers. When the files arrive they replace the redraw.
-5. **Still open from Phase 0:** confirm with the BRD author that the arena is the bookable unit.
+5. **Springs for gestures.** Apple's fluid interfaces need springs for anything you drag (sheets, the map peek card, swiping between days), because only a spring can be grabbed and reversed mid-move. Your brand book says "one easing, no springs". The studio proposes the brand easing for every transition, and critically damped springs, which have no bounce, for drag gestures only. Say yes or no.
+6. **Still open from Phase 0:** confirm with the BRD author that the arena is the bookable unit.
 
 ## Known gaps
 - The tiles are web compositions of mobile screens. The native app (Expo) is built from the chosen tile in Phase 2.

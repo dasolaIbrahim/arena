@@ -4,6 +4,16 @@ Owner's bar: **"i want the most aesthetically pleasing design directions."** Eac
 
 **The brand is final (18 Dec, after this brief was first written): read `docs/15_brand_final.md` before drawing anything.** In short: Black base, Night the second ground (cards, panels, maps), Chalk type, Pitch for courts and states, **Signal #22E27A is the main green primary: the one main button, the live dot, live signals; never a large background** (owner: "use signal as the main green primary color"). Stone for secondary text on Black. Display = Archivo Expanded 800 in capitals, never under 20 px; text = Inter Tight 400/500/600 in sentence case (owner's pairing: `references/brand/type-pairing-tap-the-green-dot.png`). Six type sizes: 56 · 40 · 24 · 20 · 17 · 14. Radii 8 thumbs · 16 cards · 24 panels · 36 posters · pill buttons and chips. One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no springs; the dot pulses 1 → 1.3 over 800 ms at most every 2 s. Times read "7 pm". Headlines ≤ 6 words in caps, no full stop.
 
+## Apple design taste leads (owner, 18 Dec: "apple design taste skill should haave heavy impact on the UI")
+Read `~/.claude/skills/.agents/skills/apple-design/SKILL.md` before composing. It applies to all three tiles, not only C. In practice:
+- **Content first, chrome recedes.** The photo, the arena and the time are the interface; bars and controls are a quiet floating layer with content running under them (glass on floating chrome only, as already locked).
+- **Materials with depth.** Glass with a bright top edge (light catching the material), heavier blur and shadow for bigger surfaces, never glass on glass. Scroll-edge fades where content meets floating chrome, not 1 px dividers.
+- **Hierarchy from order, spacing and contrast,** so the most important thing is the most obvious. Simplicity, not minimalism: never empty.
+- **Type set like Apple's:** tracking by size (tight on large display, near 0 on body, slightly open at 14), tight leading on display, comfortable on body, emphasis by weight.
+- **Interactive, not a picture:** the slot picker, the date strip and the tab bar respond to a press (instant press state on pointer-down, scale 0.97), and the selection animates from where it is. An interactive prototype is worth a million static designs.
+- **Wayfinding on every screen:** where am I, where can I go, how do I get out (a back control on detail screens).
+- **Motion:** the brand's one easing (`--easing-brand`) for transitions. Springs are only proposed for drag and sheet gestures (critically damped, no bounce) and wait for the owner at the gate.
+
 ## What every tile shows (frozen; same content, same data)
 One page, `/studio/tiles`, three tiles side by side at 1440 and stacked at 390. Each tile is a **phone composition** (390 × 844 frame) plus a **specimen strip** beside it:
 

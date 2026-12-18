@@ -29,6 +29,8 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 ## First principle
 **Simplicity is the ultimate sophistication.** When in doubt, remove.
 
+**The bar (owner, 18 Dec 2026):** a world-class, beautiful UI with no AI slop, and **Apple design taste with a heavy impact on the UI**. Read `~/.claude/skills/.agents/skills/apple-design/SKILL.md` (hidden skill set) before composing any screen, and audit every screen against the unslop catalogue (`unslop-diagnose`) before a gate. The brand book still wins on brand: one easing, no bounce.
+
 ## Non-negotiables
 - **The whole UI moves:** functional, smooth animation on every screen and interaction (the motion coverage checklist in docs/05). No hard cuts.
 - Tokens only: no raw hex, font sizes or durations in components.
