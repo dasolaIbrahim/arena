@@ -7,9 +7,12 @@ Every request from the owner goes here the moment it's given, in their words, wi
 - **Run ARENA Studio from the master prompt (18 Dec 2026).** Owner pasted the full kit (MASTER_PROMPT.md, CLAUDE.md, docs 00-13, screen specs, brand SVGs, tokens, 66 references, BRD v1.1, Design PRD v1.0, Logo Book R2) with: "design and build the best-looking, best-functioning, most delightful front-end prototype in the sports-booking category worldwide" … "Start now with Phase 0: run /intake." Links given: OLD UI doc, Arena BRD v1.0 doc, the Drive folder (53 floodlight-dark screens), the old Figma file "Arena" (proto + design).
   - Phase 0 · Intake: done, gate approved 18 Dec ("Approved, start the tiles").
   - Phase 1 · Direction: in progress, three style tiles at /studio/tiles. Stop at the gate for the pick.
-  - Phases 2-11: waiting on each gate.
+  - Phase 1 · Direction: gate closed 18 Dec 21:20 (tile C; answers recorded).
+  - Phase 2 · Foundations: started 18 Dec 2026 ("yes", 21:25).
+  - Phases 3-11: waiting on each gate.
 - **Phase 0 gate answers (18 Dec 2026):** browse before sign-up ("Yes, browse first") · phone + OTP, no password · Ask badge grey · **"Arena is a bookable unit"** → "Book the whole arena, always" (applied to the specs 18 Dec, `docs/14`; still to confirm with the BRD author) · Sweet = "both" Sweat and Sweatcoin (Sweatcoin pass done) · the 53 old screens: "they are all exlorations, trying to understand what we want to build".
 - **"i want the most aesthetically pleasing design directions" (18 Dec 2026).** The bar for the Phase 1 tiles: three finished, beautiful compositions, each a real screen, not a swatch sheet.
+- **"aleways update the project brain with design decisions as it is iterated and finetuned" (18 Dec 2026, 21:30).** Standing rule: `docs/brain/design.md` holds the design as it stands and is updated with every iteration; `decisions.md` keeps the owner's words.
 - **Phase 1 gate answers (18 Dec 2026, 21:15).** Done the same evening:
   - Wordmark: "leave the wordmark in archivo black, but the height of the icon and the text beside it should be balanced". Wordmark now Archivo Black (900, expanded); the pin in the horizontal lockup is 1.35 × the cap height, centred on the capitals (was 1.75 ×, rising above).
   - Night green: "use the best layout and aesthetic for this". Studio's call: Night is a ground for players too (the map, the ticket), as the brand book shows; Black stays the main canvas; merchant mode keeps its mode pill and own tabs.
