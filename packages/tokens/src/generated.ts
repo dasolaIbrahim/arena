@@ -78,6 +78,7 @@ export const themes = {
     },
     "line": {
       "chalk": "rgba(10,11,10,0.08)",
+      "divider": "rgba(10,11,10,0.06)",
       "default": "rgba(10,11,10,0.12)",
       "strong": "rgba(10,11,10,0.24)",
       "inverse": "rgba(243,241,234,0.16)",
@@ -195,6 +196,7 @@ export const themes = {
     },
     "line": {
       "chalk": "rgba(243,241,234,0.08)",
+      "divider": "rgba(243,241,234,0.06)",
       "default": "rgba(138,145,141,0.28)",
       "strong": "rgba(243,241,234,0.24)",
       "inverse": "#D3D6CF",
@@ -432,7 +434,8 @@ export const space = {
   "12": 48,
   "16": 64,
   "20": 80,
-  "0.5": 2
+  "0.5": 2,
+  "1.5": 6
 } as const;
 export const radius = {
   "note": "Brand book p 35: 8 thumbnails, 16 cards, 24 panels and sheets, 36 posters and heroes. 12 for inputs and square chips. Buttons and chips are pills, the stadium shape of the pin head.",
@@ -449,15 +452,23 @@ export const border = {
   "focus": 2
 } as const;
 export const layout = {
-  "screenGutter": 20,
-  "cardPadding": 16,
-  "sectionGap": 32,
+  "screenGutter": 24,
+  "cardPadding": 24,
+  "sectionGap": 48,
   "tapTargetMin": 44,
   "bottomActionBarHeight": 88,
   "tabBarHeight": 64,
   "webMaxContent": 1200,
   "webSidebar": 248,
-  "adminRail": 216
+  "adminRail": 216,
+  "note": "Spacing (owner, 18 Dec 2026, 21:34): 'make the spaceing lot more open and have a breathing space, not too much but mature spacing'. Stack roles: a pair (title and its meta) 6, items in a group 12, groups 24, blocks 32, sections 48. Space between groups is always more than space within them.",
+  "stackPair": 6,
+  "stackItem": 12,
+  "stackGroup": 24,
+  "stackBlock": 32,
+  "stackSection": 48,
+  "rowMinHeight": 64,
+  "rowPaddingY": 16
 } as const;
 export const motion = {
   "note": "Brand book p 53: one easing, three durations, and the live dot is the only ambient motion. Surfaces the finger moves (sheets, the tab lens, slot drag) follow the finger and settle on the same easing. No spring, no bounce, no overshoot. Only opacity and position move, by a few pixels; never the pin's shape, colour or angle.",

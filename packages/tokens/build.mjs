@@ -47,7 +47,7 @@ for (const [k, v] of Object.entries(tokens.space)) staticVars.push([`--space-${k
 for (const [k, v] of Object.entries(tokens.radius)) if (!isNote(k)) staticVars.push([`--radius-${k}`, px(v)]);
 for (const [k, v] of Object.entries(image.radius)) staticVars.push([`--radius-image-${k}`, px(v)]);
 for (const [k, v] of Object.entries(tokens.border)) staticVars.push([`--border-${k}`, px(v)]);
-for (const [k, v] of Object.entries(tokens.layout)) staticVars.push([`--layout-${kebab(k)}`, px(v)]);
+for (const [k, v] of Object.entries(tokens.layout)) if (typeof v === "number") staticVars.push([`--layout-${kebab(k)}`, px(v)]);
 for (const [k, v] of Object.entries(tokens.icon.size)) staticVars.push([`--icon-${k}`, px(v)]);
 staticVars.push([`--icon-stroke`, String(tokens.icon.stroke)]);
 for (const [k, v] of Object.entries(tokens.motion.duration)) staticVars.push([`--duration-${kebab(k)}`, `${v}ms`]);
