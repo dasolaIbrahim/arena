@@ -46,7 +46,7 @@ Also from the walkthrough proposal (yes unless you object): the CTA stays chalk 
 |---|---|
 | Skills | 60+ installed; mapped in `docs/SKILL_MAP.md`. No dedicated interaction-design or creative-director skill; covered by apple-design, hig-foundations, unslop-* and our agents |
 | Local models | `qwen2.5:14b` read the call transcript well (4 misattributions, all caught by checking quotes). `gemma3:12b` as a vision model was not usable: 24-93 s per image, timed out 4 times, invented glass. Reference reading stays with Claude. `qwen2.5vl:7b`, `qwen2.5-coder:14b` and `qwen2.5:3b` are downloading for screenshot lint, fixtures and short copy |
-| Monorepo | PENDING_SCAFFOLD |
+| Monorepo | Expo SDK 58.1 (RN 0.88, Expo Router, React 19.3) + Next 16.5 (App Router, Tailwind 4.3) + 9 packages, pnpm 9 + turbo 2. `pnpm install` (frozen too), `pnpm typecheck` 11/11, format tests, `next build` and `expo export --platform web` all pass, with the spaces in the path |
 | Backend | Your answer: no backend import; a full demo on mocks, built for a friction-free handover. One typed `ApiClient`, mock adapter default, `http` skeleton mirrors every method, HANDOFF.md per endpoint |
 
 ## Coverage check against the 65 screens

@@ -44,6 +44,8 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
 | "Sweet" app: study both Sweat and Sweatcoin | "both " |
 | The 53 earlier screens are explorations, nothing approved; ideas only | "they are all exlorations, trying to understand what we want to build" |
 | Use local models for any task they can do (repeat of the 14-15 Dec rule) | "use local models for any tasks you can" |
+| **Phase 0 gate approved; Phase 1 (style tiles) starts** | chose "Approved, start the tiles" |
+| The tiles must be the most beautiful work possible, not a swatch sheet | "i want the most aesthetically pleasing design directions" |
 
 ## Pending at the Phase 0 gate
 - Confirm with the BRD author (Adetayo) that the arena is the bookable unit (the owner's call above).

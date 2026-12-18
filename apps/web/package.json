@@ -1,0 +1,39 @@
+{
+  "name": "@arena/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@arena/api": "workspace:*",
+    "@arena/brand": "workspace:*",
+    "@arena/copy": "workspace:*",
+    "@arena/format": "workspace:*",
+    "@arena/icons": "workspace:*",
+    "@arena/mocks": "workspace:*",
+    "@arena/tokens": "workspace:*",
+    "@arena/ui-web": "workspace:*",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@tanstack/react-query": "^5.108.8",
+    "@tanstack/react-table": "^9.3.1",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.3"
+  }
+}

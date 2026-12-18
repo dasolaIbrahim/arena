@@ -1,0 +1,31 @@
+{
+  "name": "arena",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ARENA monorepo: Expo mobile app, Next.js web app and shared packages.",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:mobile": "turbo run dev --filter=@arena/mobile",
+    "dev:web": "turbo run dev --filter=@arena/web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "@types/react": "~19.3.0"
+    }
+  }
+}

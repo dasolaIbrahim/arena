@@ -32,8 +32,8 @@ A sports-court booking app for Lagos. Players find courts, see who's playing now
 ## Phase status
 | Phase | Status |
 |---|---|
-| 0 · Intake | Done 18 Dec 2026; gate review in `studio/gates/phase-0.md`, waiting for the owner's answers |
-| 1 · Direction (tiles) | Starts after the Phase 0 gate |
+| 0 · Intake | Done, gate approved 18 Dec 2026 (`studio/gates/phase-0.md`) |
+| 1 · Direction (tiles) | In progress since 18 Dec 2026 |
 | 2-11 | Not started |
 
 ## How to resume

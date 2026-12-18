@@ -3,7 +3,7 @@
 UX Researcher #2 · 18 Dec 2026 · Brief: `docs/12_onboarding_research.md` · Proposes changes to `docs/06b_walkthrough.md` (that file is not edited here).
 
 ## Summary
-1. No app called "Sweet" with a known onboarding turned up in the stores or design libraries. The client most likely meant **Sweat** (Kayla Itsines). We should ask them to confirm.
+1. No app called "Sweet" exists with a known onboarding. The client confirmed on 18 Dec 2026 that they meant **both Sweat** (Kayla Itsines) **and Sweatcoin**; both are covered below.
 2. The strongest flows let people use the product before asking for anything. Duolingo, ChatGPT and Airbnb do this, and Apple's HIG says it plainly: "Delay sign-in for as long as possible."
 3. The Kegel apps need 8 to 28 screens to earn their "your plan is ready" moment. ARENA can earn the same moment in 2 taps, because live games are real data, not a generated plan.
 4. Recommended: keep the 4-scene story. Let the user tap the slot in scene 2. Add "What do you play?" → "Where do you play?", ending in a radar that finds real live games. Open Home already filtered, and ask for the phone number at the first booking. Today a new user fills 4 forms before Home. With these changes it takes 2 taps.
@@ -19,7 +19,7 @@ UX Researcher #2 · 18 Dec 2026 · Brief: `docs/12_onboarding_research.md` · Pr
 
 **Finding.** I searched the App Store, Google Play, Mobbin, ScreensDesign and the web for an app called "Sweet" that is known for its onboarding. Nothing matched. The only near hits were small, unrelated apps: SWET (a Paris fitness-access app with no ratings yet ✓), Sweet Serenity (a yoga studio's booking portal ✓) and Sweetgreen (a US salad chain, praised for delaying login ✓).
 
-**What I think they meant:** **Sweat**, Kayla Itsines's fitness app. Confidence: **medium**. It is one letter away, it is a famous fitness app, and the studio brief already guessed it. Two other candidates are possible: **Sweatcoin** (pays you in coins for steps; I believe it is widely used in Nigeria, but that is unverified †) and **Sweetgreen** (only if the client was thinking of food ordering).
+**What they meant:** the client confirmed on 18 Dec 2026 that "Sweet" means **both Sweat** (Kayla Itsines's fitness app) **and Sweatcoin** (the step counter that pays in coins). Both are studied here. On Sweatcoin in Nigeria, I could not verify that it is widely used there. What checks out: its Play listing loads on the Nigerian storefront with no "not available" notice ✓ ([Play, NG](https://play.google.com/store/apps/details?id=in.sweatco.app&gl=NG)), and Sweat Economy was granted a patent in Nigeria for its step-verification method in Dec 2023 ✓ ([Technext](https://technext24.com/dj34)). Its 2023 expansion named Ghana, Uganda, Botswana and Zimbabwe, not Nigeria ✓ ([TechEconomy](https://techeconomy.ng/sweat-economy-to-usher-140m-users-to-web3-launches-in-usa/)). No Nigerian user numbers were found.
 
 **What Sweat's onboarding does** ✓ ([ScreensDesign](https://screensdesign.com/showcase/sweat-fitness-app-for-women), [Reteno](https://gallery.reteno.com/flows/app-screens-sweat)):
 - 12 steps. Email sign-up comes first, then a hard paywall at 00:59, then a long welcome video you can't skip (01:19), then the quiz (02:03).
@@ -27,12 +27,22 @@ UX Researcher #2 · 18 Dec 2026 · Brief: `docs/12_onboarding_research.md` · Pr
 - Signature move: you **drag your goals into order** (02:10). ScreensDesign's main criticism is the unskippable video.
 - For ARENA: take the idea that one tactile gesture can make personalisation feel personal. Leave the video, the early paywall and the early account wall. A video would also cost Lagos users data.
 
+**What Sweatcoin's onboarding does** ✓ ([ScreensDesign](https://screensdesign.com/showcase/sweatcoin-walking-step-counter), [Page Flows, Dec 2021 recording](https://pageflows.com/post/ios/onboarding/sweatcoin/), [Adapty](https://adapty.io/case-studies/sweatcoin/), [DollarSprout](https://dollarsprout.com/sweatcoin-review/)):
+- 5 steps today. In Dec 2021 it was 13 screens: Start → Sign up → Enable motion detection → Get health data permissions → Enable notifications → Welcome → Dashboard. Three permission asks in the first 45 seconds. They cut it.
+- An account wall comes first: "Sign up with Apple", with login and legal links. Sign-up also takes email, phone or Google ([help centre](https://help.sweatco.in/hc/en-us/articles/14488035587729-Why-are-my-invites-not-counting)), and older guides describe a four-digit code "to verify the device you'll be using when you walk".
+- Signature move 1: the permission is the product. At 00:12 one full screen says what your steps earn, with one button, **"Share step data"**, written as the user's action. The OS dialog comes after.
+- Signature move 2: a goal sheet over the dashboard at 00:44 suggests 3,300 steps a day and answers as you adjust: "Easier goal" / "Challenging goal".
+- The reasons to return are ads. A Daily Rewards card sits at the top of Home: 3 a day, each a ~30 s ad, then "Spin and Win" for a multiplier (one more ad). Referral: 5 coins per friend who signs up and walks. Streaks: "walk every day without missing a beat" ([influencer kit](https://promote.sweatco.in/blog/sweatcoin-influencer-kit)).
+- The paywall comes straight after onboarding, with a second offer if you close it. The free trial won on iOS and the discount on Android (Adapty's own numbers, no baseline given).
+- Motion: 3D renders made in Blender, After Effects for the wheel ([Dribbble](https://dribbble.com/sweatcoin) tags ✓). What runs inside the app is not documented †. ScreensDesign's verdict: "generally smooth, but the sheer number of features can feel slightly overwhelming".
+- For ARENA: take the permission screen that names the trade and a button in the user's voice (our **Use my location** chip could read "Show games near me"). Take a default with live feedback. Leave the account wall, three prompts in a row, ad-gated bonuses, the wheel and the paywall.
+
 **Question for the client (Phase 0 gate):**
 > "When you mentioned the 'Sweet app', did you mean **Sweat** (Kayla Itsines's fitness app), **Sweatcoin** (the step counter that pays in coins), or another app? A store link or a screenshot settles it. We have studied Sweat in the meantime."
 
 ---
 
-## 2. Flows studied (25)
+## 2. Flows studied (26)
 
 | # | App | Screens (approx) | Pattern | Signature interaction | Motion | Steal | Avoid | Link |
 |---|---|---|---|---|---|---|---|---|
@@ -61,6 +71,7 @@ UX Researcher #2 · 18 Dec 2026 · Brief: `docs/12_onboarding_research.md` · Pr
 | 23 | **Panora · Anything** (client refs 13-06-21, 13-06-27, 13-05-42) | 4 to 5 cards, then a paywall (seen in the refs) ✓ | Benefit carousel | Product UI floats as the hero on black, with one white Continue and Skip ✓ | Code or video † | Product fragments as heroes · one CTA · Skip top right | Dots-only progress · a paywall at the end · glow halos (against our no-neon rule) | `references/inbox/REF-13-05-42.png` · `REF-13-06-21.png` · `REF-13-06-27.png` |
 | 24 | **Nigerian money apps** (Kuda · OPay · Moniepoint · PiggyVest) | Phone + OTP + BVN and selfie for the full tier (Kuda ✓, others †) | Account set-up | Tiered KYC: start with the minimum, unlock more later. Kuda lets you start without a BVN, with a ₦20,000 cap ✓ | Code † | Phone + OTP is what people expect † · ask for the minimum now and the rest later | SMS codes that never arrive. Vendors put it at 10 to 15%, unverified ✓ | [TechCabal](https://techcabal.com/2025/09/19/comparing-online-banking-apps-in-nigeria/) · [Message Central](https://www.messagecentral.com/blog/otp-sms-for-fintech-nigeria) |
 | 25 | **Paystack Checkout** | 1 to 3 steps per payment † | Payment | Card · bank · USSD · transfer; suggests another method when one fails ✓ | Code † | Offer the next method in place when a payment fails | Sending people out of the app with no way back † | [Paystack docs](https://paystack.com/docs/payments/payment-channels/) |
+| 26 | **Sweatcoin** | 5 steps today ✓ · 13 screens in Dec 2021 ✓ | Account wall → permission → product | A "Share step data" screen that names the trade before the OS dialog ✓ · a goal sheet that answers as you adjust ("Easier goal" / "Challenging goal") ✓ | 3D renders (Blender) and After Effects for the wheel ✓ · what runs in the app is not documented † | A permission button in the user's voice · a default with live feedback · they cut 13 screens to 5 | "Sign up with Apple" before any value ✓ · 3 permission prompts in 45 s (2021) ✓ · an ad-gated daily bonus and a spin wheel ✓ · a paywall right after onboarding, then a second offer ✓ · a busy Home with competing CTAs ✓ | [ScreensDesign](https://screensdesign.com/showcase/sweatcoin-walking-step-counter) · [Page Flows](https://pageflows.com/post/ios/onboarding/sweatcoin/) · [Adapty](https://adapty.io/case-studies/sweatcoin/) |
 
 ### What the evidence says
 - **Apple HIG, Onboarding** ✓ ([page](https://developer.apple.com/design/human-interface-guidelines/onboarding)): design a flow that's "fast, fun, and optional". "Teach through interactivity." "Postpone nonessential setup flows." Show a splash "just long enough for people to absorb the information at a glance". Don't show a skipped tutorial again, but keep it easy to find (we already have Profile → Help → "How ARENA works").
@@ -169,6 +180,16 @@ Ranked by how much each one helps a first-time player in Lagos, how well it fits
 - **Build:** `Gesture.LongPress().minDuration(0)`. `onBegin` starts a `withTiming` fill to 1 over 900 ms. `onFinalize` drains back to 0 if the fill hasn't reached 1. A `useAnimatedReaction` fires a haptic each time the fill crosses a 1/6 step.
 - **Cost: low.**
 
+### 11. Day 2: "Tonight near you", a reason to come back that is real (from Sweatcoin)
+- **Improves:** the first return visit (days 2 to 7), where the first-run path stops. Sweatcoin's return hook is an ad-gated Daily Rewards card at the top of Home ✓, backed by a "Your first 24 hours on Sweatcoin" email ✓ ([Page Flows](https://pageflows.com/emails/product/sweatcoin/)). Ours can be real data instead of a lottery.
+- **What happens:**
+  - On the first open of each day, the top of Home is one card: **"Tonight in Surulere · 3 games live · 7 arenas free."** It uses the sports and area saved from W1 and W2.
+  - The digits roll in once and the live pin pulses once. One tap → Home's list, filtered to tonight.
+  - Nothing to claim, no ad, no wheel, no streak. With nothing on: "Quiet night in Surulere · 12 arenas free this week."
+  - Guests get it too. It never asks for the phone number.
+- **Build:** Home's existing Live-near-you header, with a once-a-day entrance keyed on the date (a persisted `lastSeenDay`). Entrance: the digit roll (docs/05 §10) plus one pulse on the shared floodlight value, 600 ms in total. Same guest endpoint as the radar payoff (idea 1), fetched on app start.
+- **Cost: low.** About 6 animated views for 600 ms, once a day. The risk is a stale count: show the fetch time when it is older than 10 minutes.
+
 ---
 
 ## 4. Recommended changes to `docs/06b_walkthrough.md`
@@ -219,7 +240,7 @@ Skip (any scene) → Welcome
 ### Open questions this raises
 | # | Question | Default proposed | Owner |
 |---|---|---|---|
-| 1 | Which "Sweet" app did the client mean? | Studied Sweat; ask at the Phase 0 gate | Client |
+| 1 | Which "Sweet" app did the client mean? | Answered 18 Dec 2026: both Sweat and Sweatcoin | Client |
 | 2 | Can the API serve arenas, availability and live counts to guests (no token)? | Yes, rate-limited per device | Backend |
 | 3 | Does the 10:00 hold start after OTP (proposed) or at the slot tap? | After OTP, so verifying doesn't eat the hold | Backend / Product |
 | 4 | Does a player account need a password at all? | No: phone + OTP, plus "Get a call" and WhatsApp fallback | Product |
