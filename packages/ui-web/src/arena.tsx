@@ -1,0 +1,162 @@
+"use client";
+import type { ReactNode } from "react";
+import type { Arena } from "@arena/api";
+import { MapPin, StatusSymbol } from "@arena/brand";
+import { en } from "@arena/copy";
+import { arenaName, km, naira, rating } from "@arena/format";
+import { cx } from "./cx";
+import { Icon } from "./Icon";
+import { Button, IconButton } from "./Button";
+import { Skeleton } from "./controls";
+import { StatusBadge } from "./feedback";
+import s from "./arena.module.css";
+
+/** The status words a card shows: "Live · 8 playing", "Full today", "Ask the venue", "Closed today". */
+export function statusLine(a: Pick<Arena, "status" | "liveCount">): string {
+  switch (a.status) {
+    case "live": return en.status.live(a.liveCount);
+    case "full": return en.status.full;
+    case "ask": return en.status.ask;
+    case "closed": return en.status.closed;
+    default: return en.status.available;
+  }
+}
+
+/** One stroke of court lines on the card's ground: an owner who hasn't uploaded photos yet. */
+function NoPhoto() {
+  return (
+    <div className={s.noPhoto}>
+      <svg viewBox="0 0 160 104" aria-hidden="true">
+        <path d="M10 4h140a6 6 0 0 1 6 6v84a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6zM80 4v96M4 34h22v36H4M156 34h-22v36h22" />
+        <circle cx="80" cy="52" r="14" />
+      </svg>
+      <span className={cx("t-caption", s.secondary)}>{en.arena.noPhotos}</span>
+    </div>
+  );
+}
+
+function Meta({ a }: { a: Arena }) {
+  return (
+    <span className={cx("t-caption", s.meta)}>
+      {a.area}
+      {a.distanceKm !== undefined && <> · {km(a.distanceKm)}</>}
+      {" · "}
+      <span className={s.nowrap}><span className={s.price}>{naira(a.priceFrom.amount)}</span>{en.arena.perHour}</span>
+    </span>
+  );
+}
+
+/**
+ * The feed card (owner, 18 Dec: "each arena should be the full width of the screen like instagram home page"): one
+ * photo, the name, one meta line. No outline; the photo is the card. Only a status that changes the plan gets a pill
+ * (live, full, ask, closed); available is the default and says nothing.
+ */
+export function ArenaCard({ arena: a, saved, onSave, onOpen, priority }: { arena: Arena; saved?: boolean; onSave?: () => void; onOpen?: () => void; priority?: boolean }) {
+  const name = arenaName(a);
+  return (
+    <article className={s.card} aria-label={name}>
+      <div className={s.frame}>
+        {a.photo ? (
+          <img className={s.img} src={a.photo.url} alt={a.photo.alt} loading={priority ? "eager" : "lazy"} decoding="async" />
+        ) : (
+          <NoPhoto />
+        )}
+        {a.status !== "available" && (
+          <span className={s.pill}>
+            <StatusBadge status={a.status} size="full" tone="inverse">{statusLine(a)}</StatusBadge>
+          </span>
+        )}
+        {onSave && (
+          <IconButton
+            icon="heart"
+            label={saved ? en.arena.saved : en.arena.save}
+            aria-pressed={saved}
+            tone="glass"
+            className={cx(s.save, saved && s.saved)}
+            onClick={onSave}
+          />
+        )}
+        {onOpen && <button type="button" className={s.hit} aria-label={name} onClick={onOpen} />}
+      </div>
+      <div className={s.text}>
+        <div className={s.titleRow}>
+          <h3 className="t-title-m">{name}</h3>
+          <span className={cx("t-label", s.rating)} aria-label={en.arena.rating(rating(a.rating.avg), a.rating.count)}>
+            <Icon name="star" size={16} />
+            {rating(a.rating.avg)}
+          </span>
+        </div>
+        <Meta a={a} />
+      </div>
+    </article>
+  );
+}
+
+export function ArenaCardSkeleton() {
+  return (
+    <div className={s.card} aria-hidden="true">
+      <Skeleton height="auto" radius="var(--radius-lg)" className={s.skeletonFrame} />
+      <div className={s.text}>
+        <Skeleton width="62%" height={22} />
+        <Skeleton width="44%" height={14} />
+      </div>
+    </div>
+  );
+}
+
+/** The dense list row: thumb 64 · name · meta · status. */
+export function ArenaRow({ arena: a, onOpen, trailing }: { arena: Arena; onOpen?: () => void; trailing?: ReactNode }) {
+  return (
+    <button type="button" className={s.row} onClick={onOpen}>
+      <span className={s.thumb}>
+        {a.photo ? <img src={a.photo.url} alt="" loading="lazy" /> : <Icon name="pitch" size={24} />}
+      </span>
+      <span className={s.rowText}>
+        <span className={cx("t-body-strong", s.ellipsis)}>{arenaName(a)}</span>
+        <Meta a={a} />
+      </span>
+      {trailing ?? <StatusBadge status={a.status} size="dot">{statusLine(a)}</StatusBadge>}
+    </button>
+  );
+}
+
+/** A Live Pin for the map, with its sport's court and the arena's status badge (brand pins: 32 to 48 px). */
+export function MapMarker({ arena: a, selected, onSelect }: { arena: Pick<Arena, "name" | "venueName" | "sport" | "status" | "liveCount">; selected?: boolean; onSelect?: () => void }) {
+  return (
+    <button type="button" className={cx(s.marker, selected && s.markerOn)} aria-pressed={selected} aria-label={`${arenaName(a)}, ${statusLine(a)}`} onClick={onSelect}>
+      <MapPin sport={a.sport} status={a.status} pulse={a.status === "live"} size={selected ? 48 : 40} selected={selected} />
+    </button>
+  );
+}
+
+/** Arenas too close to tell apart: a stadium pill, "12 · 3 live". */
+export function Cluster({ count, live, onExpand }: { count: number; live: number; onExpand?: () => void }) {
+  return (
+    <button type="button" className={cx("t-label", s.cluster)} aria-label={en.arena.clusterLabel(count, live)} onClick={onExpand}>
+      {live > 0 && <StatusSymbol status="live" size={16} pulse />}
+      {en.arena.cluster(count, live)}
+    </button>
+  );
+}
+
+/** The card over the map: thumb, name, status, the next free slot, Book. Swipe between nearby arenas in a PeekRail. */
+export function MapPeekCard({ arena: a, nextFree, onBook, onOpen }: { arena: Arena; nextFree?: string; onBook?: () => void; onOpen?: () => void }) {
+  return (
+    <div className={s.peek}>
+      <button type="button" className={s.peekMain} onClick={onOpen}>
+        <span className={s.thumb}>{a.photo ? <img src={a.photo.url} alt="" /> : <Icon name="pitch" size={24} />}</span>
+        <span className={s.rowText}>
+          <span className={cx("t-body-strong", s.ellipsis)}>{arenaName(a)}</span>
+          <StatusBadge status={a.status}>{statusLine(a)}</StatusBadge>
+          <span className={cx("t-caption", s.secondary)}>{nextFree ? en.arena.nextFree(nextFree) : en.arena.noneFreeToday}</span>
+        </span>
+      </button>
+      {onBook && nextFree && <Button variant="go" size="m" onClick={onBook}>{en.book.book}</Button>}
+    </div>
+  );
+}
+
+/** Nearby peek cards side by side; each snaps to the centre. */
+export function PeekRail({ children, label }: { children: ReactNode; label: string }) {
+  return <div className={s.rail} role="region" aria-label={label}>{children}</div>;
+}

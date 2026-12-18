@@ -1,6 +1,6 @@
 // Every user-facing line (docs/07, brand book §7). Voice: a friend who runs the pitch. Short, direct, warm; say what
 // happened and what to do next; never blame the player. Values come in already formatted by @arena/format ("7 pm", "₦12,500").
-import type { Amenity, ApiErrorCode, CancellationPreset, Sport } from "@arena/api";
+import type { Amenity, ApiErrorCode, BookingSource, BookingStatus, CancellationPreset, Sport } from "@arena/api";
 
 /** "1 slot left" · "3 slots left". English needs only one and other; other locales get ICU rules later. */
 export const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
@@ -50,7 +50,9 @@ export const en = {
     showers: "Showers",
     water: "Drinking water",
     seating: "Seating",
-    cafe: "Café",
+    tuck_shop: "Tuck shop",
+    cctv: "CCTV",
+    accessible: "Step-free access",
   } satisfies Record<Amenity, string>,
 
   // A status is always a symbol and a label, never colour alone.
@@ -76,8 +78,16 @@ export const en = {
     alsoHere: "Also here",
     rating: (avg: string, count: number) => `${avg} · ${plural(count, "review", "reviews")}`,
     noPhotos: "No photos yet",
+    nextFree: (at: string) => `Next free ${at}`,
+    noneFreeToday: "Nothing free today",
+    save: "Save arena",
+    saved: "Saved",
+    cluster: (n: number, live: number) => (live ? `${n} · ${live} live` : `${n}`),
+    clusterLabel: (n: number, live: number) => `${plural(n, "arena", "arenas")} here${live ? `, ${live} live now` : ""}`,
     open: (from: string, till: string) => `Open ${from} to ${till}`,
   },
+
+  policyName: { flexible: "Flexible", moderate: "Moderate", strict: "Strict" } satisfies Record<CancellationPreset, string>,
 
   policy: {
     flexible: "Full refund up to 2 hours before",
@@ -99,6 +109,36 @@ export const en = {
     bookPayAtVenue: "Book, pay at the venue",
     free: "Free",
     taken: "Taken",
+    booked: "Booked",
+    book: "Book",
+    now: "Now",
+    duration: "Duration",
+    durations: { 60: "1 hour", 90: "90 min", 120: "2 hours" } as Record<number, string>,
+    today: "Today",
+  },
+
+  bookingStatus: {
+    held: "Held",
+    released: "Released",
+    confirmed: "Booked",
+    live: "Live now",
+    completed: "Played",
+    cancelled: "Cancelled",
+    no_show: "No-show",
+    disputed: "Under review",
+  } satisfies Record<BookingStatus, string>,
+
+  ticket: {
+    date: "Date",
+    players: "Players",
+    code: "Code",
+    payment: "Payment",
+    paid: "Paid",
+    payAtVenue: "Pay at the venue",
+    checkIn: "Check in",
+    checkInOpen: "Check-in is open",
+    dispute: "Dispute",
+    to: (end: string) => `to ${end}`,
   },
 
   hold: {
@@ -143,6 +183,33 @@ export const en = {
     underReview: "Under review",
     removed: "Strike removed",
   },
+
+  tournament: {
+    spotsLeft: (left: number, total: number) => `${left} of ${total} spots left`,
+    status: { open: "Registration open", few: "Few spots", full: "Full", ongoing: "Ongoing", finished: "Finished" },
+    standings: { pos: "Pos", team: "Team", p: "P", w: "W", d: "D", l: "L", gd: "GD", pts: "Pts" },
+    you: "Your team",
+  },
+
+  feed: {
+    like: "Like",
+    liked: "Liked",
+    share: "Share",
+    play: "Play video",
+    likes: (n: number) => plural(n, "like", "likes"),
+  },
+
+  mode: {
+    label: "Mode",
+    player: "Player",
+    merchant: "Merchant",
+    pill: (arena: string) => `Merchant · ${arena}`,
+    switchArena: "Switch arena",
+  },
+
+  source: { online: "Online", offline: "Offline", walk_in: "Walk-in", payment_link: "Payment link" } satisfies Record<BookingSource, string>,
+
+  table: { selectAll: "Select all", selectRow: (name: string) => `Select ${name}`, selected: (n: number) => `${n} selected`, sortBy: (col: string) => `Sort by ${col}` },
 
   owner: {
     releaseTitle: (arena: string) => `Release ${arena}?`,

@@ -6,11 +6,22 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@arena/tokens": "workspace:*",
     "@arena/brand": "workspace:*",
-    "@arena/icons": "workspace:*"
+    "@arena/icons": "workspace:*",
+    "@arena/api": "workspace:*",
+    "@arena/copy": "workspace:*",
+    "@arena/format": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "react": "19.3.0"
   }
 }

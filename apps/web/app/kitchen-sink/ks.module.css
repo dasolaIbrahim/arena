@@ -1,0 +1,83 @@
+.root {
+  min-height: 100vh;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-primary);
+  padding: var(--space-16) max(var(--space-12), calc((100% - 1264px) / 2)) var(--space-20);
+  display: grid;
+  gap: var(--space-20);
+}
+.top { display: grid; gap: var(--space-2); }
+.note { color: var(--color-text-secondary); margin: 0; }
+.section { display: grid; gap: var(--space-8); }
+.head { display: grid; gap: var(--space-1); }
+.head h2 { margin: 0; }
+.cap { color: var(--color-text-secondary); }
+.groupLabel { margin: 0 0 var(--space-4); color: var(--color-text-secondary); }
+.iconGroup + .iconGroup { margin-top: var(--space-6); }
+.iconGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-2);
+}
+.iconCell {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-canvas);
+}
+.iconCell .cap { grid-column: 1 / -1; }
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-4);
+}
+.spec { margin: 0; display: grid; gap: var(--space-3); align-content: start; }
+.wide { grid-column: 1 / -1; }
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-canvas);
+  min-height: 120px;
+}
+.phone {
+  width: 390px;
+  max-width: 100%;
+  padding: var(--space-6) var(--layout-screen-gutter);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-canvas);
+  display: grid;
+  gap: var(--space-6);
+}
+@media (max-width: 640px) {
+  .root { padding: var(--space-12) var(--layout-screen-gutter) var(--space-20); }
+}
+.toc { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
+.toc a { color: var(--color-text-secondary); text-decoration: none; }
+.toc a:hover { color: var(--color-text-primary); }
+.col { display: grid; gap: var(--space-4); width: 100%; }
+.gap { flex-basis: 100%; height: 0; }
+.phones { display: grid; grid-template-columns: repeat(auto-fill, 390px); gap: var(--space-6); align-items: start; }
+.phones .stage { padding: 0; background: transparent; min-height: 0; }
+.phones .phone { background: var(--color-surface-canvas); --ticket-cut: var(--color-surface-canvas); }
+.phoneShort { position: relative; width: 390px; max-width: 100%; height: 120px; border-radius: var(--radius-xl); background: url("/tiles/night-stride.jpg") center / cover; overflow: hidden; }
+.inFrame { position: absolute; }
+.stage { --ticket-cut: var(--color-surface-canvas); }
+.map { position: relative; width: 100%; display: grid; gap: var(--space-6); padding: var(--space-6) 0 var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-map); overflow: hidden; }
+.mapPins { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-6); padding: 0 var(--space-6); }
+.photoStage { position: relative; width: 100%; min-height: 280px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-lg); overflow: hidden; }
+.photoStage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.glassDemo { position: relative; padding: var(--space-3) var(--space-5); }
+.glassCard { position: relative; padding: var(--space-4) var(--space-5); }
+.dugout { display: flex; align-items: center; width: 100%; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-merchant-chrome); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4); width: 100%; }

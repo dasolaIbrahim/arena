@@ -1,0 +1,113 @@
+/* ---- Glass (docs/04 §9) ---- */
+.glass {
+  color: var(--color-text-primary);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight), 0 0 0 var(--border-hairline) var(--glass-border);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-frosted); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--glass-reduced); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.glass_bar, .glass_control { border-radius: var(--radius-pill); box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight), 0 0 0 var(--border-hairline) var(--glass-border), var(--elevation-3); }
+.glass_card, .glass_toast { border-radius: var(--radius-lg); box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight), 0 0 0 var(--border-hairline) var(--glass-border), var(--elevation-3); }
+.glass_sheetHeader { border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight); }
+
+/* ---- FloatingTabBar ---- */
+.tabbar {
+  position: fixed;
+  left: var(--glass-tabbar-inset);
+  right: var(--glass-tabbar-inset);
+  bottom: calc(var(--glass-tabbar-inset) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-tabbar);
+  transition: transform var(--duration-enter) var(--easing-brand), opacity var(--duration-change) var(--easing-brand);
+}
+.tabbarHidden { transform: translateY(calc(100% + var(--glass-tabbar-inset) * 2)); opacity: 0; }
+.tabGlass {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  height: var(--glass-tabbar-height);
+}
+.lens {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--n));
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--duration-enter) var(--easing-brand);
+}
+.lens::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  right: var(--space-2);
+  height: var(--layout-tap-target-min);
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+}
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color var(--duration-change) var(--easing-brand);
+}
+.tab:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -6px; border-radius: var(--radius-pill); }
+.tabOn { color: var(--color-text-primary); }
+
+/* ---- BottomSheet ---- */
+.sheetRoot { position: fixed; inset: 0; z-index: var(--z-sheet); }
+.scrim { position: absolute; inset: 0; background: var(--color-surface-scrim); }
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  outline: none;
+  will-change: transform;
+  transform: translateY(100%);
+}
+.sheetHead { padding: var(--space-2) var(--layout-screen-gutter) var(--space-3); touch-action: none; cursor: grab; }
+.sheetHead:active { cursor: grabbing; }
+.handle { display: block; width: var(--space-10); height: var(--space-1); margin: 0 auto var(--space-3); border-radius: var(--radius-pill); background: var(--color-line-strong); }
+.sheetTitleRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.sheetTitleRow h2 { margin: 0; }
+.sheetClose { display: grid; place-items: center; width: var(--layout-tap-target-min); height: var(--layout-tap-target-min); margin-right: calc(-1 * var(--space-3)); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.sheetBody { flex: 1; overflow: auto; padding: var(--space-4) var(--layout-screen-gutter) var(--space-6); }
+.sheetFoot { padding: var(--space-4) var(--layout-screen-gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-chalk); }
+
+/* ---- CommandPalette ---- */
+.paletteRoot { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; justify-items: center; align-items: start; padding-top: 14vh; }
+.palette { position: relative; width: min(600px, calc(100vw - 2 * var(--space-6))); overflow: hidden; animation: rise var(--duration-change) var(--easing-brand); }
+@keyframes rise { from { opacity: 0; transform: translateY(calc(-1 * var(--space-2))) scale(0.98); } }
+.paletteSearch { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-5); height: calc(var(--space-12) + var(--space-4)); color: var(--color-text-secondary); box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--color-line-chalk); }
+.paletteSearch input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); }
+.paletteSearch input::placeholder { color: var(--color-text-tertiary); }
+.kbd { padding: var(--space-0_5) var(--space-2); border-radius: var(--radius-xs); background: var(--color-surface-selected); color: var(--color-text-secondary); font-family: inherit; }
+.paletteList { list-style: none; margin: 0; padding: var(--space-2); max-height: 50vh; overflow: auto; }
+.paletteItem { display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-12); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; }
+.paletteItem .t-body { flex: 1; color: var(--color-text-primary); }
+.paletteItemOn { background: var(--color-surface-selected); }
+.paletteEmpty { padding: var(--space-4) var(--space-3); color: var(--color-text-secondary); }
+.hint { color: var(--color-text-tertiary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar, .lens, .tab { transition: none; }
+  .palette { animation: none; }
+}

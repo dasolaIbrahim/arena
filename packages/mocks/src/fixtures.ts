@@ -50,7 +50,7 @@ function build(): Arena[] {
       const photos = PHOTOS[r.sport];
       const photo = photos.length ? photos[(vi + ai) % photos.length] : undefined;
       // A lively but honest Lagos evening: the first arena is live with 8 playing, then roughly one in five live, one in six full.
-      const status = n === 0 ? "live" : n % 5 === 2 ? "live" : n % 6 === 4 ? "full" : n === 17 ? "closed" : n === 23 ? "ask" : "available";
+      const status = n === 0 ? "live" : n === 17 ? "closed" : n === 23 ? "ask" : n % 5 === 2 ? "live" : n % 6 === 4 ? "full" : "available";
       const a: Arena = {
         id: `arena_${String(n + 1).padStart(2, "0")}`,
         slug: slug(`${v.venueName} ${r.name}`),

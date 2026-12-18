@@ -85,3 +85,7 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
   - "dark only, light for later but there should be a theme switch in the menu page". Switch in the Menu.
   - Drag gestures: "best gestures possible". Critically damped springs for drag, brand easing for the rest.
 
+## 18 Dec 2026 · Phase 2, foundations
+
+- **Icons by the brand rules** (owner, 20:40): "use the icon rules in the brand document to build and use any icon where needed". All icons follow docs/15 §5 (24 grid, stroke 1.75, radius 2, dots ≥ 1.25, sizes 16/20/24/32, one colour). Sports are courts from above, never a ball or a player, so the tile's ball and paddle glyphs are replaced. Explore takes the brand's Map icon. Amenities follow the brand list (tuck shop, CCTV, step-free access added).
+- **Splash slides prove their line** (owner, 20:44): "make sure on the splash screens, each slide should come with a animated visual that bottresses what the slide is communicating etc". Written into docs/06b as a rule for Phase 3.

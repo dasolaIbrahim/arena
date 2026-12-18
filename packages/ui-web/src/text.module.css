@@ -1,0 +1,10 @@
+.primary { color: var(--color-text-primary); }
+.secondary { color: var(--color-text-secondary); }
+.tertiary { color: var(--color-text-tertiary); }
+.disabled { color: var(--color-text-disabled); }
+.live { color: var(--color-status-live-fg); }
+.error { color: var(--color-feedback-error); }
+.warning { color: var(--color-feedback-warning); }
+.onPanel { color: var(--color-text-on-panel); }
+.onPanelMuted { color: var(--color-text-on-panel-muted); }
+.inverse { color: var(--color-text-inverse); }

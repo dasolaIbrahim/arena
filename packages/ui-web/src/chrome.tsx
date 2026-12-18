@@ -1,0 +1,203 @@
+"use client";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
+import type { IconName } from "@arena/icons";
+import { cx } from "./cx";
+import { Icon } from "./Icon";
+import { spring } from "./spring";
+import s from "./chrome.module.css";
+
+export type GlassVariant = "bar" | "control" | "card" | "toast" | "sheetHeader";
+
+/**
+ * The one glass material (docs/04 §9), only on floating chrome. It owns the tint, blur, highlight and hairline, the
+ * frosted fallback where blur isn't supported, and the solid fallback under reduce transparency. Never animate the blur.
+ */
+export function Glass({ variant = "card", as: Tag = "div", className, children, ...rest }: { variant?: GlassVariant; as?: ElementType; className?: string; children?: ReactNode } & HTMLAttributes<HTMLElement>) {
+  return <Tag className={cx(s.glass, s[`glass_${variant}`], className)} {...rest}>{children}</Tag>;
+}
+
+export interface Tab<K extends string = string> { key: K; label: string; icon: IconName }
+
+/**
+ * Four icon-only tabs (owner, 18 Dec) on a glass pill, with a solid lens that slides behind the active icon. Each tab
+ * keeps its name for screen readers. `hidden` slides it away (scroll down in Feed and Explore list).
+ */
+export function FloatingTabBar<K extends string>({ tabs, value, onChange, hidden, label, className }: { tabs: ReadonlyArray<Tab<K>>; value: K; onChange: (k: K) => void; hidden?: boolean; label: string; className?: string }) {
+  const i = Math.max(0, tabs.findIndex((t) => t.key === value));
+  return (
+    <nav aria-label={label} className={cx(s.tabbar, hidden && s.tabbarHidden, className)} style={{ "--n": tabs.length, "--i": i } as CSSProperties}>
+      <Glass variant="bar" className={s.tabGlass}>
+        <span className={s.lens} aria-hidden="true" />
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            className={cx(s.tab, t.key === value && s.tabOn)}
+            aria-label={t.label}
+            aria-current={t.key === value ? "page" : undefined}
+            onClick={() => onChange(t.key)}
+          >
+            <Icon name={t.icon} size={24} />
+          </button>
+        ))}
+      </Glass>
+    </nav>
+  );
+}
+
+/**
+ * Handle, title, content, sticky footer. Drag the header down to dismiss: the sheet follows the finger, and on release
+ * either closes or settles back on a critically damped spring that carries the release velocity. Escape closes it.
+ */
+export function BottomSheet({ open, onClose, title, children, footer, closeLabel = "Close" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string }) {
+  const sheet = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(open);
+  const drag = useRef<{ y0: number; last: number; t: number; v: number; y: number } | null>(null);
+  const cancel = useRef<() => void>(() => {});
+  const height = () => sheet.current?.offsetHeight ?? 400;
+  const place = (y: number) => {
+    if (sheet.current) sheet.current.style.transform = `translateY(${Math.max(0, y)}px)`;
+    if (scrim.current) scrim.current.style.opacity = String(Math.max(0, 1 - y / height()));
+  };
+
+  useEffect(() => {
+    if (open) setMounted(true);
+  }, [open]);
+  useEffect(() => {
+    if (!mounted) return;
+    cancel.current();
+    if (open) {
+      place(height());
+      cancel.current = spring(height(), 0, 0, place);
+      sheet.current?.focus();
+    } else {
+      cancel.current = spring(0, height(), 0, place, () => setMounted(false));
+    }
+    return () => cancel.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mounted]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!mounted) return null;
+  return (
+    <div className={s.sheetRoot}>
+      <div ref={scrim} className={s.scrim} onClick={onClose} aria-hidden="true" />
+      <div ref={sheet} className={s.sheet} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <Glass
+          variant="sheetHeader"
+          className={s.sheetHead}
+          onPointerDown={(e: React.PointerEvent<HTMLElement>) => {
+            cancel.current();
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            drag.current = { y0: e.clientY, last: e.clientY, t: performance.now(), v: 0, y: 0 };
+          }}
+          onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
+            const d = drag.current;
+            if (!d) return;
+            const now = performance.now();
+            const dt = Math.max(1, now - d.t);
+            d.v = ((e.clientY - d.last) / dt) * 1000;
+            d.last = e.clientY;
+            d.t = now;
+            // Upward drags resist (a quarter of the finger), downward ones follow one to one.
+            const raw = e.clientY - d.y0;
+            d.y = raw < 0 ? raw / 4 : raw;
+            place(Math.max(0, d.y));
+          }}
+          onPointerUp={() => {
+            const d = drag.current;
+            drag.current = null;
+            if (!d) return;
+            const h = height();
+            if (d.y > h * 0.3 || d.v > 900) {
+              cancel.current = spring(d.y, h, d.v, place, () => { setMounted(false); onClose(); });
+            } else {
+              cancel.current = spring(d.y, 0, d.v, place);
+            }
+          }}
+        >
+          <span className={s.handle} aria-hidden="true" />
+          <div className={s.sheetTitleRow}>
+            <h2 className="t-title-m">{title}</h2>
+            <button type="button" className={s.sheetClose} aria-label={closeLabel} onClick={onClose}><Icon name="close" size={20} /></button>
+          </div>
+        </Glass>
+        <div className={s.sheetBody}>{children}</div>
+        {footer && <div className={s.sheetFoot}>{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+export interface Command { id: string; label: string; hint?: string; icon?: IconName; run: () => void }
+
+/** ⌘K on the web: a glass panel, a search line, arrow keys to move, Enter to run, Escape to close. */
+export function CommandPalette({ commands, placeholder, emptyLabel }: { commands: ReadonlyArray<Command>; placeholder: string; emptyLabel: string }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useMemo(() => commands.filter((c) => c.label.toLowerCase().includes(q.trim().toLowerCase())), [commands, q]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => { if (open) { setQ(""); setActive(0); requestAnimationFrame(() => input.current?.focus()); } }, [open]);
+  if (!open) return null;
+  const run = (c?: Command) => { if (!c) return; setOpen(false); c.run(); };
+  return (
+    <div className={s.paletteRoot}>
+      <div className={s.scrim} onClick={() => setOpen(false)} aria-hidden="true" />
+      <Glass variant="card" className={s.palette} role="dialog" aria-modal="true" aria-label={placeholder}>
+        <div className={s.paletteSearch}>
+          <Icon name="search" size={20} />
+          <input
+            ref={input}
+            className="t-body"
+            value={q}
+            placeholder={placeholder}
+            onChange={(e) => { setQ(e.target.value); setActive(0); }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(list.length - 1, a + 1)); }
+              if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
+              if (e.key === "Enter") run(list[active]);
+            }}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmd-list"
+            aria-activedescendant={list[active] ? `cmd-${list[active].id}` : undefined}
+          />
+          <kbd className={cx("t-caption", s.kbd)}>esc</kbd>
+        </div>
+        <ul id="cmd-list" role="listbox" className={s.paletteList}>
+          {list.length === 0 && <li className={cx("t-body", s.paletteEmpty)}>{emptyLabel}</li>}
+          {list.map((c, i) => (
+            <li
+              key={c.id}
+              id={`cmd-${c.id}`}
+              role="option"
+              aria-selected={i === active}
+              className={cx(s.paletteItem, i === active && s.paletteItemOn)}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => run(c)}
+            >
+              {c.icon && <Icon name={c.icon} size={20} />}
+              <span className="t-body">{c.label}</span>
+              {c.hint && <span className={cx("t-caption", s.hint)}>{c.hint}</span>}
+            </li>
+          ))}
+        </ul>
+      </Glass>
+    </div>
+  );
+}

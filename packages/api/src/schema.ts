@@ -10,7 +10,7 @@ export const CancellationPreset = z.enum(["flexible", "moderate", "strict"]);
 export const BookingSource = z.enum(["online", "offline", "walk_in", "payment_link"]);
 export const BookingStatus = z.enum(["held", "released", "confirmed", "live", "completed", "cancelled", "no_show", "disputed"]);
 export const SlotState = z.enum(["free", "taken", "live", "held_by_me", "past"]);
-export const Amenity = z.enum(["floodlights", "changing_rooms", "parking", "showers", "water", "seating", "cafe"]);
+export const Amenity = z.enum(["floodlights", "showers", "parking", "tuck_shop", "seating", "cctv", "accessible", "changing_rooms", "water"]);
 
 export const Money = z.object({ amount: z.number().int(), currency: z.literal("NGN") });
 export const Photo = z.object({ url: z.string(), alt: z.string(), thumbhash: z.string().optional() });
@@ -103,6 +103,7 @@ export type ArenaState = z.infer<typeof ArenaState>;
 export type PaymentMode = z.infer<typeof PaymentMode>;
 export type CancellationPreset = z.infer<typeof CancellationPreset>;
 export type BookingStatus = z.infer<typeof BookingStatus>;
+export type BookingSource = z.infer<typeof BookingSource>;
 export type SlotState = z.infer<typeof SlotState>;
 export type Amenity = z.infer<typeof Amenity>;
 export type Money = z.infer<typeof Money>;

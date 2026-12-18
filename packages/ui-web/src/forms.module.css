@@ -1,0 +1,71 @@
+.field { display: grid; gap: var(--space-2); }
+.label { color: var(--color-text-secondary); }
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--space-12) + var(--space-2));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.box:focus-within { box-shadow: 0 0 0 2px var(--color-line-focus); }
+.invalid .box { box-shadow: inset 0 0 0 var(--border-hairline) var(--color-feedback-error); }
+.invalid .box:focus-within { box-shadow: 0 0 0 2px var(--color-feedback-error); }
+.prefix { color: var(--color-text-secondary); }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.input::placeholder { color: var(--color-text-tertiary); }
+.note { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-secondary); }
+.invalid .note { color: var(--color-feedback-error); }
+.disabled .box { background: var(--color-surface-sunken); }
+.disabled .input, .disabled .label { color: var(--color-text-disabled); }
+
+/* ---- OTP ---- */
+.otp { display: grid; gap: var(--space-4); }
+.cells { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
+.cell {
+  display: grid;
+  place-items: center;
+  height: calc(var(--space-16) - var(--space-1));
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  transition: background-color var(--duration-feedback) var(--easing-brand), box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.cellActive { box-shadow: 0 0 0 2px var(--color-line-focus); }
+.otpInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; color: transparent; caret-color: transparent; }
+.otp_wrong .cell { box-shadow: inset 0 0 0 var(--border-hairline) var(--color-feedback-error); }
+.otp_success .cell { background: var(--color-surface-selected); }
+.shake { animation: shake 240ms var(--easing-linear); }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-6px); } 33% { transform: translateX(6px); }
+  50% { transform: translateX(-6px); } 66% { transform: translateX(6px); }
+  83% { transform: translateX(-6px); }
+}
+.otpError { color: var(--color-feedback-error); }
+.resend { margin: 0; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.resendButton {
+  justify-self: start;
+  min-height: var(--layout-tap-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-link);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box, .cell { transition: none; }
+  .shake { animation: none; }
+}

@@ -1,0 +1,155 @@
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- HoldButton ---- */
+.hold { display: inline-grid; justify-items: center; gap: var(--space-3); }
+.holdButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-20) + var(--space-2));
+  height: calc(var(--space-20) + var(--space-2));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--duration-change) var(--easing-brand), background-color var(--duration-change) var(--easing-brand), color var(--duration-change) var(--easing-brand);
+}
+.holdButton:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 4px; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ringTrack { fill: none; stroke: var(--color-line-default); stroke-width: 3; }
+.ringFill {
+  fill: none;
+  stroke: var(--color-action-go-bg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* Let go early and it springs back fast. */
+  transition: stroke-dashoffset var(--duration-change) var(--easing-brand);
+}
+.hold_danger .ringFill { stroke: var(--color-action-danger-bg); }
+.hold_holding .holdButton { transform: scale(var(--press-scale)); }
+.hold_holding .ringFill { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms linear; }
+.hold_complete .ringFill { stroke-dashoffset: 0; transition: none; }
+.hold_complete .holdButton { background: var(--color-action-go-bg); color: var(--color-action-go-fg); }
+.hold_danger.hold_complete .holdButton { background: var(--color-action-danger-bg); color: var(--color-action-danger-fg); }
+.holdLabel { color: var(--color-text-secondary); }
+.hold_complete .holdLabel { color: var(--color-text-primary); }
+
+/* ---- Chip ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--space-8) + var(--space-1));
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--duration-feedback) var(--easing-brand), color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.chip:active { transform: scale(var(--press-scale)); }
+.chip:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.chipOn { background: var(--color-surface-selected); color: var(--color-text-primary); }
+.count { color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.chipOn .count { color: var(--color-text-secondary); }
+
+/* ---- SegmentedControl ---- */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+}
+.thumb {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  width: calc((100% - 2 * var(--space-1)) / var(--n));
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.segment {
+  position: relative;
+  height: calc(var(--space-8) + var(--space-1));
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.segment:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-pill); }
+.segmentOn { color: var(--color-text-primary); }
+
+/* ---- Avatar ---- */
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stack { display: inline-flex; align-items: center; gap: var(--space-3); }
+.faces { display: inline-flex; }
+.faces > .avatar { box-shadow: 0 0 0 2px var(--color-surface-canvas); }
+.faces > .avatar + .avatar { margin-left: calc(-1 * var(--space-2)); }
+.more { color: var(--color-text-secondary); }
+
+/* ---- RatingStars ---- */
+.stars { display: inline-flex; align-items: center; gap: var(--space-0_5); }
+.star { position: relative; display: inline-block; }
+.starBack { color: var(--color-line-default); }
+.starFront { position: absolute; inset: 0; color: var(--color-text-primary); clip-path: inset(0 calc(100% - var(--fill)) 0 0); }
+.starButton {
+  display: grid;
+  place-items: center;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.starButton:active { transform: scale(var(--press-scale)); }
+.starOn { color: var(--color-text-primary); }
+
+/* ---- Skeleton ---- */
+.skeleton {
+  display: block;
+  background: var(--color-surface-raised);
+  animation: breathe 1.2s var(--easing-brand) infinite alternate;
+}
+@keyframes breathe { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ---- ProgressSteps ---- */
+.steps { display: grid; gap: var(--space-2); }
+.stepBar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-1); }
+.step { height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-line-default); transition: background-color var(--duration-change) var(--easing-brand); }
+.stepDone { background: var(--color-text-primary); }
+.stepText { color: var(--color-text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .holdButton, .chip, .thumb, .segment, .starButton, .step { transition: none; }
+  .hold_holding .ringFill { transition: stroke-dashoffset 900ms linear; }
+  .skeleton { animation: none; }
+}

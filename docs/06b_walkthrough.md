@@ -3,6 +3,10 @@
 > **Client requirement:** the walkthrough visuals must be **animated**, designed to tell the user what to expect from the product, in a beautiful, aesthetically pleasing layout and transition.
 > **Studio bar:** this screen should be good enough for an App Store feature video. It is the brand's first impression. Build it after the design-system foundations, and give it its own critique round.
 
+
+> **Owner rule (18 Dec 2026, 20:44):** "make sure on the splash screens, each slide should come with a animated visual that bottresses what the slide is communicating". Every scene's animation **proves its line**: a viewer with the sound off and the text hidden should still guess the message. Find → pins light up near you; Book → a slot is picked and the price lands; Show up → the check-in fills and the arena goes live; Play together → teams join and the bracket advances. Decoration that doesn't carry the line is cut. Checked scene by scene at the Phase 3 gate.
+> **Conflict to fix (docs/14, arena is the unit):** scene 2's "Court 1 / 2 / 3" lanes become one arena's slot lane (Pitch A · Legends Court).
+
 ## Concept: "One pitch, four moments"
 A single animated **stage** (the top ~62% of the screen) holds one continuous world: a top-down night map of Lagos drawn in chalk lines. The **Live Pin** is the protagonist. It moves through the story, and each scene *transforms* the previous one instead of replacing it. Below the stage sits a **copy block** (headline + one line) that changes per scene with a typographic transition.
 

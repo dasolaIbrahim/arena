@@ -1,0 +1,187 @@
+.secondary { color: var(--color-text-secondary); }
+.onPanelMuted { color: var(--color-text-on-panel-muted); display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* ---- DateStrip ---- */
+.days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--space-12) + var(--space-4));
+  gap: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--layout-screen-gutter));
+  padding: 0 var(--layout-screen-gutter);
+}
+.days::-webkit-scrollbar { display: none; }
+.day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-0_5);
+  height: calc(var(--space-16) + var(--space-4));
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration-change) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.day:active { transform: scale(var(--press-scale)); }
+.day:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+.dayOn { background: var(--color-surface-selected); }
+.dayName { color: var(--color-text-secondary); }
+.dayOn .dayName { color: var(--color-text-primary); }
+.avail { width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: transparent; }
+.availOn { background: var(--color-status-available-dot); }
+
+/* ---- SlotChip ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: calc(var(--layout-tap-target-min) + var(--space-3));
+  height: calc(var(--layout-tap-target-min) + var(--space-1));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand);
+}
+.chip:active:not(:disabled) { transform: scale(var(--press-scale)); }
+.chip:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.chip_selected { background: var(--color-surface-selected); animation: settle var(--duration-enter) var(--easing-brand); }
+@keyframes settle { from { transform: scale(0.9); } }
+.chipRange { background: var(--color-surface-selected); }
+.chip_held_by_me { background: var(--color-surface-selected); }
+.chip_taken {
+  color: var(--color-text-secondary);
+  background: repeating-linear-gradient(135deg, var(--color-surface-base) 0 var(--space-1), var(--color-surface-sunken) var(--space-1) var(--space-2));
+  cursor: default;
+}
+.chip_live { color: var(--color-text-secondary); cursor: default; }
+.chip_past { background: transparent; color: var(--color-text-disabled); cursor: default; }
+.liveDot { width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-status-live-dot); }
+
+/* ---- SlotPicker ---- */
+.picker { display: grid; gap: var(--space-6); }
+.lane {
+  position: relative;
+  margin: 0 calc(-1 * var(--layout-screen-gutter));
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, var(--palette-black) calc(100% - var(--space-6)), transparent);
+  mask-image: linear-gradient(to right, var(--palette-black) calc(100% - var(--space-6)), transparent);
+}
+.lane::-webkit-scrollbar { display: none; }
+.laneRow { display: flex; gap: var(--space-2); padding: var(--space-8) var(--layout-screen-gutter) var(--space-2); width: max-content; }
+.slotCell { position: relative; display: inline-flex; }
+/* Now: a Signal hairline just before the next hour. */
+.now {
+  position: absolute;
+  left: calc(-1 * var(--space-1) - 1px);
+  top: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-status-live-dot);
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  animation: tipIn var(--duration-change) var(--easing-brand);
+}
+@keyframes tipIn { from { opacity: 0; transform: translate(-50%, var(--space-1)); } }
+
+/* ---- PriceBreakdown ---- */
+.breakdown { display: grid; gap: var(--space-3); }
+.breakdown p { margin: 0; }
+.lines { display: grid; margin: 0; }
+.line { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-2) 0; color: var(--color-text-secondary); }
+.line dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.totalLine { margin-top: var(--space-2); padding-top: var(--space-4); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-chalk); color: var(--color-text-primary); }
+
+/* ---- HoldTimer ---- */
+.hold { display: grid; gap: var(--space-2); color: var(--color-text-primary); }
+.holdRow { display: flex; align-items: baseline; justify-content: space-between; }
+.holdLow { color: var(--color-feedback-warning); }
+.holdTrack { display: block; height: 2px; border-radius: var(--radius-pill); background: var(--color-line-chalk); overflow: hidden; }
+.holdLine { display: block; height: 100%; background: currentColor; transform-origin: left center; transition: transform 250ms linear; }
+
+/* ---- MatchdayTicket ---- */
+.ticket {
+  --cut: var(--ticket-cut, var(--color-surface-canvas));
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+  color: var(--color-text-on-panel);
+  overflow: hidden;
+}
+.ticketHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.ticketName { display: grid; gap: var(--space-1); }
+.ticketName h3 { margin: 0; }
+.ticketTime { display: flex; align-items: baseline; gap: var(--space-3); }
+.ticketRows { display: grid; margin: 0; }
+.ticketRows > div { display: grid; grid-template-columns: calc(var(--space-20) + var(--space-4)) 1fr; padding: var(--space-3) 0; box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-chalk); }
+.ticketRows dd { margin: 0; }
+.perf { position: relative; height: 0; margin: 0 calc(-1 * var(--space-6)); border-top: var(--border-hairline) dashed var(--color-line-strong); }
+.notch { position: absolute; top: 0; left: 0; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); background: var(--cut); transform: translate(-50%, -50%); }
+.notchR { left: 100%; }
+.ticketFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--space-12); }
+.codeBlock { display: grid; gap: var(--space-1); }
+.code { letter-spacing: 0.08em; white-space: nowrap; }
+/* Status strip: a band of colour along the top edge for the states that change what you do. */
+.ticket::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--space-1); background: transparent; }
+.ticket_checkin::before { background: var(--color-status-live-dot); }
+.ticket_live::before { background: var(--color-status-live-dot); }
+.ticket_cancelled, .ticket_no_show { opacity: 0.72; }
+.ticket_completed .t-score-l { color: var(--color-text-on-panel-muted); }
+
+/* ---- BookingCard ---- */
+.bcard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.bcard:active { transform: scale(var(--press-scale)); }
+.bcard:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.dateTile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: calc(var(--space-12) + var(--space-2));
+  height: calc(var(--space-12) + var(--space-2));
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+.bText { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .day, .chip, .bcard, .holdLine { transition: none; }
+  .chip_selected, .tip { animation: none; }
+}
