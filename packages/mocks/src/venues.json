@@ -1,0 +1,514 @@
+{
+ "venues": [
+  {
+   "venueName": "Legends Court",
+   "area": "Surulere",
+   "address": "14 Adeniran Ogunsanya St, Surulere",
+   "lat": 6.4952,
+   "lng": 3.3561,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 12500,
+     "priceWeekendNaira": 16500,
+     "ratingAvg": 4.8,
+     "ratingCount": 212
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 12500,
+     "priceWeekendNaira": 16500,
+     "ratingAvg": 4.6,
+     "ratingCount": 154
+    },
+    {
+     "name": "Pitch C",
+     "sport": "football5",
+     "priceWeekdayNaira": 11000,
+     "priceWeekendNaira": 14500,
+     "ratingAvg": 4.4,
+     "ratingCount": 97
+    }
+   ]
+  },
+  {
+   "venueName": "Yaba Sports Hub",
+   "area": "Yaba",
+   "address": "3 Herbert Macaulay Way, Yaba",
+   "lat": 6.5095,
+   "lng": 3.3711,
+   "indoor": true,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "seating"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "Court 1",
+     "sport": "basketball",
+     "priceWeekdayNaira": 10000,
+     "priceWeekendNaira": 14000,
+     "ratingAvg": 4.5,
+     "ratingCount": 88
+    },
+    {
+     "name": "Court 2",
+     "sport": "basketball",
+     "priceWeekdayNaira": 10000,
+     "priceWeekendNaira": 14000,
+     "ratingAvg": 4.2,
+     "ratingCount": 61
+    }
+   ]
+  },
+  {
+   "venueName": "Ikeja Turf",
+   "area": "Ikeja",
+   "address": "22 Allen Ave, Ikeja",
+   "lat": 6.6018,
+   "lng": 3.3515,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "parking",
+    "water"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "strict",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 11000,
+     "priceWeekendNaira": 15000,
+     "ratingAvg": 4.3,
+     "ratingCount": 95
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 11500,
+     "priceWeekendNaira": 15500,
+     "ratingAvg": 4.6,
+     "ratingCount": 125
+    }
+   ]
+  },
+  {
+   "venueName": "Lekki Sports Park",
+   "area": "Lekki Phase 1",
+   "address": "9 Admiralty Way, Lekki Phase 1",
+   "lat": 6.4474,
+   "lng": 3.4723,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking",
+    "showers"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 15000,
+     "priceWeekendNaira": 19000,
+     "ratingAvg": 4.7,
+     "ratingCount": 180
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 15000,
+     "priceWeekendNaira": 19000,
+     "ratingAvg": 4.5,
+     "ratingCount": 132
+    },
+    {
+     "name": "Pitch C",
+     "sport": "football5",
+     "priceWeekdayNaira": 13500,
+     "priceWeekendNaira": 17000,
+     "ratingAvg": 4.4,
+     "ratingCount": 90
+    }
+   ]
+  },
+  {
+   "venueName": "VI Tennis Club",
+   "area": "Victoria Island",
+   "address": "5 Ozumba Mbadiwe Ave, Victoria Island",
+   "lat": 6.4281,
+   "lng": 3.4219,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking",
+    "cafe"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Court 1",
+     "sport": "tennis",
+     "priceWeekdayNaira": 15000,
+     "priceWeekendNaira": 18000,
+     "ratingAvg": 4.6,
+     "ratingCount": 74
+    },
+    {
+     "name": "Court 2",
+     "sport": "tennis",
+     "priceWeekdayNaira": 15000,
+     "priceWeekendNaira": 18000,
+     "ratingAvg": 4.5,
+     "ratingCount": 52
+    }
+   ]
+  },
+  {
+   "venueName": "Ikoyi Padel",
+   "area": "Ikoyi",
+   "address": "18 Bourdillon Rd, Ikoyi",
+   "lat": 6.4549,
+   "lng": 3.4346,
+   "indoor": true,
+   "verified": true,
+   "amenities": [
+    "changing_rooms",
+    "parking",
+    "showers",
+    "cafe"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "strict",
+   "arenas": [
+    {
+     "name": "Court 1",
+     "sport": "padel",
+     "priceWeekdayNaira": 20000,
+     "priceWeekendNaira": 25000,
+     "ratingAvg": 4.9,
+     "ratingCount": 140
+    },
+    {
+     "name": "Court 2",
+     "sport": "padel",
+     "priceWeekdayNaira": 20000,
+     "priceWeekendNaira": 25000,
+     "ratingAvg": 4.8,
+     "ratingCount": 118
+    },
+    {
+     "name": "Court 3",
+     "sport": "padel",
+     "priceWeekdayNaira": 18000,
+     "priceWeekendNaira": 22000,
+     "ratingAvg": 4.7,
+     "ratingCount": 63
+    }
+   ]
+  },
+  {
+   "venueName": "Ajah Sports Complex",
+   "area": "Ajah",
+   "address": "Km 25 Lekki-Epe Expressway, Ajah",
+   "lat": 6.4698,
+   "lng": 3.5852,
+   "indoor": false,
+   "verified": false,
+   "amenities": [
+    "floodlights",
+    "parking"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 8000,
+     "priceWeekendNaira": 11000,
+     "ratingAvg": 4.1,
+     "ratingCount": 44
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 8000,
+     "priceWeekendNaira": 11000,
+     "ratingAvg": 3.9,
+     "ratingCount": 31
+    }
+   ]
+  },
+  {
+   "venueName": "Gbagada Sports Centre",
+   "area": "Gbagada",
+   "address": "2 Diya St, Gbagada",
+   "lat": 6.555,
+   "lng": 3.389,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "water"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 10000,
+     "priceWeekendNaira": 14000,
+     "ratingAvg": 4.4,
+     "ratingCount": 100
+    },
+    {
+     "name": "Sand Court",
+     "sport": "volleyball",
+     "priceWeekdayNaira": 7000,
+     "priceWeekendNaira": 9000,
+     "ratingAvg": 4.3,
+     "ratingCount": 38
+    }
+   ]
+  },
+  {
+   "venueName": "Magodo Sports Club",
+   "area": "Magodo",
+   "address": "Shangisha Rd, Magodo Phase 2",
+   "lat": 6.6157,
+   "lng": 3.383,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking",
+    "water"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 12000,
+     "priceWeekendNaira": 16000,
+     "ratingAvg": 4.5,
+     "ratingCount": 110
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 12000,
+     "priceWeekendNaira": 16000,
+     "ratingAvg": 4.7,
+     "ratingCount": 130
+    }
+   ]
+  },
+  {
+   "venueName": "Festac Sports Hub",
+   "area": "Festac",
+   "address": "2nd Ave, Festac Town",
+   "lat": 6.4667,
+   "lng": 3.2833,
+   "indoor": false,
+   "verified": false,
+   "amenities": [
+    "floodlights",
+    "seating"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "Court 1",
+     "sport": "basketball",
+     "priceWeekdayNaira": 7000,
+     "priceWeekendNaira": 9500,
+     "ratingAvg": 4.2,
+     "ratingCount": 57
+    },
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 9000,
+     "priceWeekendNaira": 12000,
+     "ratingAvg": 4.0,
+     "ratingCount": 66
+    }
+   ]
+  },
+  {
+   "venueName": "Maryland Sports Club",
+   "area": "Maryland",
+   "address": "Ikorodu Rd, Maryland",
+   "lat": 6.5711,
+   "lng": 3.3672,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 11000,
+     "priceWeekendNaira": 15000,
+     "ratingAvg": 4.4,
+     "ratingCount": 105
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 11000,
+     "priceWeekendNaira": 15000,
+     "ratingAvg": 4.3,
+     "ratingCount": 84
+    }
+   ]
+  },
+  {
+   "venueName": "Ikorodu Sports Park",
+   "area": "Ikorodu",
+   "address": "Lagos Rd, Ikorodu",
+   "lat": 6.6194,
+   "lng": 3.5105,
+   "indoor": false,
+   "verified": false,
+   "amenities": [
+    "floodlights",
+    "parking",
+    "water"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "Pitch A",
+     "sport": "football5",
+     "priceWeekdayNaira": 7000,
+     "priceWeekendNaira": 9500,
+     "ratingAvg": 4.1,
+     "ratingCount": 48
+    },
+    {
+     "name": "Pitch B",
+     "sport": "football5",
+     "priceWeekdayNaira": 7000,
+     "priceWeekendNaira": 9500,
+     "ratingAvg": 4.0,
+     "ratingCount": 29
+    }
+   ]
+  },
+  {
+   "venueName": "The Cage",
+   "area": "Surulere",
+   "address": "Bode Thomas St, Surulere",
+   "lat": 6.4889,
+   "lng": 3.354,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "water"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "The Cage",
+     "sport": "football5",
+     "priceWeekdayNaira": 9000,
+     "priceWeekendNaira": 12500,
+     "ratingAvg": 4.6,
+     "ratingCount": 166
+    }
+   ]
+  },
+  {
+   "venueName": "Onikan Track",
+   "area": "Onikan",
+   "address": "Onikan, Lagos Island",
+   "lat": 6.4446,
+   "lng": 3.4029,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "water"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "Onikan Track",
+     "sport": "track",
+     "priceWeekdayNaira": 5000,
+     "priceWeekendNaira": 6500,
+     "ratingAvg": 4.5,
+     "ratingCount": 40
+    }
+   ]
+  },
+  {
+   "venueName": "Akoka Courts",
+   "area": "Akoka",
+   "address": "Akoka Rd, Yaba",
+   "lat": 6.5198,
+   "lng": 3.3893,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "water"
+   ],
+   "paymentMode": "pay_at_venue",
+   "cancellationPreset": "flexible",
+   "arenas": [
+    {
+     "name": "Akoka Courts",
+     "sport": "basketball",
+     "priceWeekdayNaira": 6000,
+     "priceWeekendNaira": 8000,
+     "ratingAvg": 4.3,
+     "ratingCount": 72
+    }
+   ]
+  }
+ ]
+}

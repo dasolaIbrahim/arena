@@ -1,2 +1,7 @@
-// @arena/mocks: Fixtures (Lagos venues, users, bookings), the scenario engine and the fake realtime emitter.
-export {};
+// @arena/mocks: the demo backend. A mock ApiClient over Lagos fixtures, the scenario switcher and fake realtime.
+// Screens import ApiClient from @arena/api and get an instance from one place, so the real http client swaps in later.
+export { createMockClient } from "./client";
+export { ARENAS, ME, HERE, arenaSummary, demoBooking } from "./fixtures";
+export { SCENARIOS, initScenarios, scenarios, is, setScenarios, toggleScenario, onScenarios } from "./scenarios";
+export type { Scenario } from "./scenarios";
+export * from "./rules";

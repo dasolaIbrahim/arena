@@ -1,0 +1,125 @@
+// Domain schemas (docs/08 + docs/14: the arena is the bookable unit). The http adapter parses every response with these,
+// so a backend change shows up as one clear error at the boundary, not a broken screen. Money is always kobo.
+import { z } from "zod";
+
+export const Sport = z.enum(["football5", "basketball", "tennis", "volleyball", "padel", "track", "swimming"]);
+export const ArenaStatus = z.enum(["live", "available", "full", "ask", "closed"]);
+export const ArenaState = z.enum(["available", "booked", "live", "blocked", "closed"]);
+export const PaymentMode = z.enum(["prepay", "pay_at_venue"]);
+export const CancellationPreset = z.enum(["flexible", "moderate", "strict"]);
+export const BookingSource = z.enum(["online", "offline", "walk_in", "payment_link"]);
+export const BookingStatus = z.enum(["held", "released", "confirmed", "live", "completed", "cancelled", "no_show", "disputed"]);
+export const SlotState = z.enum(["free", "taken", "live", "held_by_me", "past"]);
+export const Amenity = z.enum(["floodlights", "changing_rooms", "parking", "showers", "water", "seating", "cafe"]);
+
+export const Money = z.object({ amount: z.number().int(), currency: z.literal("NGN") });
+export const Photo = z.object({ url: z.string(), alt: z.string(), thumbhash: z.string().optional() });
+export const OwnerSummary = z.object({ id: z.string(), name: z.string(), verified: z.boolean() });
+export const ArenaSummary = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  venueName: z.string().optional(),
+  area: z.string(),
+  sport: Sport,
+  status: ArenaStatus,
+  photo: Photo.optional(),
+});
+
+export const Arena = ArenaSummary.extend({
+  address: z.string(),
+  location: z.object({ lat: z.number(), lng: z.number() }),
+  indoor: z.boolean(),
+  photos: z.array(Photo),
+  rating: z.object({ avg: z.number(), count: z.number().int() }),
+  verified: z.boolean(),
+  amenities: z.array(Amenity),
+  paymentMode: PaymentMode,
+  cancellationPreset: CancellationPreset,
+  priceFrom: Money,
+  priceWeekday: Money,
+  priceWeekend: Money,
+  bufferMinutes: z.number().int(),
+  state: ArenaState,
+  liveCount: z.number().int(),
+  liveUntil: z.string().optional(),
+  openFrom: z.string(), // "HH:MM"
+  openTill: z.string(),
+  owner: OwnerSummary,
+  distanceKm: z.number().optional(),
+  siblings: z.array(ArenaSummary).optional(),
+});
+
+export const Slot = z.object({ arenaId: z.string(), start: z.string(), end: z.string(), state: SlotState, price: Money }); // ISO date-times
+export const PriceBreakdown = z.object({
+  slot: Money,
+  serviceFee: Money,
+  discount: Money.optional(),
+  total: Money,
+  ownerNet: Money.optional(),
+  commission: Money.optional(),
+});
+export const Hold = z.object({ id: z.string(), slot: Slot, price: PriceBreakdown, expiresAt: z.string() });
+export const PlayerSummary = z.object({ id: z.string(), name: z.string(), avatarUrl: z.string().optional() });
+export const Dispute = z.object({ id: z.string(), status: z.enum(["open", "upheld", "rejected"]), reason: z.string() });
+export const Strike = z.object({ id: z.string(), bookingId: z.string(), issuedAt: z.string(), expiresAt: z.string(), count: z.union([z.literal(1), z.literal(2)]), dispute: Dispute.optional() });
+export const Refund = z.object({ amount: Money, status: z.enum(["pending", "paid"]), reasonLine: z.string() });
+export const Booking = z.object({
+  id: z.string(),
+  code: z.string(),
+  arena: ArenaSummary,
+  start: z.string(),
+  end: z.string(),
+  status: BookingStatus,
+  source: BookingSource,
+  paymentMode: PaymentMode,
+  paid: z.boolean(),
+  price: PriceBreakdown,
+  policy: CancellationPreset,
+  players: z.number().int(),
+  checkIn: z.object({ opensAt: z.string(), closesAt: z.string(), checkedInAt: z.string().optional(), confirmedByOwnerAt: z.string().optional() }),
+  strike: Strike.optional(),
+  refund: Refund.optional(),
+  player: PlayerSummary,
+});
+export const RefundPreview = z.object({ refundable: Money, paystackFee: Money, youGetBack: Money, reasonLine: z.string() });
+export const PlayerStanding = z.object({
+  strikesIn30Days: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  prepayRequiredUntil: z.string().optional(),
+  blockedByArenaIds: z.array(z.string()),
+});
+export const User = z.object({ id: z.string(), name: z.string(), phone: z.string(), avatarUrl: z.string().optional(), area: z.string().optional(), standing: PlayerStanding });
+export const Session = z.object({ token: z.string(), user: User });
+export const PaystackInit = z.object({ authorizationUrl: z.string(), reference: z.string() });
+export const Page = <T extends z.ZodTypeAny>(item: T) => z.object({ items: z.array(item), next: z.string().optional() });
+
+export const ArenaChanged = z.object({ type: z.literal("arena.changed"), arenaId: z.string(), status: ArenaStatus, state: ArenaState, liveCount: z.number().int(), liveUntil: z.string().optional() });
+export const BookingChanged = z.object({ type: z.literal("booking.changed"), bookingId: z.string(), status: BookingStatus });
+export const RealtimeEvent = z.union([ArenaChanged, BookingChanged]);
+
+export type Sport = z.infer<typeof Sport>;
+export type ArenaStatus = z.infer<typeof ArenaStatus>;
+export type ArenaState = z.infer<typeof ArenaState>;
+export type PaymentMode = z.infer<typeof PaymentMode>;
+export type CancellationPreset = z.infer<typeof CancellationPreset>;
+export type BookingStatus = z.infer<typeof BookingStatus>;
+export type SlotState = z.infer<typeof SlotState>;
+export type Amenity = z.infer<typeof Amenity>;
+export type Money = z.infer<typeof Money>;
+export type Photo = z.infer<typeof Photo>;
+export type ArenaSummary = z.infer<typeof ArenaSummary>;
+export type Arena = z.infer<typeof Arena>;
+export type Slot = z.infer<typeof Slot>;
+export type PriceBreakdown = z.infer<typeof PriceBreakdown>;
+export type Hold = z.infer<typeof Hold>;
+export type Booking = z.infer<typeof Booking>;
+export type RefundPreview = z.infer<typeof RefundPreview>;
+export type Strike = z.infer<typeof Strike>;
+export type PlayerStanding = z.infer<typeof PlayerStanding>;
+export type User = z.infer<typeof User>;
+export type Session = z.infer<typeof Session>;
+export type PaystackInit = z.infer<typeof PaystackInit>;
+export type Page<T> = { items: T[]; next?: string };
+export type ArenaChanged = z.infer<typeof ArenaChanged>;
+export type BookingChanged = z.infer<typeof BookingChanged>;
+export type RealtimeEvent = z.infer<typeof RealtimeEvent>;

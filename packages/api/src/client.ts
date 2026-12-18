@@ -1,0 +1,77 @@
+// The one interface every screen talks to (docs/08). Two adapters implement it: mock (@arena/mocks) and http (./http).
+// Screens never import an adapter; they get the client from context, so swapping mock → http is one line at the app root.
+import type { Arena, Booking, Hold, Page, PaystackInit, RealtimeEvent, RefundPreview, Session, Slot, Sport, User } from "./schema";
+
+export interface SearchQuery {
+  near?: { lat: number; lng: number };
+  sport?: Sport;
+  text?: string;
+  /** "now" sorts what's on first; the default. */
+  sort?: "now" | "distance" | "price" | "rating";
+  cursor?: string;
+}
+
+export type BookingFilter = "upcoming" | "past" | "all";
+export type Unsubscribe = () => void;
+export type Channel = `arena:${string}` | `merchant:${string}` | "arenas";
+
+/** Every failure a screen must handle has a code, so each one gets its own designed state (never a generic error). */
+export type ApiErrorCode =
+  | "offline"
+  | "server_error"
+  | "timeout"
+  | "not_found"
+  | "otp_wrong"
+  | "slot_taken"
+  | "hold_expired"
+  | "payment_failed"
+  | "prepay_required"
+  | "blocked_by_arena"
+  | "checkin_too_early"
+  | "checkin_far"
+  | "checkin_closed"
+  | "location_denied"
+  | "invalid_response";
+
+export class ApiError extends Error {
+  constructor(
+    readonly code: ApiErrorCode,
+    message?: string,
+  ) {
+    super(message ?? code);
+    this.name = "ApiError";
+  }
+}
+
+export interface ApiClient {
+  auth: {
+    sendOtp(phone: string): Promise<void>;
+    verifyOtp(phone: string, code: string): Promise<Session>;
+    me(): Promise<User>;
+  };
+  arenas: {
+    search(q: SearchQuery): Promise<Page<Arena>>;
+    get(id: string): Promise<Arena>;
+    /** Hour slots for one arena on one day ("YYYY-MM-DD"). */
+    availability(arenaId: string, date: string, durationMin: number): Promise<Slot[]>;
+  };
+  bookings: {
+    hold(slot: Pick<Slot, "arenaId" | "start" | "end">): Promise<Hold>;
+    pay(holdId: string): Promise<PaystackInit>;
+    /** Mock: completes the payment as Paystack's redirect would. http: polls the backend for the webhook result. */
+    confirmPayment(holdId: string, reference: string): Promise<Booking>;
+    confirmPayAtVenue(holdId: string): Promise<Booking>;
+    list(filter: BookingFilter): Promise<Booking[]>;
+    get(id: string): Promise<Booking>;
+    refundPreview(id: string): Promise<RefundPreview>;
+    cancel(id: string): Promise<Booking>;
+    checkIn(id: string, coords: { lat: number; lng: number }): Promise<Booking>;
+  };
+  merchant: {
+    markInUse(arenaId: string, minutes: number): Promise<Arena>;
+    release(arenaId: string): Promise<Arena>;
+  };
+  realtime: {
+    subscribe(channel: Channel, cb: (e: RealtimeEvent) => void): Unsubscribe;
+  };
+}
