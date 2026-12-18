@@ -9,8 +9,10 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 4. `docs/02_strategy.md`: the Floodlight concept and the locked decisions.
 5. `docs/04_design_system.md` + `tokens/tokens.json`.
 6. `docs/05_motion_and_interaction.md`, `docs/06b_walkthrough.md`.
-7. The screen specs in `docs/screens/` for whatever you're building.
-8. `references/SYNTHESIS.md` (once written).
+7. `docs/14_arena_is_the_unit.md`: the owner's 18 Dec decision that the arena is the bookable unit. It wins any conflict with older spec lines.
+8. The screen specs in `docs/screens/` for whatever you're building.
+9. `references/SYNTHESIS.md`, `docs/research/onboarding.md` §4 (the first-run path) and `docs/research/prior-work-audit.md` §5 (ideas carried from the earlier screens).
+10. `docs/brain/README.md` and `TODO.md` (owner's rule: where everything is, and the request queue).
 
 ## Locked decisions (don't re-open without the client)
 - **Dark-mode product.** Floodlight (dark) is the default on every surface. Light (Chalk) is opt-in in Settings → Appearance.
@@ -20,7 +22,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - **Glass:** clean, moderate, functional glass in the style of the latest iOS, **only on floating chrome** (floating tab bar, scroll-in top bars, map controls and peek cards, sheet headers, the bottom action bar, toasts). Content and primary buttons stay solid. Use the one `<Glass>` component; Android defaults to frosted solid. See `docs/04 §9`.
 - **Merchant mode:** Dugout chrome (dark-green header and tab bar) + mode pill + its own tab set.
 - **Stack:** Expo (React Native, New Architecture) + Next.js App Router, in a pnpm/Turborepo monorepo (`docs/08`).
-- **Payments:** Paystack only. **KYC:** NIN only. **Arena → courts** model.
+- **Payments:** Paystack only. **KYC:** NIN only. **The arena is the bookable unit** (owner, 18 Dec 2026, `docs/14`): no courts inside an arena; an owner with three pitches lists three arenas.
 
 ## First principle
 **Simplicity is the ultimate sophistication.** When in doubt, remove.
@@ -45,4 +47,4 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - **Use local Ollama models** for every bounded task they can handle, via the `local-worker` agent (docs/13 §B). Install Ollama in Phase 0 if it's missing (ask the user first).
 - Visual references: 66 client images in `references/inbox/`, with a first-pass catalogue in `references/CATALOG.md`.
 - Load the relevant installed **design skills** before each kind of work (see the skill routing in `MASTER_PROMPT.md`).
-- Commit in small, named steps: `feat(player): P10 court lanes picker + states`.
+- Commit in small, named steps: `feat(player): P10 time picker + states`.

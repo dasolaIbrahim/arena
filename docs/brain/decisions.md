@@ -33,9 +33,19 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
 - "Up an Android phone with an old OS, you wouldn't like how this animation come up" (42:17): animation must be tested on an old Android.
 - "I thought this was only for scoreboard ... within the text of the app" (41:58): scoreboard numerals stay out of running text.
 
+## 18 Dec 2026 · Phase 0 gate answers
+
+| Decision | Their words |
+|---|---|
+| Browse before sign-up. Welcome's button becomes "Find a game"; the phone number is asked at the first booking, check-in, join or post | chose "Yes, browse first" |
+| Player accounts are phone + OTP only, then first name. No password. Email optional later in Profile | chose "Phone + OTP only" |
+| Ask badge is grey, as in Logo Book R2 | chose "Grey" |
+| **The arena is the bookable unit.** A player books the whole arena, always. No courts, no court picker. An owner with three pitches lists three arenas (they can share an address and an owner). This changes BRD v1.1's "arena contains courts" model and must be confirmed with the BRD's author; the studio proceeds with it from Phase 1 | "Arena is a bookable unit " → asked to clarify → chose "Book the whole arena, always" |
+| "Sweet" app: study both Sweat and Sweatcoin | "both " |
+| The 53 earlier screens are explorations, nothing approved; ideas only | "they are all exlorations, trying to understand what we want to build" |
+| Use local models for any task they can do (repeat of the 14-15 Dec rule) | "use local models for any tasks you can" |
+
 ## Pending at the Phase 0 gate
-- Ask badge: grey (Logo Book R2 p6, written) or green (said on the call at 37:44)? Studio default: grey, as the book is later and written.
-- Who made the 53 floodlight-dark screens, and is any of it approved?
-- "Pitch" or "Court" as the word for a bookable unit? Studio default: "Court" in the system, with the owner naming each one ("Pitch A").
+- Confirm with the BRD author (Adetayo) that the arena is the bookable unit (the owner's call above).
 - Which "Sweet" app the client meant.
 - Where the 53 floodlight-dark screens came from, and whether anything in them is approved.

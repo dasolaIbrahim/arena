@@ -46,7 +46,7 @@ A dot of 8–10 px in live green. A ring at the same position: scale 1 → 2.4 a
 - Clusters: tap → the camera zooms and the children spring out from the cluster centre.
 - The "Live now" toggle chip on the map filters to green pins; the others fade to 24% (not removed, so the user keeps a sense of place).
 
-### 3. Court lanes picker
+### 3. Time picker (SlotPicker)
 - The date strip and the lanes are linked: changing the date cross-fades the lane contents (180 ms) and keeps the scroll position.
 - Selecting a slot: the chip fills from its centre (scale 0.9 → 1, colour to `go`) with `snappy` + a selection haptic. Selecting a second adjacent slot extends the selection (multi-hour), drawn as one continuous pill.
 - The bottom bar's price ticks up with a number roll (digits translateY, 180 ms).
@@ -63,7 +63,7 @@ A dot of 8–10 px in live green. A ring at the same position: scale 1 → 2.4 a
 ### 6. Check-in radar
 - A top-down mini map: the venue pin in the centre, a 200 m ring drawn as a dashed chalk circle, and the user's dot positioned by distance (clamped).
 - Distance label in scoreboard numerals ("140 m"). When inside the ring, the ring solidifies to green and the CTA enables.
-- **HoldButton "Hold to check in"**: the ring fills over 900 ms with haptic ticks every 150 ms; complete → the pin's shoulder badge lights live green with the floodlight pulse, and the screen text becomes "You're live on Court 2". Success haptic.
+- **HoldButton "Hold to check in"**: the ring fills over 900 ms with haptic ticks every 150 ms; complete → the pin's shoulder badge lights live green with the floodlight pulse, and the screen text becomes "You're live on Pitch A". Success haptic.
 - Too far: the ring stays dashed and the message reads "You're 640 m away. Move closer and try again." Never an error-red screen.
 
 ### 7. Mode switch (player ⇄ merchant)
@@ -88,7 +88,7 @@ Money and counts animate with a vertical digit roll (each digit translateY, 180 
 | Drag sheet | Filters, quick add, slot details |
 | Long press slot | Picker (details) · Owner Today (actions) |
 | Swipe left on an owner booking row | Mark paid · Release · Call |
-| Press & hold | Check in · Release court · Cancel tournament (destructive owner actions) |
+| Press & hold | Check in · Release the arena · Cancel tournament (destructive owner actions) |
 | Pinch / pan | Bracket |
 | Double tap | Like (feed) |
 

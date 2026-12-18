@@ -20,15 +20,15 @@ ARENA is the home of local sport in Nigeria, starting in Lagos. Players find nea
 | Role | Surface | Core job |
 |---|---|---|
 | Player | Mobile app (Expo / React Native) | Find → book → show up → play → share |
-| Owner, on site | Mobile app, merchant mode | Today's courts, arrivals, walk-ins, phone bookings, "Paid" |
-| Owner, at a desk | Web dashboard (Next.js, laptop first) | Arena and court setup, schedules, policies, tournaments, payouts, analytics |
+| Owner, on site | Mobile app, merchant mode | Today's arenas, arrivals, walk-ins, phone bookings, "Paid" |
+| Owner, at a desk | Web dashboard (Next.js, laptop first) | Arena setup, schedules, policies, tournaments, payouts, analytics |
 | ARENA team | Web admin portal (Next.js, dense) | Approvals, moderation, strike disputes, reconciliation, reports |
 | Anyone with a link | Public web pages (Next.js) | Arena page, tournament page, landing page. Rich WhatsApp previews |
 
 ## Business rules the UI must show (BRD v1.1)
 
-- **Arena → courts.** An arena has 1..n courts, and each court has its own schedule. Search shows arenas. The player picks a **court** when booking. Bookings, availability, Live and walk-ins all attach to a court.
-- **Live Action (green).** A court goes Live only when a player in the booking checks in, or the owner taps "Mark in use" with a duration. **A booking alone never turns it green.**
+- **The arena is the bookable unit** (owner decision 18 Dec 2026, `docs/14`; changes BRD v1.1's arena → courts model, to be confirmed with its author). A player books the whole arena. An owner with three pitches lists three arenas, which can share a venue name and address. Bookings, availability, Live and walk-ins all attach to the arena.
+- **Live Action (green).** An arena goes Live only when a player in the booking checks in, or the owner taps "Mark in use" with a duration. **A booking alone never turns it green.**
   - Check-in window: from 15 min before the slot until 15 min after it starts. The phone must be within **200 m** of the venue pin.
   - The owner can confirm arrival for players who forgot to check in.
   - A walk-in blocks online booking for its duration.
@@ -39,7 +39,7 @@ ARENA is the home of local sport in Nigeria, starting in Lagos. Players find nea
   - The player sees both the payment mode and the preset **before confirming**.
 - **Who cancels pays the Paystack fee.** If the owner cancels, the player always gets a full refund, and repeated owner cancellations lower the arena's search ranking. The refund preview shows the **exact amount**.
 - **No-shows.** Strikes apply only to pay-at-venue bookings. **2 strikes in 30 days → prepay required for 60 days.** A prepaid no-show gets no refund and no strike.
-  - 15 min after the start with no check-in, the owner gets a "Release court?" prompt.
+  - 15 min after the start with no check-in, the owner gets a "Release the arena?" prompt.
   - The player can tap "Dispute this strike", which goes to the admin queue.
   - Owners can block a player.
 - **Double-booking.** Entering checkout holds the slot for **10 minutes**, with a visible countdown. A pay-at-venue booking confirms instantly. A late payment on a taken slot → automatic refund and a clear message (not a generic error).
@@ -60,7 +60,7 @@ Held → Confirmed  (Paystack webhook)
 [*] → Confirmed   (pay-at-venue, or owner entry)
 Confirmed → Cancelled (player or owner; exact refund shown)
 Confirmed → Live      (check-in or owner confirms arrival)
-Confirmed → NoShow    (15 min, no check-in → owner: "Release court?"; player: strike + Dispute)
+Confirmed → NoShow    (15 min, no check-in → owner: "Release the arena?"; player: strike + Dispute)
 Live → Completed      (slot ends → prompt review)
 NoShow → Disputed     (player disputes)
 ```

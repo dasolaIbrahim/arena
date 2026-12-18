@@ -27,46 +27,46 @@ Also shows a badge validity bar and renewal date.
 
 ### M04 Today (merchant home)
 - **Top:** date + summary chips: "14 bookings · 3 live now · 2 to confirm · ₦142,000 today" (number roll).
-- **Court lanes for today:** all courts as columns, time down the side, and a **now line** that moves in real time. Blocks show:
+- **ArenaLanes for today:** the owner's arenas as columns (one column if they have one), time down the side, and a **now line** that moves in real time. Blocks show:
   - Online booking: player name, "Paid" or "Pay at venue ₦12,500".
   - Offline booking (phone icon).
   - Walk-in (Live).
   - Blocked.
-  - Status symbols on each block: **Live** (green, pulsing) · **Confirmed, awaiting check-in** · **Check-in open** · **Late: no check-in** (amber, "Release court?" inline) · **Completed**.
+  - Status symbols on each block: **Live** (green, pulsing) · **Confirmed, awaiting check-in** · **Check-in open** · **Late: no check-in** (amber, "Release?" inline) · **Completed**.
 - Below the lanes: a "Needs you" list:
-  - "Release Court 1? Tunde's 6pm booking hasn't checked in (15 min)" → **Release** / **They're here** (confirm arrival).
-  - "Mark ₦12,500 as paid for Ada · Court 3 · 5pm".
+  - "Release Pitch A? Tunde's 6pm booking hasn't checked in (15 min)" → **Release** / **They're here** (confirm arrival).
+  - "Mark ₦12,500 as paid for Ada · Pitch C · 5pm".
 - Tap a block → M05. Long press a block → quick actions.
 - Swipe actions on "Needs you" rows.
 - States: L, E ("No bookings today. Share your arena link" → share sheet with a WhatsApp message), O (cached + banner; writes are queued with a "Will sync" label).
 
 ### M05 Booking detail (owner view)
 - Player (avatar, name, phone with Call / WhatsApp, strike history count, "Block player" in the ⋯ menu).
-- Court, time, source (Online / Phone / Walk-in / Payment link), payment status, PriceBreakdown (the owner's net after commission).
+- Arena, time, source (Online / Phone / Walk-in / Payment link), payment status, PriceBreakdown (the owner's net after commission).
 - Actions, by state:
   - **Confirm arrival** (go) when the check-in window is open.
   - **Mark as paid** (pay-at-venue) → toast "Marked as paid · Undo".
-  - **Release court** (after 15 min with no check-in; hold to confirm).
+  - **Release the arena** (after 15 min with no check-in; hold to confirm).
   - **Cancel booking** (danger; warns "The player gets a full refund of ₦12,875. You pay the Paystack fee. Repeated cancellations lower your search ranking.").
 - Timeline at the bottom.
 
 ### M06 Mark in use (walk-in)
 A sheet:
-- Pick a court (mini lanes showing current availability).
+- Pick an arena (mini ArenaLanes showing current availability; skipped when the owner has one).
 - Duration chips (30 min · 1 hr · 1.5 hr · 2 hr · Custom).
 - Optional name.
 - **Mark in use** (go).
 
-Result: the court goes Live everywhere (realtime) and the toast says "Court 2 is live until 7:30pm". Conflict: "Court 2 has a booking at 7:00pm. Mark in use until 7:00pm instead?"
+Result: the arena goes Live everywhere (realtime) and the toast says "Pitch A is live until 7:30pm". Conflict: "Pitch A has a booking at 7:00pm. Mark in use until 7:00pm instead?"
 
 ### M07 Add offline booking
-- Court, date, time (lanes), customer name, phone (+234), price (pre-filled from the court's price, editable), note.
+- Arena, date, time (lanes), customer name, phone (+234), price (pre-filled from the arena's price, editable), note.
 - **Save booking** → blocks the slot.
 - Then a success sheet with **Send payment link** (optional) and Done.
 
 ### M08 Send payment link
-- Amount (pre-filled), description ("Court 2 · Thu 18 Dec · 7:00pm").
-- **Preview** of the WhatsApp message: "Hi Tunde, here's the link to pay ₦12,500 for Court 2 at Legends Court, Thu 18 Dec, 7:00pm. arena.ng/p/…".
+- Amount (pre-filled), description ("Pitch A · Thu 18 Dec · 7:00pm").
+- **Preview** of the WhatsApp message: "Hi Tunde, here's the link to pay ₦12,500 for Pitch A at Legends Court, Thu 18 Dec, 7:00pm. arena.ng/p/…".
 - Link preview card mock.
 - **Share on WhatsApp** (go) · Copy link · Other apps.
 - Status afterwards: "Link sent · Awaiting payment" → "Paid" (realtime). Commission note: "ARENA's fee applies to payment-link bookings."

@@ -16,8 +16,8 @@ ARENA's interface should feel like walking up to a well-kept court under floodli
 |---|---|---|
 | **Floodlight dot** | Live status everywhere | Live green dot with a slow ring pulse (2.4 s). Static under reduce motion |
 | **Stadium pin** | Map markers, app icon, empty states | From Logo 4.2: stadium-shaped head with the court inside, seen from above |
-| **Court lanes** | Court and time picker, owner Today, web calendar | Courts as vertical lanes and time as rows: reads like a scoreboard |
-| **Matchday Ticket** | Booking confirmed, booking detail, offline | A pass with a perforated stub: court, time in scoreboard numerals, booking code |
+| **Lanes** | Time picker (one lane), owner Today and web calendar (the owner's arenas as lanes) | Vertical lanes and time as rows: reads like a scoreboard |
+| **Matchday Ticket** | Booking confirmed, booking detail, offline | A pass with a perforated stub: arena, time in scoreboard numerals, booking code |
 | **Hold clock** | Checkout | 10:00 in scoreboard numerals plus a thin draining chalk line. Amber under 1:00 |
 | **Check-in radar** | Check-in | A 200 m ring, your dot moving in, press and hold to check in, the pin lights green |
 | **Chalk lines** | Dividers, section rules, illustrations | 1 px, 8–12% contrast; drawn on (stroke-dashoffset) in hero moments only |

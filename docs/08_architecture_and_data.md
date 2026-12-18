@@ -38,7 +38,7 @@ If the backend repo already exists with `packages/shared` and its types: **impor
 type ID = string;
 type Sport = 'football5' | 'basketball' | 'tennis' | 'volleyball' | 'padel' | 'track' | 'swimming';
 type ArenaStatus = 'live' | 'available' | 'full' | 'ask' | 'closed';          // arena-level summary
-type CourtState = 'available' | 'booked' | 'live' | 'blocked' | 'closed';
+type ArenaState = 'available' | 'booked' | 'live' | 'blocked' | 'closed';   // what the arena is doing now (docs/14: the arena is the unit)
 type PaymentMode = 'prepay' | 'pay_at_venue';
 type CancellationPreset = 'flexible' | 'moderate' | 'strict';
 type BookingSource = 'online' | 'offline' | 'walk_in' | 'payment_link';
@@ -48,12 +48,12 @@ interface Money { amount: number; currency: 'NGN' }   // amount in kobo
 interface Arena { id: ID; slug: string; name: string; area: string; address: string; location: { lat: number; lng: number };
   sports: Sport[]; indoor: boolean; photos: Photo[]; rating: { avg: number; count: number }; verified: boolean;
   amenities: Amenity[]; paymentMode: PaymentMode; cancellationPreset: CancellationPreset; priceFrom: Money;
-  status: ArenaStatus; liveCount: number; courts: Court[]; owner: OwnerSummary; bufferMinutes: number; distanceKm?: number }
+  status: ArenaStatus; state: ArenaState; liveUntil?: string; liveCount: number; venueName?: string; siblings?: ArenaSummary[]; priceWeekday: Money; priceWeekend: Money; owner: OwnerSummary; bufferMinutes: number; distanceKm?: number }
 interface Court { id: ID; arenaId: ID; name: string; sport: Sport; priceWeekday: Money; priceWeekend: Money; state: CourtState; liveUntil?: string }
-interface Slot { courtId: ID; start: string; end: string; state: 'free' | 'taken' | 'live' | 'held_by_me' | 'past'; price: Money }
+interface Slot { arenaId: ID; start: string; end: string; state: 'free' | 'taken' | 'live' | 'held_by_me' | 'past'; price: Money }
 interface PriceBreakdown { slot: Money; serviceFee: Money; discount?: Money; total: Money; ownerNet?: Money; commission?: Money }
 interface Hold { id: ID; slot: Slot; expiresAt: string }
-interface Booking { id: ID; code: string; arena: ArenaSummary; court: Court; start: string; end: string; status: BookingStatus;
+interface Booking { id: ID; code: string; arena: ArenaSummary; start: string; end: string; status: BookingStatus;
   source: BookingSource; paymentMode: PaymentMode; paid: boolean; price: PriceBreakdown; policy: CancellationPreset;
   checkIn: { opensAt: string; closesAt: string; checkedInAt?: string; confirmedByOwnerAt?: string };
   strike?: Strike; refund?: Refund; player: PlayerSummary }
@@ -74,10 +74,10 @@ interface ApiClient {
   bookings: { hold(slot): Promise<Hold>; pay(holdId): Promise<PaystackInit>; confirmPayAtVenue(slot): Promise<Booking>;
     list(filter): Promise<Booking[]>; get(id): Promise<Booking>; refundPreview(id): Promise<RefundPreview>; cancel(id): Promise<Booking>;
     checkIn(id, coords): Promise<Booking>; dispute(strikeId, input): Promise<Dispute> };
-  merchant: { today(arenaId): Promise<TodayView>; markInUse(courtId, minutes): Promise<Court>; addOffline(input): Promise<Booking>;
+  merchant: { today(arenaId): Promise<TodayView>; markInUse(arenaId, minutes): Promise<Arena>; addOffline(input): Promise<Booking>;
     paymentLink(bookingId, amount): Promise<PaymentLink>; markPaid(id): Promise<Booking>; confirmArrival(id): Promise<Booking>; release(id): Promise<Booking> };
   tournaments: {...}; feed: {...}; reviews: {...}; notifications: {...}; admin: {...};
-  realtime: { subscribe(channel: `arena:${ID}` | `merchant:${ID}`, cb: (e: CourtChanged | BookingChanged) => void): Unsubscribe };
+  realtime: { subscribe(channel: `arena:${ID}` | `merchant:${ID}`, cb: (e: ArenaChanged | BookingChanged) => void): Unsubscribe };
 }
 ```
 
@@ -91,8 +91,8 @@ interface ApiClient {
   - `offline`, `slow_network`, `server_error`, `empty_everything`
   - `merchant_unverified`, `merchant_pending`, `merchant_rejected`, `tournament_pending_approval`
   - `owner_cancelled_booking`
-- A **fake realtime emitter** pushes `court.changed` and `booking.changed` events: random Live changes every 20–40 s, plus deterministic events triggered by merchant actions in the same session (so you can demo "owner marks in use → player map updates" on two devices or two tabs via BroadcastChannel / a local WebSocket dev server).
-- Fixtures: 12 Lagos arenas, 30 courts, 3 tournaments, 40 feed posts, 60 reviews, Unsplash-style local photos stored as small webp files in `packages/mocks/media` (license-safe; use placeholders if unsure).
+- A **fake realtime emitter** pushes `arena.changed` and `booking.changed` events: random Live changes every 20–40 s, plus deterministic events triggered by merchant actions in the same session (so you can demo "owner marks in use → player map updates" on two devices or two tabs via BroadcastChannel / a local WebSocket dev server).
+- Fixtures: 30 arenas across 12 venues (docs/14 §4), 3 tournaments, 40 feed posts, 60 reviews, Unsplash-style local photos stored as small webp files in `packages/mocks/media` (license-safe; use placeholders if unsure).
 
 ## Business logic in the front end (display only; the backend is the source of truth)
 - Price breakdown, refund preview and strike counts **come from the API**. The front end formats them and never calculates money itself, except in mocks, which mirror the BRD rules exactly (`packages/mocks/rules.ts`, unit-tested against the BRD table).

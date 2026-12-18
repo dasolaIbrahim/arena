@@ -17,16 +17,18 @@
 | `docs/research/prior-work-audit.md` §5 | The 12 ideas carried from the earlier screens | 4 |
 | `docs/SKILL_MAP.md` | Skills → roles, local models and their verdicts | 2 |
 
-## Decisions that need you
+## Decisions: asked and answered (18 Dec 2026)
 
-| # | Question | Studio recommendation |
-|---|---|---|
-| 1 | **Browse before sign-up?** Today the kit asks for a phone number right after the walkthrough. The research (Apple's guidelines, Airbnb, Duolingo, ChatGPT) says let people see live courts first and ask for the phone at the first booking, check-in, join or post | **Yes.** Welcome's button becomes **Find a game**. The mock API serves guests; the real one needs a guest endpoint (noted for the backend team) |
-| 2 | **Phone + OTP only, no password?** The PRD lists name, email, password, terms. With phone + OTP a password is an extra screen and something to forget | **Yes:** phone → OTP → first name. Email optional, later, in Profile. A terms line under the button, not a checkbox screen |
-| 3 | **Which "Sweet" app did you mean?** No app called Sweet with known onboarding exists. We studied **Sweat** (Kayla Itsines); Sweatcoin is the other candidate | Confirm, and we'll add a short pass on the right one if it's neither |
-| 4 | **Ask badge: grey or green?** On the 29 Nov call you said green (37:44); Logo Book R2 p6 shows grey | **Grey**, as the book is later and written. Green would make Ask look bookable |
-| 5 | **"Court" or "Pitch"?** The earlier screens say Pitch A/B/C; the BRD says court | **Court** is the system word; owners name each one, so "Pitch A" still appears where they typed it |
-| 6 | **The 53 earlier screens:** who made them, and is anything in them approved? | We treat them as ideas only. If any are approved, tell us which |
+| # | Question | Answer | What changes |
+|---|---|---|---|
+| 1 | Browse before sign-up? | **Yes, browse first** | Welcome's button becomes **Find a game**; the phone sheet opens at the first booking, check-in, join or post. The mock API serves guests; the real one needs a guest endpoint |
+| 2 | Phone + OTP only, no password? | **Phone + OTP only** | P02 becomes phone → OTP → first name. Email optional, later, in Profile. A terms line under the button |
+| 3 | Which "Sweet" app? | **Both** Sweat and Sweatcoin | Sweat is studied; a Sweatcoin pass is being added to `docs/research/onboarding.md` |
+| 4 | Ask badge: grey or green? | **Grey** | As Logo Book R2 |
+| 5 | Court or Pitch? | **"Arena is a bookable unit"** → **"Book the whole arena, always"** | **The biggest change of the phase.** No courts, no court picker, no per-court prices or schedules. An owner with three pitches lists three arenas. Affects P09, P10, P11, M04, M06, M07, W04, W05, W07, the CourtLanes and CourtSlotChip components, scene 2 of the walkthrough, and the API types. **This changes BRD v1.1 and must be confirmed with its author.** Applied across the specs on 18 Dec; the canonical statement is `docs/14_arena_is_the_unit.md` |
+| 6 | The 53 earlier screens? | **"they are all explorations, trying to understand what we want to build"** | Ideas only, nothing approved |
+
+Also agreed by default (no objection raised): the walkthrough CTA stays chalk during the story and fills live green at the Welcome frame; the user taps the slot in scene 2; scene 4 ends on one post card; no notification prompt during onboarding.
 
 Also from the walkthrough proposal (yes unless you object): the CTA stays chalk during the story and fills live green at the Welcome frame, so the light coming on is the last beat; the user taps the slot in scene 2 instead of a ghost finger; scene 4 ends on one post card, not three; no notification prompt during onboarding.
 

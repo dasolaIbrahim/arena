@@ -95,13 +95,14 @@ Each component lists its **anatomy · variants · states**. All components suppo
 | **StatusBadge** | symbol + label; sizes: dot, compact, full | the six statuses; Live pulses |
 | **ArenaCard** | photo 16:10 · name · area · distance · sport icons · rating (count) · price "from ₦X/hr" · status badge · live count "8 playing" | skeleton, no photo (court-line placeholder), saved heart |
 | **ArenaRow** (list, dense) | thumb 64 · name · meta line · status | |
-| **CourtSlotChip** | time "6pm" · state | free, selected, taken (striped, not tappable), held by you, live, past |
-| **CourtLanes** (picker) | Court columns × time rows, sticky court headers, a "now" line | horizontal scroll if > 3 courts; selected slot springs; tap a taken slot → tooltip "Booked"; long press → slot details |
+| **SlotChip** | time "6pm" · state | free, selected, taken (striped, not tappable), held by you, live, past |
+| **SlotPicker** (player) | date strip + duration + one lane of SlotChips for one arena, a "now" line | selected slot springs; adjacent slots extend the pill; tap a taken slot → tooltip "Booked"; long press → slot details |
 | **PriceBreakdown** | rows: slot price, service fee, (discount), total; policy line; payment mode line | identical everywhere (checkout, cancel, owner view) |
 | **PolicyBadge** | preset name + one plain line + info sheet | Flexible / Moderate / Strict |
 | **HoldTimer** | "Held for you · 9:41", scoreboard digits + draining chalk line | > 60 s normal, ≤ 60 s amber + 1 haptic, 0 → expired state |
-| **MatchdayTicket** | arena, court, date, time (scoreboard), players, code, perforated stub, status strip | upcoming, check-in open (green strip + CTA), live, completed, cancelled, no-show (+ dispute) |
-| **BookingCard** (list) | date tile · arena · court · time · status | |
+| **MatchdayTicket** | arena (name · venue), date, time (scoreboard), players, code, perforated stub, status strip | upcoming, check-in open (green strip + CTA), live, completed, cancelled, no-show (+ dispute) |
+| **BookingCard** (list) | date tile · arena · time · status | |
+| **ArenaLanes** (owner) | the owner's arenas as columns × time rows, sticky arena headers, a "now" line | horizontal scroll if > 3 arenas; blocks per booking source; used in M04, Calendar, W01, W07 |
 | **MapMarker / Cluster** | pin (above); cluster = stadium pill "12 · 3 live" | cluster expands with a spring; marker selection opens a peek card |
 | **MapPeekCard** | bottom card over the map: thumb, name, status, next free slot, Book | swipe between nearby arenas (snap) |
 | **TournamentCard** | sport glyph · name · dates · fee · spots left meter · status label | Registration open / Few spots / Full / Ongoing / Finished |

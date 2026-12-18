@@ -28,14 +28,14 @@ Short, direct and warm. Confident without hype. Plain English that reads natural
 - Strict: 50% back up to 48 hours before, no refund after
 - Pay online before you play · Pay at the venue
 
-**Hold:** Held for you · 9:41 → Less than a minute left → Your hold ended. Court 2 at 7:00pm is still free. [Hold it again]
+**Hold:** Held for you · 9:41 → Less than a minute left → Your hold ended. Pitch A at 7:00pm is still free. [Hold it again]
 
 **Payment:**
 - Confirming with Paystack…
 - Payment didn't go through. You haven't been charged.
 - Your payment came through after the slot was taken. We're refunding ₦12,875 to your card. It usually takes 1–3 working days.
 
-**Check-in:** Check-in opens at 6:45pm · Hold to check in · You're live on Court 2 · Check-in closed at 7:15pm. If you're here, ask the venue to confirm your arrival.
+**Check-in:** Check-in opens at 6:45pm · Hold to check in · You're live on Pitch A · Check-in closed at 7:15pm. If you're here, ask the venue to confirm your arrival.
 
 **Strikes:**
 - Strike 1 of 2
@@ -44,20 +44,20 @@ Short, direct and warm. Confident without hype. Plain English that reads natural
 - Dispute this strike · Under review · Strike removed
 
 **Owner:**
-- Release Court 1? Nobody has checked in for the 6:00pm booking.
+- Release Pitch A? Nobody has checked in for the 6:00pm booking.
 - They're here
 - Marked as paid · Undo
-- Court 2 is live until 7:30pm
+- Pitch A is live until 7:30pm
 
 **Empty states:**
-- No games yet. Find a court near you.
+- No games yet. Find an arena near you.
 - You're all caught up.
 - No tournaments near you yet. We'll tell you when one opens.
 
 **Offline:** You're offline. Showing what we saved at 6:12pm. · Reconnect to pay.
 
 **Permissions:**
-- Location helps us show courts near you and check you in when you arrive.
+- Location helps us show arenas near you and check you in when you arrive.
 - Camera: Let ARENA use your camera to post from the pitch.
 
 ## Localisation readiness

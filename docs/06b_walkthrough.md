@@ -18,7 +18,7 @@ A single animated **stage** (the top ~62% of the screen) holds one continuous wo
 │ FIND A GAME                  │  ← label (scene eyebrow, live green dot)
 │ Find a game near you.        │  ← displayL, Archivo Expanded
 │ See who's playing right now  │  ← body, secondary
-│ and courts you can book.     │
+│ and arenas you can book.     │
 │                              │
 │ [      Continue      ]  →    │  ← bottom third (scene 4: Continue with phone)
 └──────────────────────────────┘
@@ -35,7 +35,7 @@ Theme: **always Floodlight (dark)** for the walkthrough. Night pitch, chalk line
 5. Hand-off: the wordmark fades and the pin shrinks (scale 1 → 0.42) and travels to its scene-1 map position. **Shared element:** the same view keeps living on the stage.
 
 ### 1 · FIND: "Find a game near you."
-- Line: *See who's playing right now and courts you can book.*
+- Line: *See who's playing right now and arenas you can book.*
 - The stage:
   - Chalk **map streets draw on** in a radial wave from the centre (dashoffset, staggered by distance, 600 ms total).
   - 7 **sport pins drop in** (translateY −10 → 0, `snappy`, 40 ms stagger), each with a status badge: 3 **Live** (pulsing in sync), 3 Available, 1 Full. This teaches the status system without words.
@@ -43,20 +43,20 @@ Theme: **always Floodlight (dark)** for the walkthrough. Night pitch, chalk line
   - Ambient: the live pins breathe (one shared value). The camera drifts slowly (translate 6 px over 3 s).
 - Ends with: one Live pin (Legends Court) scales up 1.15, and a mini peek card slides up: "Legends Court · Live · 8 playing · 2.1 km".
 
-### 2 · BOOK: "Book a court in seconds."
-- Line: *Pick a court and a time, see the full price, pay with Paystack.*
+### 2 · BOOK: "Book an arena in seconds."
+- Line: *Pick a time, see the full price, pay with Paystack.*
 - Transition from scene 1: the selected pin's **head expands** into a rounded card. The pin shape morphs (clip and scale) into a **CourtLanes** mini view: three lanes (Court 1 / 2 / 3) × four time rows, drawn in chalk. The rest of the map dims to 20% and stays visible behind (continuity).
 - Action:
-  - A ghost "finger" dot taps **Court 2 · 7pm**. The chip fills green from its centre (`snappy`), and the adjacent 8pm extends the pill.
+  - The user taps **7pm** themselves (a 3 s fallback taps it for them; `docs/research/onboarding.md` idea 2). The chip fills green from its centre (`snappy`), and the adjacent 8pm extends the pill.
   - The price under the lanes **rolls** ₦0 → ₦12,500 (digit roll).
   - A one-line policy chip fades in: "Moderate: full refund up to 24 hours before". This shows honest money in the walkthrough itself.
 
-### 3 · SHOW UP, GO LIVE: "Check in and the court lights up."
+### 3 · SHOW UP, GO LIVE: "Check in and the arena lights up."
 - Line: *Arrive, check in, and everyone sees there's a game on.*
 - Transition: the selected slot **lifts and folds** into a **Matchday Ticket** (perforation draws on and the time digits "7:00pm" roll in). The ticket slides down to the lower stage.
 - The **radar**: the venue pin sits in the centre with a dashed 200 m ring; "your" dot travels in along a chalk street path (motion path, 900 ms). The distance counter in scoreboard numerals ticks **640 m → 120 m**, and the ring turns solid green.
 - A press-and-hold ring fills around the ticket's Check-in button (no real input; demo only).
-- **The moment:** the pin's shoulder badge changes **Available ring → Live target**, the floodlight pulse fires, a success haptic plays, and the court lane on the ticket glows. Copy accent: "You're live on Court 2."
+- **The moment:** the pin's shoulder badge changes **Available ring → Live target**, the floodlight pulse fires, a success haptic plays, and the time strip on the ticket glows. Copy accent: "You're live at Legends Court."
 
 ### 4 · PLAY TOGETHER: "Join tournaments. Share the moment."
 - Line: *Find tournaments near you, follow the bracket, post from the pitch.*
@@ -84,7 +84,7 @@ Theme: **always Floodlight (dark)** for the walkthrough. Night pitch, chalk line
 - **Tap** the right third → next; the left third → previous. **Long press** → pause (the bars stop; release → resume).
 - **Skip** → jump straight to the Welcome end state (a 260 ms cross-fade, no replay).
 - Hardware back (Android) → previous scene; on scene 1 → exit app.
-- Accessibility: each scene has an `accessibilityLabel` summary (e.g. "Scene 2 of 4. Book a court in seconds. Pick a court and a time, see the full price, pay with Paystack."). The Next button is focusable. Autoplay **pauses while a screen reader is on**.
+- Accessibility: each scene has an `accessibilityLabel` summary (e.g. "Scene 2 of 4. Book an arena in seconds. Pick a time, see the full price, pay with Paystack."). The Next button is focusable. Autoplay **pauses while a screen reader is on**.
 
 ## Architecture (for performance)
 - One `WalkthroughStage` component. A single Reanimated `progress` shared value runs from 0 to 4; every element derives its transform and opacity with `interpolate(progress, [...])`. Scenes are **layers on one canvas**, not separate screens. This makes scrubbing free and keeps transitions continuous.

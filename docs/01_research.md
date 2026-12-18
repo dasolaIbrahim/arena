@@ -38,7 +38,7 @@ What exists: flash screens and onboarding, registration (many steps), Home, a ha
 | Expanded display font on menu items and body copy | Hard to read; shouts | Expanded only for display and numbers; normal width for UI text |
 | Hamburger menu for core destinations | Hides key areas; bad one-thumb reach | Bottom tab bar (5) + avatar for profile |
 | Home = feed of huge arena cards only | No "what's next for me" (upcoming booking, check-in) | Home leads with *your next game*, then live now, then nearby |
-| No courts (arena = 1 resource) | Breaks the v1.1 data model | Court lanes in the picker; court shown everywhere |
+| No courts (arena = 1 resource) | Broke the v1.1 data model at the time. On 18 Dec 2026 the owner decided the arena is the bookable unit (`docs/14`), so this now stands | Time picker per arena; sibling arenas listed at the venue |
 | No states (empty, error, offline) | The PRD requires them | Every screen has a state matrix |
 | Status: 🟢🟡🔴 emoji | Colour-only, and red overused | The six-status system with symbols |
 | Indoor/Outdoor as the top-level tab | A weak primary split | Sport chips + filters; indoor/outdoor becomes a filter |

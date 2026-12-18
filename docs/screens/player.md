@@ -2,13 +2,13 @@
 
 Format for every screen: **Goal** · **Layout (top → bottom)** · **Primary action** · **Data** · **States** · **Motion/interaction** · **Copy**.
 Base states (L = loading skeleton, E = empty, X = error + retry, O = offline banner + cached content + disabled network actions, P = permission denied) apply wherever they're relevant; domain states are listed per screen.
-Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **Ilupeju Arena** (football + basketball), **Unity Courts** (Yaba, basketball, closed today), **Lekki Padel Club** (4 padel courts, Moderate policy), **Ikeja Hoops** (2 basketball, pay at venue), **Tafawa Track** (track).
+Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Surulere, three arenas: Pitch A, B, C), **Ilupeju Arena** (football + basketball), **Unity Courts** (Yaba, basketball, closed today), **Lekki Padel Club** (4 padel courts, Moderate policy), **Ikeja Hoops** (2 basketball, pay at venue), **Tafawa Track** (track).
 
 ---
 
 ### P00 Splash → P01 Animated walkthrough → Welcome (client requirement: animated, story-led)
 
-> The walkthrough is the first thing anyone sees, so it must be **the most beautiful moment in the app**. Its job: show, not tell, what to expect. ARENA finds the game, books the court, lights up when you arrive, and brings people together. It is **one continuous animated stage**, not four static slides. Spec: `docs/06b_walkthrough.md`. Read that file before building this screen.
+> The walkthrough is the first thing anyone sees, so it must be **the most beautiful moment in the app**. Its job: show, not tell, what to expect. ARENA finds the game, books the arena, lights up when you arrive, and brings people together. It is **one continuous animated stage**, not four static slides. Spec: `docs/06b_walkthrough.md`. Read that file before building this screen.
 
 **Summary**
 - **P00 Splash:**
@@ -18,8 +18,8 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
   - The splash hands off to the walkthrough stage: the pin keeps its position and becomes the stage's hero object.
 - **P01 Walkthrough:** four scenes on one persistent stage. Swiping drives the animation; each scene also autoplays.
   1. **Find.** "Find a game near you." A top-down night map draws in, pins drop and live dots start breathing.
-  2. **Book.** "Book a court in seconds." The selected pin opens into court lanes, a slot fills green and the price rolls to ₦12,500.
-  3. **Show up, go live.** "Check in and the court lights up." The slot becomes a ticket, a 200 m radar ring closes in and the pin lights green.
+  2. **Book.** "Book an arena in seconds." The selected pin opens into a time strip, the user taps a slot and it fills green and the price rolls to ₦12,500.
+  3. **Show up, go live.** "Check in and the arena lights up." The slot becomes a ticket, a 200 m radar ring closes in and the pin lights green.
   4. **Play together.** "Join tournaments. Share the moment." Chalk lines draw a bracket, the winner's path lights up and feed cards fan in.
 - **Welcome (end of scene 4):**
   - The stage settles into the brand moment: **"There's a game near you. It's on right now."**
@@ -53,7 +53,7 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
 - **Layout:**
   - Illustration: the stadium pin over court lines (stroke-drawn).
   - Title: "See games near you".
-  - Line: "We use your location to show courts nearby and to check you in when you arrive. We never share it."
+  - Line: "We use your location to show arenas nearby and to check you in when you arrive. We never share it."
   - **Allow location** (go). **Choose my area instead** (ghost) → area search (Lagos LGAs and neighbourhoods: Ikeja, Surulere, Yaba, Lekki, Ilupeju, VI…).
 - **States:** P (denied → area picker + "Turn on later in Settings" with an Open settings link), "Approximate location only" (iOS) → note that check-in needs precise location.
 
@@ -62,13 +62,13 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
 - **Layout:**
   1. Header: avatar · "Good evening, Tunde" (titleM) · area chip "Ikeja ▾" · bell.
   2. **Strike / prepay banner** (if any): "You have 1 no-show strike. One more in 30 days means prepaying for 60 days. See details".
-  3. **Next game** (MatchdayTicket, compact): "Thu 18 Dec · 7:00pm · Legends Court · Court 2". The CTA depends on state: Directions / **Check in** (go, when the window is open) / Live.
+  3. **Next game** (MatchdayTicket, compact): "Thu 18 Dec · 7:00pm · Pitch A · Legends Court". The CTA depends on state: Directions / **Check in** (go, when the window is open) / Live.
      - If there is no upcoming booking: a "Book your next game" card with the last arena + "Book again".
   4. **Live near you:** a horizontal row of compact ArenaCards with the floodlight dot and "8 playing", sorted by distance.
   5. **Nearby arenas:** a vertical list of ArenaCards (3) + "See all on map".
   6. **Tournaments near you:** 2 TournamentCards.
   7. (Hook, not built:) "For you" recommendations row placeholder, behind a flag.
-- **States:** L (ticket skeleton + card skeletons), E (new user: "No games yet. Find a court near you" → Explore), O (cached + banner), P (location denied → area chip prominent).
+- **States:** L (ticket skeleton + card skeletons), E (new user: "No games yet. Find an arena near you" → Explore), O (cached + banner), P (location denied → area chip prominent).
 - **Motion:** first-load stagger; the ticket gets a subtle lift-in.
 
 ### P06 Search: map
@@ -81,7 +81,7 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
   - Markers = MapPin by primary sport + status badge; clusters = "12 · 3 live".
   - Peek card on marker select.
 - **States:** L (map tiles + marker shimmer), E ("No arenas match these filters" + Clear filters), X (map failed → list fallback), O (cached markers, a "Last updated 6:12pm" chip), P (no location → centred on the chosen area).
-- **Live sync:** markers update when `court.changed` events arrive (the pulse fades in).
+- **Live sync:** markers update when `arena.changed` events arrive (the pulse fades in).
 
 ### P07 Search: list
 - Same header and chips. Sort: Nearest · Live now · Price · Rating.
@@ -110,7 +110,7 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
   3. **Sports & courts strip:** "3 courts · Football 5-a-side", with mini court thumbnails; Live courts pulse.
   4. **Price:** "From ₦12,500/hr · Weekends ₦15,000/hr". "15 mins prep between slots".
   5. **Policies card** (one card, two lines): "Pay online before you play" / "Pay at the venue", and "Moderate: full refund up to 24 hours before". An info sheet explains with exact examples.
-  6. **Today at a glance:** a mini CourtLanes preview (next 4 hours) → "See all times".
+  6. **Today at a glance:** one time strip (next 4 hours) → "See all times". Below it, **Also here:** sibling arenas at this venue ("Pitch B · Pitch C") as ArenaRows.
   7. **Tournament banner** if one is on: "Tournament on · Sat 20 Dec · ₦50,000 per team" → P19.
   8. Amenities icon grid (only what's there) + "Not available: Showers, CCTV" collapsed line.
   9. Location: a static map thumbnail + address + **Directions**.
@@ -120,18 +120,18 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
 - **States:** L, X, O, Closed today (red Closed badge; the bottom bar becomes "Closed today · Opens Fri 6:00am" + Notify me), Ask (the bottom bar becomes Call / WhatsApp the owner), Owner blocked you (the bar becomes "You can't book this arena. Contact the venue." Neutral tone).
 - **Motion:** the hero parallaxes (translateY × 0.4) on scroll; the header fades in solid after the hero.
 
-### P10 Court & time picker
-- **Goal:** pick a court and a time in seconds.
+### P10 Time picker
+- **Goal:** pick a time in seconds.
 - **Layout:**
-  - Header: "Legends Court" + date strip (14 days, availability dots).
+  - Header: "Pitch A · Legends Court" + date strip (14 days, availability dots).
   - Duration segmented: 1 hr · 1.5 hr · 2 hr.
   - **CourtLanes:** columns Court 1 / Court 2 / Court 3 (a sport glyph each, a price if it differs); rows by slot; states free / taken / live / held / past; a "now" line.
   - Legend row (symbols).
-  - Bottom bar: "Court 2 · 7:00pm to 8:00pm" + "₦12,500" + **Continue** (go).
+  - Bottom bar: "7:00pm to 8:00pm · 1 hr" + "₦12,500" + **Continue** (go).
 - **States:**
   - L (lane skeleton).
   - E for the date ("No free slots on Sat 20 Dec. Try Sun 21 Dec" + quick chip).
-  - Conflict while selecting (realtime: the slot was just taken → chip shakes + "Someone just booked 7pm on Court 2" + nearest alternatives).
+  - Conflict while selecting (realtime: the slot was just taken → chip shakes + "Someone just booked 7pm" + nearest alternatives).
   - Prepay-required user (info line).
 - **Interaction:** select adjacent slots to extend; tap a taken slot for a "Booked" tooltip; long press a free slot to see the price breakdown.
 
@@ -139,8 +139,8 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
 - **Goal:** honest money; complete the pay or confirm.
 - **Layout:**
   1. **HoldTimer** header (prepay only): "Held for you · 9:41".
-  2. Booking summary: arena, court, date, time, duration.
-  3. **PriceBreakdown:** Court 2 · 1 hr ₦12,500 / Service fee ₦375 / **Total ₦12,875**.
+  2. Booking summary: arena (name · venue), date, time, duration.
+  3. **PriceBreakdown:** Pitch A · 1 hr ₦12,500 / Service fee ₦375 / **Total ₦12,875**.
   4. Policy line + "What if I cancel?" (sheet with an exact example: "Cancel before Wed 17 Dec, 7:00pm → you get back ₦12,500 minus the Paystack fee").
   5. Payment: "Pay with Paystack (card, bank transfer, USSD)".
   6. Pay-at-venue variant: no timer; "Pay ₦12,500 at the venue"; the strike rule in one line: "If you don't show up or check in, you get a strike. Two in 30 days means prepaying for 60 days."
@@ -149,21 +149,21 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
   - Paying (hand-off to the Paystack sheet/web view → "Confirming with Paystack…").
   - Failed ("Payment didn't go through. You haven't been charged. Try again or use another method.").
   - Hold expiring (amber).
-  - Hold expired ("Your hold ended. Court 2 at 7:00pm is still free." **Hold it again** / or "It's been taken. Here are the nearest times").
+  - Hold expired ("Your hold ended. Pitch A at 7:00pm is still free." **Hold it again** / or "It's been taken. Here are the nearest times").
   - Late payment ("Your payment came through after the slot was taken. We're refunding ₦12,875 to your card. It usually takes 1–3 working days.").
   - O (Pay disabled: "You're offline. Reconnect to pay.").
 
 ### P12 Booking confirmed
-- MatchdayTicket hero (see motion). Title: "You're booked." Ticket: Legends Court · Court 2 · Thu 18 Dec · **7:00pm to 8:00pm** · Code ARN-7Q2K · "Pay at venue: ₦12,500" or "Paid ₦12,875".
-- Actions: **Add to calendar** · **Directions** · **Share** (WhatsApp message: "I've booked Court 2 at Legends Court, Thu 7pm. Pull up! arena.ng/b/…").
-- Note: "Check-in opens at 6:45pm. Check in when you arrive so the court shows Live."
+- MatchdayTicket hero (see motion). Title: "You're booked." Ticket: Pitch A · Legends Court · Thu 18 Dec · **7:00pm to 8:00pm** · Code ARN-7Q2K · "Pay at venue: ₦12,500" or "Paid ₦12,875".
+- Actions: **Add to calendar** · **Directions** · **Share** (WhatsApp message: "I've booked Pitch A at Legends Court, Thu 7pm. Pull up! arena.ng/b/…").
+- Note: "Check-in opens at 6:45pm. Check in when you arrive so the arena shows Live."
 - Done → Bookings.
 
 ### P13 My bookings
 - Segmented: Upcoming · Past.
 - Upcoming: BookingCards grouped by "Today", "This week", "Later". Today's card is the full MatchdayTicket with the state CTA.
 - Past: Completed (Write review CTA if not reviewed), Cancelled (refund amount), **No-show** (Strike badge + "Dispute this strike").
-- **States:** E upcoming ("No upcoming games" + Find a court), E past, L, O (the tickets are cached and available offline, with a label).
+- **States:** E upcoming ("No upcoming games" + Find an arena), E past, L, O (the tickets are cached and available offline, with a label).
 
 ### P14 Booking detail
 - The full ticket at the top. Then a timeline (Booked 2 Dec 4:12pm → Paid → Check-in opens 6:45pm…).
@@ -173,7 +173,7 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
   - Held (resume checkout)
   - Confirmed
   - Check-in open
-  - Live ("You're live on Court 2 · ends 8:00pm" + floodlight)
+  - Live ("You're live on Pitch A · ends 8:00pm" + floodlight)
   - Completed (review CTA)
   - Cancelled (refund status: "₦5,957 refunded to card ending 4417 · Processing")
   - No-show (strike + dispute)
@@ -184,7 +184,7 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
   - Window not open ("Check-in opens at 6:45pm", a countdown in scoreboard numerals; "We'll remind you").
   - Open & far ("640 m away").
   - Open & near (enable the hold).
-  - Success ("You're live on Court 2").
+  - Success ("You're live on Pitch A").
   - Window closed ("Check-in closed at 7:15pm. If you're here, ask the venue to confirm your arrival." + Call venue).
   - P (location off → Open settings).
   - GPS weak ("Getting your location…" → after 10 s: "We can't get a good signal. Step outside or ask the venue to confirm you.").
@@ -198,13 +198,13 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
     | Row | Amount |
     |---|---|
     | You paid | ₦12,875 |
-    | Court price refund (Moderate, 50%, cancelling 6 hours before) | ₦6,250 |
+    | Arena price refund (Moderate, 50%, cancelling 6 hours before) | ₦6,250 |
     | Paystack fee (you're cancelling, so you pay it) | −₦293 |
     | **You'll get back** | **₦5,957** |
 
     Whether the service fee is refundable is an open question; the mock treats it as non-refundable.
   - Plain line: "Moderate: full refund up to 24 hours before, then 50%. You're cancelling 6 hours before."
-  - If the player cancels before the free window closes, they get the full court price back minus the Paystack fee.
+  - If the player cancels before the free window closes, they get the full arena price back minus the Paystack fee.
 - Reason chips (optional). **Hold to cancel** (danger, hold 900 ms) or Confirm.
 - Result: Cancelled (the amount matches the preview exactly) + "Refund to card ending 4417 in 1–3 working days".
 - Pay-at-venue cancellation: "No payment to refund. Cancelling now won't give you a strike."
@@ -270,5 +270,5 @@ Mock data: Lagos venues: **Legends Court** (Surulere, 3 five-a-side pitches), **
 - E: "Save arenas you like and they'll show up here."
 
 ### P27 Become a merchant
-- A hero (dark green, pin): "Fill your courts." Three benefit rows (Get booked online · Track every booking, even phone bookings · Get paid with Paystack).
+- A hero (dark green, pin): "Fill your arenas." Three benefit rows (Get booked online · Track every booking, even phone bookings · Get paid with Paystack).
 - What you need: NIN, an ID photo, venue details. **Start** → M02.
