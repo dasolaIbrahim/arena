@@ -33,3 +33,43 @@ describe("@arena/format", () => {
     expect(phone("+2348031234417")).toBe("0803 123 4417");
   });
 });
+
+import { arenaName, clock, clockRange, countdown, day, lagosHHMM, perHour, rating, when } from "./index";
+
+describe("@arena/format · instants in Lagos time", () => {
+  // 18:00 UTC is 7 pm in Lagos.
+  const seven = "2026-12-18T18:00:00.000Z";
+  const eight = "2026-12-18T19:00:00.000Z";
+
+  it("shows API instants on the Lagos clock", () => {
+    expect(lagosHHMM(seven)).toBe("19:00");
+    expect(clock(seven)).toBe("7 pm");
+    expect(clockRange(seven, eight)).toBe("7 pm to 8 pm");
+    expect(day(seven)).toBe("Fri 18 Dec");
+  });
+
+  it("crosses midnight on the Lagos calendar, not UTC", () => {
+    expect(day("2026-12-18T23:30:00.000Z")).toBe("Sat 19 Dec");
+  });
+
+  it("says tonight, today, tomorrow, then the date", () => {
+    const now = new Date("2026-12-18T09:00:00.000Z");
+    expect(when(seven, now)).toBe("Tonight");
+    expect(when("2026-12-18T10:00:00.000Z", now)).toBe("Today");
+    expect(when("2026-12-19T18:00:00.000Z", now)).toBe("Tomorrow");
+    expect(when("2026-12-21T18:00:00.000Z", now)).toBe("Mon 21 Dec");
+  });
+
+  it("counts down the hold and never goes negative", () => {
+    expect(countdown(581_000)).toBe("9:41");
+    expect(countdown(59_400)).toBe("1:00");
+    expect(countdown(-5)).toBe("0:00");
+  });
+
+  it("names arenas, prices per hour and ratings", () => {
+    expect(arenaName({ name: "Pitch A", venueName: "Legends Court" })).toBe("Pitch A · Legends Court");
+    expect(arenaName({ name: "The Cage" })).toBe("The Cage");
+    expect(perHour(1_250_000)).toBe("₦12,500/hr");
+    expect(rating(4.75)).toBe("4.8");
+  });
+});

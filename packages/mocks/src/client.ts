@@ -17,9 +17,11 @@ async function net<T>(fn: () => T | Promise<T>): Promise<T> {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const at = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00`);
-const isWeekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+// Everything is on the Lagos clock (UTC+1 all year), whatever timezone the demo device is in.
+const lagos = (d: Date) => new Date(d.getTime() + 36e5);
+const ymd = (d: Date) => { const l = lagos(d); return `${l.getUTCFullYear()}-${pad(l.getUTCMonth() + 1)}-${pad(l.getUTCDate())}`; };
+const at = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+01:00`);
+const isWeekend = (d: Date) => [0, 6].includes(lagos(d).getUTCDay());
 
 /** A stable pseudo-random number in [0, 1) from a string, so the same arena and day always show the same taken hours. */
 function seeded(key: string): number {

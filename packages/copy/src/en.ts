@@ -1,0 +1,215 @@
+// Every user-facing line (docs/07, brand book §7). Voice: a friend who runs the pitch. Short, direct, warm; say what
+// happened and what to do next; never blame the player. Values come in already formatted by @arena/format ("7 pm", "₦12,500").
+import type { Amenity, ApiErrorCode, CancellationPreset, Sport } from "@arena/api";
+
+/** "1 slot left" · "3 slots left". English needs only one and other; other locales get ICU rules later. */
+export const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
+
+export const en = {
+  brand: { name: "ARENA", line: "The home of local sport" },
+
+  // The tab bar is icon only; these are its accessible names.
+  tabs: { home: "Home", explore: "Explore", bookings: "Bookings", live: "Live" },
+
+  home: {
+    title: "Game on near you",
+    nextGame: "Your next game",
+    nearYou: "Near you",
+    menu: "Menu",
+  },
+
+  menu: {
+    profile: "View profile",
+    quick: { book: "Book", join: "Join a game", checkIn: "Check in", invite: "Invite" },
+    teams: "Your teams",
+    favourites: "Favourite arenas",
+    payments: "Payments",
+    paymentsValue: "Paystack",
+    darkMode: "Dark mode",
+    notifications: "Notifications",
+    help: "Help",
+    listArena: "List your arena",
+    listArenaValue: "For owners",
+    close: "Close",
+  },
+
+  sport: {
+    football5: "5-a-side",
+    basketball: "Basketball",
+    tennis: "Tennis",
+    volleyball: "Volleyball",
+    padel: "Padel",
+    track: "Track",
+    swimming: "Swimming",
+  } satisfies Record<Sport, string>,
+
+  amenity: {
+    floodlights: "Floodlights",
+    changing_rooms: "Changing rooms",
+    parking: "Parking",
+    showers: "Showers",
+    water: "Drinking water",
+    seating: "Seating",
+    cafe: "Café",
+  } satisfies Record<Amenity, string>,
+
+  // A status is always a symbol and a label, never colour alone.
+  status: {
+    live: (playing?: number) => (playing ? `Live · ${playing} playing` : "Live"),
+    available: "Available",
+    slotsLeft: (n: number) => `${plural(n, "slot", "slots")} left today`,
+    booked: "Booked",
+    full: "Full today",
+    ask: "Ask the venue",
+    closed: "Closed today",
+    opens: (when: string) => `Opens ${when}`,
+    liveUntil: (arena: string, until: string) => `${arena} is live until ${until}`,
+  },
+
+  arena: {
+    perHour: "/hr",
+    from: (price: string) => `From ${price}`,
+    away: (distance: string) => `${distance} away`,
+    indoor: "Indoor",
+    outdoor: "Outdoor",
+    verified: "Verified venue",
+    alsoHere: "Also here",
+    rating: (avg: string, count: number) => `${avg} · ${plural(count, "review", "reviews")}`,
+    noPhotos: "No photos yet",
+    open: (from: string, till: string) => `Open ${from} to ${till}`,
+  },
+
+  policy: {
+    flexible: "Full refund up to 2 hours before",
+    moderate: "Full refund up to 24 hours before, then 50%",
+    strict: "50% back up to 48 hours before, no refund after",
+    prepay: "Pay online before you play",
+    payAtVenue: "Pay at the venue",
+  } satisfies Record<CancellationPreset | "prepay" | "payAtVenue", string>,
+
+  book: {
+    pickDay: "Pick a day",
+    pickTime: "Pick a time",
+    oneHour: "1 hour",
+    players: (n: number) => plural(n, "player", "players"),
+    total: "Total",
+    slot: "Slot",
+    serviceFee: "Service fee",
+    pay: (amount: string) => `Pay ${amount}`,
+    bookPayAtVenue: "Book, pay at the venue",
+    free: "Free",
+    taken: "Taken",
+  },
+
+  hold: {
+    held: "Held for you",
+    lastMinute: "Less than a minute left",
+    ended: (arena: string, at: string) => `Your hold ended. ${arena} at ${at} is still free.`,
+    endedTaken: "Your hold ended and someone else booked the slot. Pick another time.",
+    again: "Hold it again",
+  },
+
+  payment: {
+    confirming: "Confirming with Paystack…",
+    failed: "Payment didn't go through. You haven't been charged.",
+    lateRefund: (amount: string) =>
+      `Your payment came through after the slot was taken. We're refunding ${amount} to your card. It usually takes 1 to 3 working days.`,
+    booked: "You're booked",
+    code: "Booking code",
+  },
+
+  checkIn: {
+    opensAt: (at: string) => `Check-in opens at ${at}`,
+    hold: "Hold to check in",
+    live: (arena: string) => `You're live on ${arena}`,
+    closedAt: (at: string) => `Check-in closed at ${at}. If you're here, ask the venue to confirm your arrival.`,
+    tooFar: (distance: string) => `You're ${distance} away. Move closer and try again.`,
+  },
+
+  cancel: {
+    action: "Cancel booking",
+    youGetBack: (amount: string) => `You'll get back ${amount}`,
+    feeKept: (amount: string) => `Paystack keeps ${amount}`,
+    nothingBack: "This booking can't be refunded now",
+    ownerCancelled: "The venue cancelled. You'll get back every naira.",
+    done: "Booking cancelled",
+  },
+
+  strikes: {
+    count: (n: 1 | 2) => `Strike ${n} of 2`,
+    rule: "Two strikes in 30 days means paying online for every booking for 60 days.",
+    prepayUntil: (date: string) => `Until ${date}, you'll need to pay online for every booking.`,
+    dispute: "Dispute this strike",
+    underReview: "Under review",
+    removed: "Strike removed",
+  },
+
+  owner: {
+    releaseTitle: (arena: string) => `Release ${arena}?`,
+    releaseBody: (at: string) => `Nobody has checked in for the ${at} booking.`,
+    release: "Release",
+    theyreHere: "They're here",
+    markedPaid: "Marked as paid",
+    undo: "Undo",
+    markInUse: "Mark in use",
+  },
+
+  empty: {
+    bookings: "No games yet. Find an arena near you.",
+    bookingsAction: "Find an arena",
+    caughtUp: "You're all caught up.",
+    tournaments: "No tournaments near you yet. We'll tell you when one opens.",
+    search: (q: string) => `Nothing matches "${q}". Try another area or sport.`,
+  },
+
+  offline: {
+    banner: (at: string) => `You're offline. Showing what we saved at ${at}.`,
+    pay: "Reconnect to pay.",
+  },
+
+  permission: {
+    location: "Location helps us show arenas near you and check you in when you arrive.",
+    locationAction: "Turn on location",
+    camera: "Let ARENA use your camera to post from the pitch.",
+    notNow: "Not now",
+  },
+
+  auth: {
+    phoneTitle: "Your phone number",
+    phoneHint: "We'll text you a 6-digit code.",
+    sendCode: "Send code",
+    codeTitle: "Enter the code",
+    codeSent: (phone: string) => `Sent to ${phone}`,
+    resend: "Send a new code",
+    resendIn: (s: number) => `New code in ${s} s`,
+  },
+
+  actions: {
+    retry: "Try again",
+    back: "Back",
+    done: "Done",
+    share: "Share",
+    directions: "Directions",
+    seeAll: "See all",
+  },
+
+  errors: {
+    offline: "You're offline. Reconnect and try again.",
+    server_error: "Something went wrong on our side. Try again in a moment.",
+    timeout: "That took too long. Check your connection and try again.",
+    not_found: "We can't find that any more.",
+    otp_wrong: "That code doesn't match. Check the text and try again.",
+    slot_taken: "Someone just booked that slot. Pick another time.",
+    hold_expired: "Your hold ended. The slot may still be free.",
+    payment_failed: "Payment didn't go through. You haven't been charged.",
+    prepay_required: "You'll need to pay online for this booking.",
+    blocked_by_arena: "This venue isn't taking bookings from you right now.",
+    checkin_too_early: "Check-in isn't open yet.",
+    checkin_far: "You're too far from the arena. Move closer and try again.",
+    checkin_closed: "Check-in has closed. If you're here, ask the venue to confirm your arrival.",
+    location_denied: "Turn on location to check in.",
+    invalid_response: "Something went wrong on our side. Try again in a moment.",
+  } satisfies Record<ApiErrorCode, string>,
+} as const;
+
+export type Copy = typeof en;

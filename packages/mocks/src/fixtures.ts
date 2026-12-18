@@ -108,11 +108,11 @@ export const ME: User = {
   standing: { strikesIn30Days: 0, blockedByArenaIds: [] },
 };
 
+/** Today at hh:mm on the Lagos clock (UTC+1, no daylight saving), as an ISO instant. */
 const today = (hhmm: string) => {
-  const d = new Date();
-  const [h = 0, m = 0] = hhmm.split(":").map(Number);
-  d.setHours(h, m, 0, 0);
-  return d.toISOString();
+  const l = new Date(Date.now() + 36e5);
+  const ymd = `${l.getUTCFullYear()}-${String(l.getUTCMonth() + 1).padStart(2, "0")}-${String(l.getUTCDate()).padStart(2, "0")}`;
+  return new Date(`${ymd}T${hhmm}:00+01:00`).toISOString();
 };
 
 /** The demo's game: tonight, 7 pm to 8 pm, 4 players. Overrides let checkout build real bookings the same way. */
