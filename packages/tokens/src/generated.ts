@@ -303,7 +303,7 @@ export const font = {
       600
     ]
   },
-  "files_note": "Brand book, second edition (owner, 18 Dec 2026, 21:45), pp 25-28 and 68: Sora is ARENA's one typeface. Display: Sora ExtraBold 800, always in capitals, never under 20 px, never body text. Text: Regular 400 for everything you read; SemiBold 600 for names, labels, buttons and emphasis. No 500. Sentence case everywhere; tabular figures for prices, times and scores. Web: Sora variable via next/font. Native: @expo-google-fonts/sora static files (400, 600, 800). Licence: SIL OFL 1.1, free to ship inside the app. The logo wordmark stays Archivo Black (owner, 18 Dec).",
+  "files_note": "Brand book, second edition (owner, 18 Dec 2026, 21:45), pp 25-28 and 68: Sora is ARENA's one typeface. Display: Sora ExtraBold 800, always in capitals, never under 20 px, never body text. Text: Regular 400 for everything you read; SemiBold 600 for names, labels, buttons and emphasis. No 500. Sentence case everywhere; tabular figures for prices, times and scores. Web: Sora variable via next/font. Native: @expo-google-fonts/sora static files (400, 600, 800). Licence: SIL OFL 1.1, free to ship inside the app. The logo wordmark is Sora ExtraBold drawn as outlines (owner, 18 Dec, 21:25).",
   "scale": {
     "displayXL": {
       "family": "display",
