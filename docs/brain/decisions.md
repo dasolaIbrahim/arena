@@ -89,3 +89,12 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
 
 - **Icons by the brand rules** (owner, 20:40): "use the icon rules in the brand document to build and use any icon where needed". All icons follow docs/15 §5 (24 grid, stroke 1.75, radius 2, dots ≥ 1.25, sizes 16/20/24/32, one colour). Sports are courts from above, never a ball or a player, so the tile's ball and paddle glyphs are replaced. Explore takes the brand's Map icon. Amenities follow the brand list (tuck shop, CCTV, step-free access added).
 - **Splash slides prove their line** (owner, 20:44): "make sure on the splash screens, each slide should come with a animated visual that bottresses what the slide is communicating etc". Written into docs/06b as a rule for Phase 3.
+
+### 21:45 · The final brand book, second edition
+Owner: "final brand guidelines... use any needed thing from the document and add to the project" (PDF, 69 pages, saved as `docs/source/ARENA_Brand_Identity_Final_ed2.pdf`). Folded in the same evening, listed in docs/15 §0:
+- Type: Sora is the book's one typeface now. Display **Sora ExtraBold 800** in capitals; text **400** and **600** only (labels and buttons move from 500 to 600). The wordmark stays Archivo Black (owner's earlier call).
+- Motion reveal timed exactly: pin 0-250 ms, wordmark 500-750 ms, dot lights at 1000 ms.
+- Copy: purpose "Get more people playing"; the four pillars Find · Book · Play · Share; five notification templates; booking confirmation "Your slot is locked in"; end card "Find a game near you".
+- App icon, dark and tinted icons, Android layers, splash mark and favicons built from the pin geometry (placeholders until the asset files arrive; the files win). App set to dark.
+- Walkthrough scenes renamed to the pillars: Find, Book, Play, Share.
+- Trademark search and registration logged as the owner's next step before launch (docs/11 #15).

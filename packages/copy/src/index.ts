@@ -1,3 +1,4 @@
 // @arena/copy: every user-facing line of text, keyed (docs/07). No string literals in components.
 export { en, plural } from "./en";
 export type { Copy } from "./en";
+export { statusLine } from "./status";

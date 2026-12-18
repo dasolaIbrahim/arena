@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { Booking, CancellationPreset, PaymentMode, PriceBreakdown as Price, Slot } from "@arena/api";
+import { ticketState, type Booking, type CancellationPreset, type PaymentMode, type PriceBreakdown as Price, type Slot, type TicketState } from "@arena/api";
+export { ticketState, type TicketState };
 import type { Status } from "@arena/brand";
 import { en } from "@arena/copy";
 import { arenaName, clock, countdown, day, hour, lagosHHMM, naira, when } from "@arena/format";
@@ -125,7 +126,7 @@ export function PriceBreakdown({ price, policy, paymentMode }: { price: Price; p
       <dl className={s.lines}>
         <div className={s.line}><dt className="t-body">{en.book.slot}</dt><dd className="t-body">{naira(price.slot.amount)}</dd></div>
         <div className={s.line}><dt className="t-body">{en.book.serviceFee}</dt><dd className="t-body">{naira(price.serviceFee.amount)}</dd></div>
-        {price.discount && <div className={s.line}><dt className="t-body">Discount</dt><dd className="t-body">-{naira(price.discount.amount)}</dd></div>}
+        {price.discount && <div className={s.line}><dt className="t-body">{en.book.discount}</dt><dd className="t-body">-{naira(price.discount.amount)}</dd></div>}
         <div className={cx(s.line, s.totalLine)}><dt className="t-body-strong">{en.book.total}</dt><dd className="t-score-m">{naira(price.total.amount)}</dd></div>
       </dl>
       {(policy || paymentMode) && (
@@ -167,16 +168,7 @@ export function HoldTimer({ expiresAt, totalMs = 10 * 60_000, onExpire }: { expi
   );
 }
 
-export type TicketState = "upcoming" | "checkin" | "live" | "completed" | "cancelled" | "no_show";
 
-export function ticketState(b: Booking, now: number): TicketState {
-  if (b.status === "cancelled") return "cancelled";
-  if (b.status === "no_show" || b.status === "disputed") return "no_show";
-  if (b.status === "completed") return "completed";
-  if (b.status === "live" || b.checkIn.checkedInAt) return Date.parse(b.end) < now ? "completed" : "live";
-  if (now >= Date.parse(b.checkIn.opensAt) && now <= Date.parse(b.checkIn.closesAt)) return "checkin";
-  return "upcoming";
-}
 
 const TICKET_STATUS: Record<TicketState, Status | null> = { upcoming: "booked", checkin: "available", live: "live", completed: null, cancelled: "closed", no_show: "closed" };
 
@@ -237,7 +229,7 @@ export function BookingCard({ booking: b, onOpen }: { booking: Booking; onOpen?:
       </span>
       <span className={s.bText}>
         <span className="t-body-strong">{arenaName(b.arena)}</span>
-        <span className={cx("t-caption", s.secondary)}>{now ? when(b.start, now) : day(b.start)} · {clock(b.start)} to {clock(b.end)}</span>
+        <span className={cx("t-caption", s.secondary)}>{now ? when(b.start, now) : day(b.start)} · {clock(b.start)} {en.ticket.to(clock(b.end))}</span>
       </span>
       {status ? <StatusBadge status={status} size="dot">{en.bookingStatus[b.status]}</StatusBadge> : <Icon name="check" size={16} className={s.secondary} />}
     </button>

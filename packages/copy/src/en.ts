@@ -6,7 +6,33 @@ import type { Amenity, ApiErrorCode, BookingSource, BookingStatus, CancellationP
 export const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
 
 export const en = {
-  brand: { name: "ARENA", line: "The home of local sport" },
+  // Brand book ed. 2 (pp 3-5, 45, 69): the line, the purpose, the poster footer and the end card.
+  brand: {
+    name: "ARENA",
+    line: "The home of local sport",
+    purpose: "Get more people playing",
+    footer: "Find, book and play near you",
+    endCard: "Find a game near you",
+    launching: "Launching in Lagos",
+    getApp: "Get the app",
+  },
+
+  // The four things ARENA does (brand book p 5). The walkthrough scenes and the launch film follow them.
+  pillars: {
+    find: { title: "Find", line: "Every court near you on one map, with the live ones lit" },
+    book: { title: "Book", line: "A slot in two taps, at a price you see before you pay" },
+    play: { title: "Play", line: "Turn up and play, from 5-a-side to a full tournament" },
+    share: { title: "Share", line: "Post the score, then bring the whole team next time" },
+  },
+
+  // Push and in-app notifications (brand book p 40). Each one carries the app icon and the same status badge as the app.
+  notify: {
+    liveNow: { status: "live" as const, title: "Live now", body: (n: number, sport: string, arena: string, away: string) => `${n} people are playing ${sport} at ${arena}, ${away} away` },
+    booked: { status: "booked" as const, title: "Booked", body: (when: string, arena: string) => `${when}, ${arena}. See you there` },
+    fullTonight: { status: "full" as const, title: "Full tonight", body: (arena: string, alt: string, at: string, away: string) => `${arena} is fully booked. ${alt} has a slot at ${at}, ${away} away` },
+    slotOpened: { status: "available" as const, title: "A slot opened up", body: (arena: string, at: string, format: string) => `${arena}, ${at}, ${format}. Tap to book it` },
+    closedToday: { status: "closed" as const, title: "Closed today", body: (arena: string, till: string) => `${arena} is closed till ${till}` },
+  },
 
   // The tab bar is icon only; these are its accessible names.
   tabs: { home: "Home", explore: "Explore", bookings: "Bookings", live: "Live" },
@@ -100,6 +126,7 @@ export const en = {
   book: {
     pickDay: "Pick a day",
     pickTime: "Pick a time",
+    discount: "Discount",
     oneHour: "1 hour",
     players: (n: number) => plural(n, "player", "players"),
     total: "Total",
@@ -154,7 +181,7 @@ export const en = {
     failed: "Payment didn't go through. You haven't been charged.",
     lateRefund: (amount: string) =>
       `Your payment came through after the slot was taken. We're refunding ${amount} to your card. It usually takes 1 to 3 working days.`,
-    booked: "You're booked",
+    booked: "Your slot is locked in",
     code: "Booking code",
   },
 

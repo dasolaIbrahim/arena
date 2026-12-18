@@ -2,7 +2,8 @@
 import type { ReactNode } from "react";
 import type { Arena } from "@arena/api";
 import { MapPin, StatusSymbol } from "@arena/brand";
-import { en } from "@arena/copy";
+import { en, statusLine } from "@arena/copy";
+export { statusLine };
 import { arenaName, km, naira, rating } from "@arena/format";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
@@ -12,15 +13,6 @@ import { StatusBadge } from "./feedback";
 import s from "./arena.module.css";
 
 /** The status words a card shows: "Live · 8 playing", "Full today", "Ask the venue", "Closed today". */
-export function statusLine(a: Pick<Arena, "status" | "liveCount">): string {
-  switch (a.status) {
-    case "live": return en.status.live(a.liveCount);
-    case "full": return en.status.full;
-    case "ask": return en.status.ask;
-    case "closed": return en.status.closed;
-    default: return en.status.available;
-  }
-}
 
 /** One stroke of court lines on the card's ground: an owner who hasn't uploaded photos yet. */
 function NoPhoto() {

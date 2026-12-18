@@ -5,6 +5,7 @@
 
 
 > **Owner rule (18 Dec 2026, 20:44):** "make sure on the splash screens, each slide should come with a animated visual that bottresses what the slide is communicating". Every scene's animation **proves its line**: a viewer with the sound off and the text hidden should still guess the message. Find → pins light up near you; Book → a slot is picked and the price lands; Show up → the check-in fills and the arena goes live; Play together → teams join and the bracket advances. Decoration that doesn't carry the line is cut. Checked scene by scene at the Phase 3 gate.
+> **Brand book ed. 2 (18 Dec 2026, p 5) names the four scenes: Find · Book · Play · Share**, with their lines in `en.pillars`. Scene 3 ("Show up") becomes **Play**: the check-in fills and the arena goes live. Scene 4 ("Play together") becomes **Share**: the result card lands ("7–5 · Bibs win at Yaba Court") and the team avatars join it, as in the launch film (p 61). The splash before scene 1 runs the brand reveal exactly (p 59): pin 0-250 ms, wordmark 500-750 ms, dot lights at 1000 ms. The scene label above the headline is an eyebrow and goes (no eyebrows).
 > **Conflict to fix (docs/14, arena is the unit):** scene 2's "Court 1 / 2 / 3" lanes become one arena's slot lane (Pitch A · Legends Court).
 
 ## Concept: "One pitch, four moments"

@@ -37,7 +37,7 @@ Tokens live in `tokens/tokens.json`. That file is the source of truth; this docu
 
 Amber, grey and red hex values are a studio proposal that matches the logo book swatches; confirm them with the brand designer (see the open questions).
 
-## 2. Typography: Archivo Expanded + Inter Tight (brand book pp 19-21)
+## 2. Typography: Sora for display and text (owner, 18 Dec 2026; overrides Archivo Expanded + Inter Tight from the brand book pp 19-21; the wordmark stays Archivo Black)
 
 - **Archivo Expanded** (Archivo at width 125), **weight 800 only, capitals always**, for headlines, scores, prices, distances and times. Type in sentence case and let the style set the caps. Never under 20 px, never body text or labels. Tracking −0.5% at 40 to 56 px, leading 1.0 to 1.08.
 - **Inter Tight** for everything you read: 400 text, 500 labels and buttons, 600 titles and emphasis. Sentence case everywhere. **Never** set body copy, buttons or list rows in Archivo.
@@ -57,7 +57,7 @@ Amber, grey and red hex values are a studio proposal that matches the logo book 
 
 ## 4. Iconography
 
-- Use the logo book's 32-icon set: rounded strokes, 1.75 stroke at 24 px, round caps and joins.
+- Use the brand book's icon set and rules (docs/15 §5; owner 18 Dec: "use the icon rules in the brand document to build and use any icon where needed"): 24 grid inside 2 to 22, stroke 1.75, round caps and joins, radius 2, dots ≥ 1.25, sizes 16/20/24/32. Built in `packages/icons` as shared path data.
   - **Sports** are drawn as courts seen from above.
   - **Amenities:** Floodlights, Showers, Parking, Tuck shop, Seating, CCTV, Accessibility, Verified arena, Location pin.
   - **Navigation:** Home, Search, Map, List, Filter, Tournaments, Live feed, Notifications, Profile, Bookings.
@@ -93,9 +93,9 @@ Each component lists its **anatomy · variants · states**. All components suppo
 | **HoldButton** | Press and hold for check-in and destructive owner actions; a ring fills over 900 ms | idle, holding (haptic ticks), complete (success haptic), cancelled (spring back) |
 | **Input** | label above, field, helper or error below, optional prefix (₦, +234) | focus ring 2 px, error (red text + icon, message says what to do), disabled |
 | **OTP field** | 6 cells, auto-advance, paste, SMS autofill (Android SMS Retriever / iOS oneTimeCode) | resend timer "Resend in 0:42", wrong code (shake 6 px × 3, 240 ms, + message), success |
-| **Chip / Filter chip** | pill; optional icon or count | selected (mint bg + ink text in light / raised + green outline in dark) |
+| **Chip / Filter chip** | pill; optional icon or count | selected: the quiet `surface.selected` tone with Chalk text, no outline (owner 18 Dec: "tone down the white containers") |
 | **StatusBadge** | symbol + label; sizes: dot, compact, full | the six statuses; Live pulses |
-| **ArenaCard** | photo 16:10 · name · area · distance · sport icons · rating (count) · price "from ₦X/hr" · status badge · live count "8 playing" | skeleton, no photo (court-line placeholder), saved heart |
+| **ArenaCard** | the feed card: full width, photo 4 : 3.4 (owner 18 Dec: one arena per row, like a photo feed) · name · area · distance · sport icons · rating (count) · price "from ₦X/hr" · status badge · live count "8 playing" | skeleton, no photo (court-line placeholder), saved heart |
 | **ArenaRow** (list, dense) | thumb 64 · name · meta line · status | |
 | **SlotChip** | time "6pm" · state | free, selected, taken (striped, not tappable), held by you, live, past |
 | **SlotPicker** (player) | date strip + duration + one lane of SlotChips for one arena, a "now" line | selected slot springs; adjacent slots extend the pill; tap a taken slot → tooltip "Booked"; long press → slot details |
@@ -127,7 +127,7 @@ Each component lists its **anatomy · variants · states**. All components suppo
 | **DataTable** (web) | sortable, sticky header, row actions, bulk select, keyboard focus row | dense (admin) / comfortable (merchant) |
 | **CommandPalette** (web) | ⌘K | Glass surface |
 | **Glass** | `variant: bar, control, card, toast, sheetHeader`; owns the blur, tint, highlight, border and fallbacks (§9) | live blur / frosted solid / reduce transparency; scroll-linked opacity for top bars |
-| **FloatingTabBar** | Glass pill, 5 tabs, a sliding solid lens behind the active icon, labels below the icons | lens springs between tabs; hides on scroll-down in Feed and Explore list, returns on scroll-up |
+| **FloatingTabBar** | Glass pill, **4 icon-only tabs** (Home, Explore, Bookings, Live; owner 18 Dec), a sliding solid lens behind the active icon, each tab named for screen readers | lens springs between tabs; hides on scroll-down in Feed and Explore list, returns on scroll-up |
 
 ## 8. Accessibility rules
 - Contrast AA minimum (the table above). Tap targets ≥ 44 × 44.

@@ -1,5 +1,25 @@
 # 15 · The final brand book, folded in (18 Dec 2026)
 
+> **Second edition, 18 Dec 2026, 21:45.** The owner sent the final edition: **"final brand guidelines... use any needed thing from the document and add to the project"**. Source: `docs/source/ARENA_Brand_Identity_Final_ed2.pdf` (69 pages; the first edition stays beside it for the record). Page numbers below are the first edition's unless marked *ed. 2*. What changed, and where it went, is in **§0**.
+
+## 0. What the second edition changes (ed. 2)
+| Ed. 2 says | Where it went |
+|---|---|
+| **Sora is the one typeface** (pp 25-28, 68). Display **Sora ExtraBold 800**, always capitals, never under 20 px, never body text. Text: **Regular 400** for everything you read, **SemiBold 600** for names, labels and emphasis. No 500 | Tokens: display and score weights 700 → 800; button and label 500 → 600; text weights 400 / 600. Web reads the weight tokens; native loads Sora 400 / 600 / 800 |
+| The book's own scale (264 · 200 · 112 · 60 · 32 · 24 · 18) is for covers, posters and the book | Not the app. The app keeps its six sizes (56 · 40 · 24 · 20 · 17 · 14); posters use 112 / 34 as in §6 |
+| **Motion reveal, exact** (p 59): pin fades up at 0 ms, set at 250; wordmark slides in at 500, set at 750; **the dot lights at 1000** | `motion.reveal` = pinIn 0-250, wordmarkIn 500-750, dotOn 1000. The splash (Phase 3) runs this |
+| **The brand in one page** (p 4): purpose **"Get more people playing"**; personality **the confident captain**; feels **Live · Trusted · Communal · Competitive · Effortless** | `en.brand.purpose`; voice notes in docs/07 |
+| **Find · Book · Play · Share** with one line each (p 5) | `en.pillars`. The four walkthrough scenes follow them (docs/06b) |
+| **Notifications** (p 40): app icon + the app's status badge, then the title. "Live now · 8 people are playing basketball at Yaba Court, 1.2 km away" · "Booked · Thursday, 7 pm, Pitch 2. See you there" · "Full tonight · Yaba Court is fully booked. Ilupeju has a slot at 8 pm, 3.4 km away" · "A slot opened up · Lekki Five, 6 pm, 5-a-side. Tap to book it" · "Closed today · Ajah Turf is closed till Friday" | `en.notify` (each with its status) |
+| **Headlines** (p 64): "YOUR SLOT IS LOCKED IN" is the calm confirmation | `en.payment.booked` = "Your slot is locked in" (was "You're booked") |
+| **End card and footer**: "Find a game near you" · "Find, book and play near you" · "Get the app" · "Launching in Lagos" | `en.brand.endCard / footer / getApp / launching` |
+| **App icon spec** (pp 33-35): Night ground edge to edge, Chalk pin 59.5% of the height, Signal dot at every size; iOS default, dark and tinted from one drawing; Android adaptive inside the safe circle; favicon and touch icons | Built by `scripts/build-app-icons.mjs` into `apps/mobile/assets/images` (icon, icon-dark, icon-tinted, android layers, splash mark, favicon) and `apps/web/app/icon.png`, `apple-icon.png`. Splash ground Black. Placeholders until 07_Final_Assets: the files win |
+| **Explainer series** (p 60): four 9:16 films with voice-over and original music: *Game tonight* · *Book a court* · *Run a tournament* · *Own a court* | Logged for the launch package (Phase 11) |
+| **Launch film** (p 61): seven beats in 26 s: Game tonight? · Find a court · See who's playing · Book your slot · Then go play · Share the game · End card. Cuts at 15 s (stories) and 12 s (X) | The walkthrough borrows the beats' order; the share card ("7–5 · Bibs win at Yaba Court") is the result card in the Live/Share work |
+| **Words we use** (p 63): players · court, pitch · book a slot · it's on · near you · 7 pm · ₦3,000 · your team | Already in §7 and the copy tests |
+| **Next step: trademark** (p 68): the name and the Live Pin haven't been searched or registered | Owner action, logged in docs/11 |
+| **The files win** (p 68): if the book and the files disagree, the files are right | Unchanged; 07_Final_Assets (557 files, 3 MB) still to come |
+
 Source: `docs/source/ARENA_Brand_Identity_Final.pdf` (Prodoktiv, December 2026, 61 pages). The owner: **"everything about the brand is here."** This document wins any brand conflict with the kit (`brand/LOGO.md`, Logo Book R2, docs/04 §1-2 and §6, docs/05 durations). The brand's own rule on p 60: *if the document and the files in 07_Final_Assets disagree, the files are right.* The asset package (558 files) has not been delivered yet; everything below is rebuilt from the book and is swapped for the files when they arrive, with the same filenames and component props.
 
 Two owner notes the same day, after the book:
@@ -54,7 +74,7 @@ Token mapping (`tokens/tokens.json` v2): palette renamed to the brand names (`bl
 
 ## 3. Type (pp 19-21)
 
-> **Overridden by the owner, 18 Dec 2026:** "Use sora as the official typeface now: display and body font its more interesting". UI type is **Sora** for display and text (display Sora 700 in capitals; text 400/500/600). The sizes below still hold. The logo wordmark stays Archivo Expanded 800. The brand book text below is kept for the record.
+> **Now the brand book's own rule (ed. 2, pp 25-28):** Sora for display and text. Display **Sora ExtraBold 800** in capitals; text **400** and **600** (no 500). The owner chose Sora first ("Use sora as the official typeface now", 18 Dec) and the second edition makes it the book's. The six app sizes below still hold. The logo wordmark stays **Archivo Black** (owner, 18 Dec: "leave the wordmark in archivo black"). The first edition's text below is kept for the record.
 - **Display: Archivo Expanded** (Archivo at width 125), weight 800 only, **capitals always** (type in sentence case, let the style set the caps). Tracking −0.5% from 40 to 56 px, −1.2% at poster size. Leading 1.0 to 1.08, 0.94 on posters. For headlines, scores, prices, distances, video titles. Never body text, labels or anything under 20 px. Numbers set in display: "7–5 ₦3,000 1.2 KM 7 PM".
 - **Text: Inter Tight.** 400 for text, 500 for labels and buttons, 600 for titles and emphasis. Sentence case everywhere. Tabular figures in lists, prices, times and scores. Money "₦3,000" (no space). Time "7 pm, 7:30 pm, Thursday 18 December".
 - **Scale: six sizes, nothing in between** (px at 1600 wide, scaled with the layout): 56 and 40 Archivo caps (leading 1.04 / 1.08) · 24 Inter Tight 600 (1.25) · 20 Inter Tight 400 (1.45) · 17 Inter Tight 400 and 600 (1.5) · 14 Inter Tight 400 (1.45).
@@ -87,7 +107,7 @@ Rules: never colour alone · badges only (never on the pin, the wordmark, button
 - **Photography:** real Lagos players on real courts at night, warm floodlight, dark edges. Warm true skin, never a green tint, never a duotone, never cold and grey, never cropped through a face, never small files. Scrim only under the logo, 72% at most.
 - **Image containers:** rounded rectangle (radius 36 on a 1200 px poster, 24 panels, 16 cards, 8 thumbnails) · Pin (once per layout, large, the face inside the head) · Arch (the head as a window, for places) · Circle (people; the dot on the rim if live). Whole, large, upright; never a sliver.
 - **Posters:** 1200 × 1800, 96 px margins, lockup 300 px top left, headline Archivo 800 caps 112 px (leading 0.94, tracking −1.2%, two lines of 3 to 6 words), support line Inter Tight 500 at 34 px with no full stop, footer with the app icon and store pills. One status pill at most.
-- **Motion:** motion is the live dot coming on. **One easing** `cubic-bezier(0.22, 1, 0.36, 1)` for everything: no bounce, no overshoot, no spring. **Three durations:** 150 ms feedback, 250 ms a change, 400 ms something that enters. **The dot** pulses at most once every 2 seconds and only while something is live: scale 1 → 1.3 and back with a fading ring, 800 ms. **The reveal:** pin, then wordmark, then the dot lights, one second in all. What moves: opacity and position by a few pixels; never the pin's shape, colour or angle. **Reduced motion:** the dot stays lit and still, cuts replace slides.
+- **Motion:** motion is the live dot coming on. **One easing** `cubic-bezier(0.22, 1, 0.36, 1)` for everything: no bounce, no overshoot, no spring. **Three durations:** 150 ms feedback, 250 ms a change, 400 ms something that enters. **The dot** pulses at most once every 2 seconds and only while something is live: scale 1 → 1.3 and back with a fading ring, 800 ms. **The reveal (ed. 2, p 59):** the pin fades up (0 ms) and is set (250), the wordmark slides in (500) and is set (750), the dot lights (1000). What moves: opacity and position by a few pixels; never the pin's shape, colour or angle. **Reduced motion:** the dot stays lit and still, cuts replace slides.
 
 Token mapping: `motion.easing.brand`, `motion.duration.{feedback,change,enter,pulse,pulseEvery,reveal}`; the kit's springs are removed. Finger-driven surfaces follow the finger and settle on the brand easing.
 
@@ -118,4 +138,6 @@ Short, specific, local, calm. Verb first, one idea per line, no exclamation mark
 | Status glyph names target / check / minus | pulse / tick / bar | Renamed in tokens |
 
 ## 9. Still to come from Prodoktiv
+The trademark search and registration (Nigeria first, then every launch market) is the owner's next step before launch (ed. 2, p 68).
+
 `07_Final_Assets/` (logos, app-icon, status, pins, icons, tokens, fonts; README.md), the web version of this book, and the launch explainer stills. When the tokens JSON arrives, diff it against `tokens/tokens.json`; the files win.

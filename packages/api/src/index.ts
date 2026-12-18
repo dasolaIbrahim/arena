@@ -3,3 +3,4 @@
 export * from "./schema";
 export * from "./client";
 export { createHttpClient, type HttpOptions } from "./http";
+export { ticketState, type TicketState } from "./ticket";
