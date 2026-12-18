@@ -69,7 +69,7 @@
 .liveDot { width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-status-live-dot); }
 
 /* ---- SlotPicker ---- */
-.picker { display: grid; gap: var(--space-6); }
+.picker { display: grid; gap: var(--layout-stack-block); }
 .lane {
   position: relative;
   margin: 0 calc(-1 * var(--layout-screen-gutter));
@@ -106,15 +106,15 @@
 @keyframes tipIn { from { opacity: 0; transform: translate(-50%, var(--space-1)); } }
 
 /* ---- PriceBreakdown ---- */
-.breakdown { display: grid; gap: var(--space-3); }
+.breakdown { display: grid; gap: var(--space-4); }
 .breakdown p { margin: 0; }
 .lines { display: grid; margin: 0; }
-.line { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-2) 0; color: var(--color-text-secondary); }
+.line { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-3) 0; color: var(--color-text-secondary); }
 .line dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
-.totalLine { margin-top: var(--space-2); padding-top: var(--space-4); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-chalk); color: var(--color-text-primary); }
+.totalLine { margin-top: var(--space-3); padding-top: var(--space-5); box-shadow: inset 0 1px 0 var(--color-line-divider); color: var(--color-text-primary); }
 
 /* ---- HoldTimer ---- */
-.hold { display: grid; gap: var(--space-2); color: var(--color-text-primary); }
+.hold { display: grid; gap: var(--space-3); color: var(--color-text-primary); }
 .holdRow { display: flex; align-items: baseline; justify-content: space-between; }
 .holdLow { color: var(--color-feedback-warning); }
 .holdTrack { display: block; height: 2px; border-radius: var(--radius-pill); background: var(--color-line-chalk); overflow: hidden; }
@@ -125,7 +125,7 @@
   --cut: var(--ticket-cut, var(--color-surface-canvas));
   position: relative;
   display: grid;
-  gap: var(--space-6);
+  gap: var(--layout-stack-block);
   padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--color-surface-panel);
@@ -133,11 +133,11 @@
   overflow: hidden;
 }
 .ticketHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
-.ticketName { display: grid; gap: var(--space-1); }
+.ticketName { display: grid; gap: var(--layout-stack-pair); }
 .ticketName h3 { margin: 0; }
 .ticketTime { display: flex; align-items: baseline; gap: var(--space-3); }
 .ticketRows { display: grid; margin: 0; }
-.ticketRows > div { display: grid; grid-template-columns: calc(var(--space-20) + var(--space-4)) 1fr; padding: var(--space-3) 0; box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-chalk); }
+.ticketRows > div { display: grid; grid-template-columns: calc(var(--space-20) + var(--space-4)) 1fr; padding: var(--space-4) 0; box-shadow: inset 0 1px 0 var(--color-line-divider); }
 .ticketRows dd { margin: 0; }
 .perf { position: relative; height: 0; margin: 0 calc(-1 * var(--space-6)); border-top: var(--border-hairline) dashed var(--color-line-strong); }
 .notch { position: absolute; top: 0; left: 0; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); background: var(--cut); transform: translate(-50%, -50%); }
@@ -158,7 +158,7 @@
   align-items: center;
   gap: var(--space-4);
   width: 100%;
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--color-surface-base);
@@ -179,7 +179,7 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
 }
-.bText { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+.bText { flex: 1; min-width: 0; display: grid; gap: var(--layout-stack-pair); }
 
 @media (prefers-reduced-motion: reduce) {
   .day, .chip, .bcard, .holdLine { transition: none; }

@@ -3,7 +3,7 @@
 .ellipsis { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- ArenaCard (feed) ---- */
-.card { display: grid; gap: var(--space-4); }
+.card { display: grid; gap: var(--space-5); }
 .frame {
   position: relative;
   aspect-ratio: 4 / 3.4;
@@ -21,7 +21,7 @@
 .saved path { fill: currentColor; }
 .hit { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; }
 .hit:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-lg); }
-.text { display: grid; gap: var(--space-1); padding: 0 var(--space-1); }
+.text { display: grid; gap: var(--layout-stack-pair); padding: 0 var(--space-1); }
 .titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
 .titleRow h3 { margin: 0; }
 .rating { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-secondary); flex: none; }
@@ -34,8 +34,8 @@
   align-items: center;
   gap: var(--space-4);
   width: 100%;
-  min-height: calc(var(--space-16) + var(--space-4));
-  padding: var(--space-2) 0;
+  min-height: var(--layout-row-min-height);
+  padding: var(--layout-row-padding-y) 0;
   border: 0;
   background: transparent;
   color: var(--color-text-primary);
@@ -55,7 +55,7 @@
   color: var(--color-text-tertiary);
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rowText { flex: 1; min-width: 0; display: grid; gap: var(--space-1); justify-items: start; }
+.rowText { flex: 1; min-width: 0; display: grid; gap: var(--layout-stack-pair); justify-items: start; }
 .rowText > * { max-width: 100%; }
 
 /* ---- Map ---- */
@@ -93,8 +93,8 @@
 .peek {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
   border-radius: var(--radius-lg);
   color: var(--color-text-primary);
   background: var(--glass-tint);

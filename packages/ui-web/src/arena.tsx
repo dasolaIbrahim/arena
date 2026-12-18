@@ -97,6 +97,9 @@ export function ArenaCardSkeleton() {
 }
 
 /** The dense list row: thumb 64 · name · meta · status. */
+/** Where a row's text starts (thumb 64 + gap 16): the inset for <Rows>. */
+export const ROW_INSET = 80;
+
 export function ArenaRow({ arena: a, onOpen, trailing }: { arena: Arena; onOpen?: () => void; trailing?: ReactNode }) {
   return (
     <button type="button" className={s.row} onClick={onOpen}>

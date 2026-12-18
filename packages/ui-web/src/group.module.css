@@ -1,0 +1,4 @@
+.divider { display: block; height: 1px; margin: 0; border: 0; background: var(--color-line-divider); }
+.rows { display: grid; }
+.row { position: relative; padding-block: var(--rows-pad, 0); }
+.row + .row::before { content: ""; position: absolute; top: 0; left: var(--rows-inset, 0); right: 0; height: 1px; background: var(--color-line-divider); }

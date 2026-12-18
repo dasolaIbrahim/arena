@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { MapPin } from "@arena/brand";
 import { ARENAS } from "@arena/mocks";
-import { ArenaCard, ArenaCardSkeleton, ArenaRow, Cluster, MapMarker, MapPeekCard, PeekRail } from "@arena/ui-web";
+import { ArenaCard, ArenaCardSkeleton, ArenaRow, Cluster, MapMarker, MapPeekCard, PeekRail, ROW_INSET, Rows } from "@arena/ui-web";
 import { A } from "./data";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
@@ -17,7 +17,7 @@ export function Arenas() {
         <Spec label="Feed card · no photos yet"><div className={s.phone}><ArenaCard arena={A.noPhoto} onSave={() => {}} onOpen={() => {}} /></div></Spec>
         <Spec label="Feed card · full today"><div className={s.phone}><ArenaCard arena={A.full} onOpen={() => {}} /></div></Spec>
         <Spec label="Feed card · loading"><div className={s.phone}><ArenaCardSkeleton /></div></Spec>
-        <Spec label="List rows · dense"><div className={s.phone}>{[A.live, A.hoops, A.padel, A.closed, A.ask].map((a) => <ArenaRow key={a.id} arena={a} onOpen={() => {}} />)}</div></Spec>
+        <Spec label="List rows · quiet dividers"><div className={s.phone}><Rows inset={ROW_INSET}>{[A.live, A.hoops, A.padel, A.closed, A.ask].map((a) => <ArenaRow key={a.id} arena={a} onOpen={() => {}} />)}</Rows></div></Spec>
       </div>
       <div className={s.specs}>
         <Spec label="Map · pins by sport and status · a cluster · the peek rail" wide>

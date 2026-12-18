@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Status } from "@arena/brand";
 import { en } from "@arena/copy";
-import { Banner, EmptyState, PolicyBadge, StatusBadge, Toast } from "@arena/ui-web";
+import { Banner, EmptyState, PolicyBadge, Rows, StatusBadge, Toast } from "@arena/ui-web";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
 
@@ -24,7 +24,9 @@ export function Feedback() {
         </Spec>
         <Spec label="Policies" wide>
           <div className={s.col}>
-            {(["flexible", "moderate", "strict"] as const).map((p) => <PolicyBadge key={p} name={en.policyName[p]} line={en.policy[p]} infoLabel="How refunds work" onInfo={() => {}} />)}
+            <Rows pad={16}>
+              {(["flexible", "moderate", "strict"] as const).map((p) => <PolicyBadge key={p} name={en.policyName[p]} line={en.policy[p]} infoLabel="How refunds work" onInfo={() => {}} />)}
+            </Rows>
           </div>
         </Spec>
         <Spec label="Banners" wide>

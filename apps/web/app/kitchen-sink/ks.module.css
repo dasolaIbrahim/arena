@@ -4,12 +4,13 @@
   color: var(--color-text-primary);
   padding: var(--space-16) max(var(--space-12), calc((100% - 1264px) / 2)) var(--space-20);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-20);
 }
 .top { display: grid; gap: var(--space-2); }
 .note { color: var(--color-text-secondary); margin: 0; }
-.section { display: grid; gap: var(--space-8); }
-.head { display: grid; gap: var(--space-1); }
+.section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); min-width: 0; }
+.head { display: grid; gap: var(--layout-stack-pair); }
 .head h2 { margin: 0; }
 .cap { color: var(--color-text-secondary); }
 .groupLabel { margin: 0 0 var(--space-4); color: var(--color-text-secondary); }
@@ -36,9 +37,10 @@
 .specs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
-.spec { margin: 0; display: grid; gap: var(--space-3); align-content: start; }
+.spec { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; min-width: 0; }
+.stage > * { min-width: 0; max-width: 100%; }
 .wide { grid-column: 1 / -1; }
 .stage {
   display: flex;
@@ -59,9 +61,6 @@
   display: grid;
   gap: var(--space-6);
 }
-@media (max-width: 640px) {
-  .root { padding: var(--space-12) var(--layout-screen-gutter) var(--space-20); }
-}
 .toc { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
 .toc a { color: var(--color-text-secondary); text-decoration: none; }
 .toc a:hover { color: var(--color-text-primary); }
@@ -81,3 +80,11 @@
 .glassCard { position: relative; padding: var(--space-4) var(--space-5); }
 .dugout { display: flex; align-items: center; width: 100%; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-merchant-chrome); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4); width: 100%; }
+
+@media (max-width: 640px) {
+  /* On a phone the page is the phone: no frame inside it, so content gets the real 24 px gutter. */
+  .root { padding: var(--space-12) var(--layout-screen-gutter) var(--space-20); }
+  .phones { grid-template-columns: minmax(0, 1fr); }
+  .phones .phone { padding: 0; border-radius: 0; width: 100%; }
+  .stage { padding: 0; background: transparent; min-height: 0; }
+}

@@ -89,14 +89,14 @@
 .sheetTitleRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .sheetTitleRow h2 { margin: 0; }
 .sheetClose { display: grid; place-items: center; width: var(--layout-tap-target-min); height: var(--layout-tap-target-min); margin-right: calc(-1 * var(--space-3)); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
-.sheetBody { flex: 1; overflow: auto; padding: var(--space-4) var(--layout-screen-gutter) var(--space-6); }
-.sheetFoot { padding: var(--space-4) var(--layout-screen-gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-chalk); }
+.sheetBody { flex: 1; overflow: auto; padding: var(--space-4) var(--layout-screen-gutter) var(--space-6); display: grid; gap: var(--space-6); align-content: start; }
+.sheetFoot { padding: var(--space-4) var(--layout-screen-gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
 
 /* ---- CommandPalette ---- */
 .paletteRoot { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; justify-items: center; align-items: start; padding-top: 14vh; }
 .palette { position: relative; width: min(600px, calc(100vw - 2 * var(--space-6))); overflow: hidden; animation: rise var(--duration-change) var(--easing-brand); }
 @keyframes rise { from { opacity: 0; transform: translateY(calc(-1 * var(--space-2))) scale(0.98); } }
-.paletteSearch { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-5); height: calc(var(--space-12) + var(--space-4)); color: var(--color-text-secondary); box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--color-line-chalk); }
+.paletteSearch { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-5); height: calc(var(--space-12) + var(--space-4)); color: var(--color-text-secondary); box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--color-line-divider); }
 .paletteSearch input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); }
 .paletteSearch input::placeholder { color: var(--color-text-tertiary); }
 .kbd { padding: var(--space-0_5) var(--space-2); border-radius: var(--radius-xs); background: var(--color-surface-selected); color: var(--color-text-secondary); font-family: inherit; }
