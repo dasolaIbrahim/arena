@@ -22,6 +22,7 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Studio assumptions log | `docs/DECISIONS.md` |
 | Studio rituals and roles | `.claude/commands/`, `.claude/agents/` |
 | Shots, critiques, usability, gate reviews | `studio/` |
+| **Phase status (18 Dec 2026, 20:55):** Phase 1 at its gate; owner picked tile C (Minimal, Apple-calm); Sora is the UI type; gate doc `studio/gates/phase-1.md`, critique `studio/critiques/tile-c-2026-12-18.md`, shots `studio/shots/phase1/r4-c*.png` | waiting on the 5 gate decisions |
 | Studio pages: brand specimen and the Phase 1 tiles | `apps/web/app/studio/brand/`, `apps/web/app/studio/tiles/` (brief: `studio/tiles/brief.md`) |
 | Screenshots of any studio page (Playwright) | `scripts/shoot.mjs` |
 | Brand colour shares inside each phone frame (the Signal 3-5 % check) | `scripts/palette-share.mjs` |
