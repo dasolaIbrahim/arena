@@ -1,0 +1,46 @@
+== ARENA_explainer_01_game_tonight.mp4
+  [  0.0-  3.0] Game Tonight, there's one on near you.
+  [  3.0-  7.0] Open Arena, every live pin is a game going on right now.
+  [  7.0- 10.0] See who's playing and how many spots are left.
+  [ 10.0- 12.0] Tap Join, you're in.
+  [ 12.0- 16.0] Then go and play, first to 11, winner stays on.
+  [ 16.0- 19.0] Post the result and your friends tap in for the next one.
+  [ 19.0- 25.1] Arena, find a game tonight.
+== ARENA_explainer_02_book_a_court.mp4
+  [  0.0-  2.0] 3 taps to book a court.
+  [  3.0-  6.0] Pick your sport and see what's free in your area.
+  [  6.0-  9.0] 7pm is free at Yaba 5. Grab it.
+  [  9.0- 12.0] Split 10 ways that's 3000 naira each.
+  [ 12.0- 16.0] Then tap to pay. That's you booked for Thursday, 7pm.
+  [ 18.0- 20.0] We'll remind you an hour before kickoff.
+  [ 21.0- 23.0] ARENA, get the app launching in Lagos.
+== ARENA_explainer_03_tournament.mp4
+  [  0.0-  3.1] Run your own tournament.
+  [  3.1-  8.6] Pick four teams from Ikeija, Shurulere, Yava, and Lecky.
+  [  8.6- 11.7] Send one invite and every player gets pinged.
+  [ 11.7- 14.1] Saturday 4 p.m. everybody's in.
+  [ 14.1- 16.5] As the scores come in, the bracket draws itself.
+  [ 18.2- 19.6] Ikeija take the cup home.
+  [ 20.2- 22.4] Then post the final for the whole group.
+  [ 22.4- 24.5] ARENA get the app, launching in Lagos.
+== ARENA_explainer_04_venues.mp4
+  [  0.0-  3.5] Do you own a court still empty at 8 p.m.?
+  [  3.5-  8.0] List it on arena in minutes, add photos, sports, and prices.
+  [  8.0- 12.5] Your court shows on the map with live slots players can see.
+  [ 12.5- 17.0] Bookings come in 7-8-9 p.m. all booked.
+  [ 17.0- 19.5] Get verified and put the sign on your gate.
+  [ 19.5- 22.5] Players all over Lagos can find you.
+  [ 22.5- 25.0] Arena for venues, launching in Lagos.
+== ARENA_explainer_livepin.mp4
+  [  0.0-  2.0] Game tonight, there's one near you.
+  [  3.3-  7.0] Open ARENA and find a court close by, right there on the map.
+  [  7.6- 10.6] See who's already playing and how many slots are left.
+  [ 11.8- 14.9] Book your slot at 7pm, 3000 Naira.
+  [ 14.9- 16.1] Your end.
+  [ 16.1- 17.5] Now go and play.
+  [ 17.5- 18.9] Winner stays on.
+  [ 19.3- 21.3] Then drop the score in the group chat.
+  [ 22.2- 24.5] ARENA, get the app launching in Lagos.
+== ARENA_explainer_livepin_15s.mp4
+  [  0.0- 10.5] Game tonight. Find a court near you. Book 7 p.m. 3,000 Naira. You're in. Now go and play.
+  [ 11.7- 14.8] Arena launching in Lagos.
