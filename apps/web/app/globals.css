@@ -1,3 +1,66 @@
 @import "tailwindcss";
 
-/* Design tokens arrive as CSS variables from @arena/tokens in Phase 2. */
+/* Tokens arrive as CSS variables from @arena/tokens/tokens.css (imported in app/layout.tsx), the pulse from @arena/brand/brand.css. */
+
+html {
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+[data-theme] {
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+}
+
+/* Display type is always Archivo Expanded 800 in capitals. */
+.t-display-xl,
+.t-display-l,
+.t-score-xl,
+.t-score-l,
+.t-score-m {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 800;
+  margin: 0;
+}
+.t-display-xl { font-size: var(--type-display-xl-size); line-height: var(--type-display-xl-line); letter-spacing: var(--type-display-xl-tracking); text-transform: uppercase; }
+.t-display-l { font-size: var(--type-display-l-size); line-height: var(--type-display-l-line); letter-spacing: var(--type-display-l-tracking); text-transform: uppercase; }
+.t-score-xl { font-size: var(--type-score-xl-size); line-height: var(--type-score-xl-line); letter-spacing: var(--type-score-xl-tracking); font-variant-numeric: tabular-nums; }
+.t-score-l { font-size: var(--type-score-l-size); line-height: var(--type-score-l-line); letter-spacing: var(--type-score-l-tracking); font-variant-numeric: tabular-nums; }
+.t-score-m { font-size: var(--type-score-m-size); line-height: var(--type-score-m-line); letter-spacing: var(--type-score-m-tracking); font-variant-numeric: tabular-nums; }
+
+/* Text type is Inter Tight in sentence case. */
+.t-title-l,
+.t-title-m,
+.t-lede,
+.t-body,
+.t-body-strong,
+.t-button,
+.t-label,
+.t-caption {
+  font-family: var(--font-text), system-ui, sans-serif;
+  margin: 0;
+}
+.t-title-l { font-size: var(--type-title-l-size); line-height: var(--type-title-l-line); font-weight: 600; }
+.t-title-m { font-size: var(--type-title-m-size); line-height: var(--type-title-m-line); font-weight: 600; }
+.t-lede { font-size: var(--type-lede-size); line-height: var(--type-lede-line); font-weight: 400; }
+.t-body { font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: 400; }
+.t-body-strong { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); font-weight: 600; }
+.t-button { font-size: var(--type-button-size); line-height: var(--type-button-line); font-weight: 500; }
+.t-label { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 500; }
+.t-caption { font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 400; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

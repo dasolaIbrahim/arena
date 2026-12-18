@@ -6,6 +6,8 @@ const repoRoot = path.resolve(__dirname, "../..");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // No floating dev badge in the studio screenshots.
+  devIndicators: false,
   partialPrefetching: true,
   // Workspace packages ship TypeScript source (main: src/index.ts).
   transpilePackages: [

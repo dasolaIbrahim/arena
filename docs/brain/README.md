@@ -3,7 +3,7 @@
 Read this before any work on ARENA. It says what exists and where. Owner decisions, with their words, are in `decisions.md`.
 
 ## What ARENA is
-A sports-court booking app for Lagos. Players find courts, see who's playing now, book, check in, join tournaments. Owners run courts from a merchant mode and a web dashboard. ARENA staff run an admin portal. We (ARENA Studio) build the front-end prototype only, against a typed mock API. Brand by Prodoktiv (Logo Book R2, Live Pin chosen).
+A sports-court booking app for Lagos. Players find courts, see who's playing now, book, check in, join tournaments. Owners run courts from a merchant mode and a web dashboard. ARENA staff run an admin portal. We (ARENA Studio) build the front-end prototype only, against a typed mock API. Brand by Prodoktiv: the final brand book arrived 18 Dec 2026 (Live Pin, Signal green primary, Archivo Expanded + Inter Tight); its asset package `07_Final_Assets` is still to come.
 
 ## Where things are
 | What | Where |
@@ -11,8 +11,9 @@ A sports-court booking app for Lagos. Players find courts, see who's playing now
 | Mission and process | `MASTER_PROMPT.md`, `CLAUDE.md` |
 | Request queue | `TODO.md` |
 | Business rules, screens, system | `docs/00`–`docs/13`, `docs/screens/` |
-| Source documents (BRD v1.1, Design PRD v1.0, Logo Book R2, round 1 brand deck, 30 Nov call transcript and Meet summary) | `docs/source/` |
-| Brand: Live Pin spec and SVG redraws | `brand/` |
+| Source documents (BRD v1.1, Design PRD v1.0, **the final brand book `ARENA_Brand_Identity_Final.pdf`**, Logo Book R2, round 1 brand deck, 30 Nov call transcript and Meet summary) | `docs/source/` |
+| The brand, folded in: every rule and every delta against the kit | `docs/15_brand_final.md` (canonical), `brand/LOGO.md` (short), `references/brand/` (the owner's two images: Signal swatch, type pairing) |
+| Brand code: Live Pin, badges, sport pins, app icon, lockups (48 grid) and the SVG generator | `packages/brand/`, `brand/svg/` |
 | Tokens | `tokens/tokens.json` |
 | 66 client references and the catalogue | `references/inbox/`, `references/CATALOG.md`, `references/SYNTHESIS.md` |
 | Prior design round: 53 "floodlight-dark" screens (also in the client's Drive folder) | `references/prior-design/floodlight-dark/` |

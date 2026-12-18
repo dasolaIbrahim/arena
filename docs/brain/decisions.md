@@ -47,7 +47,21 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
 | **Phase 0 gate approved; Phase 1 (style tiles) starts** | chose "Approved, start the tiles" |
 | The tiles must be the most beautiful work possible, not a swatch sheet | "i want the most aesthetically pleasing design directions" |
 
+## 18 Dec 2026 · the final brand book, during Phase 1
+
+| Decision | Their words |
+|---|---|
+| **The brand is final and outranks the kit.** `ARENA_Brand_Identity_Final.pdf` (Prodoktiv, Dec 2026): the Live Pin on a 48-unit grid with the Signal dot always lit, seven colours (Black, Night, Pitch, Live/Signal, Chalk, Mint, Stone), Archivo Expanded 800 caps for display and Inter Tight for text, six type sizes, the six status badges, sport pins, app icon, icon rules, image containers, posters, one easing and three durations, the voice ("7 pm", "₦3,000", "court, pitch", "players"). Folded in as `docs/15_brand_final.md`, tokens v2 and the redrawn brand package. The files in `07_Final_Assets` win when they arrive | attached the PDF: "everything about the brand is here" |
+| **Signal #22E27A is the main green primary colour.** The one main button in both themes (black label), the live dot, live signals, focus in dark. Pitch stays for courts and states. Never a large background | "use signal as the main green primary color" (with the Signal swatch, p 17) |
+| **The type pairing is confirmed:** Archivo Expanded 800 capitals for display, Inter Tight for body and UI text, on Black and on Chalk. Every tile's type specimen shows it | "typography specimen and combination, display and body font" (with the "TAP THE GREEN DOT" sample, saved at `references/brand/type-pairing-tap-the-green-dot.png`) |
+| **ARENA is a dark-mode product.** Phase 1 tiles are dark only; light stays opt-in and unshown | "arena is dark mode" |
+| **The brand's poster gallery is the first visual reference** for the product: 16 posters and 2 street mock-ups, saved in `references/brand/posters/` and read in `references/brand/README.md`. They show Night as a player ground, inverse pills, the app card, the fixture table, the badge row and the map style | "arena's own brand visual library for more inspiration.." (18 images) |
+
 ## Pending at the Phase 0 gate
 - Confirm with the BRD author (Adetayo) that the arena is the bookable unit (the owner's call above).
 - Which "Sweet" app the client meant.
 - Where the 53 floodlight-dark screens came from, and whether anything in them is approved.
+
+## To raise at the Phase 1 gate
+- **Night as a player ground.** The kit (docs/02, docs/04 §1) reserved dark green for the merchant's Dugout chrome; the final brand book uses Night (#0F3B2B) on 7 of 16 posters as a general ground (map, cards, app icon). Studio proposal: Night is a second ground for everyone; merchant mode stays distinct by the mode pill, its own tab set and a Pitch strip. Needs the owner's word.
+- **07_Final_Assets** (558 files: logos, app icon, status, pins, icons, tokens, fonts) has not been delivered. The studio redrew the pin from the book's numbers (`brand/svg/`); the files win when they arrive.

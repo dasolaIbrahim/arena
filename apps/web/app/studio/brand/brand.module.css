@@ -1,0 +1,87 @@
+.page {
+  padding: var(--space-12) var(--space-10) var(--space-20);
+  display: grid;
+  gap: var(--space-16);
+  max-width: 1200px;
+}
+.head {
+  display: grid;
+  gap: var(--space-4);
+}
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.cell {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+.night {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-map);
+  color: var(--color-text-on-panel);
+}
+.footerLockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: var(--space-8);
+}
+.pairing {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 28ch;
+}
+.ladder {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-line-default);
+}
+.colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+.swatch {
+  display: grid;
+  align-content: end;
+  gap: var(--space-1);
+  min-height: 120px;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+}
+.primary,
+.secondary {
+  padding: 0 var(--space-6);
+  height: 56px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  cursor: pointer;
+}
+.primary {
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-fg);
+}
+.secondary {
+  background: var(--color-action-secondary-bg);
+  color: var(--color-action-secondary-fg);
+}
+.share {
+  display: flex;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  border: 1px solid var(--color-line-default);
+}

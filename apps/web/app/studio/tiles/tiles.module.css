@@ -1,0 +1,29 @@
+.page {
+  padding: var(--space-8) var(--space-6) var(--space-20);
+  display: grid;
+  gap: var(--space-8);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tiles {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+@media (min-width: 1400px) {
+  .tiles[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.tile {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  width: 100%;
+  max-width: 440px;
+}
