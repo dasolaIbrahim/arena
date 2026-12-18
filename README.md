@@ -1,45 +1,68 @@
-# ARENA Studio Kit
+# ARENA
 
-Everything Claude Code needs to design and build the ARENA front-end prototype like a world-class studio.
+The front end of ARENA, the home of local sport in Lagos: a phone app for players and arena owners (Expo, React Native),
+a web app (Next.js: owner dashboard, admin, public pages) and the design system they share. It runs end to end on a
+built-in mock backend today; point it at the real API with one environment variable and nothing else changes.
 
-## How to use it
-1. Create (or open) the repo folder. Copy **everything in this kit** into its root, including the hidden `.claude/` folder.
-2. Your 66 visual references are already in `references/inbox/`; add more any time. Optionally, add `references/inbox/notes.md` with a line per image on what you like about it.
-3. Open Claude Code in that folder and paste the contents of **`MASTER_PROMPT.md`**. (CLAUDE.md loads automatically.)
-4. Claude Code runs Phase 0 (intake + reference synthesis + skill map) and stops at the gate for your review. From then on it works phase by phase and stops for your approval at each gate.
+Live builds: the app at the ARENA app site and the design system (Floodlight) at https://arena-design-system.netlify.app.
 
-## What's inside
+## Run it
+
+Needs Node 22 or newer and pnpm 9 (`corepack enable` installs the pinned pnpm). Then:
+
+```bash
+pnpm install
+pnpm --filter @arena/tokens build      # tokens.json → typed theme + CSS variables (also runs on every build)
+pnpm dev:mobile                        # Expo: press w for the web build, i / a for a simulator, or scan the QR in Expo Go
+pnpm dev:web                           # Next.js on http://localhost:3000
+```
+
+Useful URLs while developing:
+
+| What | Where |
+|---|---|
+| The phone app on the web | http://localhost:8081 (first run shows the walkthrough) |
+| Every phone component in every state | http://localhost:8081/kitchen-sink |
+| The design system (Floodlight) | http://localhost:3000/design-system |
+| Every web component in every state | http://localhost:3000/design-system/web |
+
+Checks: `pnpm typecheck`, `pnpm test`, `pnpm lint`. The same three run in CI on every push (`.github/workflows/ci.yml`).
+
+## Talk to the real backend
+
+Copy `apps/mobile/.env.example` to `apps/mobile/.env` and `apps/web/.env.example` to `apps/web/.env.local`, then set the
+API base URL (`EXPO_PUBLIC_API_URL`, `NEXT_PUBLIC_API_URL`). Leave it empty to stay on the mock. `HANDOFF.md` lists every
+endpoint, the request and response shapes (zod schemas in `packages/api`), the realtime channels, and the places where
+the prototype still reads fixtures because the contract has no endpoint yet.
+
+## What is where
+
 | Path | What |
 |---|---|
-| `MASTER_PROMPT.md` | The prompt to paste into Claude Code |
-| `CLAUDE.md` | Project memory: locked decisions, non-negotiables, rules |
-| `docs/00_brief.md` | Consolidated brief from BRD v1.1, the Design PRD, Logo Book R2 and BRD v1.0 |
-| `docs/01_research.md` | Lagos context, personas, old-Figma audit, competitive teardown, insights |
-| `docs/02_strategy.md` | The "Floodlight" creative concept, anti-goals, decisions on the PRD's open questions |
-| `docs/03_ia_and_flows.md` | IA for all 4 surfaces, navigation, 10 critical flows |
-| `docs/04_design_system.md` + `tokens/tokens.json` | Colour (contrast-checked), type, space, radius, elevation, the component inventory |
-| `docs/05_motion_and_interaction.md` | Motion rules, signature moments, gestures, haptics |
-| `docs/06b_walkthrough.md` | The splash + animated walkthrough, scene by scene |
-| `docs/screens/` | Specs for all 65 screens (player, merchant mobile, merchant web, admin, public) |
-| `docs/07–11` | Copy and voice, architecture and API contract, build plan, quality and testing, open questions |
-| `brand/LOGO.md` + `brand/svg/` | The Live Pin spec + redrawn SVGs (mark, 6 status badges × 2 themes, app icon) |
-| `.claude/agents/` | 10 studio roles as subagents |
-| `.claude/commands/` | Studio rituals: /intake /tiles /screen /critique /qa /usability /gate |
-| `references/inbox/` | **The client's 66 visual reference screenshots** |
-| `references/CATALOG.md` | The studio's first-pass read of every reference: patterns, where each one lands in ARENA, what to steal, what to avoid |
-| `references/README.md` | Reference intake protocol |
-| `docs/12_onboarding_research.md` | Brief to research Sweet, Kegel apps and other standout onboarding |
-| `docs/13_agents_and_local_models.md` | Running agents concurrently + using local Ollama models |
-| `scripts/ollama.sh`, `scripts/ollama-vision.sh` | Helpers for calling local models |
+| `apps/mobile` | The phone app. Routes in `src/app` (Expo Router), screens in `src/features/<area>`, app state in `src/lib/store.ts`, the API switch in `src/lib/api.ts` |
+| `apps/web` | The web app. `/design-system` (Floodlight), `/kitchen-sink`, the owner dashboard (`/m`), admin (`/admin`), public pages |
+| `packages/api` | The typed API contract: zod schemas, the `ApiClient` interface, the HTTP adapter |
+| `packages/mocks` | The mock backend: Lagos fixtures, the scenario switcher (every state of every screen), fake realtime |
+| `packages/tokens` | `tokens/tokens.json` built into theme objects and CSS variables; the only source of colours, type, spacing, motion |
+| `packages/brand` | The Live Pin, badges, sport pins, the lockup, the app icon (code-drawn, no font needed) |
+| `packages/icons` | One icon set for web and native, drawn by the brand rules |
+| `packages/ui-native`, `packages/ui-web` | The component library, twice, same names and props |
+| `packages/copy`, `packages/format` | Every UI string; money, time and distance formatting (`₦12,500`, `7 pm`, `2.1 km`) |
+| `docs/` | The brief, strategy, design system, motion, screen specs, brand book, build plan; `docs/brain/` is the project's memory |
+| `studio/` | Screenshots, critiques, gate reviews, briefs |
+| `scripts/` | `build-design-site.mjs` and `build-app-site.mjs` (static exports), `deploy-netlify.mjs`, screenshot and token helpers |
 
-## Client decisions captured
-- Dark-mode product (Floodlight default); light is opt-in.
-- Logo: the Live Pin direction with its six shoulder status badges.
-- An animated, story-led walkthrough.
-- Clean, moderate, functional glass (latest-iOS style) on floating chrome only.
-- The whole UI has functional, smooth, animated movement.
-- Simplicity is the ultimate sophistication (the first principle).
-- Agents run concurrently; local Ollama models handle bounded tasks.
-- Onboarding research (Sweet, Kegel apps and others) feeds the walkthrough.
+## Deploy
 
-Replace `brand/svg/` with Prodoktiv's master files when they arrive (keep the filenames).
+Both sites are static files on Netlify, published from a machine that holds a Netlify token in an env file outside the repo:
+
+```bash
+node scripts/build-design-site.mjs && node scripts/deploy-netlify.mjs --dir apps/web/out --name arena-design-system --env-file <path to .env>
+node scripts/build-app-site.mjs    && node scripts/deploy-netlify.mjs --dir apps/mobile/dist-app --name arena-app --site-file scripts/netlify-app-site.json --env-file <path to .env>
+```
+
+## Rules of the house
+
+`CLAUDE.md` holds the locked decisions and the non-negotiables (tokens only, every status is a symbol and words, copy from
+`packages/copy`, money through `format.naira`, AA contrast, 44 pt targets). `docs/brain/design.md` is the design as it
+stands. Read both before changing a screen.

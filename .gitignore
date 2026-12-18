@@ -31,3 +31,18 @@ coverage
 npm-debug.log*
 .pnpm-debug.log*
 .DS_Store
+
+# Env (real values never leave this machine; the *.example files are the template)
+.env
+.env.*
+!.env.example
+
+# App-site export (scripts/build-app-site.mjs)
+dist-app
+
+# Studio-only outreach material (not part of the product; stays local)
+outreach/
+scripts/build-arena-list.py
+scripts/build-outreach-pdf.mjs
+scripts/keenable-arenas.py
+scripts/scrape-arenas.sh
