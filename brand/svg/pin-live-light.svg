@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
-  <rect width="64" height="64" fill="#FFFFFF"/>
-  <g>
-    <path d="M22 9 H38 C47 9 53 15 53 23 C53 27.5 51.6 30.6 49.4 33.6 L32 58 L14.6 33.6 C12.4 30.6 11 27.5 11 23 C11 15 17 9 22 9 Z" fill="#0A0B0A"/>
-    <rect x="17" y="16" width="30" height="15" rx="7.5" fill="#FFFFFF"/>
-    <rect x="22" y="20.5" width="20" height="6" rx="3" fill="#0A0B0A"/>
-  </g>
-  <circle cx="51" cy="11" r="9" fill="#FFFFFF"/><circle cx="51" cy="11" r="6.5" fill="#22E27A"/><circle cx="51" cy="11" r="3.6" fill="none" stroke="#0A0B0A" stroke-width="1.5"/><circle cx="51" cy="11" r="1.4" fill="#0A0B0A"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 1.25 38.75 45.25"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="-2" width="48" height="50"><path d="M19.5 4H28.5A13.5 13.5 0 0 1 39.39 25.47L24 46.5L8.61 25.47A13.5 13.5 0 0 1 19.5 4Z" fill="#fff"/><rect x="12" y="10.5" width="24" height="14" rx="7" fill="#000"/><circle cx="40.5" cy="5.5" r="6.5" fill="#000"/></mask><path d="M19.5 4H28.5A13.5 13.5 0 0 1 39.39 25.47L24 46.5L8.61 25.47A13.5 13.5 0 0 1 19.5 4Z" fill="#0A0B0A" mask="url(#m)"/><rect x="16.5" y="15" width="15" height="5" rx="2.5" fill="#0A0B0A"/><circle cx="40.5" cy="5.5" r="4.25" fill="#22E27A"/><circle cx="40.5" cy="5.5" r="2.3" fill="none" stroke="#0A0B0A" stroke-width="1.1"/><circle cx="40.5" cy="5.5" r="0.9" fill="#0A0B0A"/></svg>

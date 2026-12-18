@@ -6,6 +6,16 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
+    "build": "node build.mjs",
     "typecheck": "tsc --noEmit"
-  }
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "files": [
+    "src",
+    "dist",
+    "build.mjs"
+  ]
 }

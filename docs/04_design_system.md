@@ -2,6 +2,8 @@
 
 Tokens live in `tokens/tokens.json`. That file is the source of truth; this document explains how to use them. **Never hard-code a colour, size, radius or duration in a component.**
 
+> **18 Dec 2026:** the final brand book is folded in as `docs/15_brand_final.md`, and tokens are at v2. Where a line below disagrees with docs/15 (palette names, Inter Tight for text, the six type sizes, radii, one easing, "7 pm"), docs/15 wins.
+
 ## 1. Colour
 
 ### Default theme
@@ -9,13 +11,12 @@ Tokens live in `tokens/tokens.json`. That file is the source of truth; this docu
 
 ### Roles, not swatches
 - **Canvas / base / raised / sunken:** the four surface steps. In dark (Floodlight), elevation = a surface step plus a hairline top edge, **not** shadows.
-- **Live green (#22E27A) is reserved for:** the primary action in dark, the "go" action in light, Live status, and the focus ring in dark. The total live green area on a screen should stay ≤ ~5%.
-- **Primary action by theme:**
-  - Chalk (light): **black button, chalk label, a small live-green dot or arrow as the accent.** Why: live green on chalk has a 1.5:1 edge contrast, so a black button reads better in sunlight.
-  - Floodlight (dark): **live green button, black label** (11.5:1).
-  - Use `action.go` (green in both themes) only for the moment of play: **Check in**, **Pay ₦X**, **Book**.
-- **Dark green (#0F3B2B)** = merchant chrome (Dugout), app icon tile, and hero bands on public web. It is never used for player chrome.
-- **Mint** = soft success backgrounds and the selected state of chips in light.
+- **Signal (#22E27A, the brand's Live green) is the main green primary** (owner, 18 Dec): the one main button in both themes (black label), the live dot, Live status, live signals and the focus ring in dark. Never a large background; the total Signal area on a screen stays ≤ ~3-5%.
+- **Primary action:** Signal button, black label, in both themes (11.5:1). `action.go` is the same colour and is kept for the moment of play (**Check in**, **Pay ₦X**, **Book**) so a screen never shows two Signal buttons.
+- **Night (#0F3B2B)** = the second ground: cards, panels, maps, the app icon, merchant chrome (Dugout) and hero bands. Chalk text only on Night; Stone is not for text on Night. *Open at the Phase 1 gate: the kit reserved Night for merchant chrome; the brand book uses it everywhere.*
+- **Pitch (#1F9D63)** = courts on the map and the Available and Booked states; black text on it, chalk only from 24 px.
+- **Stone (#8A918D)** = secondary text on Black (6.1:1), dividers, the Ask status.
+- **Mint** = quiet panels and tints in the light variant, soft success backgrounds, the selected state of chips in light.
 - **Red** = Closed status and destructive confirmation only.
 
 ### Checked contrast (WCAG 2.2)
@@ -36,21 +37,21 @@ Tokens live in `tokens/tokens.json`. That file is the source of truth; this docu
 
 Amber, grey and red hex values are a studio proposal that matches the logo book swatches; confirm them with the brand designer (see the open questions).
 
-## 2. Typography: Archivo family
+## 2. Typography: Archivo Expanded + Inter Tight (brand book pp 19-21)
 
-- **Archivo Expanded** (800/700) for display, titles, numbers and labels. This is the poster voice, and it matches the "Match Day" logo direction.
-- **Archivo** (normal width) for all running UI text. **Never** set body copy, buttons or list rows in Expanded (that was the old file's mistake).
+- **Archivo Expanded** (Archivo at width 125), **weight 800 only, capitals always**, for headlines, scores, prices, distances and times. Type in sentence case and let the style set the caps. Never under 20 px, never body text or labels. Tracking −0.5% at 40 to 56 px, leading 1.0 to 1.08.
+- **Inter Tight** for everything you read: 400 text, 500 labels and buttons, 600 titles and emphasis. Sentence case everywhere. **Never** set body copy, buttons or list rows in Archivo.
+- **Six sizes, nothing in between:** 56 and 40 (display), 24 (titleL, 600), 20 (titleM 600 / lede 400), 17 (body, bodyStrong, button), 14 (label 500, caption 400). Scores in display at 56, 40 or 24.
 - **Tabular numerals everywhere** for money, time, countdowns and counts.
-- Type scale: see `tokens.font.scale`. On one card, use at most 3 sizes and 2 weights.
-- Body text is never below 16 pt (PRD). Footnote (13) is for metadata only, never for a sentence the user must read to act.
-- **Label** style (11 pt, Expanded, uppercase, +0.8 tracking) for section eyebrows and status chips. Use it sparingly.
-- Number formatting lives in `format.ts`: `naira(12500) → ₦12,500`, `timeRange → 6:00pm to 7:00pm`, `date → Sat 4 Oct`, `km(2.43) → 2.4 km`, `km(12.6) → 13 km`.
+- On one card, use at most 3 sizes and 2 weights. Body text is 17, never below 14; caption (14) is for metadata only, never for a sentence the user must read to act.
+- No uppercase labels, no eyebrows. No full stop on a one-line headline, caption or button. 45 to 75 characters per line.
+- Number formatting lives in `packages/format`: `naira(1250000) → ₦12,500`, `time("19:00") → 7 pm`, `timeRange → 7 pm to 8 pm`, `dateShort → Thu 18 Dec`, `dateLong → Thursday 18 December`, `km(2.43) → 2.4 km`, `km(12.6) → 13 km`.
 
 ## 3. Space, layout, radius
 
 - 4-pt base. Screen gutter 20. Card padding 16. Gap between sections 32. Inside cards: 8 and 12.
 - **Rhythm rule:** spacing between groups ≥ 2× the spacing within a group.
-- Radius: chips and buttons are **pill** (the stadium shape, an echo of the pin head). Cards 20. Sheets 28 (top corners). Inputs 14. Images inside cards 14.
+- Radius (brand book p 35): chips and buttons are **pill** (the stadium shape, an echo of the pin head). Thumbnails 8. Inputs 12. Cards and images inside cards 16. Panels and sheets 24 (top corners). Posters and heroes 36.
 - The bottom action bar is 88 pt (safe area added). It holds the price on the left and the CTA on the right.
 - Web: content max 1200. Merchant sidebar 248. Admin rail 216. 12-column grid, 24 gutter.
 
@@ -71,15 +72,16 @@ Amber, grey and red hex values are a studio proposal that matches the logo book 
 - Dark-theme photo treatment: a −6% exposure overlay, plus a bottom gradient (ink 0 → 64%) only where text sits on the image.
 - No video autoplay on cellular. In the feed, one player is active at a time.
 
-## 6. The Live Pin (chosen logo) & status badges. Full spec: `brand/LOGO.md`
+## 6. The Live Pin (final) & status badges. Full spec: `docs/15_brand_final.md` §1, §4, §5; short version `brand/LOGO.md`
 
-- `<Logo variant="mark|wordmark|lockup|stacked" status?="live|available|booked|full|ask|closed" />`
-  - Lockup: Live Pin 4.2 (pin + ARENA wordmark in Archivo Expanded, black or chalk). **This is the final direction.**
-  - The status badge sits on the pin's **shoulder**. The mark itself never changes colour.
-- `<MapPin sport="football|basketball|tennis|volleyball|padel|track|swimming" status=… selected? />`
-  - Built in react-native-svg: a stadium-shaped head with the court glyph inside, and the status badge on the shoulder.
-  - Selected: scale 1.15 plus an ink ring.
-  - Live: the badge pulses (floodlight).
+- `<Logo variant="mark|wordmark|lockup|stacked" status?="live|available|booked|full|ask|closed" dot?="live|mono" />`
+  - Lockup: the pin + ARENA in Archivo Expanded 800 (the brand's outline file when it arrives), chalk on dark grounds, black on light. The Signal dot is always lit.
+  - A status badge takes the dot's place inside its cut. The pin itself never changes colour.
+- `<MapPin sport="football5|basketball|tennis|volleyball|padel|track|swimming" status=… selected? />`
+  - A stadium-shaped head with the court cut through it (22 × 13 window, 1.6-unit lines) and the badge on the shoulder. 32 to 48 px; below 32, the plain mark.
+  - Selected: scale 1.15 plus a text-colour ring.
+  - Live: the badge pulses (1 → 1.3, 800 ms, at most every 2 s).
+- `<AppIcon/>`: Night ground, chalk pin at 59.5% of the height, Signal dot.
 
 ## 7. Component inventory (build these in `packages/ui`, show them all in a dev "Kitchen Sink" screen)
 

@@ -1,2 +1,75 @@
-// @arena/format: Formatters for naira, time, date, distance and phone, with unit tests.
-export {};
+// @arena/format: naira, time, date, distance and phone formatting (docs/07, brand book pp 20 and 56).
+// Money arrives in kobo from the API. Times are written the way people say them: "7 pm", "7:30 pm".
+
+/** ₦12,500 · kobo only when non-zero (₦6,437.50). ₦ before the number, no space. */
+export function naira(kobo: number): string {
+  const sign = kobo < 0 ? "-" : "";
+  const abs = Math.abs(kobo);
+  const whole = Math.floor(abs / 100);
+  const rest = abs % 100;
+  const base = `${sign}₦${whole.toLocaleString("en-NG")}`;
+  return rest === 0 ? base : `${base}.${String(rest).padStart(2, "0")}`;
+}
+
+/** Symbol and amount apart, so the ₦ can be set smaller in display sizes (SYNTHESIS §4). */
+export function nairaParts(kobo: number): { symbol: "₦"; amount: string } {
+  const s = naira(kobo);
+  return { symbol: "₦", amount: s.replace(/^-?₦/, "") };
+}
+
+function parts(hhmm: string): { h: number; m: number; suffix: "am" | "pm"; hour12: number } {
+  const [h, m] = hhmm.split(":").map(Number);
+  return { h, m, suffix: h >= 12 ? "pm" : "am", hour12: h % 12 === 0 ? 12 : h % 12 };
+}
+
+/** "7 pm" · "7:30 pm" · 12:00 → "midday", 00:00 → "midnight". Input "HH:MM", 24 h. */
+export function time(hhmm: string): string {
+  const { h, m, suffix, hour12 } = parts(hhmm);
+  if (h === 12 && m === 0) return "midday";
+  if (h === 0 && m === 0) return "midnight";
+  return m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+/** "7 pm to 8 pm" */
+export function timeRange(start: string, end: string): string {
+  return `${time(start)} to ${time(end)}`;
+}
+
+/** "7 pm" for slot chips, minutes dropped. */
+export function hour(hhmm: string): string {
+  const { suffix, hour12 } = parts(hhmm);
+  return `${hour12} ${suffix}`;
+}
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** "Thu 18 Dec" for chips, cards and tickets. */
+export function dateShort(d: Date): string {
+  return `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+}
+
+/** "Thursday 18 December" for confirmations and receipts. */
+export function dateLong(d: Date): string {
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+/** "Thursday, 7 pm" the way a teammate says it. */
+export function dayTime(d: Date, hhmm: string): string {
+  return `${DAYS[d.getDay()]}, ${time(hhmm)}`;
+}
+
+/** 2.4 km under 10 km · 13 km from 10 km up · 640 m under 1 km (check-in only, pass metres). */
+export function km(value: number): string {
+  if (value >= 10) return `${Math.round(value)} km`;
+  return `${value.toFixed(1)} km`;
+}
+export function metres(value: number): string {
+  return `${Math.round(value)} m`;
+}
+
+/** 0803 123 4417 for display. */
+export function phone(e164: string): string {
+  const digits = e164.replace(/\D/g, "").replace(/^234/, "0");
+  return digits.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3");
+}

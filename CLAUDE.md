@@ -5,7 +5,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 ## Read first (in this order)
 1. `MASTER_PROMPT.md`: the mission and process.
 2. `docs/00_brief.md`: business rules (BRD v1.1 wins any conflict).
-3. `brand/LOGO.md`: the **Live Pin** logo + six shoulder status badges (decided).
+3. `docs/15_brand_final.md`: **the final brand book, folded in (18 Dec 2026).** It wins any brand conflict with the files below. `brand/LOGO.md` is the short version of the mark.
 4. `docs/02_strategy.md`: the Floodlight concept and the locked decisions.
 5. `docs/04_design_system.md` + `tokens/tokens.json`.
 6. `docs/05_motion_and_interaction.md`, `docs/06b_walkthrough.md`.
@@ -16,8 +16,10 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 
 ## Locked decisions (don't re-open without the client)
 - **Dark-mode product.** Floodlight (dark) is the default on every surface. Light (Chalk) is opt-in in Settings → Appearance.
-- **Logo:** Live Pin (direction 4.2). The mark never changes colour; only its shoulder badge changes (Live / Available / Booked / Full / Ask / Closed).
-- **Palette:** black, dark green, pitch green, live green, chalk, mint. Red = Closed or destructive only.
+- **Logo:** the Live Pin, final (48-unit grid, `docs/15` §1). The pin never changes colour; the Signal dot is always lit; a status badge takes its place (Live / Available / Booked / Full / Ask / Closed).
+- **Palette (final):** Black, Night, Pitch, Signal (Live), Chalk, Mint, Stone. **Signal #22E27A is the main green primary** (owner, 18 Dec): the one main button, the live dot, live signals; never a large background. Red = Closed or destructive only.
+- **Type (final):** Archivo Expanded 800 in capitals for display (never under 20 px); Inter Tight 400/500/600 for everything you read, sentence case. Six sizes: 56 · 40 · 24 · 20 · 17 · 14.
+- **Motion (final):** one easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no springs or bounce; the dot pulses 1 → 1.3 over 800 ms at most every 2 s.
 - **Onboarding:** an animated, story-led walkthrough (4 scenes, one continuous stage).
 - **Glass:** clean, moderate, functional glass in the style of the latest iOS, **only on floating chrome** (floating tab bar, scroll-in top bars, map controls and peek cards, sheet headers, the bottom action bar, toasts). Content and primary buttons stay solid. Use the one `<Glass>` component; Android defaults to frosted solid. See `docs/04 §9`.
 - **Merchant mode:** Dugout chrome (dark-green header and tab bar) + mode pill + its own tab set.
@@ -32,7 +34,8 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - Tokens only: no raw hex, font sizes or durations in components.
 - Every status = symbol + label, never colour alone.
 - Every screen: one primary action, in the bottom third on mobile; all states built (loading skeleton, empty, error, offline, permission + domain states), reachable from the scenario switcher.
-- Money from the API, formatted by `format.naira`. Show the exact refund in naira.
+- Money from the API, formatted by `format.naira`; times by `format.time` ("7 pm"). Show the exact refund in naira.
+- Brand voice (`docs/15` §7): players, court, pitch, book a slot, it's on, near you, 7 pm, ₦3,000, 5-a-side, your team. Headlines ≤ 6 words in capitals, no full stop.
 - 60fps: animate transform and opacity only; Reanimated on the UI thread; FlashList for lists; reduce-motion path for everything.
 - Low data: thumbhash → small → full; no video autoplay on cellular.
 - AA contrast; ≥ 44 pt targets; body ≥ 16 pt; font scale 1.3× without clipping.

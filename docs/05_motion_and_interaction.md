@@ -19,26 +19,27 @@
 ## Rules
 1. **Animate only transform and opacity** (and SVG stroke-dashoffset for chalk lines in hero moments). Never animate layout width or height on lists, or shadows, or blur.
 2. **Mobile:** Reanimated worklets on the UI thread, Gesture Handler for gestures, FlashList for lists. **Web:** `motion` (Framer Motion) with `transform` / `opacity`, or CSS transitions.
-3. Durations: 100–260 ms for UI, 420 ms for screen-level changes, 640 ms for hero celebrations. Ambient pulse 2400 ms.
-4. Springs for anything the finger moves (sheets, selection, cards). Easing curves for things the system does (fades, toasts).
+3. **Three durations (brand book p 53):** 150 ms for feedback, 250 ms for a change, 400 ms for something that enters. The reveal (pin, wordmark, dot) is 1 s in all. The dot's pulse is 800 ms, at most once every 2 s.
+4. **One easing for everything:** `cubic-bezier(0.22, 1, 0.36, 1)`. No bounce, no overshoot, no spring. Surfaces the finger moves (sheets, the tab lens, slot drag) follow the finger and settle on the same curve. Progress lines (the hold timer) are linear.
 5. **Reduce motion:** pulses stop, slides become 120 ms fades, celebrations become a single fade and scale from 0.98.
 6. **Perf budget:** 60fps on a mid-range Android (Moto G / Tecno Camon class). At most 2 concurrent ambient animations on screen. Map markers: only *visible* Live markers pulse, and the pulse is one shared animation value.
 
 ## Motion tokens → usage
 | Token | Used for |
 |---|---|
-| `spring.snappy` | chip and slot selection, toggles, tab icon bounce (scale 1 → 1.08 → 1) |
-| `spring.smooth` | card expand, peek card snap, segmented thumb |
-| `spring.sheet` | bottom sheets, map peek |
-| `spring.celebrate` | ticket arrival, check-in success, pin lighting |
-| `duration.quick` + `easing.standard` | fades, colour changes, toasts in |
-| `duration.base` | screen push content fade/slide (native stack does the rest) |
-| `stagger.list` 30 ms, max 8 | first render of lists only; never on scroll or refresh |
+| `duration.feedback` (150) + `easing.brand` | press (scale 0.97), chip and slot selection, toggles, colour cross-fades |
+| `duration.change` (250) + `easing.brand` | the tab-bar lens, segmented thumb, card expand, peek card snap, ticket state changes |
+| `duration.enter` (400) + `easing.brand` | sheets, toasts, screen push content fade and slide, markers dropping in, the ticket arriving |
+| `duration.pulse` (800) every `duration.pulseEvery` (2000) | the live dot and Live badges only |
+| `duration.reveal` (1000) | the logo reveal: pin, then wordmark, then the dot lights |
+| `stagger.list` 30 ms, max 6 | first render of lists only; never on scroll or refresh |
+
+(The kit's springs are gone: the brand allows no bounce or overshoot.)
 
 ## Signature moments (specify exactly; these make the product feel world-class)
 
 ### 1. Floodlight pulse (Live)
-A dot of 8–10 px in live green. A ring at the same position: scale 1 → 2.4 and opacity 0.5 → 0 over 2400 ms, `easing.enter`, looping. One shared value drives every visible Live element so they breathe in sync, like stadium lights. Reduce motion: static dot + "LIVE" label.
+The live dot coming on (brand book p 53): the Signal dot scales 1 → 1.3 and back with a fading ring, 800 ms on `easing.brand`, at most once every 2 seconds, and only while something is live. One shared value drives every visible Live element so they breathe in sync, like stadium lights. Reduce motion: the dot stays lit and still, with its "Live" label.
 
 ### 2. Map
 - Markers drop in on first load: translateY −8 → 0 + opacity, staggered 20 ms by distance from the user, max 12.

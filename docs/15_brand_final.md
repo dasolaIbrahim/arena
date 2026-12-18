@@ -1,0 +1,119 @@
+# 15 · The final brand book, folded in (18 Dec 2026)
+
+Source: `docs/source/ARENA_Brand_Identity_Final.pdf` (Prodoktiv, December 2026, 61 pages). The owner: **"everything about the brand is here."** This document wins any brand conflict with the kit (`brand/LOGO.md`, Logo Book R2, docs/04 §1-2 and §6, docs/05 durations). The brand's own rule on p 60: *if the document and the files in 07_Final_Assets disagree, the files are right.* The asset package (558 files) has not been delivered yet; everything below is rebuilt from the book and is swapped for the files when they arrive, with the same filenames and component props.
+
+Two owner notes the same day, after the book:
+- **"use signal as the main green primary color"** (with the Signal / Live #22E27A swatch). Signal is the main green: the one main button in both themes, the live dot, focus and the go actions. Pitch stays the court and state green.
+- **"typography specimen and combination, display and body font"** (with the "TAP THE GREEN DOT" pairing, dark and light, saved at `references/brand/type-pairing-tap-the-green-dot.png`). Archivo Expanded 800 capitals for display, Inter Tight for everything you read. Every tile's type specimen shows exactly this pairing.
+
+## 1. The Live Pin (pp 5-15)
+"There's a game near you, and it's on now." Four parts: the **head** (a stadium seen from above, 4 wide to 3 high), the **pitch** (the field inside, seen from the stands), the **live dot** (Signal green, cut into the right shoulder, always this green) and the **point**.
+
+Construction, 48-unit grid (p 6-7). For checking only; never rebuild the pin from it once the files arrive.
+
+| Part | Measure |
+|---|---|
+| Stadium head | 36 × 27, ends r 13.5, top at y 4 (so the centre is (24, 17.5)) |
+| Flanks | straight tangents from each end circle to the tip at (24, 46.5) |
+| Pitch cut | 24 × 14, r 7, centred in the head (two thirds of the head's width); walls 6 at the sides, 6.5 top and bottom |
+| Centre bar | 15 × 5, r 2.5, 4.5 clear of the cut all round |
+| Live dot | ø 8.5 (r 4.25) at (40.5, 5.5), with a 2.25 cut ring into the head |
+| Body box | 36 × 42.5; mark box with the dot 38.75 × 45.25 |
+| At 16 px | the walls are 2 px and the pitch stays open |
+
+In code: `packages/brand/src/web.tsx` (`HEAD_PATH`, `PITCH_CUT`, `CENTRE_BAR`, `DOT`, `COURT_WINDOW`), with the holes as an SVG mask so the ground shows through. `packages/brand/scripts/build-svg.mjs` writes `brand/svg/` from the same numbers.
+
+**Lockups (pp 8-9).** Measured in C, the cap height. Horizontal (default): mark 1.75 C tall, 0.57 C from the dot to the A, tip 0.37 C below the baseline, pitch centre 0.75 C above it. Stacked: mark 2.2 C tall, 1.0 C above the caps, its box centred on the word. Wordmark: Archivo Expanded, weight 800, width 125, tracking +30, drawn as outlines, 6.89 C wide. Mark alone where ARENA is already named (app icon, map, avatars, favicon). Wordmark alone only when the pin is already on the page. Use the files; never re-space by eye.
+
+**Colour versions (p 10).** Primary: Chalk with the Signal dot on Black. Then colour on Night; Chalk on Black (one colour); colour on Chalk (the light variant: Black pin, Signal dot); Black on Chalk; Chalk on Night; Black on Mint.
+
+**On photography (p 11).** Put the logo on a calm, dark part of the picture. If it's busy, a Black scrim 0 → 72% over the lower 55%, flat for the last 15%, so chalk keeps 4.5 : 1 or better.
+
+**Clear space (p 12).** X = the live dot with its ring. Mark: X = 0.29 × the mark's height. Lockups: X = 0.5 × the cap height. Nothing enters it.
+
+**Minimum sizes (p 13).** Mark 16 px tall (below 24 px use the app icon tile). Horizontal lockup 96 px wide. Stacked 64 px wide. Wordmark 64 px wide.
+
+**Misuse (pp 14-15).** No stretching, rotating, recolouring or moving the dot, redrawing or rounding the head, outlines, shadows, glows, gradients, typed wordmarks, status colours on the pin, or Night on Black.
+
+## 2. Colour (pp 17-18)
+Seven colours. Black is the base, Night the second ground, and Signal (Live) is kept for signals and the one main button.
+
+| Name | Hex | Role | Share of a frame |
+|---|---|---|---|
+| Black | #0A0B0A | The base: app, posters, video, the logo | 55% |
+| Night | #0F3B2B | Second ground: cards, panels, maps, the app icon | 20% |
+| Chalk | #F3F1EA | Type and the logo on dark; the ground of the light variant | 12% |
+| Pitch | #1F9D63 | Courts on the map, available and booked states. Black text on it; Chalk only from 24 px | 6% |
+| Mint | #DDEFE4 | Quiet panels and tints in the light variant | 4% |
+| Signal (Live) | #22E27A | The live dot and live signals, badges, **the one main button**. Never a large background | 3% |
+| Stone | #8A918D | Secondary text on Black, dividers, the Ask status. Not for text on Night | |
+
+Checked pairs (p 18): Chalk on Black and on Night AAA at any size · Stone on Black AA (6.1 : 1) · Signal on Black AAA (live labels, big numbers) · Black on Chalk AAA · Black on Pitch AA (available and booked pills) · Black on Signal AAA (live badges, the main button) · **Signal on Chalk 1.5 : 1, never text, the dot only.**
+
+Token mapping (`tokens/tokens.json` v2): palette renamed to the brand names (`black night pitch live/signal chalk mint stone`); `surface.panel` and `surface.map` = Night in dark, Mint in light; `text.secondary` = Stone in dark; `line.default` = Stone at 28%; `action.primary` and `action.go` = Signal with a Black label in both themes (owner); `status.ask.dot` = Stone; status `on` = Black for every badge.
+
+## 3. Type (pp 19-21)
+- **Display: Archivo Expanded** (Archivo at width 125), weight 800 only, **capitals always** (type in sentence case, let the style set the caps). Tracking −0.5% from 40 to 56 px, −1.2% at poster size. Leading 1.0 to 1.08, 0.94 on posters. For headlines, scores, prices, distances, video titles. Never body text, labels or anything under 20 px. Numbers set in display: "7–5 ₦3,000 1.2 KM 7 PM".
+- **Text: Inter Tight.** 400 for text, 500 for labels and buttons, 600 for titles and emphasis. Sentence case everywhere. Tabular figures in lists, prices, times and scores. Money "₦3,000" (no space). Time "7 pm, 7:30 pm, Thursday 18 December".
+- **Scale: six sizes, nothing in between** (px at 1600 wide, scaled with the layout): 56 and 40 Archivo caps (leading 1.04 / 1.08) · 24 Inter Tight 600 (1.25) · 20 Inter Tight 400 (1.45) · 17 Inter Tight 400 and 600 (1.5) · 14 Inter Tight 400 (1.45).
+- No full stop on a one-line headline, caption or button. 45 to 75 characters per line. Fallbacks: system-ui, then sans-serif. Both fonts are SIL OFL 1.1 and ship inside the app.
+
+Token mapping: `font.family.text` = Inter Tight; the scale is `displayXL 56 · displayL 40 · titleL 24 · titleM 20 (600) · lede 20 (400) · body 17 · bodyStrong 17 · button 17 (500) · label 14 (500) · caption 14 · scoreXL 56 · scoreL 40 · scoreM 24`. The uppercase Archivo 11 px "label" style is gone: labels are Inter Tight 500 in sentence case.
+
+## 4. The status system (pp 23-24)
+Six statuses, each a colour and a glyph, drawn as a round badge. On the mark the badge takes the live dot's place, inside its cut, with a ring in the ground colour. In lists and cards the badge leads a pill.
+
+| Status | Means | Fill | Glyph |
+|---|---|---|---|
+| Live | People are playing now | Signal #22E27A | Pulse: a dot in a ring |
+| Available | You can book a slot | Pitch #1F9D63, as an open ring | Open ring |
+| Booked | Your slot is confirmed | Pitch #1F9D63 | Tick |
+| Full | No slots left today | #F5A524 | Three rising bars |
+| Ask | Ask the venue owner | Stone #8A918D | Question mark |
+| Closed | This arena is closed | #E5484D | Bar |
+
+Rules: never colour alone · badges only (never on the pin, the wordmark, buttons or backgrounds) · one at a time (Live beats Booked, Booked beats Available). Pill copy in the book: "Live, 8 playing · Available at 6 pm · Booked, Thu 7 pm · Full tonight · Ask the venue · Closed till Friday".
+
+## 5. Pins by sport, app icon, icons (pp 25-29)
+- **Sport pins:** the head, the point and the dot never change; the court replaces the pitch, drawn from above in the **22 × 13 window** where the pitch was, lines **1.6 units**. Never a ball or a player. Map pins **32 to 48 px**; below 32, the plain mark. Files come in Night, Black and Chalk, and on a Night tile.
+- **App icon:** the mark on Night with the dot lit. Chalk pin centred on its 48 grid in a **76-unit square**, pin height **59.5%** of the icon. iOS 1024 px square with no corners (dark and tinted too); Android 108 dp adaptive icon inside the 66 dp safe circle; web favicon 16 to 48 px, 180 touch icon, 192 and 512.
+- **Icons:** 24-unit grid, draw inside 2 to 22, stroke 1.75 with round caps and joins, radius 2 on rectangles, dots r ≥ 1.25, sizes 16 / 20 / 24 / 32 (bigger: in a tile). One colour from the text beside it; status icons keep their colours. The set: 7 sports, 9 amenities, 10 navigation, 6 status.
+
+## 6. In use (pp 31-53)
+- **In the product:** Night maps, Chalk cards, Signal only where something is live or needs a tap.
+- **Notifications:** the app icon plus the same status badge in front of the title (iOS); the one-colour mark in the Android status bar.
+- **Photography:** real Lagos players on real courts at night, warm floodlight, dark edges. Warm true skin, never a green tint, never a duotone, never cold and grey, never cropped through a face, never small files. Scrim only under the logo, 72% at most.
+- **Image containers:** rounded rectangle (radius 36 on a 1200 px poster, 24 panels, 16 cards, 8 thumbnails) · Pin (once per layout, large, the face inside the head) · Arch (the head as a window, for places) · Circle (people; the dot on the rim if live). Whole, large, upright; never a sliver.
+- **Posters:** 1200 × 1800, 96 px margins, lockup 300 px top left, headline Archivo 800 caps 112 px (leading 0.94, tracking −1.2%, two lines of 3 to 6 words), support line Inter Tight 500 at 34 px with no full stop, footer with the app icon and store pills. One status pill at most.
+- **Motion:** motion is the live dot coming on. **One easing** `cubic-bezier(0.22, 1, 0.36, 1)` for everything: no bounce, no overshoot, no spring. **Three durations:** 150 ms feedback, 250 ms a change, 400 ms something that enters. **The dot** pulses at most once every 2 seconds and only while something is live: scale 1 → 1.3 and back with a fading ring, 800 ms. **The reveal:** pin, then wordmark, then the dot lights, one second in all. What moves: opacity and position by a few pixels; never the pin's shape, colour or angle. **Reduced motion:** the dot stays lit and still, cuts replace slides.
+
+Token mapping: `motion.easing.brand`, `motion.duration.{feedback,change,enter,pulse,pulseEvery,reveal}`; the kit's springs are removed. Finger-driven surfaces follow the finger and settle on the brand easing.
+
+### What the poster gallery shows (the owner's 18 images, `references/brand/posters/`, read in `references/brand/README.md`)
+- Night is a full ground for player-facing work (7 of 16 posters), with chalk type and chalk pins on it.
+- Pills are inverse surfaces: Chalk with Black text on dark grounds, Black with Chalk text on light; the badge leads; one pill per layout; they sit over photos, beside the lockup or under a table.
+- The app's own card (poster 08): chalk surface, status pill first, name in Inter Tight 600, meta "Surulere, 2.1 km away, 8 playing" in Stone, radius about 16.
+- The fixture table (poster 10): Where / Kick-off / Players, Stone labels, chalk values, hairline dividers.
+- Lines are the only illustration: court lines, brackets and map streets, thin and one colour (a lighter green on Night, dark green on Black, Mint on Chalk).
+- The footer is the app's voice: Night icon tile with a hairline outline, "ARENA" + "Find, book and play near you", store badges as inverse pills.
+
+## 7. Voice (pp 56-57)
+Short, specific, local, calm. Verb first, one idea per line, no exclamation marks. Write **players** (not users) · **court, pitch** (not facility, venue) · **book a slot** (not make a reservation) · **it's on** · **near you** · **7 pm** (not 19:00 hrs) · **₦3,000** · **5-a-side** · **your team**. Headlines name a place, a time or an action, in capitals, six words at most, no full stop: "TAP THE GREEN DOT", "THERE'S A GAME ON NEAR YOU", "IT'S ON IN LEKKI", "LIGHTS ON AT 8 TONIGHT", "THE GAME IS 2.1 KM AWAY", "YOUR SLOT IS LOCKED IN". In the moment: "Live · 8 playing at Yaba Court, 1.2 km away", "Booked · Thursday, 7 pm, Pitch 2. See you there", "Full tonight. Ilupeju Arena has a slot at 8 pm", "Closed till Friday. We'll tell you when it opens".
+
+`packages/format` now writes "7 pm", "7:30 pm", "7 pm to 8 pm", "Thu 18 Dec" and "Thursday 18 December". The owner's " · " rule for list items stands; "court" and "pitch" are the words on screen while the data unit stays the arena (docs/14).
+
+## 8. Deltas against the kit, and what the tiles must flag
+| Kit said | Brand book says | Studio call |
+|---|---|---|
+| Pin on a 64-unit grid, dot in the pin colour | 48-unit grid, dot always Signal green | Redrawn; `dot="mono"` for the one-colour versions |
+| Archivo for body text | Inter Tight for everything you read | Switched (tokens v2, next/font) |
+| Label style: Archivo Expanded 11 px uppercase | Archivo never under 20 px; labels Inter Tight 500 | Switched; no caps labels, no eyebrows |
+| Dark green = merchant-only Dugout chrome, never player chrome | Night = the second ground for cards, panels and maps | **Flag at the Phase 1 gate.** Proposal: Night is a general second ground; merchant mode stays distinct by its mode pill, its own tabs and a Pitch strip, not by owning the colour |
+| Springs for finger-driven motion, ambient pulse 2400 ms | One easing, no springs; pulse 800 ms, at most every 2 s | Brand wins; springs removed |
+| "7:00pm", "6:00pm to 7:00pm" | "7 pm", "7:30 pm" | Brand wins; `format` updated |
+| Radii 6 / 10 / 14 / 20 / 28 | 8 / 16 / 24 / 36 (+ 12 for inputs, pill for buttons and chips) | Brand wins |
+| Light primary button black | Signal is the main green primary (owner, after the book) | Signal in both themes, black label |
+| Status glyph names target / check / minus | pulse / tick / bar | Renamed in tokens |
+
+## 9. Still to come from Prodoktiv
+`07_Final_Assets/` (logos, app-icon, status, pins, icons, tokens, fonts; README.md), the web version of this book, and the launch explainer stills. When the tokens JSON arrives, diff it against `tokens/tokens.json`; the files win.

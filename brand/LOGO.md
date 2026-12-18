@@ -1,54 +1,46 @@
-# Brand: chosen direction **4 · LIVE PIN** (client decision, 18 Dec 2026)
+# Brand: the **Live Pin** (final brand book, December 2026)
 
-> "There's a game near you, and it's on right now."
+> "There's a game near you, and it's on now."
 
-The client has picked the **Live Pin** direction (Logo Book R2, pp. 25–31; lead option 4.2), together with **its six status badges** (p. 28). This replaces the open "logo slot" question. Everything in the UI uses this mark.
+The owner delivered `docs/source/ARENA_Brand_Identity_Final.pdf` on 18 Dec 2026: **"everything about the brand is here."** It replaces Logo Book R2 and the kit's 64-grid redraws. The full set of rules and every delta is in `docs/15_brand_final.md`; this page is the short version for anyone drawing or placing the mark.
 
 ## The mark
-- **The pin:** where to play. The head is a **stadium shape** (a rectangle with round ends), so it doesn't read as an ordinary map pin. There is only one way to draw it.
-- **The slot:** the pitch inside, seen from above. A chalk stadium ring with the dark pitch bar inside it.
-- **The shoulder dot:** the live light. In the plain mark it's the same colour as the pin (black on light, chalk on dark). In the app icon it is live green.
-- **Lockup:** pin + **ARENA** in Archivo Expanded ExtraBold, set wide. The pin's height ≈ the cap height × 1.45, with a gap of ~0.45 × the pin width. Horizontal lockup by default; stacked lockup for splash and posters (p. 31).
-- **Versions** (p. 31):
-  - Black on white or chalk.
-  - Reversed: chalk on black.
-  - On colour: chalk pin, dark-green slot, on dark green #0F3B2B.
-  - Minimum size: 16 px (at 16 px the stroke is 2.17 px). Below 24 px, drop the wordmark.
-- **App icon:** a dark-green #0F3B2B rounded tile, a chalk pin, a dark-green slot and a **live green shoulder dot** (pp. 5, 30).
-  - Android adaptive icon: foreground pin, background #0F3B2B.
-  - Android notification small icon: a one-colour white pin (Android requires this).
+Four parts, one shape that works on a map, on a phone and on a wall:
+- **The head:** a stadium seen from above, 4 wide to 3 high. It makes this ARENA's pin and not any map pin.
+- **The pitch:** the field of play inside the stadium, seen from the stands. A cut through the head with a bar inside.
+- **The live dot:** Signal green (#22E27A), cut into the right shoulder. Someone is playing there right now. It's always this green.
+- **The point:** drops the pin on the map.
 
-## The six statuses on the pin (p. 28)
-**The mark stays the same. Only the badge on its shoulder changes, so the logo never turns red or grey.**
+**Construction, 48-unit grid** (book pp 6-7; for checking, never for redrawing once the files arrive):
+stadium 36 × 27, ends r 13.5, top at y 4 · flanks tangent from each end circle to the tip at (24, 46.5) · pitch cut 24 × 14, r 7, centred (walls 6 sides, 6.5 top and bottom) · centre bar 15 × 5, r 2.5, 4.5 clear · live dot ø 8.5 at (40.5, 5.5) with a 2.25 cut ring · mark box 38.75 × 45.25 with the dot.
 
-| Status | Badge | Light pin | Dark pin |
-|---|---|---|---|
-| Live | live green disc + black target (ring + dot) | black pin | chalk pin |
-| Available | open pitch-green ring (no fill) | ″ | ″ (darker green ring) |
-| Booked | pitch-green disc + black check | ″ | ″ |
-| Full | amber disc + black signal bars | ″ | ″ |
-| Ask | grey disc + black question mark | ″ | ″ |
-| Closed | red disc + black minus | ″ | ″ |
+**Lockups** (p 9), in C = cap height: horizontal mark 1.75 C tall, 0.57 C from the dot to the A, tip 0.37 C below the baseline; stacked mark 2.2 C, 1.0 C above the caps, centred. Wordmark Archivo Expanded 800, width 125, tracking +30, drawn as outlines (6.89 C wide). Horizontal by default; mark alone where ARENA is already named; wordmark alone only with the pin already on the page.
 
-The badge always has a **knockout ring** in the background colour, which separates it from the pin's shoulder (the cut-out in the head).
+**Colour versions** (p 10): primary = Chalk pin, Signal dot, on Black. Then colour on Night · Chalk on Black · colour on Chalk (the light variant) · Black on Chalk · Chalk on Night · Black on Mint. On photos, a calm dark area or the Black scrim (p 11).
 
-### Where the status pin appears
-- **Map markers** (sport-specific pins from p. 27: the court glyph inside the head replaces the slot) + status badge.
-- **Arena header** (small pin + badge next to the status label).
-- **Notifications:** iOS shows the full-colour icon and the status symbol next to the title. Android shows the one-colour small icon (pp. 53).
-- **Splash and walkthrough:** the pin is the hero object (see `docs/06b_walkthrough.md`).
-- **Empty states and the pull-to-refresh indicator.**
-- **Live Action:** the Live badge carries the floodlight pulse (`05_motion`). The other badges are static.
+**Clear space** (p 12): X = the dot with its ring = 0.29 × the mark's height (mark) or 0.5 C (lockups). **Minimum sizes** (p 13): mark 16 px (below 24 px use the app icon tile), horizontal lockup 96 px wide, stacked 64, wordmark 64.
 
-### Status badge ≠ status chip
-The badge on the pin is the *brand* version. In lists and text, use `StatusBadge` (the same symbol + a text label) from the design system. Both use the same six symbols and colours, so the system reads as one.
+**Never** (pp 14-15): stretch, rotate, recolour or move the dot, redraw or round the head, outline, shadow or glow, gradient, type the wordmark, put a status colour on the pin, or set Night on Black.
 
-## Files in `brand/svg/` (studio redraws for the build)
-- `pin-mark-{light,dark}.svg`: plain mark.
-- `pin-{live,avail,booked,full,ask,closed}-{light,dark}.svg`: the mark with each status badge.
-- `app-icon.svg`.
+## The six statuses on the mark (pp 23-24)
+**The pin never changes. A status badge takes the live dot's place, inside its cut, with a ring in the ground colour.** In lists and cards the badge leads a pill ("Live, 8 playing").
 
-These are **faithful redraws for prototyping**, built on a 64-unit grid (head x 11–53, y 9–33.6, tail tip at (32, 58); slot ring 30 × 15 at (17, 16); pitch bar 20 × 6; badge centre (51, 11), r 6.5, with a r 9 knockout). **When Prodoktiv delivers the master SVGs, drop them in and keep the same filenames and component API.** Claude Code: build `<Logo/>`, `<PinMark status sport size theme/>` and `<MapPin/>` from these paths in react-native-svg and React, with props, not as separate image files.
+| Status | Fill | Glyph (always Black) |
+|---|---|---|
+| Live | Signal #22E27A | pulse: a dot in a ring |
+| Available | Pitch #1F9D63, open ring | open ring |
+| Booked | Pitch #1F9D63 | tick |
+| Full | #F5A524 | three rising bars |
+| Ask | Stone #8A918D | question mark |
+| Closed | #E5484D | bar |
 
-## Sport pins (p. 27)
-Football (5-a-side) · Basketball · Tennis · Volleyball · Padel · Track and field · Swimming. Each is the same pin with that court drawn inside it from above, in a dark-green or black fill, with the same shoulder badge. Draw the court glyphs from the icon set (p. 54) at a 1.75 stroke, scaled to fit the slot area.
+Never colour alone · badges only, never on the pin, the wordmark, buttons or backgrounds · one at a time: Live beats Booked beats Available.
+
+## Sport pins (p 25) and the app icon (pp 26-27)
+- Seven sports: Football (5-a-side), Basketball, Tennis, Padel, Volleyball, Track and field, Swimming. The head, the point and the dot never change; the court, seen from above, replaces the pitch inside the **22 × 13 window**, lines **1.6 units**. Never a ball or a player. Map pins 32 to 48 px; below 32, the plain mark.
+- App icon: the mark on Night with the dot lit. Chalk pin centred on its 48 grid in a 76-unit square, pin height 59.5%. iOS square master (dark and tinted too), Android adaptive inside the 66 dp safe circle, web favicons. Android status bar: the one-colour mark.
+
+## Files
+- `brand/svg/`: the studio's redraws from the construction drawing, written by `node packages/brand/scripts/build-svg.mjs`: `pin-mark-{dark,light}.svg` (Signal dot), `pin-mark-mono-{dark,light}.svg`, `pin-{live,avail,booked,full,ask,closed}-{dark,light}.svg`, `pin-{football,basketball,tennis,padel,volleyball,track,swimming}-chalk.svg`, `app-icon.svg`.
+- `packages/brand`: `<Logo variant status size/>`, `<PinMark status sport dot pulse size/>`, `<MapPin sport status selected/>`, `<StatusSymbol status/>`, `<AppIcon/>`. The holes are a mask, so the ground shows through on maps and photos.
+- **When Prodoktiv's `07_Final_Assets` arrives (logos, app-icon, status, pins, icons, tokens, fonts), drop the files in with the same names and keep the component API. The files win over this page and the book.**
