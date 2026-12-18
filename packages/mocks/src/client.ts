@@ -129,8 +129,10 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
     },
 
     bookings: {
-      hold: (slot) =>
+      hold: (slot, bookFor = { kind: "me" }) =>
         net(() => {
+          const team = bookFor.kind === "team" ? ME.teams.find((t) => t.id === bookFor.teamId) : undefined;
+          if (bookFor.kind === "team" && !team) throw new ApiError("not_found");
           if (standing.blockedByArenaIds.includes(slot.arenaId)) throw new ApiError("blocked_by_arena");
           if (is("slot_conflict_realtime")) throw new ApiError("slot_taken");
           const a = getArena(slot.arenaId);
@@ -142,6 +144,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
             slot: { ...slot, state: "held_by_me", price: { amount: slotKobo, currency: "NGN" } },
             price: priceBreakdown(slotKobo, { online: a.paymentMode === "prepay" || standing.strikesIn30Days >= 2 }),
             expiresAt: new Date(Date.now() + ms).toISOString(),
+            bookedFor: team ? { kind: "team", team } : { kind: "me" },
           };
           holds.set(hold.id, hold);
           return hold;
@@ -157,7 +160,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           if (is("payment_failed")) throw new ApiError("payment_failed");
           const h = holds.get(holdId);
           if (!h) throw new ApiError("hold_expired");
-          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: true, paymentMode: "prepay" });
+          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: true, paymentMode: "prepay", bookedFor: h.bookedFor });
           if (is("late_payment_refund")) {
             b.status = "cancelled";
             b.refund = { amount: h.price.total, status: "pending", reasonLine: "Someone else booked this slot first, so your payment is on its way back" };
@@ -172,7 +175,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           if (standing.strikesIn30Days >= 2) throw new ApiError("prepay_required");
           const h = holds.get(holdId);
           if (!h) throw new ApiError("hold_expired");
-          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: false, paymentMode: "pay_at_venue" });
+          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: false, paymentMode: "pay_at_venue", bookedFor: h.bookedFor });
           bookings.set(b.id, b);
           holds.delete(holdId);
           return b;

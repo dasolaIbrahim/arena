@@ -28,6 +28,7 @@ ARENA is the home of local sport in Nigeria, starting in Lagos. Players find nea
 ## Business rules the UI must show (BRD v1.1)
 
 - **The arena is the bookable unit** (owner decision 18 Dec 2026, `docs/14`; changes BRD v1.1's arena → courts model, to be confirmed with its author). A player books the whole arena. An owner with three pitches lists three arenas, which can share a venue name and address. Bookings, availability, Live and walk-ins all attach to the arena.
+- **Book as yourself or as a team** (owner, 19 Dec 2026: "one important thing to note you can book a slot both as an individual and as a team"). Checkout asks who the slot is for: **Just me** or one of the player's teams. A team booking carries the team's name on the ticket, in My bookings and on the owner's side; the person who books it pays and is the one who checks in. Splitting the cost inside a team is not decided (open question in `docs/DECISIONS.md`).
 - **Live Action (green).** An arena goes Live only when a player in the booking checks in, or the owner taps "Mark in use" with a duration. **A booking alone never turns it green.**
   - Check-in window: from 15 min before the slot until 15 min after it starts. The phone must be within **200 m** of the venue pin.
   - The owner can confirm arrival for players who forgot to check in.

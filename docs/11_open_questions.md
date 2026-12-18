@@ -17,3 +17,4 @@
 | 13 | Admin SSO provider | Google Workspace | Ops |
 | 14 | Drive folder shared in the brief (could not be opened during the studio pass; the connector needed re-authorisation) | Not used. Add anything important to `references/inbox/` | Client |
 | 15 | Trademark: the name ARENA and the Live Pin have not been searched or registered (brand book ed. 2, p 68) | Run the search and file in Nigeria before launch, then each launch market | Owner |
+| 16 | Team bookings: does the cost split between team members (each pays a share through Paystack), or does the booker pay the whole slot? Who in the team may book or cancel for it? | The booker pays the whole slot, checks in, and can cancel; split pay later | Owner |

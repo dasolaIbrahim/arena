@@ -140,6 +140,7 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
 - **Layout:**
   1. **HoldTimer** header (prepay only): "Held for you · 9:41".
   2. Booking summary: arena (name · venue), date, time, duration.
+  2b. **Booking for** (owner, 19 Dec 2026: "you can book a slot both as an individual and as a team"): a two-way choice, **Just me** · a team (the player's teams by name; one team shows as "For Surulere Stars", several open a short list). Default Just me. Players count follows the team.
   3. **PriceBreakdown:** Pitch A · 1 hr ₦12,500 / Service fee ₦375 / **Total ₦12,875**.
   4. Policy line + "What if I cancel?" (sheet with an exact example: "Cancel before Wed 17 Dec, 7:00pm → you get back ₦12,500 minus the Paystack fee").
   5. Payment: "Pay with Paystack (card, bank transfer, USSD)".
@@ -154,7 +155,7 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
   - O (Pay disabled: "You're offline. Reconnect to pay.").
 
 ### P12 Booking confirmed
-- MatchdayTicket hero (see motion). Title: "You're booked." Ticket: Pitch A · Legends Court · Thu 18 Dec · **7:00pm to 8:00pm** · Code ARN-7Q2K · "Pay at venue: ₦12,500" or "Paid ₦12,875".
+- MatchdayTicket hero (see motion). Title: "You're booked." A team booking adds a Team row with the team's name, and the share message goes to the team ("Surulere Stars, we're on: Pitch A at Legends Court, Thu 7 pm"). Ticket: Pitch A · Legends Court · Thu 18 Dec · **7:00pm to 8:00pm** · Code ARN-7Q2K · "Pay at venue: ₦12,500" or "Paid ₦12,875".
 - Actions: **Add to calendar** · **Directions** · **Share** (WhatsApp message: "I've booked Pitch A at Legends Court, Thu 7pm. Pull up! arena.ng/b/…").
 - Note: "Check-in opens at 6:45pm. Check in when you arrive so the arena shows Live."
 - Done → Bookings.

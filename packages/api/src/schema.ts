@@ -59,7 +59,13 @@ export const PriceBreakdown = z.object({
   ownerNet: Money.optional(),
   commission: Money.optional(),
 });
-export const Hold = z.object({ id: z.string(), slot: Slot, price: PriceBreakdown, expiresAt: z.string() });
+export const TeamSummary = z.object({ id: z.string(), name: z.string(), members: z.number().int(), crestUrl: z.string().optional() });
+/** Who a booking is for. Owner, 19 Dec 2026: "you can book a slot both as an individual and as a team". */
+export const BookedFor = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("me") }),
+  z.object({ kind: z.literal("team"), team: TeamSummary }),
+]);
+export const Hold = z.object({ id: z.string(), slot: Slot, price: PriceBreakdown, expiresAt: z.string(), bookedFor: BookedFor });
 export const PlayerSummary = z.object({ id: z.string(), name: z.string(), avatarUrl: z.string().optional() });
 export const Dispute = z.object({ id: z.string(), status: z.enum(["open", "upheld", "rejected"]), reason: z.string() });
 export const Strike = z.object({ id: z.string(), bookingId: z.string(), issuedAt: z.string(), expiresAt: z.string(), count: z.union([z.literal(1), z.literal(2)]), dispute: Dispute.optional() });
@@ -81,6 +87,7 @@ export const Booking = z.object({
   strike: Strike.optional(),
   refund: Refund.optional(),
   player: PlayerSummary,
+  bookedFor: BookedFor,
 });
 export const RefundPreview = z.object({ refundable: Money, paystackFee: Money, youGetBack: Money, reasonLine: z.string() });
 export const PlayerStanding = z.object({
@@ -88,7 +95,7 @@ export const PlayerStanding = z.object({
   prepayRequiredUntil: z.string().optional(),
   blockedByArenaIds: z.array(z.string()),
 });
-export const User = z.object({ id: z.string(), name: z.string(), phone: z.string(), avatarUrl: z.string().optional(), area: z.string().optional(), standing: PlayerStanding });
+export const User = z.object({ id: z.string(), name: z.string(), phone: z.string(), avatarUrl: z.string().optional(), area: z.string().optional(), standing: PlayerStanding, teams: z.array(TeamSummary) });
 export const Session = z.object({ token: z.string(), user: User });
 export const PaystackInit = z.object({ authorizationUrl: z.string(), reference: z.string() });
 export const Page = <T extends z.ZodTypeAny>(item: T) => z.object({ items: z.array(item), next: z.string().optional() });
@@ -113,6 +120,8 @@ export type Arena = z.infer<typeof Arena>;
 export type Slot = z.infer<typeof Slot>;
 export type PriceBreakdown = z.infer<typeof PriceBreakdown>;
 export type Hold = z.infer<typeof Hold>;
+export type TeamSummary = z.infer<typeof TeamSummary>;
+export type BookedFor = z.infer<typeof BookedFor>;
 export type Booking = z.infer<typeof Booking>;
 export type RefundPreview = z.infer<typeof RefundPreview>;
 export type Strike = z.infer<typeof Strike>;

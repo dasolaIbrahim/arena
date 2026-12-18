@@ -134,6 +134,10 @@ export const en = {
     serviceFee: "Service fee",
     pay: (amount: string) => `Pay ${amount}`,
     bookPayAtVenue: "Book, pay at the venue",
+    // Owner, 19 Dec 2026: "you can book a slot both as an individual and as a team".
+    bookingFor: "Booking for",
+    justMe: "Just me",
+    forTeam: (team: string) => `For ${team}`,
     free: "Free",
     taken: "Taken",
     booked: "Booked",
@@ -165,6 +169,7 @@ export const en = {
     checkIn: "Check in",
     checkInOpen: "Check-in is open",
     dispute: "Dispute",
+    team: "Team",
     to: (end: string) => `to ${end}`,
   },
 

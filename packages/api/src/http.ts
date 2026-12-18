@@ -58,7 +58,7 @@ export function createHttpClient(opts: HttpOptions): ApiClient {
       availability: (arenaId, date, durationMin) => call("GET", `/arenas/${arenaId}/availability` + q({ date, duration: durationMin }), z.array(S.Slot)),
     },
     bookings: {
-      hold: (slot) => call("POST", "/holds", S.Hold, slot),
+      hold: (slot, bookFor = { kind: "me" }) => call("POST", "/holds", S.Hold, { ...slot, bookFor }),
       pay: (holdId) => call("POST", `/holds/${holdId}/pay`, S.PaystackInit),
       confirmPayment: (holdId, reference) => call("POST", `/holds/${holdId}/confirm`, S.Booking, { reference }),
       confirmPayAtVenue: (holdId) => call("POST", `/holds/${holdId}/pay-at-venue`, S.Booking),

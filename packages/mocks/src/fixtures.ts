@@ -1,6 +1,6 @@
 // Fixtures: 30 arenas across 12 Lagos venues (docs/14 §4), drafted by the local model (qwen2.5:14b) and shaped here into full
 // records. Photos are the credited Unsplash stand-ins in apps/web/public/tiles until real venue photos arrive.
-import type { Amenity, Arena, ArenaSummary, Booking, CancellationPreset, PaymentMode, Photo, PriceBreakdown, Sport, User } from "@arena/api";
+import type { Amenity, Arena, ArenaSummary, BookedFor, Booking, CancellationPreset, PaymentMode, Photo, PriceBreakdown, Sport, User } from "@arena/api";
 import raw from "./venues.json";
 import { priceBreakdown } from "./rules";
 
@@ -106,6 +106,10 @@ export const ME: User = {
   avatarUrl: "/tiles/avatar.jpg",
   area: "Surulere",
   standing: { strikesIn30Days: 0, blockedByArenaIds: [] },
+  teams: [
+    { id: "team_1", name: "Surulere Stars", members: 8 },
+    { id: "team_2", name: "Office Ballers", members: 10 },
+  ],
 };
 
 /** Today at hh:mm on the Lagos clock (UTC+1, no daylight saving), as an ISO instant. */
@@ -116,7 +120,7 @@ const today = (hhmm: string) => {
 };
 
 /** The demo's game: tonight, 7 pm to 8 pm, 4 players. Overrides let checkout build real bookings the same way. */
-export function demoBooking(a: Arena, o: Partial<{ start: string; end: string; price: PriceBreakdown; paid: boolean; paymentMode: PaymentMode }> = {}): Booking {
+export function demoBooking(a: Arena, o: Partial<{ start: string; end: string; price: PriceBreakdown; paid: boolean; paymentMode: PaymentMode; bookedFor: BookedFor }> = {}): Booking {
   const start = o.start ?? today("19:00");
   const end = o.end ?? today("20:00");
   const s = new Date(start).getTime();
@@ -133,8 +137,9 @@ export function demoBooking(a: Arena, o: Partial<{ start: string; end: string; p
     paid: o.paid ?? paymentMode === "prepay",
     price: o.price ?? priceBreakdown(a.priceWeekday.amount, { online: paymentMode === "prepay" }),
     policy: a.cancellationPreset,
-    players: 4,
+    players: o.bookedFor?.kind === "team" ? o.bookedFor.team.members : 4,
     checkIn: { opensAt: new Date(s - 15 * 60000).toISOString(), closesAt: new Date(s + 15 * 60000).toISOString() },
     player: { id: ME.id, name: ME.name, avatarUrl: ME.avatarUrl },
+    bookedFor: o.bookedFor ?? { kind: "me" },
   };
 }

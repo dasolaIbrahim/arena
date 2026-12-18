@@ -43,6 +43,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Who to book for: the player alone, or one of their teams (by id, from `auth.me().teams`). */
+export type BookFor = { kind: "me" } | { kind: "team"; teamId: string };
+
 export interface ApiClient {
   auth: {
     sendOtp(phone: string): Promise<void>;
@@ -56,7 +59,8 @@ export interface ApiClient {
     availability(arenaId: string, date: string, durationMin: number): Promise<Slot[]>;
   };
   bookings: {
-    hold(slot: Pick<Slot, "arenaId" | "start" | "end">): Promise<Hold>;
+    /** Holds a slot for the player alone or for one of their teams (default: just me). */
+    hold(slot: Pick<Slot, "arenaId" | "start" | "end">, bookFor?: BookFor): Promise<Hold>;
     pay(holdId: string): Promise<PaystackInit>;
     /** Mock: completes the payment as Paystack's redirect would. http: polls the backend for the webhook result. */
     confirmPayment(holdId: string, reference: string): Promise<Booking>;
