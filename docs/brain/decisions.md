@@ -1,0 +1,41 @@
+# ARENA · owner and client decisions
+
+What the owner or client approved or rejected, with the date and their words. Add to it the same day feedback arrives. Studio assumptions (our defaults) go in `docs/DECISIONS.md` instead.
+
+## 18 Dec 2026 · locked in the kit (MASTER_PROMPT.md §1)
+
+| # | Decision | Their words |
+|---|---|---|
+| 1 | Dark-mode product. Floodlight (dark) default everywhere; Chalk (light) opt-in in Settings → Appearance | "ARENA is a dark-mode product." |
+| 2 | Logo: Live Pin (4.2) with six shoulder badges; the mark never changes colour | "The mark never changes colour; only the badge changes." |
+| 3 | Animated, story-led walkthrough is a hero deliverable | "This is the first impression; treat it as a hero deliverable." |
+| 4 | Palette: black, dark green, pitch green, live green, chalk, mint. Live green = go or live only. Red = Closed or destructive only | as stated |
+| 5 | Clean, moderate, functional glass on floating chrome only | "Clean, moderate, functional glass, like the latest iOS (Liquid Glass)" |
+| 6 | Merchant mode looks different: Dugout chrome, mode pill, own tabs | as stated |
+| 7 | The whole UI moves; nothing hard-cuts; 60fps on budget Android | "The entire UI moves." |
+| 8 | Stack: pnpm + Turborepo, Expo + Next.js | as stated |
+| 9 | Business rules from BRD v1.1 (Paystack only, NIN, courts, 10-min hold, check-in window, presets, strikes) | as stated |
+| 10 | First principle | "Simplicity is the ultimate sophistication." |
+
+## 18 Dec 2026 · Phase 0 answers
+
+| Decision | Their words |
+|---|---|
+| No backend import. The prototype runs as a full demo on the mock API, built so the front-end team that consumes the real APIs can take it over without friction | "dont import any backend for now but make it work like a demo and i can hand over to the front end team responsible for consuming the backend apis later without any friction" |
+
+What this means for the build: one typed `ApiClient` contract (zod schemas) in `packages/api`, a complete mock adapter with scenarios and fake realtime, an `http` adapter skeleton with the same signatures, and a HANDOFF.md that shows endpoint by endpoint how to switch. No screen ever calls fetch directly.
+
+## 29 Nov 2026 · the client on the call (verified quotes, `docs/research/prior-work-audit.md`)
+- "Life [Live] should always be green." (32:13)
+- "Booked can be green, but it can have a tick" (32:13)
+- "Full should be red and shouldn't say X" (32:13), then "we only use red if I arena has been closed" and "others orange with indicators in the colour" (34:57). Logo Book R2 p6 is the written result: Full amber, Closed red, no X.
+- "our colour is green and black" (54:44) · "Gold gold is not part of our colour" (48:21)
+- "Up an Android phone with an old OS, you wouldn't like how this animation come up" (42:17): animation must be tested on an old Android.
+- "I thought this was only for scoreboard ... within the text of the app" (41:58): scoreboard numerals stay out of running text.
+
+## Pending at the Phase 0 gate
+- Ask badge: grey (Logo Book R2 p6, written) or green (said on the call at 37:44)? Studio default: grey, as the book is later and written.
+- Who made the 53 floodlight-dark screens, and is any of it approved?
+- "Pitch" or "Court" as the word for a bookable unit? Studio default: "Court" in the system, with the owner naming each one ("Pitch A").
+- Which "Sweet" app the client meant.
+- Where the 53 floodlight-dark screens came from, and whether anything in them is approved.
