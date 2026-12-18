@@ -15,11 +15,13 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 10. `docs/brain/README.md` and `TODO.md` (owner's rule: where everything is, and the request queue).
 
 ## Locked decisions (don't re-open without the client)
-- **Dark-mode product.** Floodlight (dark) is the default on every surface. Light (Chalk) is opt-in in Settings → Appearance.
+- **Dark-mode product.** Floodlight (dark) is the only theme built for now (owner, 18 Dec 2026: "dark only, light for later but there should be a theme switch in the menu page"). The Dark mode switch lives in the Menu; light (Chalk) comes later behind it.
 - **Logo:** the Live Pin, final (48-unit grid, `docs/15` §1). The pin never changes colour; the Signal dot is always lit; a status badge takes its place (Live / Available / Booked / Full / Ask / Closed).
 - **Palette (final):** Black, Night, Pitch, Signal (Live), Chalk, Mint, Stone. **Signal #22E27A is the main green primary** (owner, 18 Dec): the one main button, the live dot, live signals; never a large background. Red = Closed or destructive only.
-- **Type (owner, 18 Dec 2026, overrides the brand book):** **Sora** for display and text. Display: Sora 700 in capitals (never under 20 px), only as big as its job (24 for headlines, tickets, totals; 40/56 for posters and specimens). Text: Sora 400/500/600, sentence case. Six sizes: 56 · 40 · 24 · 20 · 17 · 14. The logo wordmark stays Archivo Expanded 800.
-- **Motion (final):** one easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no springs or bounce; the dot pulses 1 → 1.3 over 800 ms at most every 2 s.
+- **Type (owner, 18 Dec 2026, overrides the brand book):** **Sora** for display and text. Display: Sora 700 in capitals (never under 20 px), only as big as its job (24 for headlines, tickets, totals; 40/56 for posters and specimens). Text: Sora 400/500/600, sentence case. Six sizes: 56 · 40 · 24 · 20 · 17 · 14. The logo wordmark is Archivo Black (900, expanded); in the horizontal lockup the pin is 1.35 × the cap height, centred on the capitals.
+- **Motion (final):** one easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce; the dot pulses 1 → 1.3 over 800 ms at most every 2 s. **Drag gestures** (sheets, the map card, swiping days) use critically damped springs that carry the release velocity (owner, 18 Dec 2026: "best gestures possible").
+- **Night green** is a ground for players too (the map, the ticket), as in the brand book; Black is the main canvas. Merchant mode stays distinct by its mode pill and own tab set.
+- **Navigation:** four icon-only tabs (Home, Explore, Bookings, Live); a menu button on Home opens the Menu (avatar + profile, quick actions, grouped rows, Dark mode switch).
 - **Onboarding:** an animated, story-led walkthrough (4 scenes, one continuous stage).
 - **Glass:** clean, moderate, functional glass in the style of the latest iOS, **only on floating chrome** (floating tab bar, scroll-in top bars, map controls and peek cards, sheet headers, the bottom action bar, toasts). Content and primary buttons stay solid. Use the one `<Glass>` component; Android defaults to frosted solid. See `docs/04 §9`.
 - **Merchant mode:** Dugout chrome (dark-green header and tab bar) + mode pill + its own tab set.

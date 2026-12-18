@@ -16,9 +16,9 @@ const QUICK: { label: string; icon: IconName }[] = [
 ];
 
 /** Everything else, in three quiet groups. A trailing value only where it tells you something. */
-const GROUPS: { label: string; value?: string }[][] = [
+const GROUPS: { label: string; value?: string; toggle?: boolean }[][] = [
   [{ label: "Your teams" }, { label: "Favourite arenas" }, { label: "Payments", value: "Paystack" }],
-  [{ label: "Notifications" }, { label: "Appearance", value: "Dark" }, { label: "Help" }],
+  [{ label: "Dark mode", toggle: true }, { label: "Notifications" }, { label: "Help" }],
   [{ label: "List your arena", value: "For owners" }],
 ];
 
@@ -62,11 +62,21 @@ export function Menu(_: { data: TileData }) {
           <ul key={gi} className={s.group}>
             {g.map((row) => (
               <li key={row.label}>
-                <a className={s.groupRow} href="#menu">
-                  <span className="t-body">{row.label}</span>
-                  {row.value && <span className={`t-body ${s.stone} ${s.rowValue}`}>{row.value}</span>}
-                  <Icon name="chevron" size={18} className={s.stone} />
-                </a>
+                {row.toggle ? (
+                  /* The theme switch (owner, 18 Dec 2026): dark now; light arrives later behind the same switch. */
+                  <span className={s.groupRow}>
+                    <span className="t-body">{row.label}</span>
+                    <span className={s.switch} role="switch" aria-checked="true" aria-label={row.label} tabIndex={0}>
+                      <span className={s.knob} />
+                    </span>
+                  </span>
+                ) : (
+                  <a className={s.groupRow} href="#menu">
+                    <span className="t-body">{row.label}</span>
+                    {row.value && <span className={`t-body ${s.stone} ${s.rowValue}`}>{row.value}</span>}
+                    <Icon name="chevron" size={18} className={s.stone} />
+                  </a>
+                )}
               </li>
             ))}
           </ul>

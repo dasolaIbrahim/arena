@@ -291,10 +291,12 @@ export interface LogoProps {
 
 /** Archivo's capitals are about 0.70 em tall; the lockup is measured in C, the cap height. */
 const CAP = 0.7;
+/** Horizontal lockup: the pin's height as a multiple of the cap height. */
+const PIN_TO_CAP = 1.35;
 
 /**
  * The lockups (brand book p 9). Horizontal: mark 1.75 C tall, 0.57 C from the dot to the A, tip 0.37 C below the baseline.
- * Stacked: mark 2.2 C tall, 1.0 C above the caps, centred on the word. The wordmark is Archivo Expanded 800, width 125,
+ * Stacked: mark 2.2 C tall, 1.0 C above the caps, centred on the word. The wordmark is Archivo Black (900, owner 18 Dec 2026) at width 125,
  * tracking +30; the brand's outline file replaces this live text when 07_Final_Assets/logos arrives.
  */
 export function Logo({ variant = "lockup", status, size = 28, color = "var(--color-brand-pin)", dot = "live", pulse, className, style }: LogoProps) {
@@ -305,7 +307,7 @@ export function Logo({ variant = "lockup", status, size = 28, color = "var(--col
       style={{
         fontFamily: "var(--font-wordmark, var(--font-display))",
         fontStretch: "125%",
-        fontWeight: 800,
+        fontWeight: 900,
         fontSize: C / CAP,
         lineHeight: 1,
         letterSpacing: "0.03em",
@@ -328,8 +330,9 @@ export function Logo({ variant = "lockup", status, size = 28, color = "var(--col
     );
   }
   return (
-    <span className={className} role="img" aria-label="ARENA" style={{ display: "inline-flex", alignItems: "baseline", gap: 0.57 * C, ...style }}>
-      <PinMark status={status} size={size} color={color} dot={dot} pulse={pulse} style={{ marginBottom: -0.37 * C }} />
+    <span className={className} role="img" aria-label="ARENA" style={{ display: "inline-flex", alignItems: "baseline", gap: 0.5 * C, ...style }}>
+      {/* Balanced (owner, 18 Dec 2026): the pin is 1.35 C tall and centred on the capitals, not 1.75 C rising above them. */}
+      <PinMark status={status} size={PIN_TO_CAP * C} color={color} dot={dot} pulse={pulse} style={{ marginBottom: -((PIN_TO_CAP - 1) / 2) * C }} />
       {word}
     </span>
   );

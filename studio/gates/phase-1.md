@@ -43,14 +43,14 @@ Measured on C: Signal covers 0.1 % of home, 0.1 % of the map and 5.2 % of Book (
 ## Recommendation
 Go to Phase 2 with C as it stands, with tab labels added (decision 2).
 
-## Decisions needing you
-1. **The logo's wordmark.** Sora is now the UI typeface. The "ARENA" in the logo is still Archivo Expanded 800, because it is part of the mark. Keep it, or redraw the wordmark in Sora?
-2. ~~Tab labels.~~ **Answered 21:03: "this should be icon only".** Four icon tabs; Profile moved into the menu.
-3. **Night as a player ground.** The original kit kept dark green for the merchant's Dugout chrome. The brand book uses Night on 7 of 16 posters as a ground for everyone; C's map uses it. The studio proposes following the book. Merchant mode stays distinct through its mode pill and its own tab set.
-4. **Dark only in Phase 2.** The studio proposes building and reviewing dark only, with the light tokens kept for later.
-5. **Springs for drag gestures.** The brand says one easing, no springs. The studio proposes the brand easing everywhere, plus critically damped springs (no bounce) for things you drag: sheets, the map peek card, swiping days.
+## Decisions (answered 18 Dec 2026, 21:15)
+1. **Wordmark:** "leave the wordmark in archivo black, but the height of the icon and the text beside it should be balanced". Done: Archivo Black, pin 1.35 × cap height, centred.
+2. **Tab labels:** "this should be icon only". Four icon tabs; Profile in the menu.
+3. **Night green:** "use the best layout and aesthetic for this". Night is a player ground (map, ticket); Black is the main canvas.
+4. **Theme:** "dark only, light for later but there should be a theme switch in the menu page". Switch added to the Menu.
+5. **Drag gestures:** "best gestures possible". Critically damped springs for drag; the brand easing for everything else.
 
-Still open from earlier: the final asset files (07_Final_Assets) have not arrived, and the BRD author has not yet confirmed that the arena is the bookable unit.
+Still open: the final asset files (07_Final_Assets), and the BRD author's confirmation that the arena is the bookable unit.
 
 ## Known gaps
 - The tiles are web compositions of mobile screens. The native app (Expo) is built from the chosen tile in Phase 2.

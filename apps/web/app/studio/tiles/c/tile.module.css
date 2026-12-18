@@ -797,3 +797,23 @@
 }
 .groupRow > :first-child { flex: 1; }
 .rowValue { margin-right: var(--space-1); }
+/* The theme switch: Pitch track when on (Signal stays for the one main button), Chalk knob; slides on the brand easing. */
+.switch {
+  position: relative;
+  flex: none;
+  width: calc(var(--space-12) + var(--space-1));
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--palette-green-500);
+}
+.knob {
+  position: absolute;
+  top: var(--space-0_5);
+  left: var(--space-0_5);
+  width: calc(var(--space-8) - var(--space-1));
+  height: calc(var(--space-8) - var(--space-1));
+  border-radius: var(--radius-pill);
+  background: var(--palette-chalk);
+  transform: translateX(calc(var(--space-12) + var(--space-1) - var(--space-8)));
+  transition: transform var(--duration-change) var(--easing-brand);
+}

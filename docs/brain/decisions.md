@@ -79,4 +79,9 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
 - **Simplicity, whole product** (owner, 20:40 to 20:45): "some of the screen is too busiy and not aesthetically pleasing and not well spaced out, eg the home page"; "for the near you section, each arena should be the full width of the screen like instagram home page one picture or card per page in a beautifully designed card, no too much outline"; "simplicity is the ultimate sophistication"; "apply for the entire product"; "always use refractoring ui skill before designing each screen". Home rebuilt as a feed; the sport tiles and outlines removed (supersedes the 20:22 outlined containers).
 - **Quiet selection** (owner, 20:50): "tone down the white containers used for things like date, time slot selected etc, they are too loud". New token `surface.selected` (Chalk 12 % in dark); selections use it with Chalk text. The brand pill (Live) keeps its Chalk fill.
 - **Tab bar is icons only** (owner, gate answer 21:03): "this should be icon only". Four tabs (Home, Explore, Bookings, Live) since Profile moved into the menu (owner, 21:00: "remove the profile icon from the main menu, and instead of icon to represent profile use avatar image").
+- **Phase 1 gate answers** (owner, 21:15):
+  - "leave the wordmark in archivo black, but the height of the icon and the text beside it should be balanced". Archivo Black (900), pin 1.35 × cap height, centred.
+  - Night green: "use the best layout and aesthetic for this". Studio decided: Night is a player ground too (map, ticket), Black the main canvas.
+  - "dark only, light for later but there should be a theme switch in the menu page". Switch in the Menu.
+  - Drag gestures: "best gestures possible". Critically damped springs for drag, brand easing for the rest.
 
