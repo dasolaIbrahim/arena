@@ -13,6 +13,8 @@
 | "typography specimen and combination, display and body font" | Archivo Expanded 800 in capitals for display, Inter Tight for everything you read. Every tile's type specimen shows your "Tap the green dot" pairing |
 | "arena's own brand visual library for more inspiration.." | The 16 posters lead every tile: poster 02 for the map, 08 for the arena card, 10 for the ticket, 11 for the badge row |
 | "arena is dark mode" | The tiles are dark only and judged dark. The light theme stays in the tokens and is not shown |
+| "again the goal is, a high quality aesthetically pleasing UI world class beautiful UI" | All three tiles went back for another round against that bar: one hero per screen, floodlit photography with atmosphere, confident type scale |
+| "no AI slop pleasse" | Each tile is audited against the slop catalogue below; the tells found went back to the designers |
 
 The brand specimen is at `/studio/brand` (shot: `studio/shots/phase1/brand-specimen-dark.png`).
 
