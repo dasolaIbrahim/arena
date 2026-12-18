@@ -5,7 +5,8 @@
 //   /design-system/web/  every web component in every state, inside the side menu (the old /kitchen-sink/ redirects)
 //   /phone/           the phone Kitchen Sink (Expo web export of apps/mobile, base path /phone)
 // Prototype routes that aren't part of the design system (/, /admin, /m, /studio) are left out of the site.
-// Usage: node scripts/build-design-site.mjs   then   node scripts/deploy-netlify.mjs --dir apps/web/out …
+// Usage: node scripts/build-design-site.mjs [--web-only]   then   node scripts/deploy-netlify.mjs --dir apps/web/out …
+//   --web-only  keeps the last phone export (apps/mobile/dist) when only the web app changed; the phone build is the slow part.
 import { execSync } from "node:child_process";
 import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,8 +25,12 @@ const run = (cmd, cwd, env = {}) => {
 run("pnpm --filter @arena/tokens build", root);
 rmSync(out, { recursive: true, force: true });
 run("npx next build", web, { ARENA_EXPORT: "1", NEXT_TELEMETRY_DISABLED: "1" });
-rmSync(join(mobile, "dist"), { recursive: true, force: true });
-run("npx expo export --platform web --output-dir dist", mobile, { EXPO_BASE_URL: "/phone", CI: "1", EXPO_NO_TELEMETRY: "1" });
+const webOnly = process.argv.includes("--web-only") && existsSync(join(mobile, "dist/index.html"));
+if (webOnly) console.log("\n› keeping the last phone export (--web-only)");
+else {
+  rmSync(join(mobile, "dist"), { recursive: true, force: true });
+  run("npx expo export --platform web --output-dir dist", mobile, { EXPO_BASE_URL: "/phone", CI: "1", EXPO_NO_TELEMETRY: "1" });
+}
 
 // Keep only the design system.
 for (const p of ["index.html", "index.txt", "admin", "m", "studio", "kitchen-sink"]) rmSync(join(out, p), { recursive: true, force: true });
@@ -38,7 +43,7 @@ writeFileSync(
 // Public link, but not for search engines.
 writeFileSync(join(out, "_headers"), ["/*", "  X-Robots-Tag: noindex, nofollow", ""].join("\n"));
 
-for (const p of ["design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "phone/index.html"]) {
+for (const p of ["design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "phone/index.html"]) {
   if (!existsSync(join(out, p))) throw new Error(`missing ${p}`);
 }
 console.log(`\nDesign-system site ready in ${out}`);
