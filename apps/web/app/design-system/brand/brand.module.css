@@ -1,0 +1,138 @@
+/* The Brand page (owner, 19 Dec 2026: the brand book "in web ui"). Only what ds.module.css lacks. Tokens only;
+   the book's stack: pair 6 · item 12 · group 24 · block 32 · section 48. Grounds step up in tone, nothing is outlined. */
+
+/* ── Chapters and sections ─────────────────────────────────────────────────── */
+.chapter { display: flex; flex-direction: column; gap: var(--layout-stack-section); min-width: 0; }
+.section { display: flex; flex-direction: column; gap: var(--layout-stack-group); min-width: 0; }
+.section > h2, .section > h3, .section p { margin: 0; }
+
+/* The book's own headlines: display capitals, 40 on phones and 56 from tablets up (the poster sizes). */
+.headline {
+  margin: 0;
+  max-width: 12ch;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: var(--type-display-l-weight);
+  font-size: var(--type-display-l-size);
+  line-height: var(--type-display-l-line);
+  letter-spacing: var(--type-display-l-tracking);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--layout-stack-group) var(--space-8); }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--layout-stack-group) var(--space-8); }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-6) var(--space-8); }
+
+/* A ground for the mark: one quiet step up from the canvas. */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+}
+/* Swatch tiles carry the same hairline edge as the colour chips, so a Black tile still reads on the Black canvas. */
+.tile { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-line-chalk); }
+.figure { display: flex; flex-direction: column; gap: var(--layout-stack-item); min-width: 0; margin: 0; }
+.figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); background: var(--color-surface-base); }
+
+/* ── The Live Pin ──────────────────────────────────────────────────────────── */
+.construction { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.drawing { display: block; width: 100%; height: auto; }
+
+/* Clear space: X of padding on every side, drawn as a dashed box. */
+.clear { display: inline-flex; border-radius: var(--radius-xs); outline: var(--border-hairline) dashed var(--color-line-strong); background: var(--color-surface-raised); }
+.minRow { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-6); align-items: center; }
+.minSpecimen { display: flex; align-items: center; min-height: var(--space-12); }
+
+.dont { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-5) var(--space-8); }
+
+/* The logo on a photo, with the brand's scrim: clear to 72% Black over the lower 55%, flat for the last 15%. */
+.photo { position: relative; max-width: 36rem; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface-base); }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgb(from var(--scrim-color) r g b / var(--scrim-to)) 0 15%, transparent 55%); }
+.onPhoto { position: absolute; left: var(--space-6); bottom: var(--space-6); }
+
+/* ── Colour ────────────────────────────────────────────────────────────────── */
+.signal { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.signalChip { flex: none; width: var(--space-20); height: var(--space-20); border-radius: var(--radius-md); background: var(--palette-signal); }
+.values { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-variant-numeric: tabular-nums; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.swatchRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-5); align-items: center; }
+.share { position: relative; display: flex; height: var(--space-6); overflow: hidden; border-radius: var(--radius-pill); }
+/* The hairline sits above the segments, so the Black share shows against the canvas */
+.share::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-line-chalk); pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.legendItem { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legendDot { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--color-line-chalk); }
+.pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-6); }
+.pairSample { display: flex; align-items: center; min-height: var(--space-20); padding: var(--space-5) var(--space-6); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-line-chalk); }
+
+/* ── Type: the specimens, 40 wide and 24 on phones so a 13-letter line never breaks ── */
+.alphabet, .numbers { margin: 0; font-family: var(--font-display), system-ui, sans-serif; font-weight: var(--type-display-l-weight); }
+.alphabet { font-size: var(--type-display-l-size); line-height: var(--type-display-l-line); letter-spacing: var(--type-display-l-tracking); text-transform: uppercase; }
+.numbers { font-size: var(--type-score-l-size); line-height: var(--type-score-l-line); letter-spacing: var(--type-score-l-tracking); font-variant-numeric: tabular-nums; }
+
+/* ── Status ────────────────────────────────────────────────────────────────── */
+.statusRow { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-6); align-items: center; }
+.marks { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-10); }
+.statusMarks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
+.markItem { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+
+/* ── Pins and icons ────────────────────────────────────────────────────────── */
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-6) var(--space-4); }
+.iconItem { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.iconBox { display: flex; align-items: center; justify-content: center; width: var(--space-12); height: var(--space-12); border-radius: var(--radius-sm); background: var(--color-surface-base); }
+.sizes { display: flex; align-items: flex-end; gap: var(--space-8); }
+.appIcons { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-8); }
+
+/* ── Motion: the reveal, performed with the real parts ─────────────────────── */
+.reveal { display: flex; flex-direction: column; gap: var(--layout-stack-group); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface-base); }
+.revealStage { display: flex; align-items: center; justify-content: center; min-height: 160px; }
+.lockup { display: inline-flex; align-items: center; }
+.part { transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand); }
+.dot { transition: opacity var(--duration-feedback) var(--easing-brand); }
+.hidden { opacity: 0; }
+.slid { transform: translateX(var(--space-2)); }
+.step { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-4); transition: color var(--duration-feedback) var(--easing-brand); }
+
+/* ── Voice ─────────────────────────────────────────────────────────────────── */
+.notif { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+
+/* ── In use ────────────────────────────────────────────────────────────────── */
+.containers { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-6); }
+.shape { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--color-surface-base); }
+.shape img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shapeRect { border-radius: var(--radius-image-panel); }
+.shapeArch { border-radius: var(--radius-pill) var(--radius-pill) 0 0; }
+.shapeCircle { border-radius: var(--radius-pill); }
+.shapeDot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--layout-stack-block) var(--space-8); }
+.footerDemo { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* ── Files ─────────────────────────────────────────────────────────────────── */
+.fileRow { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-6); align-items: baseline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .part, .dot, .step { transition: none; }
+}
+
+@media (min-width: 641px) {
+  .headline { font-size: var(--type-display-xl-size); line-height: var(--type-display-xl-line); letter-spacing: var(--type-display-xl-tracking); }
+}
+
+@media (max-width: 640px) {
+  .cols2, .words, .construction { grid-template-columns: minmax(0, 1fr); }
+  .cols3, .statusMarks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }
+  .icons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .alphabet { font-size: var(--type-display-m-size); line-height: var(--type-display-m-line); letter-spacing: var(--type-display-m-tracking); }
+  .numbers { font-size: var(--type-score-m-size); line-height: var(--type-score-m-line); letter-spacing: var(--type-score-m-tracking); }
+  .statusRow, .step, .minRow { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .swatchRow { grid-template-columns: auto minmax(0, 1fr); }
+  .swatchRow > :last-child { grid-column: 2; }
+  .stage { padding: var(--space-6); }
+  .sizes { gap: var(--space-6); }
+}

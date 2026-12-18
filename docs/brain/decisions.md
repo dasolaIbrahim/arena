@@ -134,3 +134,15 @@ Owner: "Give the design system a brand name and add the brand identity document 
 ### 00:10 · The explainer videos, watched
 Owner (21:58): "WATCH THE FOLLOWING VIDEOS". Six films in Downloads, watched frame by frame and transcribed locally; notes in `references/videos/NOTES.md`. What carries over: the two ways to book (a spot in a game, or the whole court split between a team), the Find · Book · Play · Share storyboard for the walkthrough, a notification opening every story, eleven components the library lacks, and the copy lines. The films' light backgrounds do not carry over; the app stays dark.
 
+### 01:30 · "how about arena itself" · 01:35 "yes,"
+Owner asked about the app itself after the design-system site. Status given: foundations done, the only screens are the tile C mock-ups, the product screens start in Phase 3. Approved: a second Netlify site for the ARENA app (the phone app's web build at the root, in a phone frame on wide screens), updated at every gate.
+
+### 01:38 · "lets build the aui, for the 2 user groups"
+The build of the product UI starts, players and arena owners together, on the phone first. Studio plan: a navigation shell (routes, store, query client) by the lead, then four builders in parallel: the walkthrough (Phase 3), the player core loop P02–P12 (Phase 4), the player's after-booking, social and account screens P13–P27 (Phases 5–6), merchant mode M01–M10 (Phase 7). Each screen is shot at 390 × 844 and critiqued before it counts. Shared brief: `studio/briefs/ui-build-2026-12-19.md`.
+
+### 01:45 · "deploy all in vercel... and when we are done, i want to be able to put the entire project in github, and a beam member can collect it and clone it and continue with consuming apis on their own system without breaking anything" · 01:52 "not vecel... i meant netlify"
+Hosting stays on Netlify (two sites). Repo made clonable: README with setup and run, `.env.example` per app, `HANDOFF.md` (every client call → proposed endpoint, where fixtures stand in, how to switch with one variable), CI on every push, the session token sent to a real backend, local-only outreach files ignored, no machine paths in tracked files.
+
+### 01:50 · "the design system site is secondary, the app ui itself is the main thing"
+Priority order from now: the app UI first. Floodlight is updated after, when components change. The Brand page build continues in the background.
+
