@@ -66,7 +66,8 @@ export const ICONS = {
   water: [p("M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z")],
 
   // ── Utility, drawn by the same rules
-  menu: [p("M4 8.5h16M4 15.5h16")],
+  // Four dots, 2 × 2 (owner, 19 Dec 2026: "replace the hamburger icon on the homepage to the 4 dots menu icon").
+  menu: [dot(7.5, 7.5, 2.25), dot(16.5, 7.5, 2.25), dot(7.5, 16.5, 2.25), dot(16.5, 16.5, 2.25)],
   back: [p("M14.5 5.5 8 12l6.5 6.5")],
   chevron: [p("M9.5 6l6 6-6 6")],
   down: [p("M6 9.5l6 6 6-6")],

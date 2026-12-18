@@ -73,7 +73,11 @@ export function Icon({ name, size = 24, className, style }: { name: IconName; si
           <path {...common} d="M4.5 8.5c3.6.6 6 3.6 6 7.2 0 1.3-.3 2.6-.8 3.7M19.5 15.5c-3.6-.6-6-3.6-6-7.2 0-1.3.3-2.6.8-3.7" />
         </>
       )}
-      {name === "menu" && <path {...common} d="M4 8.5h16M4 15.5h16" />}
+      {name === "menu" && (
+        <>
+          {[[8.5, 8.5], [15.5, 8.5], [8.5, 15.5], [15.5, 15.5]].map(([cx, cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={2} fill="currentColor" />)}
+        </>
+      )}
       {name === "close" && <path {...common} d="M6.5 6.5l11 11M17.5 6.5l-11 11" />}
       {name === "plus" && <path {...common} d="M12 5v14M5 12h14" />}
       {name === "team" && (
