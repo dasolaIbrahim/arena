@@ -69,6 +69,7 @@ export const themes = {
       "tertiary": "#5E6862",
       "disabled": "#AEB5AF",
       "inverse": "#F3F1EA",
+      "inverseMuted": "#8A918D",
       "onAction": "#F3F1EA",
       "onPanel": "#0A0B0A",
       "onPanelMuted": "#3F4742",
@@ -78,6 +79,7 @@ export const themes = {
       "chalk": "rgba(10,11,10,0.08)",
       "default": "rgba(10,11,10,0.12)",
       "strong": "rgba(10,11,10,0.24)",
+      "inverse": "rgba(243,241,234,0.16)",
       "focus": "#1F9D63"
     },
     "action": {
@@ -183,6 +185,7 @@ export const themes = {
       "tertiary": "#858F89",
       "disabled": "#3F4742",
       "inverse": "#0A0B0A",
+      "inverseMuted": "#5E6862",
       "onAction": "#0A0B0A",
       "onPanel": "#F3F1EA",
       "onPanelMuted": "rgba(243,241,234,0.72)",
@@ -192,6 +195,7 @@ export const themes = {
       "chalk": "rgba(243,241,234,0.08)",
       "default": "rgba(138,145,141,0.28)",
       "strong": "rgba(243,241,234,0.24)",
+      "inverse": "#D3D6CF",
       "focus": "#22E27A"
     },
     "action": {
