@@ -14,7 +14,7 @@ Four parts, one shape that works on a map, on a phone and on a wall:
 **Construction, 48-unit grid** (book pp 6-7; for checking, never for redrawing once the files arrive):
 stadium 36 × 27, ends r 13.5, top at y 4 · flanks tangent from each end circle to the tip at (24, 46.5) · pitch cut 24 × 14, r 7, centred (walls 6 sides, 6.5 top and bottom) · centre bar 15 × 5, r 2.5, 4.5 clear · live dot ø 8.5 at (40.5, 5.5) with a 2.25 cut ring · mark box 38.75 × 45.25 with the dot.
 
-**Lockups** (p 9), in C = cap height: horizontal mark 1.75 C tall, 0.57 C from the dot to the A, tip 0.37 C below the baseline; stacked mark 2.2 C, 1.0 C above the caps, centred. Wordmark Archivo Expanded 800, width 125, tracking +30, drawn as outlines (6.89 C wide). Horizontal by default; mark alone where ARENA is already named; wordmark alone only with the pin already on the page.
+**Lockups** (ed. 2 p 13), in C = cap height: horizontal mark 1.75 C tall, centred on the capitals (0.37 C above them, 0.37 C below the baseline), 0.56 C from the dot to the A; stacked mark 2.2 C, 1 C above the caps, centred. **Wordmark: Sora ExtraBold 800, 5.4 C wide (tracking +0.040 em), drawn as outlines** (`packages/brand/src/wordmark.ts`; owner, 18 Dec 2026, 21:25). Edition 1 drew it in Archivo Expanded, 6.89 C wide. Horizontal by default; mark alone where ARENA is already named; wordmark alone only with the pin already on the page.
 
 **Colour versions** (p 10): primary = Chalk pin, Signal dot, on Black. Then colour on Night · Chalk on Black · colour on Chalk (the light variant) · Black on Chalk · Chalk on Night · Black on Mint. On photos, a calm dark area or the Black scrim (p 11).
 

@@ -1,4 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { WORDMARK } from "./wordmark";
+
+export { WORDMARK };
 
 /**
  * The Live Pin, drawn to the final brand book (docs/15_brand_final.md §1; ARENA_Brand_Identity_Final.pdf pp 5-13, 24-26).
@@ -289,51 +292,38 @@ export interface LogoProps {
   children?: ReactNode;
 }
 
-/** Archivo's capitals are about 0.70 em tall; the lockup is measured in C, the cap height. */
-const CAP = 0.7;
-/** Horizontal lockup: the pin's height as a multiple of the cap height. */
-const PIN_TO_CAP = 1.35;
+/**
+ * The lockup geometry, in C (the cap height), from the book (ed. 2, p 13): the mark is 1.75 C tall beside the wordmark,
+ * centred on the capitals (0.37 C above them, 0.37 C below the baseline); 0.56 C from the dot to the A; the wordmark
+ * is 5.4 C wide. Stacked: the mark is 2.2 C tall, 1 C above the caps.
+ */
+export const LOCKUP = { markC: 1.75, gapC: 0.56, stackedMarkC: 2.2, stackedGapC: 1 } as const;
+
+/** The wordmark: ARENA in Sora ExtraBold, drawn as outlines (never live text), one cap height tall. */
+export function Wordmark({ cap, color = "var(--color-brand-pin)", title, className, style }: { cap: number; color?: string; title?: string; className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox={WORDMARK.viewBox} width={WORDMARK.widthC * cap} height={cap} className={className}
+      style={{ color, display: "block", overflow: "visible", flex: "none", ...style }}
+      role={title ? "img" : "presentation"} aria-label={title} aria-hidden={title ? undefined : true}>
+      <path d={WORDMARK.d} fill="currentColor" />
+    </svg>
+  );
+}
 
 /**
- * The lockups (brand book p 9). Horizontal: mark 1.75 C tall, 0.57 C from the dot to the A, tip 0.37 C below the baseline.
- * Stacked: mark 2.2 C tall, 1.0 C above the caps, centred on the word. The wordmark is Archivo Black (900, owner 18 Dec 2026) at width 125,
- * tracking +30; the brand's outline file replaces this live text when 07_Final_Assets/logos arrives.
+ * The logo. `size` is the mark's height: in the horizontal lockup the whole lockup is that tall and 7.46 × C wide.
+ * The wordmark is Sora ExtraBold (book ed. 2); the brand's own outline files replace it when 07_Final_Assets arrives.
  */
 export function Logo({ variant = "lockup", status, size = 28, color = "var(--color-brand-pin)", dot = "live", pulse, className, style }: LogoProps) {
   const stacked = variant === "stacked";
-  const C = size / (stacked ? 2.2 : 1.75);
-  const word = (
-    <span
-      style={{
-        fontFamily: "var(--font-wordmark, var(--font-display))",
-        fontStretch: "125%",
-        fontWeight: 900,
-        fontSize: C / CAP,
-        lineHeight: 1,
-        letterSpacing: "0.03em",
-        color,
-        textTransform: "uppercase",
-        whiteSpace: "nowrap",
-      }}
-    >
-      ARENA
-    </span>
-  );
-  if (variant === "wordmark") return <span className={className} style={style} role="img" aria-label="ARENA">{word}</span>;
+  const C = size / (stacked ? LOCKUP.stackedMarkC : LOCKUP.markC);
+  if (variant === "wordmark") return <Wordmark cap={C} color={color} title="ARENA" className={className} style={style} />;
   if (variant === "mark") return <PinMark status={status} size={size} color={color} dot={dot} pulse={pulse} className={className} style={style} title="ARENA" />;
-  if (stacked) {
-    return (
-      <span className={className} role="img" aria-label="ARENA" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 0.85 * C, ...style }}>
-        <PinMark status={status} size={size} color={color} dot={dot} pulse={pulse} />
-        {word}
-      </span>
-    );
-  }
   return (
-    <span className={className} role="img" aria-label="ARENA" style={{ display: "inline-flex", alignItems: "baseline", gap: 0.5 * C, ...style }}>
-      {/* Balanced (owner, 18 Dec 2026): the pin is 1.35 C tall and centred on the capitals, not 1.75 C rising above them. */}
-      <PinMark status={status} size={PIN_TO_CAP * C} color={color} dot={dot} pulse={pulse} style={{ marginBottom: -((PIN_TO_CAP - 1) / 2) * C }} />
-      {word}
+    <span className={className} role="img" aria-label="ARENA"
+      style={{ display: "inline-flex", flexDirection: stacked ? "column" : "row", alignItems: "center", gap: (stacked ? LOCKUP.stackedGapC : LOCKUP.gapC) * C, ...style }}>
+      <PinMark status={status} size={size} color={color} dot={dot} pulse={pulse} />
+      <Wordmark cap={C} color={color} />
     </span>
   );
 }

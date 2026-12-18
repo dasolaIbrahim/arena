@@ -37,7 +37,7 @@ Tokens live in `tokens/tokens.json`. That file is the source of truth; this docu
 
 Amber, grey and red hex values are a studio proposal that matches the logo book swatches; confirm them with the brand designer (see the open questions).
 
-## 2. Typography: Sora for display and text (owner, 18 Dec 2026; overrides Archivo Expanded + Inter Tight from the brand book pp 19-21; the wordmark stays Archivo Black)
+## 2. Typography: Sora for display and text (owner, 18 Dec 2026; overrides Archivo Expanded + Inter Tight from the brand book pp 19-21; the wordmark is Sora ExtraBold too, drawn as outlines, owner 18 Dec 21:25)
 
 - **Archivo Expanded** (Archivo at width 125), **weight 800 only, capitals always**, for headlines, scores, prices, distances and times. Type in sentence case and let the style set the caps. Never under 20 px, never body text or labels. Tracking −0.5% at 40 to 56 px, leading 1.0 to 1.08.
 - **Inter Tight** for everything you read: 400 text, 500 labels and buttons, 600 titles and emphasis. Sentence case everywhere. **Never** set body copy, buttons or list rows in Archivo.
