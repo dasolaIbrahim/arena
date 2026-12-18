@@ -1,4 +1,6 @@
 "use client";
+import { Fragment, type ReactNode } from "react";
+import Link from "next/link";
 import { en } from "@arena/copy";
 import { CommandPalette } from "@arena/ui-web";
 import { ScenarioPanel } from "../_dev/ScenarioPanel";
@@ -13,30 +15,33 @@ import { Live } from "./Live";
 import { Owner } from "./Owner";
 import s from "./ks.module.css";
 
-const NAV = [["icons", "Icons"], ["buttons", "Buttons"], ["hold", "Hold"], ["inputs", "Inputs"], ["choices", "Chips"], ["status", "Status"], ["arenas", "Arenas"], ["booking", "Booking"], ["chrome", "Chrome"], ["owner", "Owner"], ["community", "Tournaments"], ["live", "Mock API"]] as const;
+import { KS_SECTIONS as NAV } from "./sections";
 
-export function KitchenSink() {
+const SECTIONS: Record<(typeof NAV)[number][0], () => ReactNode> = {
+  icons: () => <Icons />, buttons: () => <Buttons />, hold: () => <Holds />, inputs: () => <Inputs />, choices: () => <Choices />,
+  status: () => <Feedback />, arenas: () => <Arenas />, booking: () => <Bookings />, chrome: () => <Chrome />, owner: () => <Owner />,
+  community: () => <Community />, live: () => <Live />,
+};
+export type KsSection = keyof typeof SECTIONS;
+
+/**
+ * `embedded` + `only`: inside the design-system site, which has its own title and a sticky menu of sections, and shows
+ * one section at a time (owner, 19 Dec 2026: "users can switch between sub categories within that menu").
+ */
+export function KitchenSink({ embedded = false, only }: { embedded?: boolean; only?: KsSection }) {
   return (
-    <main className={s.root}>
-      <header className={s.top}>
-        <h1 className="t-display-m">Kitchen sink</h1>
-        <p className={`t-body ${s.note}`}>Every component in every state · dark · {en.brand.name}</p>
-        <nav className={s.toc} aria-label="Sections">
-          {NAV.map(([id, label]) => <a key={id} href={`#${id}`} className="t-label">{label}</a>)}
-        </nav>
-      </header>
-      <Icons />
-      <Buttons />
-      <Holds />
-      <Inputs />
-      <Choices />
-      <Feedback />
-      <Arenas />
-      <Bookings />
-      <Chrome />
-      <Owner />
-      <Community />
-      <Live />
+    <div className={`${s.root} ${embedded ? s.embedded : ""}`}>
+      {!embedded && (
+        <header className={s.top}>
+          <Link href="/design-system/" className={`t-label ${s.back}`}>‹ Design system</Link>
+          <h1 className="t-display-m">Kitchen sink</h1>
+          <p className={`t-body ${s.note}`}>Every component in every state · dark · {en.brand.name}</p>
+          <nav className={s.toc} aria-label="Sections">
+            {NAV.map(([id, label]) => <a key={id} href={`#${id}`} className="t-label">{label}</a>)}
+          </nav>
+        </header>
+      )}
+      {only ? SECTIONS[only]() : NAV.map(([id]) => <Fragment key={id}>{SECTIONS[id]()}</Fragment>)}
       <CommandPalette
         placeholder="Search arenas, bookings, actions"
         emptyLabel="Nothing matches. Try another word."
@@ -48,6 +53,6 @@ export function KitchenSink() {
         ]}
       />
       <ScenarioPanel />
-    </main>
+    </div>
   );
 }

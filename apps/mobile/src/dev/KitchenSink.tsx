@@ -1,7 +1,7 @@
 // The mobile Kitchen Sink (Phase 2): every @arena/ui-native component in its states, on one dark canvas, fed by the
 // same showcase data as the web Kitchen Sink. Studio tooling: section titles and notes are spec words, not product copy.
-import { useMemo, useState, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { Fragment, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Logo, MapPin, type Status } from "@arena/brand/native";
 import type { Slot, TicketState } from "@arena/api";
@@ -302,33 +302,58 @@ function Community() {
 type TabKey = keyof typeof TAB_ICON;
 const TABS = (Object.keys(TAB_ICON) as TabKey[]).map((k) => ({ key: k, label: en.tabs[k] }));
 
+// On the design-system site the phone page sends the section to show ("?section=…" first, then postMessage), so the
+// phone switches with the page's sticky menu (owner, 19 Dec 2026). In the app itself every section shows.
+export const PHONE_SECTIONS = ["icons", "buttons", "inputs", "choices", "status", "arenas", "booking", "tickets", "chrome", "owner", "community"] as const;
+type PhoneSection = (typeof PHONE_SECTIONS)[number];
+const isSection = (v: unknown): v is PhoneSection => typeof v === "string" && (PHONE_SECTIONS as readonly string[]).includes(v);
+
+function useOnlySection(): PhoneSection | null {
+  const [only, setOnly] = useState<PhoneSection | null>(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return null;
+    const q = new URLSearchParams(window.location.search).get("section");
+    return isSection(q) ? q : null;
+  });
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type === "arena-ks-section" && isSection(e.data.section)) setOnly(e.data.section);
+    };
+    window.addEventListener("message", onMessage);
+    if (window.parent !== window) window.parent.postMessage({ type: "arena-ks-ready" }, "*");
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+  return only;
+}
+
 export function KitchenSink() {
   const insets = useSafeAreaInsets();
+  const only = useOnlySection();
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  }, [only]);
   const [scen, setScen] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [tab, setTab] = useState<TabKey>("home");
   return (
     <View style={{ flex: 1, backgroundColor: c.surface.canvas }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + space[5], paddingHorizontal: gutter, paddingBottom: insets.bottom + 160 }}>
+      <ScrollView ref={scroller} contentContainerStyle={{ paddingTop: insets.top + space[5], paddingHorizontal: gutter, paddingBottom: insets.bottom + 160 }}>
         <Row style={{ justifyContent: "space-between" }}>
           <Logo size={24} />
           <ScenarioToggle onPress={() => setScen(true)} />
         </Row>
-        <View style={{ gap: space[3], paddingTop: space[12] }}>
+        {!only && <View style={{ gap: space[3], paddingTop: space[12] }}>
           <T v="displayM" accessibilityRole="header">KITCHEN SINK</T>
           <T v="body" tone="secondary">Every part of ARENA, in its states.</T>
-        </View>
-        <Icons />
-        <Buttons />
-        <Inputs />
-        <Choices />
-        <Feedback />
-        <Arenas />
-        <Booking />
-        <Tickets />
-        <Chrome onSheet={() => setSheet(true)} />
-        <Owner />
-        <Community />
+        </View>}
+        {(() => {
+          const all: Record<PhoneSection, ReactNode> = {
+            icons: <Icons />, buttons: <Buttons />, inputs: <Inputs />, choices: <Choices />, status: <Feedback />, arenas: <Arenas />,
+            booking: <Booking />, tickets: <Tickets />, chrome: <Chrome onSheet={() => setSheet(true)} />, owner: <Owner />, community: <Community />,
+          };
+          return only ? all[only] : PHONE_SECTIONS.map((k) => <Fragment key={k}>{all[k]}</Fragment>);
+        })()}
       </ScrollView>
       <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + space[4] }}>
         <FloatingTabBar tabs={TABS} value={tab} onChange={setTab} label="Main" />

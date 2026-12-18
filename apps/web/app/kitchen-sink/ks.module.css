@@ -8,6 +8,10 @@
   gap: var(--space-20);
 }
 .top { display: grid; gap: var(--space-2); }
+/* Inside the design-system site: the site's frame gives the padding and the canvas. */
+.embedded { min-height: 0; padding: 0; background: transparent; gap: var(--space-16); }
+.back { justify-self: start; display: inline-flex; align-items: center; min-height: var(--layout-tap-target-min); margin-bottom: var(--space-2); color: var(--color-text-secondary); text-decoration: none; }
+.back:hover { color: var(--color-text-primary); }
 .note { color: var(--color-text-secondary); margin: 0; }
 .section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); min-width: 0; }
 .head { display: grid; gap: var(--layout-stack-pair); }
