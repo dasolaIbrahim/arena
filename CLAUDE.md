@@ -13,6 +13,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 8. The screen specs in `docs/screens/` for whatever you're building.
 9. `references/SYNTHESIS.md`, `docs/research/onboarding.md` §4 (the first-run path) and `docs/research/prior-work-audit.md` §5 (ideas carried from the earlier screens).
 10. `docs/brain/README.md` and `TODO.md` (owner's rule: where everything is, and the request queue).
+11. **Floodlight**, the design-system site (`apps/web/app/design-system/`, live at https://arena-design-system.netlify.app): the team's view of every token and component. Rebuild and redeploy it after any component or token change (`scripts/build-design-site.mjs`, then `scripts/deploy-netlify.mjs`).
 
 ## Locked decisions (don't re-open without the client)
 - **Dark-mode product.** Floodlight (dark) is the only theme built for now (owner, 18 Dec 2026: "dark only, light for later but there should be a theme switch in the menu page"). The Dark mode switch lives in the Menu; light (Chalk) comes later behind it.

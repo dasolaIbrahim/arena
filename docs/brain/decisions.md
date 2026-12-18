@@ -108,3 +108,29 @@ Owner: "the spacing accross the entire  ui design is too tight.. make the spacei
 ### 21:38 · Dividers for grouping, toned down
 Owner: "use deviders where there can be functional .. for grouping purposes.. tone down the devider color". Done: one quiet `line.divider` (Chalk 6 %, was 8 %), `Divider` and `Rows` on web and native; used between rows of a list, above totals, in tickets, games and tables, nowhere else.
 
+## 19 Dec 2026
+
+### 00:01 · Menu icon: four dots
+Owner: "replace the hamburger icon on the homepage to the 4 dots menu icon, its more aesthetically pleasing". Done: `menu` in `@arena/icons` is four filled dots, 2 × 2 (centres 7.5 and 16.5, radius 2.25 on the 24 grid), so every menu button on web and phone changes with it; tile C's Home too.
+
+### 00:01 · Book as yourself or as a team
+Owner: "one important thing to note you can book a slot both as an individual and as a team". Recorded as a business rule (docs/00 · Business rules; docs/screens/player.md P11 and P12). In the API contract: `Booking.bookedFor` and `Hold.bookedFor` (`{ kind: "me" }` or `{ kind: "team", team }`), `User.teams`, and `bookings.hold(slot, bookFor)`; the mock books for either. Assumed until the owner says otherwise: the person who books pays and checks in; cost splitting is an open question.
+
+### 00:20 · Local models, again
+Owner: "use local models on my system to perform some tasks". Tonight: Whisper (small) transcribed the six explainer videos; qwen2.5-coder:14b drafted the Netlify deploy script (corrected by hand: dotenv import, missing auth header, no rate-limit back-off); qwen2.5:14b drafted the video notes (too thin; rewritten from the frame notes).
+
+### 00:35 · The design-system site gets a side menu
+Owner: "the design system site should have a side menu". Done: a fixed side menu with the pages; on a phone a drawer behind the four-dot menu button.
+
+### 00:45 · Each page gets a secondary menu
+Owner (with a shot of the side menu): "each of them should have a scondary menu (top nav bar sticks at the top) and users can switch between sub categories within that menu". Done: every page has a fixed app bar with its title and a row of sub-category tabs; one sub-category shows at a time; the choice sits in the URL hash (`/design-system/web/#booking`). Foundations: Colour · Type · Spacing · Radius and dividers · Motion · Logo · Icons and glass. Web components: the twelve Kitchen Sink groups. Phone components: eleven groups, and the tabs switch the phone itself (postMessage into the Expo frame, which loads once).
+
+### 00:55 · Built like a light web app
+Owner: "the design system should be built like a web app lightweight". Done: an app shell. Side menu and app bar are fixed, only the content pane scrolls, switching is instant (no reloads), the components load only on their page, the phone loads only on its page. Static files on Netlify, 12 MB in all, most of it the phone bundle.
+
+### 01:05 · A name, and the brand book as a module
+Owner: "Give the design system a brand name and add the brand identity document as a 5th module or menu where it opend the brand identity in web ui.. using everything in the final brand identity document" · "you can do things simultanbeously with multiple agents". Name chosen by the studio, open to the owner: **Floodlight**, the project's own concept word (docs/02), the thing that lights every court the same way so the game can go on. The Brand page lays out docs/15 (second edition) as web UI, built by a parallel agent.
+
+### 00:10 · The explainer videos, watched
+Owner (21:58): "WATCH THE FOLLOWING VIDEOS". Six films in Downloads, watched frame by frame and transcribed locally; notes in `references/videos/NOTES.md`. What carries over: the two ways to book (a spot in a game, or the whole court split between a team), the Find · Book · Play · Share storyboard for the walkthrough, a notification opening every story, eleven components the library lacks, and the copy lines. The films' light backgrounds do not carry over; the app stays dark.
+

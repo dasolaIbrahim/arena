@@ -3,7 +3,7 @@
 Read this before any work on ARENA. It says what exists and where. Owner decisions, with their words, are in `decisions.md`.
 
 ## What ARENA is
-A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players find arenas, see who's playing now, book, check in, join tournaments. Owners run courts from a merchant mode and a web dashboard. ARENA staff run an admin portal. We (ARENA Studio) build the front-end prototype only, against a typed mock API. Brand by Prodoktiv: the final brand book arrived 18 Dec 2026 (Live Pin, Signal green primary, Archivo Expanded + Inter Tight); its asset package `07_Final_Assets` is still to come.
+A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players find arenas, see who's playing now, book, check in, join tournaments. Owners run courts from a merchant mode and a web dashboard. ARENA staff run an admin portal. We (ARENA Studio) build the front-end prototype only, against a typed mock API. Brand by Prodoktiv: the final brand book arrived 18 Dec 2026 (Live Pin, Signal green primary; type is Sora since 18 Dec 20:30, the book's second edition agrees); its asset package `07_Final_Assets` is still to come.
 
 ## Where things are
 | What | Where |
@@ -23,7 +23,10 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Studio rituals and roles | `.claude/commands/`, `.claude/agents/` |
 | Shots, critiques, usability, gate reviews | `studio/` |
 | **Design as it stands** (the current UI, updated on every iteration) | `docs/brain/design.md` |
-| **Phase status (18 Dec 2026, 20:55):** Phase 1 at its gate; owner picked tile C (Minimal, Apple-calm); Sora is the UI type; gate doc `studio/gates/phase-1.md`, critique `studio/critiques/tile-c-2026-12-18.md`, shots `studio/shots/phase1/r4-c*.png` | waiting on the 5 gate decisions |
+| **Phase status (19 Dec 2026):** Phases 0, 1 and 2 approved (Phase 2: "i approve them, you can add more components", 18 Dec 21:50); Phase 3 (splash + walkthrough) next | gate docs in `studio/gates/` |
+| **Floodlight, the design-system site** (side menu: Overview · Foundations · Web components · Phone components · Brand; built as a light web app; live at https://arena-design-system.netlify.app, not indexed) | `apps/web/app/design-system/`; build `scripts/build-design-site.mjs`, deploy `scripts/deploy-netlify.mjs`, site id `scripts/netlify-site.json` |
+| Kitchen Sinks (every component, every state; the site shows them one group at a time) | web `apps/web/app/kitchen-sink/`, phone `apps/mobile/src/dev/KitchenSink.tsx` |
+| The six explainer videos: contact sheets, transcripts, notes | `references/videos/` (the films themselves stay in Downloads) |
 | Studio pages: brand specimen and the Phase 1 tiles | `apps/web/app/studio/brand/`, `apps/web/app/studio/tiles/` (brief: `studio/tiles/brief.md`) |
 | Screenshots of any studio page (Playwright) | `scripts/shoot.mjs` |
 | Brand colour shares inside each phone frame (the Signal 3-5 % check) | `scripts/palette-share.mjs` |
@@ -39,8 +42,10 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Phase | Status |
 |---|---|
 | 0 · Intake | Done, gate approved 18 Dec 2026 (`studio/gates/phase-0.md`) |
-| 1 · Direction (tiles) | In progress since 18 Dec 2026 |
-| 2-11 | Not started |
+| 1 · Direction (tiles) | Done, tile C picked 18 Dec 2026 20:15; gate answers 21:15 (`studio/gates/phase-1.md`) |
+| 2 · Foundations | Done, approved 18 Dec 2026 21:50 ("i approve them, you can add more components"); the design-system site Floodlight went live the same night |
+| 3 · Splash + walkthrough | Next |
+| 4-11 | Not started |
 
 ## How to resume
 1. Read `TODO.md` and the latest `studio/gates/phase-N.md`.

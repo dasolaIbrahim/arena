@@ -1,6 +1,6 @@
 # ARENA design, as it stands
 
-The current truth of the UI, updated every time a design decision is iterated or fine-tuned (owner, 18 Dec 2026: "always update the project brain with design decisions as it is iterated and finetuned"). Owner quotes and dates are in `decisions.md`; this page is the result. Last updated: 18 Dec 2026, 21:55.
+The current truth of the UI, updated every time a design decision is iterated or fine-tuned (owner, 18 Dec 2026: "always update the project brain with design decisions as it is iterated and finetuned"). Owner quotes and dates are in `decisions.md`; this page is the result. Last updated: 19 Dec 2026, 01:20.
 
 ## Direction
 - **Tile C, Minimal, Apple-calm** (picked 18 Dec 20:15). Content first, one photo, quiet type, glass only on floating chrome.
@@ -36,7 +36,7 @@ The current truth of the UI, updated every time a design decision is iterated or
 
 ## Navigation
 - **Four icon-only tabs**: Home, Explore, Bookings, Live. Floating glass bar, a quiet lens behind the active icon. Explore uses the brand's **Map** icon (18 Dec, Phase 2: the brand set has no compass).
-- **Menu button** (two lines) top right on Home opens the **Menu**: your photo, name and "View profile"; four quick actions (Book, Join a game, Check in, Invite); grouped rows (Your teams · Favourite arenas · Payments | Dark mode switch · Notifications · Help | List your arena). Close button in the same corner. Profile is shown by your avatar, never an icon.
+- **Menu button: four dots** in a 2 × 2 grid (owner, 19 Dec 00:01: "replace the hamburger icon on the homepage to the 4 dots menu icon, its more aesthetically pleasing"; was two lines) top right on Home opens the **Menu**: your photo, name and "View profile"; four quick actions (Book, Join a game, Check in, Invite); grouped rows (Your teams · Favourite arenas · Payments | Dark mode switch · Notifications · Help | List your arena). Close button in the same corner. Profile is shown by your avatar, never an icon.
 
 ## Icons (owner, 18 Dec 20:40: "use the icon rules in the brand document")
 - Brand rules (docs/15 §5): 24 grid inside 2 to 22, stroke 1.75 round, radius 2 on rectangles, dots r ≥ 1.25, sizes 16 / 20 / 24 / 32 only (bigger goes in a tile), one colour from the text beside it.
@@ -67,3 +67,15 @@ The current truth of the UI, updated every time a design decision is iterated or
 
 ## Photography
 - Warm, real, night games with African players (Unsplash stand-ins, credited in `apps/web/public/tiles/PHOTOS.md`) until real Lagos venue photos arrive.
+
+## Floodlight, the design-system site (owner, 18 Dec 21:55 · 19 Dec 00:35, 00:45, 00:55, 01:05)
+- **Name:** Floodlight (studio's pick, 19 Dec; the owner may rename). Live at https://arena-design-system.netlify.app, public link, not indexed (`X-Robots-Tag: noindex`).
+- **An app shell, not a document:** fixed side menu (Overview · Foundations · Web components · Phone components · Brand), a fixed app bar per page with the title and its sub-category tabs, one scrolling pane. Switching is instant; the choice lives in the URL hash. On a phone the side menu is a drawer behind the four-dot menu button; the tabs scroll sideways.
+- **Pages:** Overview (start here, try every state, rules, in the code) · Foundations (read from the tokens: colour, type, spacing, radius and dividers, motion, logo) · Web components (the twelve Kitchen Sink groups, one at a time, with Scenarios) · Phone components (the Expo web build in a phone frame; the tabs switch the phone) · Brand (docs/15 as web UI).
+- **Build and deploy:** `node scripts/build-design-site.mjs` (Next static export + Expo web export under /phone) then `node scripts/deploy-netlify.mjs` (file-digest API; the token is read from the earn-or-die .env at run time, never stored here). Old `/kitchen-sink/` links redirect to `/design-system/web/`.
+
+## Explainer videos (owner, 18 Dec 21:58; watched 19 Dec)
+- Six films, 15-27 s, vertical. Notes, contact sheets and transcripts in `references/videos/`.
+- Carry over: two ways to book (a spot in a game · the whole court split 10 ways), the Find · Book · Play · Share storyboard, a push notification opening every story, the component list (notification card, spots meter, avatar stack, split-pay row, live score card, result share card, games-near-you tile, players-in rows, week strip, Verified Arena badge, owner's Tonight list), the copy lines.
+- Does not carry over: chalk, mint and Signal backgrounds. The app stays dark.
+

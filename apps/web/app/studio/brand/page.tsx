@@ -107,7 +107,7 @@ export default function BrandSpecimen() {
           </section>
 
           <section className={s.section}>
-            <h2 className="t-label" style={{ color: "var(--color-text-secondary)" }}>Type: Archivo Expanded 800 caps + Inter Tight</h2>
+            <h2 className="t-label" style={{ color: "var(--color-text-secondary)" }}>Type: Sora 800 caps for display, Sora 400 and 600 for text</h2>
             <div className={s.pairing}>
               <h3 className="t-display-xl">Tap the green dot</h3>
               <p className="t-lede" style={{ color: "var(--color-text-secondary)" }}>Someone&rsquo;s playing there right now. Go and join them</p>
