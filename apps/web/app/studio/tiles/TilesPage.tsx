@@ -15,13 +15,13 @@ const TILES = [
   { id: "c", name: "C · Minimal, Apple-calm", Tile: TileC },
 ] as const;
 
-/** Phase 1: three style tiles side by side at 1440, stacked at 390. ?tile=a|b|c shows one; ?theme=chalk the light variant. */
+/** Phase 1: three style tiles side by side at 1440, stacked at 390. ?tile=a|b|c shows one. Dark only (owner: "arena is dark mode"). */
 export function TilesPage() {
   const params = useSearchParams();
   const only = params.get("tile");
   const shown = only ? TILES.filter((t) => t.id === only) : TILES;
   return (
-    <ThemeFrame>
+    <ThemeFrame toggle={false}>
       <main className={s.page}>
         <header className={s.head}>
           <Logo size={28} />

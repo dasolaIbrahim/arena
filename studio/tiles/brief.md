@@ -19,7 +19,7 @@ One page, `/studio/tiles`, three tiles side by side at 1440 and stacked at 390. 
 | 8. Colour application | The palette as it is used in that tile (not swatches): Black 55 · Night 20 · Chalk 12 · Pitch 6 · Mint 4 · Signal 3, with Signal only on the dot, the Live badge and the one main button | `docs/15` §2 |
 | 9. Motion sample (3 s, loops on hover or button) | The dot coming on (1 → 1.3, fading ring, 800 ms, once per 2 s) on the live pin and the Live badge · slot select (7 pm fills from centre, 8 pm extends the pill, the price rolls 0 → 12,500) · the tab-bar lens sliding Home → Explore, all on the one easing | `motion` |
 
-Reduce-motion respected. The page's theme toggle stays for the tokens, but the tiles are judged dark.
+Reduce-motion respected. No theme toggle on the tiles page: the tiles are dark only.
 
 ## Shared contracts (do not change inside a tile)
 - Tokens: `packages/tokens` → CSS variables for both themes. Tiles use only variables. A tile may *propose* deltas in its `NOTES.md`, never hard-code.

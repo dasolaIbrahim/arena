@@ -5,8 +5,9 @@
 }
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
 }
 .tiles {
   display: grid;
@@ -26,4 +27,14 @@
   justify-items: start;
   width: 100%;
   max-width: 440px;
+}
+
+/* A 390 phone does not fit a 390 screen with page padding: below 440 px each tile is scaled to fit, unchanged inside. */
+@media (max-width: 439px) {
+  .page {
+    padding-inline: var(--space-4);
+  }
+  .tile {
+    zoom: 0.9;
+  }
 }
