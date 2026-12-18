@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Archivo, Inter_Tight } from "next/font/google";
+import { Archivo, Sora } from "next/font/google";
 import "@arena/tokens/tokens.css";
 import "@arena/brand/brand.css";
 import "./globals.css";
 
-// Display: Archivo with the width axis, set to 125 (Expanded) by the tokens. Text: Inter Tight. Brand book pp 19-21.
-const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
-const text = Inter_Tight({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+// Owner, 18 Dec 2026: "Use sora as the official typeface now: display and body font". One variable family for both roles;
+// globals.css maps --font-display and --font-text to it. (Replaces Archivo Expanded + Inter Tight from the brand book.)
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
+// The ARENA wordmark is part of the logo, not UI type: it stays Archivo Expanded 800 (brand book p 6) until the owner says otherwise.
+const wordmark = Archivo({ subsets: ["latin"], axes: ["wdth"], weight: "variable", variable: "--font-wordmark", display: "swap" });
 
 export const metadata: Metadata = {
   title: "ARENA",
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme="floodlight" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" data-theme="floodlight" className={`${sora.variable} ${wordmark.variable}`}>
       <body>{children}</body>
     </html>
   );

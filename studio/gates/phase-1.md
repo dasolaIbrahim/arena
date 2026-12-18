@@ -3,14 +3,25 @@
 **What this phase was for:** three style tiles on one page, the same nine pieces each, so you can pick the look ARENA is built in. Open `/studio/tiles` (all three) or `/studio/tiles?tile=a|b|c` (one at a time) with the dev server running.
 
 ## In five lines
-<!-- FILL after the critiques: 1 tiles built · 2 recommendation · 3 what changed mid-phase · 4 decisions needed · 5 next -->
+1. Three style tiles were built at `/studio/tiles`. You picked **C, Minimal, Apple-calm** (18 Dec, 20:15).
+2. C was finished to your later notes: Sora for all UI type, display no bigger than its job, and a calm home feed with one arena per row at full width and no outlines.
+3. The stand-in photos are now night 5-a-side games with African players, not European club pitches.
+4. Five decisions need you below: the wordmark font, tab labels, Night as a player ground, dark-only Phase 2, and springs for drag.
+5. Next is Phase 2, Foundations: C becomes the design system, the components and the mock API.
 
 ## What changed during the phase (your notes, all folded in before the tiles were drawn)
 | Your words | What it changed |
 |---|---|
 | "everything about the brand is here" (the final brand book) | `docs/15_brand_final.md` is now the canonical brand. The pin was redrawn on the book's 48-unit grid, the tokens rebuilt (v2), 24 SVGs regenerated, times read "7 pm", springs removed |
 | "use signal as the main green primary color" | Signal #22E27A is the one main button in every theme, with a black label. It also lights the live dot and live signals, never a large background |
-| "typography specimen and combination, display and body font" | Archivo Expanded 800 in capitals for display, Inter Tight for everything you read. Every tile's type specimen shows your "Tap the green dot" pairing |
+| "typography specimen and combination, display and body font" | Every tile's type specimen shows your "Tap the green dot" pairing |
+| "Use sora as the official typeface now: display and body font its more interesting" | Sora for display (700, capitals) and text (400/500/600). Sizes unchanged. The logo wordmark kept (decision 1) |
+| "dont make the display font unnecessarily big if its not functional" | New 24 px display step. Headlines, tickets and totals use it; 40 and 56 only on posters and the specimen |
+| "the homepage/dashboard should be more interesting and have more tjings…" | Your next game added to the home |
+| "some of the screen is too busiy … each arena should be the full width of the screen like instagram … simplicity is the ultimate sophistication" · "apply for the entire product" | Home rebuilt as a calm feed: one arena per row at full width, no outlines, sport tiles removed. The rule now covers every screen |
+| "tone down the white containers used for things like date, time slot selected etc, they are too loud" | Selected date, hours, active tab and active filter now sit on a quiet raised grey (new token `surface.selected`, Chalk at 12 %) with Chalk text |
+| "always use refractoring ui skill before designing each screen" | Refactoring UI is checked before and after each screen (it moved the price off the arena name on the home cards) |
+| "lets focus on this direction to not waste tokens" | C picked; A and B closed. The local models draft notes and critiques |
 | "arena's own brand visual library for more inspiration.." | The 16 posters lead every tile: poster 02 for the map, 08 for the arena card, 10 for the ticket, 11 for the badge row |
 | "arena is dark mode" | The tiles are dark only and judged dark. The light theme stays in the tokens and is not shown |
 | "again the goal is, a high quality aesthetically pleasing UI world class beautiful UI" | All three tiles went back for another round against that bar: one hero per screen, floodlit photography with atmosphere, confident type scale |
@@ -20,23 +31,30 @@
 The brand specimen is at `/studio/brand` (shot: `studio/shots/phase1/brand-specimen-dark.png`).
 
 ## The three tiles
-<!-- FILL: per tile: the idea in one line, shots (390 and 1440), critique score, Signal share measured, what the red team said -->
+| Tile | The idea | Where it stopped |
+|---|---|---|
+| A · Faithful Floodlight | The brand book applied straight: Black ground, chalk cards, poster 10's ticket | Closed at round 2 (shot `r2-a.png`) |
+| B · Editorial, poster-led | Poster 01's pin as the photo container, 56 px type interlocking with it | Closed at round 2 (shot `r2-b.png`) |
+| **C · Minimal, Apple-calm** | **Content first: one photo, quiet type, glass only on floating chrome** | **Picked. Shots `r4-c.png` (1440) and `r4-c-390.png`; critique `studio/critiques/tile-c-2026-12-18.md`** |
+
+Measured on C: Signal covers 0.1 % of home, 0.1 % of the map and 5.2 % of Book (the Pay button). Only a disabled past hour falls below AA contrast (allowed for disabled items). Display text is never under 24 px. The typecheck is clean.
 
 ## Recommendation
-<!-- FILL -->
+Go to Phase 2 with C as it stands, with tab labels added (decision 2).
 
 ## Decisions needing you
-1. **Pick a tile, or a mix.** For a mix, name the pieces ("A's map, B's ticket").
-2. **Night as a player ground.** The original kit kept dark green for the merchant's Dugout chrome. The final brand book uses Night on 7 of 16 posters as a ground for everyone: maps, cards, the app icon. The studio proposes following the book. Merchant mode stays distinct through its mode pill, its own tab set and a Pitch strip.
-3. **Light theme in Phase 2.** The build plan reviews every component "in both themes". After "arena is dark mode", the studio proposes building and reviewing dark only, with the light tokens kept for later. Confirm, or say if light should still be built.
-4. **The final asset files (07_Final_Assets, 558 files)** have not arrived. The studio redrew the pin from the book's numbers. When the files arrive they replace the redraw.
-5. **Springs for gestures.** Apple's fluid interfaces need springs for anything you drag (sheets, the map peek card, swiping between days), because only a spring can be grabbed and reversed mid-move. Your brand book says "one easing, no springs". The studio proposes the brand easing for every transition, and critically damped springs, which have no bounce, for drag gestures only. Say yes or no.
-6. **Still open from Phase 0:** confirm with the BRD author that the arena is the bookable unit.
+1. **The logo's wordmark.** Sora is now the UI typeface. The "ARENA" in the logo is still Archivo Expanded 800, because it is part of the mark. Keep it, or redraw the wordmark in Sora?
+2. **Tab labels.** C's tab bar shows icons only. Apple labels every tab, and labels help first-time players. The studio proposes adding the five labels in Phase 2.
+3. **Night as a player ground.** The original kit kept dark green for the merchant's Dugout chrome. The brand book uses Night on 7 of 16 posters as a ground for everyone; C's map uses it. The studio proposes following the book. Merchant mode stays distinct through its mode pill and its own tab set.
+4. **Dark only in Phase 2.** The studio proposes building and reviewing dark only, with the light tokens kept for later.
+5. **Springs for drag gestures.** The brand says one easing, no springs. The studio proposes the brand easing everywhere, plus critically damped springs (no bounce) for things you drag: sheets, the map peek card, swiping days.
+
+Still open from earlier: the final asset files (07_Final_Assets) have not arrived, and the BRD author has not yet confirmed that the arena is the bookable unit.
 
 ## Known gaps
 - The tiles are web compositions of mobile screens. The native app (Expo) is built from the chosen tile in Phase 2.
 - Photos are Unsplash stand-ins (credited in `apps/web/public/tiles/PHOTOS.md`); real Lagos venue photography is needed before launch.
-- The final asset files are missing (decision 4).
+- The motion in the tile is a CSS demo; Phase 2 builds it in Reanimated.
 
 ## Next: Phase 2 · Foundations
 The chosen tile becomes the design system: tokens locked, every component in the inventory with all its states, the Kitchen Sink screens on mobile and web, the mock API with the scenario switcher.

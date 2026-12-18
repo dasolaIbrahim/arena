@@ -1,12 +1,738 @@
+/* Tile B · Editorial, poster-led. Tokens only; raw px only for composition geometry (the status bar, the pin, the sheet). */
+
 .root {
+  width: 390px;
+  display: grid;
+  gap: var(--space-8);
+  --status: 54px;
+  --cell: calc(var(--space-12) + var(--space-2)); /* 56: a day cell, a slot chip */
+}
+
+/* Glass: the one recipe (docs/04 §9), only on the tab bar, the map controls and the checkout bar. */
+.glass {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: var(--border-hairline) solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elevation-3);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass { background: var(--glass-frosted); }
+}
+
+.muted { color: var(--color-text-secondary); }
+
+/* ---------- Home: the poster come alive. The pin photo at real scale, the headline at 56 crossing its scrimmed point. ---------- */
+.home {
+  position: absolute;
+  inset: 0;
+}
+.homeHead {
+  position: absolute;
+  top: calc(var(--status) + var(--space-2));
+  left: var(--space-6);
+  height: var(--space-8);
+  display: flex;
+  align-items: center;
+}
+.hero {
+  position: absolute;
+  top: 86px;
+  left: 19px;
+}
+.headline {
+  position: absolute;
+  top: 356px;
+  left: var(--space-6);
+  right: var(--space-3);
+  color: var(--color-text-primary);
+}
+.support {
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+/* The app's own card, poster 08: chalk surface, the pill first, Inter Tight 600 name, radius 16. */
+.card {
+  position: absolute;
+  top: 562px;
+  left: var(--space-6);
+  right: var(--space-6);
+  background: var(--palette-chalk);
+  color: var(--palette-black);
+  border-radius: var(--radius-image-card);
+  padding: var(--space-5);
+}
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--palette-ink-600);
+}
+.cardName { margin-top: var(--space-3); }
+.cardMeta {
+  margin-top: var(--space-0_5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--palette-ink-600);
+}
+.cardPrice { margin-top: var(--space-1); }
+.today {
+  margin-top: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.todayEnd { color: var(--palette-ink-600); }
+.todayBars {
+  flex: 1;
+  display: flex;
+  gap: var(--space-1);
+}
+.todayBar {
+  flex: 1;
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+.todayBar[data-state="past"] { background: var(--palette-ink-200); }
+.todayBar[data-state="taken"] { background: var(--palette-ink-500); }
+.todayBar[data-state="free"] { background: var(--palette-pitch); }
+.todayBar[data-state="live"] { background: var(--color-status-live-dot); }
+
+/* The floating tab bar: glass, the chalk lens behind the active icon. */
+.tabbar {
+  height: var(--glass-tabbar-height);
+  border-radius: var(--radius-pill);
+}
+.tabbarHome {
+  position: absolute;
+  left: var(--glass-tabbar-inset);
+  right: var(--glass-tabbar-inset);
+  bottom: var(--glass-tabbar-inset);
+}
+.tabs {
+  position: relative;
+  height: 100%;
+  width: calc(5 * var(--space-16));
+  margin: 0 auto;
+  display: flex;
+}
+.tab {
+  position: relative;
+  width: var(--space-16);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-2);
+  gap: var(--space-0_5);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+.tab[aria-current] { color: var(--color-text-primary); }
+.tabIcon {
+  position: relative;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+.tabIconOff,
+.tabIconOn {
+  position: absolute;
+  inset: 0;
+}
+.tabIconOn {
+  color: var(--color-text-inverse);
+  opacity: 0;
+}
+.tab[aria-current] .tabIconOn { opacity: 1; }
+.tab[aria-current] .tabIconOff { opacity: 0; }
+.lens {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(var(--space-2) + var(--tab, 0) * var(--space-16));
+  width: var(--space-12);
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+}
+
+/* ---------- Explore: the Night map with the booking sheet ---------- */
+.explore {
+  position: absolute;
+  inset: 0;
+  color: var(--color-text-on-panel);
+}
+.streets {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* Depth under the sheet: the map darkens as it goes under (functional scrim, not decoration). */
+.mapShade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 300px;
+  height: 140px;
+  background: linear-gradient(to bottom, transparent, var(--color-surface-scrim));
+}
+.mapPin { position: absolute; }
+.controls {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: calc(var(--status) + var(--space-2));
+  display: grid;
+  gap: var(--space-2);
+}
+.search {
+  height: var(--space-12);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  color: var(--color-text-on-panel-muted);
+}
+.chips {
+  display: flex;
+  gap: var(--space-2);
+}
+.chip {
+  height: calc(var(--space-8) + var(--space-1));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-on-panel);
+}
+
+/* The sheet: Black on Night, tone on tone (poster 09). */
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 440px;
+  bottom: 0;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-top: var(--space-2);
+}
+.handle {
+  display: block;
+  width: var(--space-10);
+  height: var(--space-1);
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+}
+.sheetHead { padding: var(--space-4) var(--space-6) 0; }
+.sheetName { color: var(--color-text-primary); }
+.sheetMeta {
+  margin-top: var(--space-0_5);
+  color: var(--color-text-secondary);
+}
+
+.dates {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-6);
+  margin-top: var(--space-6);
+}
+.day {
+  width: var(--cell);
+  height: var(--space-16);
+  border-radius: var(--radius-pill);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+}
+.dayNum { line-height: var(--type-score-m-line); }
+.dayName { color: var(--color-text-secondary); }
+.day[data-on] {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+.day[data-on] .dayName { color: var(--palette-ink-600); }
+
+/* The slot lane runs to the right edge; whole chips show, the one coming in fades at the edge. */
+.laneClip {
+  margin-top: var(--space-6);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--space-10)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--space-10)), transparent);
+}
+.lane {
+  display: flex;
+  gap: var(--space-1);
+  padding-left: var(--space-6);
+}
+.slot,
+.slotSel {
+  flex: none;
+  height: var(--layout-tap-target-min);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+.slot { width: var(--cell); }
+.slot[data-state="free"] { box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.slot[data-state="taken"] {
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}
+.slot[data-state="past"] { color: var(--color-text-disabled); }
+.slotDot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-status-live-dot);
+}
+.slotSel {
+  width: calc(2 * var(--cell) + var(--space-1));
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  gap: 0;
+}
+.slotSel > span {
+  width: var(--cell);
+  text-align: center;
+}
+
+/* The checkout bar: glass; the hold clock in scoreboard digits, the chalk line draining, the one Signal button solid. */
+.checkout {
+  position: absolute;
+  left: var(--glass-tabbar-inset);
+  right: var(--glass-tabbar-inset);
+  bottom: var(--glass-tabbar-inset);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+}
+.hold {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.holdRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.holdLabel { color: var(--color-text-on-panel-muted); }
+.holdTime { color: var(--color-text-primary); }
+.drain {
+  display: block;
+  height: var(--space-0_5);
+  border-radius: var(--radius-pill);
+  background: var(--color-line-default);
+  overflow: hidden;
+}
+.drainLine {
+  display: block;
+  height: 100%;
+  background: var(--color-text-primary);
+  transform-origin: left center;
+}
+.total { white-space: nowrap; }
+.totalMeta {
+  color: var(--color-text-on-panel-muted);
+  font-weight: 400;
+}
+.pay {
+  flex: none;
+  height: var(--cell);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-fg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ---------- The ticket as a poster ---------- */
+.ticket {
+  position: relative;
+  overflow: hidden;
+  background: var(--palette-chalk);
+  color: var(--palette-black);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-6) 0;
+  --row-line: var(--palette-ink-200);
+}
+.ghost {
+  position: absolute;
+  right: calc(-1 * var(--space-4));
+  top: var(--space-6);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: calc(var(--type-display-xl-size) * 5.5);
+  line-height: 1;
+  color: var(--palette-ink-100);
+  pointer-events: none;
+  user-select: none;
+}
+.ticketHead {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.code { color: var(--palette-ink-600); }
+.ticketTitle {
+  position: relative;
+  margin-top: var(--space-12);
+  color: var(--palette-black);
+}
+.table {
+  position: relative;
+  margin: var(--space-8) 0 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--space-20) 1fr;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hairline) solid var(--row-line, var(--color-line-default));
+}
+.row dd { margin: 0; }
+.rowKey { color: var(--palette-ink-600); }
+.rowVal { color: var(--palette-black); }
+.perf {
+  position: relative;
+  margin: var(--space-4) calc(-1 * var(--space-6)) 0;
+  height: 0;
+  border-top: var(--border-hairline) dashed var(--palette-ink-300);
+}
+.perf::before,
+.perf::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-canvas);
+}
+.perf::before { left: calc(-1 * var(--space-3)); }
+.perf::after { right: calc(-1 * var(--space-3)); }
+.stub {
+  margin: 0 calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
+  background: var(--palette-mint);
+  color: var(--palette-black);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- Specimen sections on the canvas, divided by hairlines ---------- */
+.badges,
+.type,
+.colour {
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-line-default);
+}
+.badges {
   display: grid;
   gap: var(--space-6);
 }
-.stub {
+.footerLockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.badgeRow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.badge {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.typeHeadline { margin-top: 0; }
+.ladder {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-line-default);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.colour {
+  display: grid;
+  gap: var(--space-4);
+}
+/* A 390 × 300 poster. Black ground 55 · Night panel 20 · Chalk type and pin 12 · Pitch court 6 · Mint stub 4 · Signal dot 3. */
+.poster {
+  position: relative;
+  height: 300px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-canvas);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-default);
+  overflow: hidden;
+}
+.posterNight {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  width: 196px;
+  height: 120px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-panel);
+}
+.posterCourt {
+  position: absolute;
+  left: var(--space-10);
+  bottom: var(--space-5);
+  width: 112px;
+  height: var(--space-16);
+  border-radius: var(--radius-xs);
+  background: var(--palette-pitch);
+}
+.posterPin {
+  position: absolute;
+  left: 58px;
+  bottom: 42px;
+}
+.posterDot {
+  position: absolute;
+  right: var(--space-5);
+  top: calc(-1 * var(--space-5));
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-pill);
+  background: var(--palette-signal);
+  box-shadow: 0 0 0 var(--space-1) var(--color-surface-canvas);
+}
+.posterHeadline {
+  position: absolute;
+  left: var(--space-6);
+  bottom: var(--space-6);
+  color: var(--color-text-primary);
+}
+.posterStub {
+  position: absolute;
+  left: var(--space-6);
+  top: var(--space-6);
+  height: var(--space-10);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--palette-mint);
+  color: var(--palette-black);
+}
+
+/* ---------- Motion: a Night panel. Resting state is the end state; the loop is 3 s on the one easing. ---------- */
+.motion {
+  background: var(--color-surface-panel);
+  color: var(--color-text-on-panel);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+}
+.mLane {
+  display: flex;
+  gap: var(--space-1);
+}
+.motion .slot { color: var(--color-text-on-panel); }
+.motion .slot[data-state="taken"] { color: var(--color-text-on-panel-muted); }
+.mSel {
+  position: relative;
+  width: calc(2 * var(--cell) + var(--space-1));
+  height: var(--layout-tap-target-min);
+  display: flex;
+}
+.mExtClip {
   position: absolute;
   inset: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.mExt {
+  position: absolute;
+  top: 0;
+  left: calc(var(--cell) / 2);
+  width: calc(100% - var(--cell) / 2);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+}
+.mFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cell);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+}
+.mLabel {
+  position: relative;
+  width: var(--cell);
+  height: 100%;
   display: grid;
-  align-content: end;
-  gap: var(--space-4);
-  padding: var(--space-8) var(--space-6) var(--space-12);
+  place-items: center;
+}
+.mLabel[data-at="8"] { margin-left: var(--space-1); }
+.mOff,
+.mOn {
+  grid-area: 1 / 1;
+}
+.mOff {
+  color: var(--color-text-on-panel);
+  opacity: 0;
+}
+.mOn { color: var(--color-text-inverse); }
+.mPrice {
+  position: relative;
+  height: var(--type-score-m-line);
+  color: var(--color-text-on-panel);
+}
+.mZero,
+.mRoll {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.mZero { opacity: 0; }
+.mRoll { display: flex; }
+.mDigit { display: inline-block; }
+.mTabbar { position: relative; }
+
+/* The loop is 4 s and starts 2 s after load, so a still always shows the end state: 7 pm to 8 pm selected, ₦12,500, the lens on Home.
+   Timeline: 0-20 % hold the end state · 20-24 % reset · 30-34 % 7 pm fills (150 ms) · 45-51 % 8 pm extends (250 ms) ·
+   52-58 % the price rolls · 68-74 % the lens slides Home → Explore · 86-92 % it comes back · 92-100 % the end state. 1 % = 40 ms. */
+.motion {
+  --loop: 4s;
+  --wait: 2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mFill,
+  .mExt,
+  .mOn,
+  .mOff,
+  .mZero,
+  .mDigit,
+  .mLens,
+  .mTabbar .tabIconOn,
+  .mTabbar .tabIconOff {
+    animation-duration: var(--loop);
+    animation-timing-function: var(--easing-brand);
+    animation-iteration-count: infinite;
+    animation-delay: var(--wait);
+  }
+  .mFill { animation-name: b-fill; }
+  .mExt { animation-name: b-ext; }
+  .mLabel[data-at="7"] .mOn { animation-name: b-on7; }
+  .mLabel[data-at="7"] .mOff { animation-name: b-off7; }
+  .mLabel[data-at="8"] .mOn { animation-name: b-on8; }
+  .mLabel[data-at="8"] .mOff { animation-name: b-off8; }
+  .mZero { animation-name: b-zero; }
+  .mDigit {
+    animation-name: b-digit;
+    animation-delay: calc(var(--wait) + var(--i, 0) * 20ms);
+  }
+  .mLens { animation-name: b-lens; }
+  .mTabbar .tab[data-i="0"] .tabIconOn { animation-name: b-home-on; }
+  .mTabbar .tab[data-i="0"] .tabIconOff { animation-name: b-home-off; }
+  .mTabbar .tab[data-i="1"] .tabIconOn { animation-name: b-explore-on; }
+  .mTabbar .tab[data-i="1"] .tabIconOff { animation-name: b-explore-off; }
+}
+
+@keyframes b-fill {
+  0%, 20% { opacity: 1; transform: scale(1); }
+  24%, 30% { opacity: 0; transform: scale(0.9); }
+  34%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes b-ext {
+  0%, 20% { opacity: 1; transform: translateX(0); }
+  24%, 44.9% { opacity: 0; transform: translateX(-100%); }
+  45% { opacity: 1; transform: translateX(-100%); }
+  51%, 100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes b-on7 {
+  0%, 20% { opacity: 1; }
+  24%, 30% { opacity: 0; }
+  34%, 100% { opacity: 1; }
+}
+@keyframes b-off7 {
+  0%, 20% { opacity: 0; }
+  24%, 30% { opacity: 1; }
+  34%, 100% { opacity: 0; }
+}
+@keyframes b-on8 {
+  0%, 20% { opacity: 1; }
+  24%, 45% { opacity: 0; }
+  51%, 100% { opacity: 1; }
+}
+@keyframes b-off8 {
+  0%, 20% { opacity: 0; }
+  24%, 45% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+@keyframes b-zero {
+  0%, 20% { opacity: 0; transform: translateY(-100%); }
+  24%, 52% { opacity: 1; transform: translateY(0); }
+  58%, 100% { opacity: 0; transform: translateY(-100%); }
+}
+@keyframes b-digit {
+  0%, 20% { opacity: 1; transform: translateY(0); }
+  24%, 52% { opacity: 0; transform: translateY(100%); }
+  58%, 100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes b-lens {
+  0%, 68% { transform: translateX(0); }
+  74%, 86% { transform: translateX(var(--space-16)); }
+  92%, 100% { transform: translateX(0); }
+}
+@keyframes b-home-on {
+  0%, 68% { opacity: 1; }
+  74%, 86% { opacity: 0; }
+  92%, 100% { opacity: 1; }
+}
+@keyframes b-home-off {
+  0%, 68% { opacity: 0; }
+  74%, 86% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes b-explore-on {
+  0%, 68% { opacity: 0; }
+  74%, 86% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes b-explore-off {
+  0%, 68% { opacity: 1; }
+  74%, 86% { opacity: 0; }
+  92%, 100% { opacity: 1; }
 }

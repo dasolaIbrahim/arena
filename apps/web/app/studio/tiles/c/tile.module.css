@@ -1,12 +1,721 @@
+/* Tile C · Minimal, Apple-calm. Tokens only: colours, radii, space, type and motion are all var(--…) from @arena/tokens.
+   Surfaces step (Black → Night) instead of outlining; selection is one inverse chalk pill; Signal only on the dot, Live and Pay. */
+
 .root {
+  display: grid;
+  gap: var(--space-12);
+  justify-items: start;
+  width: 100%;
+}
+.phones {
   display: grid;
   gap: var(--space-6);
 }
-.stub {
+.panel {
+  width: 100%;
+  max-width: 390px;
+}
+.stone { color: var(--color-text-secondary); }
+.muted { color: var(--color-text-on-panel-muted); }
+.light { font-weight: 400; }
+.support { max-width: 30ch; text-wrap: pretty; }
+
+/* A phone's content, under the status bar. */
+.screen {
   position: absolute;
   inset: 0;
+  padding: var(--space-16) var(--layout-screen-gutter) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Glass: the one recipe (docs/04 §9), only on the dock, the map controls and peek card, and the checkout bar. ---- */
+.glass {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight), 0 0 0 var(--border-hairline) var(--glass-border), var(--elevation-3);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-frosted); }
+}
+
+/* ---- The floating dock ---- */
+.tabbar {
+  position: absolute;
+  left: var(--glass-tabbar-inset);
+  right: var(--glass-tabbar-inset);
+  bottom: var(--glass-tabbar-inset);
+  height: var(--glass-tabbar-height);
+  border-radius: var(--radius-pill);
   display: grid;
-  align-content: end;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  z-index: var(--z-tabbar);
+  color: var(--color-text-primary);
+}
+.lens {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  transform: translateX(calc(var(--i, 0) * 100%));
+}
+.lens::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  right: var(--space-2);
+  height: var(--layout-tap-target-min);
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+}
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--glass-tabbar-height);
+}
+.tabOn { color: var(--color-text-primary); }
+
+/* ---- Photos in brand containers ---- */
+.photoWrap { position: relative; }
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-image-card);
+  overflow: hidden;
+  background: var(--color-surface-base);
+}
+.photoImg {
+  position: absolute;
+  inset: -30% -15% 0;
+  width: 130%;
+  max-width: none;
+  height: 130%;
+  object-fit: cover;
+  display: block;
+}
+.thumb {
+  position: relative;
+  width: calc(var(--space-16) + var(--space-2));
+  height: calc(var(--space-16) + var(--space-2));
+  border-radius: var(--radius-image-thumb);
+  overflow: hidden;
+  flex: none;
+  background: var(--color-surface-base);
+}
+
+/* ---- Home ---- */
+.homeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--space-8);
+}
+/* The arena's photo, full-bleed, its light falling into the Black: a light scrim at the top for the lockup, then the brand's
+   0 → 72 % scrim over the lower half, taken all the way to the ground so there is no edge. */
+.heroPhoto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--space-20) * 6);
+}
+.heroImg {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  display: block;
+}
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--scrim-color) 44%, transparent) 0%,
+    transparent 24%,
+    transparent 42%,
+    color-mix(in srgb, var(--scrim-color) calc(var(--scrim-to) * 100%), transparent) 76%,
+    var(--color-surface-canvas) 100%
+  );
+}
+.hero {
+  position: relative;
+  display: grid;
   gap: var(--space-4);
-  padding: var(--space-8) var(--space-6) var(--space-12);
+  margin-top: calc(var(--space-20) * 2.75);
+}
+.arenaRows {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+}
+.card {
+  display: grid;
+  gap: var(--space-4);
+}
+.cardPeek {
+  margin-top: var(--space-8);
+}
+.cardText {
+  display: grid;
+  gap: var(--space-1);
+}
+.cardRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.rating,
+.sport {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+.sport { gap: var(--space-2); }
+.strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+.strip > span {
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+}
+.cellPast { background: var(--color-line-chalk); }
+.cellLive { background: var(--color-text-primary); }
+.cellTaken { background: var(--color-line-default); }
+.cellFree { background: var(--color-status-available-dot); }
+
+/* ---- Explore ---- */
+.streets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pin { position: absolute; }
+.mapTop {
+  position: absolute;
+  left: var(--layout-screen-gutter);
+  right: var(--layout-screen-gutter);
+  top: var(--space-16);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--space-12);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-on-panel-muted);
+}
+.chips {
+  display: flex;
+  gap: var(--space-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--layout-tap-target-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+.chips .chip {
+  height: calc(var(--space-8) + var(--space-1));
+}
+.chipOn {
+  background: var(--color-surface-selected);
+  color: var(--color-text-primary);
+}
+.peek {
+  position: absolute;
+  left: var(--glass-tabbar-inset);
+  right: var(--glass-tabbar-inset);
+  bottom: calc(var(--glass-tabbar-inset) + var(--glass-tabbar-height) + var(--space-3));
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+}
+.peekText {
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+}
+
+/* ---- Book ---- */
+.bookHead {
+  display: flex;
+  align-items: center;
+  height: var(--space-8);
+}
+.back {
+  display: grid;
+  place-items: center;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  margin-left: calc(-1 * var(--space-3));
+  color: var(--color-text-primary);
+}
+.bookTitle {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+}
+.picker {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+}
+.day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-0_5);
+  height: calc(var(--space-16) + var(--space-2));
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+}
+.dayOn {
+  background: var(--color-surface-selected);
+  color: var(--color-text-primary);
+}
+.dayMuted { color: var(--color-text-secondary); }
+.lane {
+  margin: 0 calc(-1 * var(--layout-screen-gutter));
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, var(--palette-black) calc(100% - var(--space-6)), transparent);
+  mask-image: linear-gradient(to right, var(--palette-black) calc(100% - var(--space-6)), transparent);
+}
+.laneRow {
+  display: flex;
+  gap: var(--space-2);
+  padding-left: var(--layout-screen-gutter);
+}
+/* Roomier hours: 56 wide, 8 apart, so the lane reads as a picker, not a ruler. */
+.laneRow .chip {
+  width: calc(var(--layout-tap-target-min) + var(--space-3));
+  height: calc(var(--layout-tap-target-min) + var(--space-1));
+  padding: 0;
+  flex: none;
+}
+.chipPast { color: var(--color-text-disabled); }
+.chipTaken { color: var(--color-text-secondary); }
+.chipLive { color: var(--color-text-secondary); }
+.chipFree { color: var(--color-text-primary); }
+.range {
+  display: inline-flex;
+  gap: calc(var(--space-1) + var(--space-0_5));
+  flex: none;
+  background: var(--color-surface-selected);
+  border-radius: var(--radius-pill);
+}
+.range .chip { color: var(--color-text-primary); }
+.bookScreen {
+  padding-bottom: calc(var(--space-20) * 2);
+}
+.bookPhoto {
+  aspect-ratio: auto;
+  height: calc(var(--space-12) * 3);
+  margin-top: var(--space-6);
+}
+/* The total sits just above the pay bar, where the eye lands before paying; the room goes between picker and total. */
+.total {
+  display: grid;
+  gap: var(--space-2);
+  margin: auto 0 var(--space-5);
+}
+.summary {
+  display: grid;
+  gap: var(--space-0_5);
+}
+.checkout {
+  position: absolute;
+  left: var(--glass-tabbar-inset);
+  right: var(--glass-tabbar-inset);
+  bottom: var(--glass-tabbar-inset);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-3);
+  color: var(--color-text-primary);
+}
+.holdRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.holdTrack {
+  height: var(--border-hairline);
+  background: var(--color-line-chalk);
+}
+.holdLine {
+  display: block;
+  height: 100%;
+  background: var(--color-text-primary);
+  transform-origin: left center;
+}
+.pay {
+  height: calc(var(--space-12) + var(--space-2));
+  margin-top: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-go-bg);
+  color: var(--color-action-go-fg);
+  cursor: pointer;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.pay:active { transform: scale(var(--press-scale)); }
+
+/* ---- Strip panels ---- */
+.night {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+  color: var(--color-text-on-panel);
+}
+
+.ticket { display: grid; }
+.ticketTop {
+  display: flex;
+  justify-content: space-between;
+}
+.ticketHead {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-8);
+}
+.ticketTime {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.rows {
+  display: grid;
+  margin: var(--space-6) 0 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: calc(var(--space-20) + var(--space-4)) 1fr;
+  padding: var(--space-3) 0;
+  border-top: var(--border-hairline) solid var(--color-line-chalk);
+}
+.row dd { margin: 0; }
+.perf {
+  position: relative;
+  height: 0;
+  margin: var(--space-4) calc(-1 * var(--space-6));
+  border-top: var(--border-hairline) dashed var(--color-line-strong);
+}
+.notch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-canvas);
+  transform: translate(-50%, -50%);
+}
+.notchR { left: 100%; }
+.ticketFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-2);
+}
+.badge {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.type {
+  display: grid;
+  gap: var(--space-4);
+}
+.ladder {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.colour {
+  display: grid;
+  gap: var(--space-4);
+}
+.share {
+  display: flex;
+  gap: var(--space-0_5);
+  height: var(--space-3);
+}
+.share > span {
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-chalk);
+}
+/* ---- Motion stage ---- */
+.stage {
+  display: grid;
+  gap: var(--space-8);
+}
+.pulseRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.demoLane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.demoLane .chip {
+  width: calc(var(--space-12) + var(--space-2));
+  padding: 0;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.chipMutedNight { color: var(--color-text-on-panel-muted); }
+.demoChip { color: var(--color-text-primary); }
+.demoChip > span { grid-area: 1 / 1; }
+.lblOff { color: var(--color-text-on-panel); opacity: 0; }
+.lblOn { opacity: 1; }
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+.price {
+  text-align: right;
+  height: var(--type-score-m-line);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.priceRoll {
+  display: grid;
+  transform: translateY(calc(-1 * var(--type-score-m-line)));
+}
+.priceRoll > span {
+  display: block;
+  height: var(--type-score-m-line);
+  line-height: var(--type-score-m-line);
+}
+
+/* The pill in three parts so it extends with transforms only: left cap, a middle that scales, a right cap that slides. */
+.demoPill {
+  position: absolute;
+  top: 0;
+  left: var(--space-16);
+  height: var(--layout-tap-target-min);
+  width: calc(var(--space-12) + var(--space-2));
+  transform-origin: calc(var(--space-6) + var(--space-1)) center;
+}
+.pillCap,
+.pillMid {
+  position: absolute;
+  top: 0;
+  height: var(--layout-tap-target-min);
+  background: var(--color-surface-selected);
+}
+.pillCap {
+  left: 0;
+  width: var(--layout-tap-target-min);
+  border-radius: var(--radius-pill);
+}
+.pillCapR {
+  left: var(--space-3);
+  transform: translateX(var(--space-16));
+}
+.pillMid {
+  left: calc(var(--space-5) + var(--space-0_5));
+  width: var(--space-3);
+  transform-origin: left center;
+  transform: scaleX(6.3334);
+}
+
+.miniDock {
+  position: relative;
+  height: var(--glass-tabbar-height);
+  border-radius: var(--radius-pill);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  color: var(--color-text-on-panel);
+}
+.lensDemo { transform: translateX(100%); }
+.tabDemo { color: var(--color-text-primary); }
+.miniDock .tab[data-tab="0"] { color: var(--color-text-on-panel); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .demoPill { animation: pill-in calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .pillMid { animation: pill-mid calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .pillCapR { animation: pill-cap calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  [data-beat="first"] .lblOn { animation: lbl-on-1 calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  [data-beat="first"] .lblOff { animation: lbl-off-1 calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  [data-beat="second"] .lblOn { animation: lbl-on-2 calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  [data-beat="second"] .lblOff { animation: lbl-off-2 calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .price { animation: price-show calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .priceRoll { animation: price-roll calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .lensDemo { animation: lens-slide calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .miniDock .tab[data-tab="0"] { animation: tab-0 calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+  .miniDock .tab[data-tab="1"] { animation: tab-1 calc(var(--duration-pulse-every) * 1.5) var(--easing-brand) var(--duration-pulse-every) infinite; }
+}
+
+/* 3000 ms = 100 %. The rest state is the end state. 10 %: a 150 ms reset while invisible · 28 %: 7 pm fills (150 ms) ·
+   40 %: 8 pm extends and the price rolls 0 → 12,500 (250 ms) · then it rests. */
+@keyframes pill-in {
+  0%, 10% { opacity: 1; transform: scale(1); }
+  15%, 28% { opacity: 0; transform: scale(0.9); }
+  33%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pill-mid {
+  0%, 15% { transform: scaleX(6.3334); }
+  15.01%, 40% { transform: scaleX(1); }
+  48.34%, 100% { transform: scaleX(6.3334); }
+}
+@keyframes pill-cap {
+  0%, 15% { transform: translateX(var(--space-16)); }
+  15.01%, 40% { transform: translateX(0); }
+  48.34%, 100% { transform: translateX(var(--space-16)); }
+}
+@keyframes lbl-on-1 {
+  0%, 10% { opacity: 1; }
+  15%, 28% { opacity: 0; }
+  33%, 100% { opacity: 1; }
+}
+@keyframes lbl-off-1 {
+  0%, 10% { opacity: 0; }
+  15%, 28% { opacity: 1; }
+  33%, 100% { opacity: 0; }
+}
+@keyframes lbl-on-2 {
+  0%, 10% { opacity: 1; }
+  15%, 40% { opacity: 0; }
+  48.34%, 100% { opacity: 1; }
+}
+@keyframes lbl-off-2 {
+  0%, 10% { opacity: 0; }
+  15%, 40% { opacity: 1; }
+  48.34%, 100% { opacity: 0; }
+}
+@keyframes price-show {
+  0%, 10% { opacity: 1; }
+  15%, 28% { opacity: 0; }
+  33%, 100% { opacity: 1; }
+}
+@keyframes price-roll {
+  0%, 15% { transform: translateY(calc(-1 * var(--type-score-m-line))); }
+  15.01%, 40% { transform: translateY(0); }
+  48.34%, 100% { transform: translateY(calc(-1 * var(--type-score-m-line))); }
+}
+/* The lens rests on Explore, slides back to Home in 250 ms (8 % stretch mid-flight), then Home → Explore the same way. */
+@keyframes lens-slide {
+  0%, 10% { transform: translateX(100%) scaleX(1); }
+  14.17% { transform: translateX(50%) scaleX(1.08); }
+  18.34%, 40% { transform: translateX(0) scaleX(1); }
+  44.17% { transform: translateX(50%) scaleX(1.08); }
+  48.34%, 100% { transform: translateX(100%) scaleX(1); }
+}
+@keyframes tab-0 {
+  0%, 13% { color: var(--color-text-on-panel); }
+  16%, 43% { color: var(--color-text-primary); }
+  46%, 100% { color: var(--color-text-on-panel); }
+}
+@keyframes tab-1 {
+  0%, 13% { color: var(--color-text-primary); }
+  16%, 43% { color: var(--color-text-on-panel); }
+  46%, 100% { color: var(--color-text-primary); }
+}
+
+/* ---- Home, round 4 (owner, 18 Dec 20:40): a calm feed, one arena per row at full width, no outlines, room to breathe. ---- */
+.homeTitle { margin-top: var(--space-8); }
+.nextGame {
+  margin-top: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  color: inherit;
+  text-decoration: none;
+}
+.nextText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.feed {
+  margin-top: var(--space-8);
+  display: grid;
+  gap: var(--space-8);
+}
+.feedCard {
+  display: grid;
+  gap: var(--space-4);
+}
+.feedPhoto { position: relative; }
+.feedImg {
+  aspect-ratio: 4 / 3.4;
+  border-radius: var(--radius-lg);
+}
+.feedPill {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+}
+.feedText {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+.feedText h2 { margin: 0; }
+.feedPrice { color: var(--color-text-primary); font-weight: 600; }
+.feedMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: pre;
 }

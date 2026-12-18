@@ -59,7 +59,7 @@ for (const [k, v] of Object.entries(tokens.font.scale)) {
   // The app sets --font-text (Inter Tight) and --font-display (Archivo, variable width) via next/font; native loads static TTFs.
   const display = v.family !== "text";
   staticVars.push([`--type-${kebab(k)}-family`, display ? `var(--font-display)` : `var(--font-text)`]);
-  staticVars.push([`--type-${kebab(k)}-stretch`, display ? "125%" : "100%"]);
+  staticVars.push([`--type-${kebab(k)}-stretch`, "100%" /* Sora has no width axis (owner, 18 Dec 2026) */]);
   staticVars.push([`--type-${kebab(k)}-size`, px(v.size)]);
   staticVars.push([`--type-${kebab(k)}-line`, px(v.line)]);
   staticVars.push([`--type-${kebab(k)}-weight`, String(v.weight)]);

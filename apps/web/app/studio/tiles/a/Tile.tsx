@@ -52,7 +52,7 @@ function HomeScreen({ data }: { data: TileData }) {
 
         <article className={s.card}>
           <div className={s.cardPhoto}>
-            <img src={a.photo} alt={a.photoAlt} width={1600} height={1064} />
+            <img src={a.photo} alt={a.photoAlt} width={a.photoSize[0]} height={a.photoSize[1]} />
             <div className={s.cardPill}>
               <StatusPill status={a.status} size="s" pulse>
                 {STATUS_LABEL[a.status]} · {a.playing} playing

@@ -22,24 +22,27 @@ body {
   color: var(--color-text-primary);
 }
 
-/* Display type is always Archivo Expanded 800 in capitals. */
+/* Sora for everything (owner, 18 Dec 2026). Display is Sora 700 in capitals. */
+:root { --font-display: var(--font-sora); --font-text: var(--font-sora); }
+
 .t-display-xl,
 .t-display-l,
+.t-display-m,
 .t-score-xl,
 .t-score-l,
 .t-score-m {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-stretch: 125%;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
 }
 .t-display-xl { font-size: var(--type-display-xl-size); line-height: var(--type-display-xl-line); letter-spacing: var(--type-display-xl-tracking); text-transform: uppercase; }
 .t-display-l { font-size: var(--type-display-l-size); line-height: var(--type-display-l-line); letter-spacing: var(--type-display-l-tracking); text-transform: uppercase; }
+.t-display-m { font-size: var(--type-display-m-size); line-height: var(--type-display-m-line); letter-spacing: var(--type-display-m-tracking); text-transform: uppercase; }
 .t-score-xl { font-size: var(--type-score-xl-size); line-height: var(--type-score-xl-line); letter-spacing: var(--type-score-xl-tracking); font-variant-numeric: tabular-nums; }
 .t-score-l { font-size: var(--type-score-l-size); line-height: var(--type-score-l-line); letter-spacing: var(--type-score-l-tracking); font-variant-numeric: tabular-nums; }
 .t-score-m { font-size: var(--type-score-m-size); line-height: var(--type-score-m-line); letter-spacing: var(--type-score-m-tracking); font-variant-numeric: tabular-nums; }
 
-/* Text type is Inter Tight in sentence case. */
+/* Text type is Sora in sentence case. */
 .t-title-l,
 .t-title-m,
 .t-lede,

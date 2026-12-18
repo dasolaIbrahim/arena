@@ -34,9 +34,12 @@ export const tileData = {
     priceFromKobo: 1250000,
     status: "live" as Status,
     playing: 8,
-    // pitch-lights.jpg was dropped on 18 Dec: its sky is purple, which is on the brand's no list.
-    photo: "/tiles/pitch-player.jpg",
-    photoAlt: "A player running onto a floodlit pitch at night",
+    // 18 Dec: pitch-lights.jpg dropped (purple sky, on the brand's no list); pitch-player.jpg dropped
+    // (European club boards). The brand asks for warm, real players, so a 5-a-side night game it is.
+    photo: "/tiles/night-run.jpg",
+    photoAlt: "A player running across a floodlit pitch at night",
+    /** Intrinsic size, so every tile can set width and height without guessing. Portrait. */
+    photoSize: [1200, 1800] as const,
     openTill: "23:00",
   },
   /** Today, 4 pm to 11 pm. 7 pm and 8 pm are the selection: start 7 pm, end 8 pm, one hour. */

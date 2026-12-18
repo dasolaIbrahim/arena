@@ -57,6 +57,7 @@ export const themes = {
       "canvas": "#F3F1EA",
       "base": "#FBFAF6",
       "raised": "#FFFFFF",
+      "selected": "rgba(10,11,10,0.08)",
       "sunken": "#E8E6DE",
       "panel": "#DDEFE4",
       "map": "#DDEFE4",
@@ -173,6 +174,7 @@ export const themes = {
       "canvas": "#0A0B0A",
       "base": "#111412",
       "raised": "#1C211E",
+      "selected": "rgba(243,241,234,0.12)",
       "sunken": "#060706",
       "panel": "#0F3B2B",
       "map": "#0F3B2B",
@@ -286,9 +288,9 @@ export const themes = {
 } as const;
 export const font = {
   "family": {
-    "display": "Archivo Expanded",
-    "text": "Inter Tight",
-    "numeric": "Archivo Expanded"
+    "display": "Sora",
+    "text": "Sora",
+    "numeric": "Sora"
   },
   "weights": {
     "display": [
@@ -300,13 +302,13 @@ export const font = {
       600
     ]
   },
-  "files_note": "Brand book pp 19-21. Display: Archivo at width 125 (Expanded), weight 800 only, capitals always, never under 20 px. Text: Inter Tight 400 for text, 500 for labels and buttons, 600 for titles and emphasis, sentence case everywhere. Tabular figures on money, time, scores and counts. Web: Archivo variable (wdth axis, font-stretch 125%) and Inter Tight variable via next/font. Native: static TTFs from 07_Final_Assets/fonts. Fallbacks: system-ui, then sans-serif.",
+  "files_note": "Owner, 18 Dec 2026: Sora is the official typeface for display and body (replaces Archivo Expanded + Inter Tight). Display: Sora 700 in capitals, never under 20 px. Text: Sora 400/500/600. Previously: Brand book pp 19-21. Display: Archivo at width 125 (Expanded), weight 800 only, capitals always, never under 20 px. Text: Inter Tight 400 for text, 500 for labels and buttons, 600 for titles and emphasis, sentence case everywhere. Tabular figures on money, time, scores and counts. Web: Archivo variable (wdth axis, font-stretch 125%) and Inter Tight variable via next/font. Native: static TTFs from 07_Final_Assets/fonts. Fallbacks: system-ui, then sans-serif.",
   "scale": {
     "displayXL": {
       "family": "display",
       "size": 56,
       "line": 58,
-      "weight": 800,
+      "weight": 700,
       "tracking": -0.3,
       "case": "uppercase"
     },
@@ -314,9 +316,18 @@ export const font = {
       "family": "display",
       "size": 40,
       "line": 43,
-      "weight": 800,
+      "weight": 700,
       "tracking": -0.2,
       "case": "uppercase"
+    },
+    "displayM": {
+      "family": "display",
+      "size": 24,
+      "line": 28,
+      "weight": 700,
+      "tracking": 0,
+      "case": "uppercase",
+      "note": "Owner, 18 Dec 2026: display only as big as its job. Screen titles, home headlines, tickets and totals use this; 40 and 56 are for posters and specimens."
     },
     "titleL": {
       "family": "text",
@@ -378,7 +389,7 @@ export const font = {
       "family": "numeric",
       "size": 56,
       "line": 56,
-      "weight": 800,
+      "weight": 700,
       "tracking": -0.3,
       "numeric": "tabular"
     },
@@ -386,7 +397,7 @@ export const font = {
       "family": "numeric",
       "size": 40,
       "line": 40,
-      "weight": 800,
+      "weight": 700,
       "tracking": -0.2,
       "numeric": "tabular"
     },
@@ -394,7 +405,7 @@ export const font = {
       "family": "numeric",
       "size": 24,
       "line": 26,
-      "weight": 800,
+      "weight": 700,
       "tracking": 0,
       "numeric": "tabular"
     }

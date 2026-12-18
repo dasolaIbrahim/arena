@@ -53,6 +53,8 @@ Checked pairs (p 18): Chalk on Black and on Night AAA at any size · Stone on Bl
 Token mapping (`tokens/tokens.json` v2): palette renamed to the brand names (`black night pitch live/signal chalk mint stone`); `surface.panel` and `surface.map` = Night in dark, Mint in light; `text.secondary` = Stone in dark; `line.default` = Stone at 28%; `action.primary` and `action.go` = Signal with a Black label in both themes (owner); `status.ask.dot` = Stone; status `on` = Black for every badge.
 
 ## 3. Type (pp 19-21)
+
+> **Overridden by the owner, 18 Dec 2026:** "Use sora as the official typeface now: display and body font its more interesting". UI type is **Sora** for display and text (display Sora 700 in capitals; text 400/500/600). The sizes below still hold. The logo wordmark stays Archivo Expanded 800. The brand book text below is kept for the record.
 - **Display: Archivo Expanded** (Archivo at width 125), weight 800 only, **capitals always** (type in sentence case, let the style set the caps). Tracking −0.5% from 40 to 56 px, −1.2% at poster size. Leading 1.0 to 1.08, 0.94 on posters. For headlines, scores, prices, distances, video titles. Never body text, labels or anything under 20 px. Numbers set in display: "7–5 ₦3,000 1.2 KM 7 PM".
 - **Text: Inter Tight.** 400 for text, 500 for labels and buttons, 600 for titles and emphasis. Sentence case everywhere. Tabular figures in lists, prices, times and scores. Money "₦3,000" (no space). Time "7 pm, 7:30 pm, Thursday 18 December".
 - **Scale: six sizes, nothing in between** (px at 1600 wide, scaled with the layout): 56 and 40 Archivo caps (leading 1.04 / 1.08) · 24 Inter Tight 600 (1.25) · 20 Inter Tight 400 (1.45) · 17 Inter Tight 400 and 600 (1.5) · 14 Inter Tight 400 (1.45).

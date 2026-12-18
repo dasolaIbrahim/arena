@@ -18,7 +18,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - **Dark-mode product.** Floodlight (dark) is the default on every surface. Light (Chalk) is opt-in in Settings → Appearance.
 - **Logo:** the Live Pin, final (48-unit grid, `docs/15` §1). The pin never changes colour; the Signal dot is always lit; a status badge takes its place (Live / Available / Booked / Full / Ask / Closed).
 - **Palette (final):** Black, Night, Pitch, Signal (Live), Chalk, Mint, Stone. **Signal #22E27A is the main green primary** (owner, 18 Dec): the one main button, the live dot, live signals; never a large background. Red = Closed or destructive only.
-- **Type (final):** Archivo Expanded 800 in capitals for display (never under 20 px); Inter Tight 400/500/600 for everything you read, sentence case. Six sizes: 56 · 40 · 24 · 20 · 17 · 14.
+- **Type (owner, 18 Dec 2026, overrides the brand book):** **Sora** for display and text. Display: Sora 700 in capitals (never under 20 px), only as big as its job (24 for headlines, tickets, totals; 40/56 for posters and specimens). Text: Sora 400/500/600, sentence case. Six sizes: 56 · 40 · 24 · 20 · 17 · 14. The logo wordmark stays Archivo Expanded 800.
 - **Motion (final):** one easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no springs or bounce; the dot pulses 1 → 1.3 over 800 ms at most every 2 s.
 - **Onboarding:** an animated, story-led walkthrough (4 scenes, one continuous stage).
 - **Glass:** clean, moderate, functional glass in the style of the latest iOS, **only on floating chrome** (floating tab bar, scroll-in top bars, map controls and peek cards, sheet headers, the bottom action bar, toasts). Content and primary buttons stay solid. Use the one `<Glass>` component; Android defaults to frosted solid. See `docs/04 §9`.
@@ -28,6 +28,8 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 
 ## First principle
 **Simplicity is the ultimate sophistication.** When in doubt, remove.
+
+**Calm screens, whole product (owner, 18 Dec 2026):** "some of the screen is too busiy and not aesthetically pleasing and not well spaced out" … "apply for the entire product". Generous spacing, one thing per row, content cards at full width (one arena per row, like a photo feed), surfaces step up in tone instead of outlines, nothing that isn't needed. **Before designing each screen, load the `refactoring-ui` skill** ("always use refractoring ui skill before designing each screen") and check the render against it.
 
 **The bar (owner, 18 Dec 2026):** a world-class, beautiful UI with no AI slop, and **Apple design taste with a heavy impact on the UI**. Read `~/.claude/skills/.agents/skills/apple-design/SKILL.md` (hidden skill set) before composing any screen, and audit every screen against the unslop catalogue (`unslop-diagnose`) before a gate. The brand book still wins on brand: one easing, no bounce.
 

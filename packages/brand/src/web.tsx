@@ -303,7 +303,7 @@ export function Logo({ variant = "lockup", status, size = 28, color = "var(--col
   const word = (
     <span
       style={{
-        fontFamily: "var(--font-display)",
+        fontFamily: "var(--font-wordmark, var(--font-display))",
         fontStretch: "125%",
         fontWeight: 800,
         fontSize: C / CAP,
