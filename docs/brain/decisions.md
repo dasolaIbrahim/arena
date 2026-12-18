@@ -98,3 +98,13 @@ Owner: "final brand guidelines... use any needed thing from the document and add
 - App icon, dark and tinted icons, Android layers, splash mark and favicons built from the pin geometry (placeholders until the asset files arrive; the files win). App set to dark.
 - Walkthrough scenes renamed to the pillars: Find, Book, Play, Share.
 - Trademark search and registration logged as the owner's next step before launch (docs/11 #15).
+
+### 21:25 · The wordmark is Sora
+Owner: "arena logo, the word mark beside the icon is in sora". The second edition draws ARENA in Sora ExtraBold (pp 11-13). Done: the wordmark is drawn as outlines from Sora 800 at the book's proportions (5.4 C wide; mark 1.75 C, centred on the caps; 0.56 C from the dot to the A), shared by web and native; Archivo removed from both apps. This replaces the Phase 1 call ("leave the wordmark in archivo black … balanced", pin 1.35 C), which was made against the first edition.
+
+### 21:34 · Spacing: open and mature
+Owner: "the spacing accross the entire  ui design is too tight.. make the spaceing lot more open and have a breathing space, not too much but mature spacing.. spacing well done adds to a design's aesthetic apeal". Done as a system: gutter 24, named stack roles (6 · 12 · 24 · 32 · 48), roomier cards and rows, in tokens, both component libraries and both Kitchen Sinks. Details in design.md, Spacing.
+
+### 21:38 · Dividers for grouping, toned down
+Owner: "use deviders where there can be functional .. for grouping purposes.. tone down the devider color". Done: one quiet `line.divider` (Chalk 6 %, was 8 %), `Divider` and `Rows` on web and native; used between rows of a list, above totals, in tickets, games and tables, nowhere else.
+

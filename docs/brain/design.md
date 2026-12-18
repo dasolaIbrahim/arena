@@ -1,6 +1,6 @@
 # ARENA design, as it stands
 
-The current truth of the UI, updated every time a design decision is iterated or fine-tuned (owner, 18 Dec 2026: "always update the project brain with design decisions as it is iterated and finetuned"). Owner quotes and dates are in `decisions.md`; this page is the result. Last updated: 18 Dec 2026, 21:30.
+The current truth of the UI, updated every time a design decision is iterated or fine-tuned (owner, 18 Dec 2026: "always update the project brain with design decisions as it is iterated and finetuned"). Owner quotes and dates are in `decisions.md`; this page is the result. Last updated: 18 Dec 2026, 21:55.
 
 ## Direction
 - **Tile C, Minimal, Apple-calm** (picked 18 Dec 20:15). Content first, one photo, quiet type, glass only on floating chrome.
@@ -13,8 +13,8 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Six sizes: 56 · 40 · 24 · 20 · 17 · 14.
 
 ## Logo
-- The Live Pin + wordmark. Wordmark **Archivo Black (900, expanded)**, kept apart from UI type.
-- Horizontal lockup: the pin is **1.35 × the cap height, centred on the capitals**, gap 0.5 cap height (owner's Phase 1 call; the book's ed. 2 still draws 1.75 C rising above the caps, kept as a known difference until the owner says otherwise).
+- The Live Pin + wordmark. **The wordmark is Sora ExtraBold**, as the book draws it (owner, 21:25: "the word mark beside the icon is in sora"). It is **drawn as outlines, never typed** (`scripts/build-wordmark.py` → `packages/brand/src/wordmark.ts`), the same shape on iOS, Android and web, no font to load. Archivo is gone from both apps.
+- Lockup geometry, the book's (ed. 2 p 13), shared as `LOCKUP` by web and native: wordmark **5.4 C** wide (tracking +0.040 em), mark **1.75 C** tall and centred on the capitals (0.37 C above them, 0.37 C below the baseline), **0.56 C** from the dot to the A. Stacked: mark 2.2 C, 1 C above the caps. `size` is the mark's height; a 24 px lockup is 103 px wide.
 - **App icon** (ed. 2 pp 33-35): Night tile edge to edge, Chalk pin 59.5% of the height, Signal dot; dark and tinted iOS versions; Android adaptive layers inside the safe circle; splash = the mark on Black. Built by `scripts/build-app-icons.mjs`.
 
 ## Colour
@@ -23,8 +23,15 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Pitch green** for on-state controls that aren't the main action (the theme switch track).
 - **Selection is quiet**: selected date, hours, active tab and active filter use `surface.selected` (Chalk 12 %) with Chalk text. No white fills for selection. The brand pill (Live) keeps its Chalk fill.
 
-## Surfaces and outlines
-- **No outlines on cards.** Containers step up one tone (`surface.base` on the Black canvas). Hairlines (`line.chalk`, 8 %) only between rows inside a group.
+## Spacing (owner, 21:34: "make the spaceing lot more open … not too much but mature spacing")
+- Screen gutter **24** (was 20). Card padding 20 to 24; list rows 16 above and below (min 64 tall).
+- **Stack roles** (`layout.stack*`, `stack` in ui-native): a pair (a title and its meta) **6**, items in a group **12**, groups **24**, blocks **32**, sections **48**. Space between groups is always more than space within them.
+- What opened up: card photo to name 20; title and meta 6 everywhere; price rows 12 apart, the total 20 below its divider; the ticket's blocks 32 apart and its rows 16 tall each side; tournament card 20 padding, 24 between its parts; bracket games 12 tall each side; standings rows 56; banners 16; sheet content 24. Icon-to-label gaps inside pills, chips and buttons stay tight.
+- Kitchen Sinks: 64 between sections, 32 under a heading, 24 between groups.
+
+## Surfaces, outlines and dividers
+- **No outlines on cards.** Containers step up one tone (`surface.base` on the Black canvas).
+- **Dividers are for grouping only** (owner, 21:38: "use deviders where there can be functional .. for grouping purposes.. tone down the devider color"): between rows of one list (inset to where the text starts), above a total, between ticket rows, between the two teams of a game, between table rows. Never between unrelated blocks; space does that. One quiet colour, **`line.divider` (Chalk 6 %)**, 1 px. `Divider` and `Rows` (web and native, same API) do it.
 - Radii: cards 24 (`radius.lg`), rows and small containers 16 (`radius.md`), photo inside a card 24.
 
 ## Navigation
@@ -38,7 +45,10 @@ The current truth of the UI, updated every time a design decision is iterated or
 - One set for web and native: `packages/icons` holds path data; the sheet is at `/kitchen-sink#icons`.
 
 ## Components (Phase 2, `packages/ui-web`, shown at `/kitchen-sink`)
-- Everything in docs/04 §7 is built with its states. Selection is always the quiet `surface.selected` tone; cards and stages step up in tone, no outlines; hairlines only between rows.
+- Everything in docs/04 §7 is built with its states, **twice: `packages/ui-web` and `packages/ui-native`** (same names and props). Web only: KpiTile, DataTable, CommandPalette, ArenaLanes. Mobile Kitchen Sink: the Expo app's start screen (`apps/mobile/src/dev/KitchenSink.tsx`), with a Scenarios sheet.
+- Selection is always the quiet `surface.selected` tone; cards and stages step up in tone, no outlines; quiet dividers only inside a group.
+- The feed card's status pill sits **top left**, level with the save heart (web and native match).
+- The ticket's one action (Check in, Dispute) is a full-width button under the code, in reach of the thumb.
 - The feed card is the reference card: photo 4 : 3.4, name + rating, one meta line; only a status that changes the plan gets a pill (live, full, ask, closed).
 - The ticket sits on Night with a top status strip (Signal when check-in is open or live); cancelled and no-show dim.
 - Time-aware parts ("Tonight", ticket state, the "now" line) wait for the clock after hydration and show absolute dates until then.
