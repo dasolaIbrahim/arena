@@ -17,7 +17,7 @@ export function PhoneApp({ base }: { base: string }) {
   const [src, setSrc] = useState<string>();
   // The phone loads once, on the section the URL asks for; after that the tabs talk to it.
   useEffect(() => {
-    if (ready && !src) setSrc(`${base}?section=${active}`);
+    if (ready && !src) setSrc(`${base}kitchen-sink?section=${active}`);
   }, [active, base, ready, src]);
   const tell = (section: string) => frame.current?.contentWindow?.postMessage({ type: "arena-ks-section", section }, "*");
   useEffect(() => {
