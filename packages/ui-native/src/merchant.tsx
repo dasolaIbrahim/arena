@@ -2,7 +2,7 @@
 // SwipeRow (one-tap actions with a swipe). Dugout chrome itself (the green header and tab bar) lives in the app; these
 // sit on the Floodlight canvas like every other content surface.
 import { useState, type ReactNode } from "react";
-import { View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Rect } from "react-native-svg";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
@@ -73,26 +73,31 @@ export interface NotificationAction { label: string; variant?: ButtonVariant; on
 export function NotificationRow({ icon = "notifications", status, title, body, time, unread, actions, onPress }: {
   icon?: IconName; status?: Status; title: string; body?: string; time: string; unread?: boolean; actions?: ReadonlyArray<NotificationAction>; onPress?: () => void;
 }) {
+  const label = `${unread ? `${title}, ` : ""}${title}. ${body ?? ""} ${time}`;
+  const hasActions = !!actions && actions.length > 0;
   return (
-    <Press onPress={onPress} disabled={!onPress} accessibilityLabel={`${unread ? `${title}, ` : ""}${title}. ${body ?? ""} ${time}`}
-      style={{ flexDirection: "row", alignItems: "flex-start", gap: space[4], paddingVertical: space[4] }}>
-      <View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center", marginTop: 1 }}>
-        {status ? <StatusSymbol status={status} size={16} pulse={status === "live"} /> : <Icon name={icon} size={20} color={unread ? c.text.primary : c.text.secondary} />}
-      </View>
-      <View style={{ flex: 1, gap: stack.pair }}>
-        <Row style={{ gap: space[3], alignItems: "flex-start" }}>
-          <T v={unread ? "bodyStrong" : "body"} style={{ flex: 1 }} numberOfLines={2}>{title}</T>
-          <T v="caption" tone="tertiary" style={{ fontVariant: ["tabular-nums"] }}>{time}</T>
-        </Row>
-        {body && <T v="caption" tone="secondary" numberOfLines={2}>{body}</T>}
-        {actions && actions.length > 0 && (
-          <Row style={{ gap: space[2], marginTop: space[2] }}>
-            {actions.map((a) => <Button key={a.label} variant={a.variant ?? "secondary"} size="s" full={false} onPress={a.onPress}>{a.label}</Button>)}
+    <View style={{ paddingVertical: space[4] }}>
+      {/* The row's press lies behind the words (HTML forbids a button inside a button, and the actions are buttons). */}
+      {onPress && <Press onPress={onPress} accessibilityLabel={label} style={StyleSheet.absoluteFill} />}
+      <View pointerEvents="box-none" importantForAccessibility={onPress && !hasActions ? "no-hide-descendants" : "auto"} style={{ flexDirection: "row", alignItems: "flex-start", gap: space[4] }}>
+        <View pointerEvents="none" style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center", marginTop: 1 }}>
+          {status ? <StatusSymbol status={status} size={16} pulse={status === "live"} /> : <Icon name={icon} size={20} color={unread ? c.text.primary : c.text.secondary} />}
+        </View>
+        <View pointerEvents="box-none" style={{ flex: 1, gap: stack.pair }}>
+          <Row pointerEvents="none" style={{ gap: space[3], alignItems: "flex-start" }}>
+            <T v={unread ? "bodyStrong" : "body"} style={{ flex: 1 }} numberOfLines={2}>{title}</T>
+            <T v="caption" tone="tertiary" style={{ fontVariant: ["tabular-nums"] }}>{time}</T>
           </Row>
-        )}
+          {body && <T v="caption" tone="secondary" numberOfLines={2} pointerEvents="none">{body}</T>}
+          {hasActions && (
+            <Row style={{ gap: space[2], marginTop: space[2] }}>
+              {actions.map((a) => <Button key={a.label} variant={a.variant ?? "secondary"} size="s" full={false} onPress={a.onPress}>{a.label}</Button>)}
+            </Row>
+          )}
+        </View>
+        {unread && <View pointerEvents="none" accessibilityElementsHidden style={{ width: 8, height: 8, borderRadius: 4, marginTop: space[2], backgroundColor: c.status.live.dot }} />}
       </View>
-      {unread && <View accessibilityElementsHidden style={{ width: 8, height: 8, borderRadius: 4, marginTop: space[2], backgroundColor: c.status.live.dot }} />}
-    </Press>
+    </View>
   );
 }
 
