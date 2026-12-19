@@ -11,6 +11,7 @@ import { arenaName, clock, dayMonth, when } from "@arena/format";
 import { SPORT_ICON } from "@arena/icons";
 import { StatusSymbol } from "@arena/brand/native";
 import type { Tournament } from "@arena/mocks";
+import { palette } from "@arena/tokens";
 import { Avatar, Glass, Icon, IconButton, PhotoScrim, Press, Row, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
 
 const fade = (on: boolean) => {
@@ -25,8 +26,13 @@ export function Greeting({ name, avatarUrl, hour, unread, onProfile, onBell, onM
     <Row style={{ gap: space[3], minHeight: 48 }}>
       <Press onPress={onProfile} accessibilityLabel={name ? `${en.home.greeting(hour)}, ${name}. ${en.menu.profile}` : en.core.menu.signIn}
         style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space[3] }}>
-        {/* The face, whole and clear, in a plain circle (owner, 09:01: "the avatar and its container is too ugly"). */}
-        {name ? <Avatar name={name} src={avatarUrl ? photoUri(avatarUrl) : undefined} size={48} /> : (
+        {/* The face, whole and clear (owner, 09:01: "the avatar and its container is too ugly"), in a quiet green ring
+            with a hair of canvas between (09:12: "put an outline green toned down around the avatar"). */}
+        {name ? (
+          <View style={{ padding: 2, borderRadius: 26, borderWidth: 2, borderColor: palette.green[600] }}>
+            <Avatar name={name} src={avatarUrl ? photoUri(avatarUrl) : undefined} size={44} />
+          </View>
+        ) : (
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
             <Icon name="profile" size={20} color={c.text.secondary} />
           </View>

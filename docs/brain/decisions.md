@@ -165,3 +165,4 @@ Done 08:05. Home and Explore's list load arenas page by page as you scroll (8 at
 - 08:56: another section "showing their activities month after month like apple music", and "both sections should not come after each other". "Month by month" sits after Near Yaba, apart from "Made for you".
 - 08:58: "live now section should come before made for you".
 - 09:01: "the avatar and its container is too ugly". The player's avatar is a clear, whole face from the owner's own poster photo, in a plain circle at 48, no ring.
+- 09:12: "put an outline green toned down around the avatar". The avatar wears a 2 pt ring in green 600 with a 2 pt canvas gap; Signal stays for the live dot only.
