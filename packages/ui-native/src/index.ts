@@ -14,3 +14,4 @@ export * from "./community";
 export * from "./switch";
 export * from "./numbers";
 export * from "./rise";
+export * from "./photo";
