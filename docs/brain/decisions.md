@@ -148,3 +148,6 @@ Priority order from now: the app UI first. Floodlight is updated after, when com
 
 ### 02:10 · "brand identity module design, use this, the code is already in the cloud sessions" (link to the artifact "ARENA brand identity")
 Floodlight's Brand page now shows that brand book exactly as published, inside the shell, with its chapters as the app-bar tabs. It replaces the studio's own web-UI version of docs/15. One fix made in our copy: on narrow screens each page stopped 39 px short of the right edge (also true in the published artifact). Deployed 19 Dec 07:24.
+
+### 07:38 · "continue building the app" · 07:45 "build the interfaces one batch after another"
+The app is built in batches, one at a time: each batch is reviewed, committed, put on the app site and shown before the next starts. Order: 1 walkthrough (done) · 2 player core P02–P12 · 3 player P13–P27 · 4 merchant mode M01–M10 · 5 the owners' web dashboard W01–W16. The builders for 3–5 were paused with their work on disk and resume in turn.
