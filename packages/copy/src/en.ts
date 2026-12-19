@@ -309,6 +309,27 @@ export const en = {
     location_denied: "Turn on location to check in.",
     invalid_response: "Something went wrong on our side. Try again in a moment.",
   } satisfies Record<ApiErrorCode, string>,
+
+  // P00 splash and P01 walkthrough (docs/06b, Phase 3, 19 Dec 2026): four scenes, Find · Book · Play · Share, whose lines
+  // are `pillars`, then Welcome. Headlines in capitals, six words at most, no full stop (the display style sets the case).
+  walkthrough: {
+    headline: {
+      find: "Find a game near you",
+      book: "Book it in seconds",
+      play: "Check in and it's on",
+      share: "Post the score",
+    },
+    // The brand line, set in three lines so no word is left alone; the last line is live green.
+    welcome: { line1: "There's a game", line2: "near you", line3: "It's on right now" },
+    ticker: (n: number) => `${n} games live in Lagos`,
+    skip: "Skip",
+    next: "Continue",
+    continuePhone: "Continue with phone",
+    haveAccount: "I have an account",
+    sharedWith: (team: string) => `Shared with ${team}`,
+    scene: (i: number, n: number, headline: string, line: string) => `Scene ${i} of ${n}. ${headline}. ${line}`,
+    welcomeLabel: "Welcome to ARENA",
+  },
 } as const;
 
 export type Copy = typeof en;
