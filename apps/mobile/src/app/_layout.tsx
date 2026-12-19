@@ -14,7 +14,8 @@ import { initScenarios } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 
 void SplashScreen.preventAutoHideAsync();
-initScenarios("");
+// Web: `?scenario=offline,empty` in the address wins, then the set saved by the Scenarios sheet. Native starts with none.
+initScenarios();
 
 // Mock photos are app-relative ("/tiles/…"), served from apps/mobile/public. On a device they come from the dev server.
 if (Platform.OS !== "web" && Constants.expoConfig?.hostUri) setPhotoBase(`http://${Constants.expoConfig.hostUri}`);
