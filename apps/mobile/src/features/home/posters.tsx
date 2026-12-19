@@ -24,6 +24,8 @@ import type { HomeTournament } from "./parts";
 type Ground = "night" | "black" | "chalk";
 const GROUND: Record<Ground, string> = { night: c.surface.panel, black: c.surface.base, chalk: c.surface.inverse };
 const HEADLINE_TONE = { night: "onPanel", black: "primary", chalk: "inverse" } as const;
+/** The quiet grey of a note above the headline, per ground. */
+const NOTE_COLOR: Record<Ground, string> = { night: c.text.onPanelMuted, black: c.text.secondary, chalk: c.text.inverseMuted };
 const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
 /** The posters' own people, cut from the files the owner sent, and the night photos already in the app. */
@@ -61,10 +63,12 @@ export function PosterPill({ status, dark, children }: { status: Status; dark?: 
  * Every poster card: 2:3 like the posters, a ground, the lockup top left (a pill beside it when the poster has one),
  * the picture in the middle, the headline at the foot. No support line on screen (owner, 19 Dec 2026: "the posters on
  * the homepage and gallery should not have supporting text to make the ui breathe and simplicity"); it stays in the
- * card's accessible label, so a screen reader still hears where and when.
+ * card's accessible label, so a screen reader still hears where and when. A card may carry one short grey note above
+ * the headline, such as the area of your game (owner, 19 Dec 2026, on KICK-OFF: "the location \"Surulere\" etc should
+ * be on top of the \"kickoff\" text at the bottom as a support text description in light grey").
  */
-function Poster({ ground, art, pill, media, headline, support, onPress }: {
-  ground: Ground; art?: ReactNode; pill?: ReactNode; media?: ReactNode; headline: string; support?: string; onPress: () => void;
+function Poster({ ground, art, pill, media, note, headline, support, onPress }: {
+  ground: Ground; art?: ReactNode; pill?: ReactNode; media?: ReactNode; note?: string; headline: string; support?: string; onPress: () => void;
 }) {
   return (
     <Press onPress={onPress} accessibilityLabel={support ? `${headline}. ${support}` : headline}
@@ -76,7 +80,10 @@ function Poster({ ground, art, pill, media, headline, support, onPress }: {
           {pill}
         </Row>
         <View style={{ flex: 1 }}>{media}</View>
-        <T v="displayM" tone={HEADLINE_TONE[ground]} numberOfLines={3}>{headline}</T>
+        <View style={{ gap: space[1] }}>
+          {note && <T v="caption" numberOfLines={1} style={{ color: NOTE_COLOR[ground] }}>{note}</T>}
+          <T v="displayM" tone={HEADLINE_TONE[ground]} numberOfLines={3}>{headline}</T>
+        </View>
       </View>
     </Press>
   );
@@ -286,8 +293,8 @@ export function madeForYou(i: MadeForYouInput): { key: string; node: ReactNode }
     const on = b.status === "live";
     const headline = on ? p.kickoffLive : mins > 0 && mins <= 60 ? p.kickoff(mins) : p.kickoffAt(when(b.start, new Date(i.now)), clock(b.start));
     out.push({ key: "kickoff", node: (
-      <Poster ground="chalk" art={<GiantPinArt ground="chalk" />} headline={headline} support={p.kickoffSupport(arenaName(b.arena))}
-        pill={<PosterPill status={on ? "live" : "booked"} dark>{`${on ? en.status.live() : en.status.booked} · ${b.arena.area}`}</PosterPill>} onPress={() => i.go.booking(b.id)} />
+      <Poster ground="chalk" art={<GiantPinArt ground="chalk" />} note={b.arena.area} headline={headline} support={p.kickoffSupport(arenaName(b.arena))}
+        pill={<PosterPill status={on ? "live" : "booked"} dark>{on ? en.status.live() : en.status.booked}</PosterPill>} onPress={() => i.go.booking(b.id)} />
     ) });
     used.add(b.arena.id);
   }
