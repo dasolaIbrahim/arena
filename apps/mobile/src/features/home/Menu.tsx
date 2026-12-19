@@ -3,12 +3,11 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { Logo } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { ME, OWNER } from "@arena/mocks";
-import { Avatar, Icon, IconButton, Press, Row, Rows, Switch, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Avatar, Icon, IconButton, Press, Rise, Row, Rows, Switch, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
 import { ScenarioSheet, useScenarios } from "@/dev/ScenarioSheet";
 import { Screen } from "@/features/shared/Screen";
@@ -70,7 +69,7 @@ export function Menu() {
         <IconButton icon="close" label={en.menu.close} tone="plain" onPress={close} />
       </Row>
 
-      <Animated.View entering={FadeInDown.duration(dur.enter).easing(ease).withInitialValues({ opacity: 0, transform: [{ translateY: space[2] }] }).reduceMotion(ReduceMotion.System)} style={{ gap: stack.block, marginTop: stack.group }}>
+      <Rise style={{ gap: stack.block, marginTop: stack.group }}>
         <Press onPress={() => (user ? router.push(href("/profile")) : router.push({ pathname: "/sign-up", params: { returnTo: "/home" } }))}
           accessibilityLabel={user ? `${user.name}, ${en.menu.profile}` : en.core.menu.signIn}
           style={{ flexDirection: "row", alignItems: "center", gap: space[4], padding: space[4], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
@@ -117,7 +116,7 @@ export function Menu() {
             <MenuRow label={en.core.menu.howItWorks} onPress={() => { useApp.getState().resetWalkthrough(); router.replace("/walkthrough"); }} />
           </Group>
         </View>
-      </Animated.View>
+      </Rise>
 
       <ScenarioSheet open={scenarios} onClose={() => setScenarios(false)} />
       <AccountSheet which={sheet} onClose={() => setSheet(null)} user={user ?? ME} />

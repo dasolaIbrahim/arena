@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Platform, View, useWindowDimensions } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -7,7 +7,7 @@ import Constants from "expo-constants";
 import { useFonts } from "expo-font";
 import { Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold } from "@expo-google-fonts/sora";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { PhoneFrame, c, radius, setPhotoBase } from "@arena/ui-native";
 import { initScenarios } from "@arena/mocks";
@@ -35,6 +35,32 @@ function PhoneOnWide({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The host's badge. Netlify's free plan pins a "Powered by Netlify" frame to the bottom-right of the page (202 × 64 on
+ * phones); it covered the Live tab and the Menu's last rows (owner, 19 Dec 2026). While the frame is on the page, and
+ * only on a phone-width browser, the bottom safe area grows by its height, so the tab bars, sheets, toasts and the last
+ * rows float above it. The badge itself is left alone; on a paid plan the frame is gone and so is the room.
+ */
+function BadgeRoom({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const [badge, setBadge] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const measure = () => {
+      const f = document.getElementById("nl-badge-frame");
+      setBadge(f ? Math.ceil(f.getBoundingClientRect().height) : 0);
+    };
+    measure();
+    const seen = new MutationObserver(measure);
+    seen.observe(document.body, { childList: true });
+    return () => seen.disconnect();
+  }, []);
+  const room = width < 720 ? badge : 0;
+  const value = useMemo(() => ({ ...insets, bottom: insets.bottom + room }), [insets, room]);
+  return <SafeAreaInsetsContext.Provider value={value}>{children}</SafeAreaInsetsContext.Provider>;
+}
+
 export default function RootLayout() {
   // Sora 400 / 600 / 800 (brand book ed. 2). The wordmark is drawn outlines in @arena/brand, so it needs no font.
   const [loaded] = useFonts({ Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold });
@@ -47,6 +73,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
+          <BadgeRoom>
           <PhoneOnWide>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface.canvas }, animation: "fade" }}>
               <Stack.Screen name="index" />
@@ -58,6 +85,7 @@ export default function RootLayout() {
             </Stack>
             <NoteHost />
           </PhoneOnWide>
+          </BadgeRoom>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
