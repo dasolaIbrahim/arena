@@ -14,6 +14,7 @@ export * from "./community";
 export * from "./switch";
 export * from "./numbers";
 export * from "./lanes";
+export * from "./merchant";
 export * from "./checkin";
 export * from "./social";
 export * from "./rise";
