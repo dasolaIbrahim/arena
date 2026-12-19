@@ -1,4 +1,4 @@
-// The one stage (docs/06b, architecture): a night map in Night green, chalk streets that draw on, seven pins, and the
+// The one stage (docs/06b, architecture): a night map on Black, quiet streets that draw on, seven pins, and the
 // moments of Find · Book · Play · Share as layers on this one canvas. A single `progress` value (0 → 4) drives every
 // layer by interpolation, so scrubbing is free, autoplay and swipes are the same path, and no element is ever orphaned.
 // SVG animates only strokeDashoffset, r and opacity; everything else is transform and opacity on views.
@@ -8,7 +8,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import Animated, { Extrapolation, interpolate, useAnimatedProps, useAnimatedStyle, useDerivedValue, type SharedValue } from "react-native-reanimated";
 import { MARK_BOX } from "@arena/brand";
 import { MapPin, StatusSymbol, svgA11y } from "@arena/brand/native";
-import { motion, palette } from "@arena/tokens";
+import { motion } from "@arena/tokens";
 import { en } from "@arena/copy";
 import { arenaName, clock, clockRange, day, hour, km, metres, naira } from "@arena/format";
 import { Avatar, Divider, Glass, Icon, Row, StatusBadge, T, c, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
@@ -53,12 +53,12 @@ export function WalkthroughStage({ progress, width, s, heroHidden }: { progress:
   );
 }
 
-/** Night comes up under the splash's black, then recedes while a card has the floor, and returns whole for Welcome. */
+/** The ground is Black, like the rest of the app (owner, 19 Dec 2026: "they should all be black (dark mode)"). */
 function Ground({ progress }: { progress: P }) {
   const a = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 0.3, 0.85, 1.1, 1.9, 2.15, 2.85, 3.1, 3.7, 4], [0, 1, 1, 0.4, 0.4, 0.65, 0.65, 0.4, 0.4, 1], Extrapolation.CLAMP),
   }));
-  return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.map }, a]} />;
+  return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.canvas }, a]} />;
 }
 
 /** A slow drift through scene 1, a zoom on the hero for the radar, and back out for Share and Welcome. */
@@ -98,7 +98,7 @@ function World({ progress, width, s }: { progress: P; width: number; s: number }
 
 function Street({ st, progress }: { st: (typeof STREETS)[number]; progress: P }) {
   const ap = useAnimatedProps(() => ({ strokeDashoffset: st.length * (1 - seg(progress.value, st.from, st.to)) }));
-  return <APath d={st.d} stroke={palette.green[700]} strokeWidth={st.thick ? 6 : 3} strokeOpacity={st.thick ? 1 : 0.7} strokeLinecap="round" fill="none" strokeDasharray={st.length} animatedProps={ap} />;
+  return <APath d={st.d} stroke={c.line.strong} strokeWidth={st.thick ? 6 : 3} strokeOpacity={st.thick ? 1 : 0.7} strokeLinecap="round" fill="none" strokeDasharray={st.length} animatedProps={ap} />;
 }
 
 /** Pins drop in (−10 → 0, 40 ms apart) once the streets are drawn. */
@@ -242,7 +242,7 @@ function BookCard({ progress, s }: { progress: P; s: number }) {
   const priceIn = useAnimatedStyle(() => ({ opacity: seg(progress.value, 1.22, 1.32) }));
   const price = naira(DEMO.arena.priceWeekday.amount);
   return (
-    <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 124 * s, padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base, gap: stack.group }, a]}>
+    <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 124 * s, padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.raised, gap: stack.group }, a]}>
       <View style={{ gap: stack.pair }}>
         <T v="titleM">{arenaName(DEMO.arena)}</T>
         <T v="caption" tone="secondary">{day(DEMO.booking.start)} · {DEMO.arena.area}</T>
@@ -291,7 +291,7 @@ function Ticket({ progress, s }: { progress: P; s: number }) {
   const after = useAnimatedStyle(() => ({ opacity: seg(progress.value, 2.75, 2.85) }));
   const { start, end } = DEMO.booking;
   return (
-    <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 338 * s, borderRadius: radius.lg, backgroundColor: c.surface.panel, overflow: "hidden" }, a]}>
+    <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 338 * s, borderRadius: radius.lg, backgroundColor: c.surface.raised, overflow: "hidden" }, a]}>
       <View style={{ height: 4, backgroundColor: c.line.chalk }}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.status.live.dot }, strip]} />
       </View>
@@ -299,12 +299,12 @@ function Ticket({ progress, s }: { progress: P; s: number }) {
         <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <View style={{ gap: stack.pair }}>
             <Row style={{ gap: space[2], alignItems: "baseline" }}>
-              <T v="scoreL" tone="onPanel">{clock(start)}</T>
-              <T v="body" tone="onPanelMuted">{en.ticket.to(clock(end))}</T>
+              <T v="scoreL" tone="primary">{clock(start)}</T>
+              <T v="body" tone="secondary">{en.ticket.to(clock(end))}</T>
             </Row>
-            <T v="bodyStrong" tone="onPanel">{arenaName(DEMO.arena)}</T>
+            <T v="bodyStrong" tone="primary">{arenaName(DEMO.arena)}</T>
           </View>
-          <T v="caption" tone="onPanelMuted">{day(start)}</T>
+          <T v="caption" tone="secondary">{day(start)}</T>
         </Row>
         <Divider color={c.line.chalk} />
         <Row style={{ gap: space[3], height: 32 }}>
@@ -314,7 +314,7 @@ function Ticket({ progress, s }: { progress: P; s: number }) {
           </Svg>
           <View style={{ flex: 1, height: 32 }}>
             <Animated.View style={[StyleSheet.absoluteFill, { justifyContent: "center" }, before]}>
-              <T v="bodyStrong" tone="onPanel">{en.checkIn.hold}</T>
+              <T v="bodyStrong" tone="primary">{en.checkIn.hold}</T>
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, { justifyContent: "center" }, after]}>
               <Row style={{ gap: space[2] }}>
@@ -353,7 +353,7 @@ function ResultCard({ progress, s }: { progress: P; s: number }) {
   const caption = useAnimatedStyle(() => ({ opacity: seg(progress.value, 3.42, 3.56) }));
   const { start } = DEMO.booking;
   return (
-    <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 150 * s, padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base, gap: stack.group }, a]}>
+    <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 150 * s, padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.raised, gap: stack.group }, a]}>
       <Row style={{ gap: space[4] }}>
         <Image source={photoUri(DEMO.result.photo)} style={{ width: 72, height: 72, borderRadius: radius.md }} contentFit="cover" />
         <View style={{ flex: 1, gap: stack.pair }}>
@@ -381,7 +381,7 @@ function Face({ name, src, i, s, progress }: { name: string; src?: string; i: nu
     return { opacity: e, transform: [{ translateX: (1 - e) * 20 * s }] };
   });
   return (
-    <Animated.View style={[{ marginLeft: i ? -space[2] : 0, borderRadius: 20, borderWidth: 2, borderColor: c.surface.base }, a]}>
+    <Animated.View style={[{ marginLeft: i ? -space[2] : 0, borderRadius: 20, borderWidth: 2, borderColor: c.surface.raised }, a]}>
       <Avatar name={name} src={src ? photoUri(src) : undefined} size={32} />
     </Animated.View>
   );
