@@ -7,7 +7,7 @@ import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { Logo } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
-import { ARENAS, ME } from "@arena/mocks";
+import { ME, OWNER } from "@arena/mocks";
 import { Avatar, Icon, IconButton, Press, Row, Rows, Switch, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
 import { ScenarioSheet, useScenarios } from "@/dev/ScenarioSheet";
@@ -58,8 +58,9 @@ export function Menu() {
   ];
 
   const toMerchant = () => {
-    useApp.getState().setMode("merchant", ARENAS[0]!.id);
-    router.replace("/today");
+    // The whole venue, and the green wipe's arrival cover (batch 4: /today?switched=1).
+    useApp.getState().setMode("merchant", OWNER.id);
+    router.replace(href("/today?switched=1"));
   };
 
   return (

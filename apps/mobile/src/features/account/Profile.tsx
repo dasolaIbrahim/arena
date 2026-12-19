@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName } from "@arena/format";
-import { ARENAS, ME, MY_REVIEWS, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
+import { ARENAS, ME, MY_REVIEWS, OWNER, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
 import { Avatar, Chip, Press, Row, Switch, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
@@ -36,7 +36,7 @@ export function ProfileScreen() {
   const editPrefs = () => router.push(href("/preferences?edit=1"));
   const favourite = ARENAS.find((a) => a.id === PLAYER_STATS.favouriteArenaId);
   const logOut = () => { app.setSession(null); queryClient.clear(); router.replace("/home"); };
-  const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? ARENAS[0]!.id); router.replace(href("/today")); };
+  const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? OWNER.id); router.replace(href("/today?switched=1")); };
   let i = 0;
   return (
     <Screen bottom="none">
