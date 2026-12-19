@@ -98,7 +98,7 @@ function World({ progress, width, s }: { progress: P; width: number; s: number }
 
 function Street({ st, progress }: { st: (typeof STREETS)[number]; progress: P }) {
   const ap = useAnimatedProps(() => ({ strokeDashoffset: st.length * (1 - seg(progress.value, st.from, st.to)) }));
-  return <APath d={st.d} stroke={c.line.strong} strokeWidth={st.thick ? 6 : 3} strokeOpacity={st.thick ? 1 : 0.7} strokeLinecap="round" fill="none" strokeDasharray={st.length} animatedProps={ap} />;
+  return <APath d={st.d} stroke={c.line.default} strokeWidth={st.thick ? 6 : 3} strokeOpacity={st.thick ? 1 : 0.7} strokeLinecap="round" fill="none" strokeDasharray={st.length} animatedProps={ap} />;
 }
 
 /** Pins drop in (−10 → 0, 40 ms apart) once the streets are drawn. */
