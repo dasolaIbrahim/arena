@@ -229,7 +229,7 @@ export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now, c
         <T v="body" tone="onPanelMuted">{en.ticket.to(clock(b.end))}</T>
       </Row>
       <View>
-        {row(en.ticket.date, `${rel(b.start)} · ${day(b.start)}`)}
+        {row(en.ticket.date, rel(b.start) === day(b.start) ? day(b.start) : `${rel(b.start)} · ${day(b.start)}`)}
         {row(en.ticket.players, String(b.players))}
         {row(en.ticket.payment, `${b.paid ? en.ticket.paid : en.ticket.payAtVenue} · ${naira(b.price.total.amount)}`)}
       </View>

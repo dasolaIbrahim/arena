@@ -27,12 +27,18 @@ export function priceBreakdown(slotKobo: number, opts: { online: boolean }): Pri
   };
 }
 
-/** Paystack Nigeria, local cards: 1.5 % + ₦100, the ₦100 waived under ₦2,500, capped at ₦2,000. In kobo. */
+/**
+ * Paystack Nigeria, local cards: 1.5 % + ₦100, the ₦100 waived under ₦2,500, capped at ₦2,000. In kobo.
+ * ASSUMPTION: refunds settle in whole naira, so the fee rounds up to the naira and players never see kobo.
+ */
 export function paystackFee(totalKobo: number): number {
   const pct = totalKobo * 0.015;
   const flat = totalKobo >= 250000 ? 10000 : 0;
-  return Math.min(Math.round(pct + flat), 200000);
+  return Math.min(toNaira(pct + flat, "up"), 200000);
 }
+
+/** Kobo to whole naira (still in kobo): up for fees, nearest for refund shares. */
+const toNaira = (kobo: number, way: "up" | "nearest") => (way === "up" ? Math.ceil(kobo / 100) : Math.round(kobo / 100)) * 100;
 
 /** The share of the total the policy refunds, by hours left before the slot starts. */
 export function refundShare(preset: CancellationPreset, hoursBefore: number): number {
@@ -63,7 +69,7 @@ export function refundPreview(input: { totalKobo: number; paid: boolean; preset:
     return { refundable: naira(input.totalKobo), paystackFee: naira(0), youGetBack: naira(input.totalKobo), reasonLine: "The arena cancelled, so you get everything back" };
   }
   const share = refundShare(input.preset, input.hoursBefore);
-  const refundable = Math.round(input.totalKobo * share);
+  const refundable = toNaira(input.totalKobo * share, "nearest");
   const fee = refundable > 0 ? Math.min(paystackFee(input.totalKobo), refundable) : 0;
   return { refundable: naira(refundable), paystackFee: naira(fee), youGetBack: naira(refundable - fee), reasonLine: policyLine(input.preset) };
 }

@@ -14,7 +14,7 @@ describe("price", () => {
 });
 
 describe("Paystack fee", () => {
-  it("1.5 % + ₦100 from ₦2,500", () => expect(paystackFee(1287500)).toBe(Math.round(1287500 * 0.015) + 10000));
+  it("1.5 % + ₦100 from ₦2,500, up to the naira", () => expect(paystackFee(1287500)).toBe(29400));
   it("no ₦100 under ₦2,500", () => expect(paystackFee(200000)).toBe(3000));
   it("caps at ₦2,000", () => expect(paystackFee(50000000)).toBe(200000));
 });
@@ -32,6 +32,11 @@ describe("refund table (BRD)", () => {
   it("the player who cancels pays the Paystack fee", () => {
     const r = refundPreview({ totalKobo: 1287500, paid: true, preset: "moderate", hoursBefore: 30, cancelledBy: "player" });
     expect(r.youGetBack.amount).toBe(1287500 - paystackFee(1287500));
+  });
+  it("refunds come in whole naira", () => {
+    const r = refundPreview({ totalKobo: 1287500, paid: true, preset: "moderate", hoursBefore: 5, cancelledBy: "player" });
+    expect(r.refundable.amount % 100).toBe(0);
+    expect(r.youGetBack.amount % 100).toBe(0);
   });
   it("owner cancels → everything back", () => {
     const r = refundPreview({ totalKobo: 1287500, paid: true, preset: "strict", hoursBefore: 1, cancelledBy: "owner" });
