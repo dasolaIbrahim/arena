@@ -76,6 +76,10 @@ The current truth of the UI, updated every time a design decision is iterated or
 - The walkthrough's stage is Black like the rest of the app (owner: "they should all be black (dark mode)"). Streets draw on in `line.default`, quiet (owner, 09:25: "tone down the dolor of the lines"); the hour card, the ticket and the result card sit on `surface.raised`; text on the ticket is primary and secondary. Pins, the Signal dots and the glass panel are unchanged.
 - Posters can carry one grey note above the headline (caption, the ground's muted grey: inverseMuted on Chalk, onPanelMuted on Night, secondary on Black). KICK-OFF uses it for the area; its pill says Booked or Live alone.
 
+## Become a merchant on Signal (19 Dec 2026, about 09:40)
+
+- The hero is Signal (owner: "add background visuals to this, and use the bright green"), the one place Signal is a large ground. Type is Black (headline 24 ExtraBold, body at 80 %); the pin is the one-colour Black mark (the mono dot now follows the pin colour on phones, as on the web). Art: a pitch in Black lines at 14 %, three pin heads at 16 %, top right, never behind words. The status bar goes dark over it.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.
