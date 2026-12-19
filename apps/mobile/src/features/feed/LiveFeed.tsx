@@ -2,7 +2,7 @@
 // on cellular ("Tap to play · 2.4 MB"). Double-tap likes with a short heart; the ⋯ offers Report. Your own uploads sit on
 // top with their progress.
 import { useState } from "react";
-import { Share, View, type LayoutChangeEvent } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, FadeOut, LinearTransition, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -16,6 +16,7 @@ import { BottomSheet, Button, Chip, EmptyState, FeedPost, Icon, IconButton, Pres
 import { Screen, useBottomPad } from "@/features/shared/Screen";
 import { Async, Headline, RowsSkeleton, Settle, href, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, listFeed, megabytes, startUpload, useFeedLocal, type FeedFilter, type LocalPost } from "./data";
+import { shareText } from "@/features/shared/actions";
 
 export function LiveFeedScreen() {
   useScenarioParam();
@@ -87,7 +88,7 @@ function Post({ p, playing, dataSaver, liked, onLike, onPlay, onReport }: { p: F
     <GestureDetector gesture={tap}>
       <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
         <FeedPost user={p.user} arena={arena ? arenaName(arena) : ""} time={`${when(p.at)} · ${clock(p.at)}`} media={p.media} caption={p.caption} likes={p.likes + (liked ? 1 : 0)}
-          onShare={() => void Share.share({ message: `${p.caption} arena.ng/p/${p.id}` })} onPlay={onPlay} />
+          onShare={() => void shareText(`${p.caption} arena.ng/p/${p.id}`)} onPlay={onPlay} />
         <View style={{ position: "absolute", top: -2, right: -space[3] }}>
           <IconButton icon="more" label={en.live.more} tone="plain" onPress={onReport} />
         </View>

@@ -380,6 +380,44 @@ export const en = {
       emptyBody: "Try another area or come back soon.",
       near: (area: string) => `Near ${area}`,
     },
+    share: {
+      copied: "Link copied. Paste it anywhere.",
+      cantCopy: "Couldn't copy the link here.",
+      arena: (name: string, slug: string) => `Play at ${name}. Book a slot on ARENA: arena.ng/a/${slug}`,
+    },
+    help: {
+      title: "Help & support",
+      whatsapp: "Chat on WhatsApp",
+      whatsappValue: "Replies in minutes",
+      email: "Email us",
+      emailValue: "help@arena.ng",
+      whatsappMessage: "Hi ARENA, I need help with",
+    },
+    terms: {
+      title: "Terms",
+      items: [
+        { title: "Booking and paying", body: "You pay through Paystack when you book, or at the arena when the arena allows it." },
+        { title: "Cancelling", body: "Each arena sets its own policy. You see the exact refund before you cancel." },
+        { title: "Checking in", body: "Check in at the arena. Missing a game without cancelling counts as a strike." },
+        { title: "Your details", body: "We use your number to sign you in and your location to find games near you. We never sell them." },
+      ],
+    },
+    personal: {
+      name: "Name",
+      phone: "Phone",
+      area: "Area",
+      phoneNote: "To change your number, message support.",
+    },
+    payments: {
+      title: "Payment history",
+      empty: "No payments yet.",
+      refunded: "Refunded",
+      atVenue: "Pay at the arena",
+    },
+    myReviews: {
+      title: "Reviews you wrote",
+    },
+    arenaReviews: (count: number) => `${count.toLocaleString("en-NG")} reviews`,
     menu: {
       signIn: "Sign in",
       signInHint: "Book a slot in two taps",

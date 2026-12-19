@@ -11,12 +11,14 @@ import { keys } from "@/lib/query";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, ChipRow, Headline, RowsSkeleton, Settle, Shell, useScenarioParam } from "@/features/bookings/lib";
 import { getBooking } from "@/features/bookings/data";
+import { useGoBack } from "@/features/shared/actions";
 
 const played = (b: Booking) => !!b.checkIn.checkedInAt || b.status === "completed";
 
 export function WriteReviewScreen({ bookingId }: { bookingId: string }) {
   useScenarioParam();
   const router = useRouter();
+  const goBack = useGoBack("/bookings");
   const q = useQuery({ queryKey: keys.booking(bookingId), queryFn: () => getBooking(bookingId) });
   const [rating, setRating] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
@@ -31,7 +33,7 @@ export function WriteReviewScreen({ bookingId }: { bookingId: string }) {
   };
   const b = q.data;
   const bar = !b || !played(b) ? undefined : done
-    ? <BottomBar><Button variant="go" onPress={() => router.back()}>{en.actions.done}</Button></BottomBar>
+    ? <BottomBar><Button variant="go" onPress={goBack}>{en.actions.done}</Button></BottomBar>
     : <BottomBar><Button variant="go" loading={sending} disabled={rating === 0} onPress={post}>{en.live.postReview}</Button></BottomBar>;
   return (
     <Shell bar={bar}>
@@ -39,7 +41,7 @@ export function WriteReviewScreen({ bookingId }: { bookingId: string }) {
         <TopBar onBack="router" />
         <Async q={q} skeleton={<RowsSkeleton rows={2} />}>
           {(b) => {
-            if (!played(b)) return <EmptyState title={en.live.review} body={en.live.notYet} action={en.actions.back} onAction={() => router.back()} />;
+            if (!played(b)) return <EmptyState title={en.live.review} body={en.live.notYet} action={en.actions.back} onAction={goBack} />;
             if (done) {
               return (
                 <Settle style={{ gap: stack.block, paddingTop: space[6] }}>

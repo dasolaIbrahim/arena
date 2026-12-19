@@ -2,7 +2,7 @@
 // the money. Every state (held, booked, check-in open, live, played, cancelled, no-show, disputed) reads from the one
 // booking; cancelling sits last, quiet, on its own.
 import { useEffect } from "react";
-import { Linking, Share, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ticketState, type Booking } from "@arena/api";
@@ -15,13 +15,14 @@ import { keys, queryClient } from "@/lib/query";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, QuickAction, SectionLabel, TicketSkeleton, href, Settle, useRequireSession, useScenarioNow, useScenarioParam } from "./lib";
 import { getBooking } from "./data";
+import { shareText } from "@/features/shared/actions";
 
 export function BookingDetailScreen({ id }: { id: string }) {
   useScenarioParam();
   const q = useQuery({ queryKey: keys.booking(id), queryFn: () => getBooking(id) });
   // The mock (and the backend) say when a booking changes under you: an owner cancelling, a payment landing.
   useEffect(() => api().realtime.subscribe("arenas", (e) => { if (e.type === "booking.changed" && e.bookingId === id) void queryClient.invalidateQueries({ queryKey: keys.booking(id) }); }), [id]);
-  const share = (b: Booking) => void Share.share({ message: `${en.core.confirmed.share(arenaName(b.arena), `${when(b.start)} ${clock(b.start)}`)}${b.code}` });
+  const share = (b: Booking) => void shareText(`${en.core.confirmed.share(arenaName(b.arena), `${when(b.start)} ${clock(b.start)}`)}${b.code}`);
   return (
     <Screen bottom="none">
       <TopBar onBack="router" right={q.data ? <IconButton icon="share" label={en.actions.share} tone="plain" onPress={() => share(q.data)} /> : undefined} />
@@ -90,7 +91,7 @@ function Detail({ b }: { b: Booking }) {
             <QuickAction icon="location" label={en.actions.directions} onPress={directions} />
             <QuickAction icon="phone" label={en.core.arena.call} onPress={() => void Linking.openURL(`tel:${OWNER_CONTACT.phone}`)} />
             <QuickAction icon="chat" label={en.core.arena.whatsapp} onPress={() => void Linking.openURL(`https://wa.me/${OWNER_CONTACT.whatsapp}`)} />
-            <QuickAction icon="share" label={en.actions.share} onPress={() => void Share.share({ message: `${en.core.confirmed.share(name, `${when(b.start)} ${clock(b.start)}`)}${b.code}` })} />
+            <QuickAction icon="share" label={en.actions.share} onPress={() => void shareText(`${en.core.confirmed.share(name, `${when(b.start)} ${clock(b.start)}`)}${b.code}`)} />
           </Row>
         </Settle>
       )}

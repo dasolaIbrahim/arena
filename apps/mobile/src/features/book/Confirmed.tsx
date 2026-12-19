@@ -1,6 +1,6 @@
 // P12 Booking confirmed: the matchday ticket rises on Night, a short chalk burst, three ways to get there, Done.
 import { useEffect, useRef } from "react";
-import { Linking, Share, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { BarScreen } from "./BottomBar";
 import { Confetti } from "./Confetti";
+import { shareText } from "@/features/shared/actions";
 
 const gcal = (d: string) => d.replace(/[-:]|\.\d{3}/g, "");
 
@@ -27,7 +28,7 @@ export function Confirmed({ id }: { id: string }) {
 
   const team = b?.bookedFor.kind === "team" ? b.bookedFor.team : undefined;
   const whenLine = b ? `${when(b.start)}, ${clock(b.start)}` : "";
-  const share = () => b && void Share.share({ message: team ? en.core.confirmed.shareTeam(team.name, arenaName(b.arena), whenLine) : en.core.confirmed.share(arenaName(b.arena), whenLine) });
+  const share = () => b && void shareText(team ? en.core.confirmed.shareTeam(team.name, arenaName(b.arena), whenLine) : en.core.confirmed.share(arenaName(b.arena), whenLine));
   const directions = () => arena.data && void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${arena.data.location.lat},${arena.data.location.lng}`);
   const calendar = () => b && void Linking.openURL(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(en.core.confirmed.calendarTitle(arenaName(b.arena)))}&dates=${gcal(b.start)}/${gcal(b.end)}&location=${encodeURIComponent(arena.data?.address ?? b.arena.area)}`);
 

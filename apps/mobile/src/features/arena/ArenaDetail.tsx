@@ -25,6 +25,8 @@ import { useRequireSession } from "@/features/auth/session";
 import { BottomBar } from "@/features/book/BottomBar";
 import { ownerContact, reviews } from "./data";
 import { useRefetchOnScenario } from "@/features/home/refetch";
+import { shareText, useGoBack } from "@/features/shared/actions";
+import { ReviewList } from "@/features/account/sheets";
 
 const BAR_H = 56;
 const POLICY_HOURS = { flexible: 2, moderate: 24, strict: 48 } as const;
@@ -52,6 +54,7 @@ function Where({ a, onPress }: { a: Arena; onPress: () => void }) {
 
 export function ArenaDetail({ id }: { id: string }) {
   const router = useRouter();
+  const goBack = useGoBack("/explore");
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const padBottom = useBottomPad("bar");
@@ -72,6 +75,7 @@ export function ArenaDetail({ id }: { id: string }) {
   const [policySheet, setPolicySheet] = useState(false);
   const [saved, setSaved] = useState(false);
   const [toast, setToast] = useState<string | undefined>();
+  const [allReviews, setAllReviews] = useState(false);
 
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
@@ -268,7 +272,7 @@ export function ArenaDetail({ id }: { id: string }) {
                       </View>
                     ))}
                   </Rows>
-                  <Press onPress={() => {}} accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
+                  <Press onPress={() => setAllReviews(true)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
                     <T v="label" tone="link">{en.core.arena.seeAllReviews(a.rating.count)}</T>
                   </Press>
                 </View>
@@ -282,10 +286,10 @@ export function ArenaDetail({ id }: { id: string }) {
       <View pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: insets.top, height: insets.top + BAR_H }}>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.canvas }, bar]} />
         <Row style={{ height: BAR_H, paddingHorizontal: space[3], gap: space[3] }}>
-          <Glass variant="control"><IconButton icon="back" label={en.actions.back} tone="plain" onPress={() => router.back()} /></Glass>
+          <Glass variant="control"><IconButton icon="back" label={en.actions.back} tone="plain" onPress={goBack} /></Glass>
           <Animated.View style={[{ flex: 1 }, bar]}><T v="titleM" numberOfLines={1}>{a ? arenaName(a) : ""}</T></Animated.View>
           <Glass variant="control"><IconButton icon="heart" label={saved ? en.arena.saved : en.arena.save} tone="plain" selected={saved} color={saved ? c.status.live.fg : c.text.primary} onPress={() => { setSaved((s) => !s); if (!saved) setToast(en.arena.saved); }} /></Glass>
-          <Glass variant="control"><IconButton icon="share" label={en.actions.share} tone="plain" onPress={() => {}} /></Glass>
+          <Glass variant="control"><IconButton icon="share" label={en.actions.share} tone="plain" onPress={() => a && void shareText(en.core.share.arena(arenaName(a), a.slug))} /></Glass>
         </Row>
       </View>
 
@@ -332,6 +336,18 @@ export function ArenaDetail({ id }: { id: string }) {
               {a.cancellationPreset === "strict" ? en.core.arena.policyExampleStrict(naira(a.priceWeekday.amount)) : en.core.arena.policyExample(POLICY_HOURS[a.cancellationPreset], naira(a.priceWeekday.amount))}
             </T>
           </View>
+        </BottomSheet>
+      )}
+
+      {a && (
+        <BottomSheet open={allReviews} onClose={() => setAllReviews(false)} title={en.core.arenaReviews(a.rating.count)} closeLabel={en.menu.close}>
+          <ScrollView style={{ maxHeight: 480 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: stack.group }}>
+            <Row style={{ gap: space[3], alignItems: "baseline" }}>
+              <T v="titleM" style={{ fontVariant: ["tabular-nums"] }}>{fmtRating(a.rating.avg)}</T>
+              <RatingStars value={a.rating.avg} label={en.arena.rating(fmtRating(a.rating.avg), a.rating.count)} />
+            </Row>
+            <ReviewList items={reviews(a)} />
+          </ScrollView>
         </BottomSheet>
       )}
     </Screen>

@@ -1,12 +1,13 @@
 // P25 Profile and settings: you (photo, name, area, your sports, two numbers), then the settings in quiet groups:
 // preferences (appearance with three small previews, data saver), alerts per type, money and reviews, saved, help,
 // terms, the merchant door, and log out last.
+import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName } from "@arena/format";
-import { ARENAS, ME, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
+import { ARENAS, ME, MY_REVIEWS, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
 import { Avatar, Chip, Press, Row, Switch, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
@@ -15,6 +16,7 @@ import { Screen, TopBar } from "@/features/shared/Screen";
 import { Group, GroupRow, SwitchRow, Headline, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { useFeedLocal } from "@/features/feed/data";
 import { useAccountLocal, type AlertType, type Appearance } from "./data";
+import { AccountSheet, type AccountSheetName } from "./sheets";
 
 const APPEARANCES: Appearance[] = ["dark", "light", "system"];
 
@@ -27,6 +29,7 @@ export function ProfileScreen() {
   const setDataSaver = useFeedLocal((s) => s.setDataSaver);
   const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me() });
   const user = me.data ?? ME;
+  const [sheet, setSheet] = useState<AccountSheetName | null>(null);
   const favourite = ARENAS.find((a) => a.id === PLAYER_STATS.favouriteArenaId);
   const logOut = () => { app.setSession(null); queryClient.clear(); router.replace("/home"); };
   const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? ARENAS[0]!.id); router.replace(href("/today")); };
@@ -56,7 +59,7 @@ export function ProfileScreen() {
           <SectionLabel>{en.menu.teams}</SectionLabel>
           <Group>
             {user.teams.map((t) => <GroupRow key={t.id} label={t.name} value={en.core.checkout.players(t.members)} />)}
-            <GroupRow label={en.account.personal} onPress={() => undefined} />
+            <GroupRow label={en.account.personal} onPress={() => setSheet("personal")} />
           </Group>
         </Settle>
 
@@ -84,17 +87,17 @@ export function ProfileScreen() {
 
         <Settle i={i++}>
           <Group>
-            <GroupRow label={en.account.paymentHistory} value={en.menu.paymentsValue} onPress={() => undefined} />
-            <GroupRow label={en.account.reviews} value="3" onPress={() => undefined} />
+            <GroupRow label={en.account.paymentHistory} value={en.menu.paymentsValue} onPress={() => setSheet("payments")} />
+            <GroupRow label={en.account.reviews} value={String(MY_REVIEWS.length)} onPress={() => setSheet("reviews")} />
             <GroupRow label={en.account.saved} value={String(local.saved.length)} onPress={() => router.push(href("/saved"))} />
           </Group>
         </Settle>
 
         <Settle i={i++}>
           <Group>
-            <GroupRow label={en.account.help} onPress={() => undefined} />
+            <GroupRow label={en.account.help} onPress={() => setSheet("help")} />
             <GroupRow label={en.core.menu.howItWorks} onPress={() => { app.resetWalkthrough(); router.push("/walkthrough"); }} />
-            <GroupRow label={en.account.terms} onPress={() => undefined} />
+            <GroupRow label={en.account.terms} onPress={() => setSheet("terms")} />
           </Group>
         </Settle>
 
@@ -110,6 +113,7 @@ export function ProfileScreen() {
           <Group><GroupRow label={en.account.logOut} icon="logout" tone="error" onPress={logOut} chevron={false} /></Group>
         </Settle>
       </View>
+      <AccountSheet which={sheet} onClose={() => setSheet(null)} user={user} />
     </Screen>
   );
 }

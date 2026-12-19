@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useGoBack } from "./actions";
 import { IconButton, T, c, gutter, layout, space } from "@arena/ui-native";
 import { en } from "@arena/copy";
 import { useApp } from "@/lib/store";
@@ -55,8 +55,8 @@ export function Screen({ children, bottom = "tabs", scroll = true, gutters = tru
 
 /** A quiet in-flow header: back, a title that is only as big as its job, one optional action. */
 export function TopBar({ title, onBack, right, style }: { title?: string; onBack?: "router" | (() => void); right?: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const router = useRouter();
-  const back = onBack === undefined ? undefined : () => { if (onBack === "router") router.back(); else onBack(); };
+  const goBack = useGoBack();
+  const back = onBack === undefined ? undefined : () => { if (onBack === "router") goBack(); else onBack(); };
   return (
     <View style={[{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[3] }, style]}>
       {back && <IconButton icon="back" label={en.actions.back} tone="plain" onPress={back} />}

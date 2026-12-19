@@ -37,10 +37,15 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Press({ style, children, disabled, onPressIn, onPressOut, ...rest }: { style?: StyleProp<ViewStyle>; children?: ReactNode } & Omit<PressableProps, "style" | "children">) {
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  // React Native Web drops accessibilityState, so switches, chips and tabs told screen readers nothing on the web
+  // (found 19 Dec 2026). The same state goes out as aria-* too.
+  const st = rest.accessibilityState;
+  const aria = st ? { "aria-checked": st.checked, "aria-selected": st.selected, "aria-disabled": st.disabled, "aria-expanded": st.expanded, "aria-busy": st.busy } : undefined;
   return (
     <AnimatedPressable
       accessibilityRole="button"
       disabled={disabled}
+      {...aria}
       onPressIn={(e) => { s.value = withTiming(0.97, { duration: dur.feedback, easing: ease, reduceMotion: ReduceMotion.System }); onPressIn?.(e); }}
       onPressOut={(e) => { s.value = withTiming(1, { duration: dur.change, easing: ease, reduceMotion: ReduceMotion.System }); onPressOut?.(e); }}
       hitSlop={6}

@@ -15,12 +15,14 @@ import { useApp } from "@/lib/store";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { BarScreen } from "./BottomBar";
+import { useGoBack } from "@/features/shared/actions";
 
 const POLICY_HOURS = { flexible: 2, moderate: 24, strict: 48 } as const;
 type Phase = "idle" | "paying" | "confirming";
 
 export function Checkout({ holdId }: { holdId: string }) {
   const router = useRouter();
+  const goBack = useGoBack("/explore");
   const sc = useScenarios();
   const session = useApp((s) => s.session);
   const [hold, setHold] = useState<Hold | undefined>(() => queryClient.getQueryData<Hold>(["hold", holdId]));
@@ -84,7 +86,7 @@ export function Checkout({ holdId }: { holdId: string }) {
         <View style={{ flex: 1, justifyContent: "center", paddingTop: space[16] }}>
           <View style={{ alignItems: "center", gap: stack.group }}>
             <T v="body" tone="secondary" style={{ textAlign: "center" }}>{en.core.checkout.holdMissing}</T>
-            <Button variant="secondary" size="m" full={false} onPress={() => router.back()}>{en.core.checkout.seeOtherTimes}</Button>
+            <Button variant="secondary" size="m" full={false} onPress={goBack}>{en.core.checkout.seeOtherTimes}</Button>
           </View>
         </View>
       </Screen>
@@ -101,7 +103,7 @@ export function Checkout({ holdId }: { holdId: string }) {
           <Animated.View entering={FadeInDown.duration(dur.enter).easing(ease).reduceMotion(ReduceMotion.System)} style={{ gap: stack.item }} accessibilityRole="alert">
             <T v="body">{expired.taken ? en.hold.endedTaken : en.hold.ended(a ? arenaName(a) : "", clock(hold.slot.start))}</T>
             {expired.taken
-              ? <Button variant="secondary" onPress={() => router.back()}>{en.core.checkout.seeOtherTimes}</Button>
+              ? <Button variant="secondary" onPress={goBack}>{en.core.checkout.seeOtherTimes}</Button>
               : <Button variant="go" loading={rehold.isPending} onPress={() => rehold.mutate(bookFor)}>{en.hold.again}</Button>}
           </Animated.View>
         ) : late ? null : (

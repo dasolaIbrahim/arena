@@ -1,18 +1,20 @@
 // The Menu (owner, 18 Dec 21:00): opened from the four dots on Home, closed from the same corner. You first, as your own
 // photo; four quick actions; the rest of the app in grouped rows; the Dark mode switch; a last quiet Studio group.
 import { useState, type ReactNode } from "react";
-import { Share, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { Logo } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
-import { ARENAS } from "@arena/mocks";
+import { ARENAS, ME } from "@arena/mocks";
 import { Avatar, Icon, IconButton, Press, Row, Rows, Switch, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
 import { ScenarioSheet, useScenarios } from "@/dev/ScenarioSheet";
 import { Screen } from "@/features/shared/Screen";
 import { href } from "@/features/auth/session";
+import { shareText, useGoBack } from "@/features/shared/actions";
+import { AccountSheet, type AccountSheetName } from "@/features/account/sheets";
 
 const ROW_H = 52;
 
@@ -42,6 +44,8 @@ export function Menu() {
   const router = useRouter();
   const session = useApp((s) => s.session);
   const [scenarios, setScenarios] = useState(false);
+  const [sheet, setSheet] = useState<AccountSheetName | null>(null);
+  const close = useGoBack();
   const on = useScenarios();
   const user = session?.user;
 
@@ -49,7 +53,7 @@ export function Menu() {
     { label: en.menu.quick.book, icon: "plus", go: () => router.replace("/explore") },
     { label: en.menu.quick.join, icon: "team", go: () => router.replace("/live") },
     { label: en.menu.quick.checkIn, icon: "scan", go: () => router.replace("/bookings") },
-    { label: en.menu.quick.invite, icon: "share", go: () => void Share.share({ message: en.core.menu.inviteMessage }) },
+    { label: en.menu.quick.invite, icon: "share", go: () => void shareText(en.core.menu.inviteMessage) },
   ];
 
   const toMerchant = () => {
@@ -61,7 +65,7 @@ export function Menu() {
     <Screen bottom="none">
       <Row style={{ justifyContent: "space-between", minHeight: 44 }}>
         <Logo size={28} />
-        <IconButton icon="close" label={en.menu.close} tone="plain" onPress={() => router.back()} />
+        <IconButton icon="close" label={en.menu.close} tone="plain" onPress={close} />
       </Row>
 
       <Animated.View entering={FadeInDown.duration(dur.enter).easing(ease).withInitialValues({ opacity: 0, transform: [{ translateY: space[2] }] }).reduceMotion(ReduceMotion.System)} style={{ gap: stack.block, marginTop: stack.group }}>
@@ -92,14 +96,14 @@ export function Menu() {
             <MenuRow label={en.tournaments.title} onPress={() => router.push(href("/tournaments"))} />
             <MenuRow label={en.menu.teams} onPress={() => router.push(href("/profile"))} />
             <MenuRow label={en.menu.favourites} onPress={() => router.push(href("/saved"))} />
-            <MenuRow label={en.menu.payments} value={en.menu.paymentsValue} onPress={() => router.push(href("/profile"))} />
+            <MenuRow label={en.menu.payments} value={en.menu.paymentsValue} onPress={() => setSheet("payments")} />
           </Group>
           <Group>
             <View style={{ paddingVertical: space[2] }}>
               <Switch value disabled label={en.menu.darkMode} caption={en.core.menu.lightLater} />
             </View>
             <MenuRow label={en.menu.notifications} onPress={() => router.push(href("/notifications"))} />
-            <MenuRow label={en.menu.help} onPress={() => router.push(href("/profile"))} />
+            <MenuRow label={en.menu.help} onPress={() => setSheet("help")} />
           </Group>
           <Group>
             <MenuRow label={en.menu.listArena} value={en.menu.listArenaValue} onPress={() => router.push(href("/become-a-merchant"))} />
@@ -113,6 +117,7 @@ export function Menu() {
       </Animated.View>
 
       <ScenarioSheet open={scenarios} onClose={() => setScenarios(false)} />
+      <AccountSheet which={sheet} onClose={() => setSheet(null)} user={user ?? ME} />
     </Screen>
   );
 }

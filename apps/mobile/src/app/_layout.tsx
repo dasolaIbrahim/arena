@@ -12,6 +12,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { PhoneFrame, c, radius, setPhotoBase } from "@arena/ui-native";
 import { initScenarios } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
+import { NoteHost } from "@/features/shared/actions";
 
 void SplashScreen.preventAutoHideAsync();
 // Web: `?scenario=offline,empty` in the address wins, then the set saved by the Scenarios sheet. Native starts with none.
@@ -55,6 +56,7 @@ export default function RootLayout() {
               <Stack.Screen name="menu" options={{ presentation: "transparentModal", animation: "fade" }} />
               <Stack.Screen name="kitchen-sink" />
             </Stack>
+            <NoteHost />
           </PhoneOnWide>
         </QueryClientProvider>
       </SafeAreaProvider>

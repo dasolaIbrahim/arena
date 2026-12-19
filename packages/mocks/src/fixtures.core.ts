@@ -32,6 +32,13 @@ const REVIEWS: Record<Sport, ReviewFixture[]> = {
 };
 export const reviewsFor = (sport: Sport): ReviewFixture[] => REVIEWS[sport];
 
+/** TODO(api): GET /me/reviews. The three reviews the demo player has written (Profile, "Reviews written"). */
+export const MY_REVIEWS: readonly (ReviewFixture & { arenaId: string })[] = [
+  { arenaId: "arena_01", name: "Tobi A.", rating: 5, text: "Lights came on at 6:45 and the pitch was ready. Easy check-in.", when: "Last week" },
+  { arenaId: "arena_04", name: "Tobi A.", rating: 4, text: "Good court. The changing rooms need more hooks.", when: "3 weeks ago" },
+  { arenaId: "arena_13", name: "Tobi A.", rating: 5, text: "Booked for the team at 7 pm. Started on time, ended on time.", when: "Last month" },
+];
+
 /** TODO(api): owner contact on GET /arenas/:id (phone, WhatsApp, usual reply time). One demo number for every venue. */
 export const OWNER_CONTACT = { phone: "+2348012345678", whatsapp: "2348012345678", repliesIn: "1 hr" } as const;
 

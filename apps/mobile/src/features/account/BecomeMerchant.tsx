@@ -13,6 +13,7 @@ import type { IconName } from "@arena/icons";
 import { Button, Icon, IconButton, Row, T, c, gutter, space, stack } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
 import { BottomBar, Group, GroupRow, SectionLabel, Settle, Shell, href, useScenarioParam } from "@/features/bookings/lib";
+import { useGoBack } from "@/features/shared/actions";
 
 const BENEFIT_ICONS: IconName[] = ["calendar", "list", "card"];
 const NEED_ICONS: IconName[] = ["verified", "camera", "location"];
@@ -20,6 +21,7 @@ const NEED_ICONS: IconName[] = ["verified", "camera", "location"];
 export function BecomeMerchantScreen() {
   useScenarioParam();
   const router = useRouter();
+  const goBack = useGoBack("/profile");
   const insets = useSafeAreaInsets();
   return (
     <Shell bar={<BottomBar><Button variant="go" onPress={() => router.push(href("/merchant-signup"))}>{en.account.start}</Button></BottomBar>}>
@@ -27,7 +29,7 @@ export function BecomeMerchantScreen() {
       <StatusBar style="dark" />
       <Settle i={0} style={{ backgroundColor: palette.signal, overflow: "hidden", paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: stack.section, gap: stack.block }}>
         <FillArt />
-        <Row style={{ minHeight: 44 }}><IconButton icon="back" label={en.actions.back} tone="plain" color={palette.black} onPress={() => router.back()} /></Row>
+        <Row style={{ minHeight: 44 }}><IconButton icon="back" label={en.actions.back} tone="plain" color={palette.black} onPress={goBack} /></Row>
         <PinMark size={64} dot="mono" color={palette.black} />
         <View style={{ gap: stack.item }}>
           <T v="displayM" tone="inverse" accessibilityRole="header">{en.account.merchantTitle}</T>
