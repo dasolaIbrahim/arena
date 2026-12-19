@@ -87,6 +87,18 @@ export const ICONS = {
   offline: [p("M3.5 9a13 13 0 0 1 17 0M6.5 12.5a8.5 8.5 0 0 1 11 0M9.5 16a4 4 0 0 1 5 0"), p("M4 4l16 16")],
   star: [{ d: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z", fill: true }],
   starOutline: [p("M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z")],
+  // Merchant mode (Phase 7): three bars for Earnings, a handset for phone bookings, three dots for a row's own menu.
+  chart: [p("M4 20h16"), p("M7.5 16.5v-5M12 16.5v-9M16.5 16.5v-3")],
+  phone: [p("M6 4.5h3l1.6 4-2 1.5a11.5 11.5 0 0 0 5.4 5.4l1.5-2 4 1.6v3a1.5 1.5 0 0 1-1.6 1.5A15 15 0 0 1 4.5 6.1 1.5 1.5 0 0 1 6 4.5z")],
+  more: [dot(5.5, 12, 1.75), dot(12, 12, 1.75), dot(18.5, 12, 1.75)],
+  // The player's bookings, feed and account (P14–P27, 19 Dec 2026): a chat bubble, a gear, a bin, a gallery, a card, a door, a page.
+  chat: [p("M5.5 4.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z")],
+  settings: [p(circle(12, 12, 3)), p(circle(12, 12, 7)), p("M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.28 5.28l1.77 1.77M16.95 16.95l1.77 1.77M5.28 18.72l1.77-1.77M16.95 7.05l1.77-1.77")],
+  trash: [p("M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l.9 13a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9l.9-13"), p("M10 10.5v6M14 10.5v6")],
+  gallery: [p(rect(3.5, 4.5, 17, 15)), p("M3.5 16l4.5-4.5 4 4 2.5-2.5 6 6"), dot(15.5, 9, 1.5)],
+  card: [p(rect(2.5, 5.5, 19, 13)), p("M2.5 10h19M6.5 15h4")],
+  logout: [p("M10 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"), p("M15 16l4-4-4-4M19 12H9.5")],
+  document: [p("M6.5 3.5h7l5 5v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2z"), p("M13.5 3.5v5h5M8.5 13h7M8.5 17h5")],
 } satisfies Record<string, IconPart[]>;
 
 export type IconName = keyof typeof ICONS;

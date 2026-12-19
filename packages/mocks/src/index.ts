@@ -6,3 +6,4 @@ export { SCENARIOS, SCENARIO_GROUPS, initScenarios, scenarios, is, setScenarios,
 export type { Scenario } from "./scenarios";
 export * from "./rules";
 export * as showcase from "./showcase";
+export { AREAS, OWNER_CONTACT, TOURNAMENTS_NEAR, reviewsFor, type ReviewFixture, type TournamentNear } from "./fixtures.core";
