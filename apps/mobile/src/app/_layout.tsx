@@ -9,7 +9,7 @@ import { Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold } from "@expo-goog
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { c, radius, setPhotoBase } from "@arena/ui-native";
+import { PhoneFrame, c, radius, setPhotoBase } from "@arena/ui-native";
 import { initScenarios } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 
@@ -27,7 +27,9 @@ function PhoneOnWide({ children }: { children: ReactNode }) {
   const h = Math.min(844, height - 48);
   return (
     <View style={{ flex: 1, backgroundColor: c.surface.sunken, alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: 390, height: h, borderRadius: radius.xl, overflow: "hidden", backgroundColor: c.surface.canvas, borderWidth: 1, borderColor: c.line.chalk }}>{children}</View>
+      <View style={{ width: 390, height: h, borderRadius: radius.xl, overflow: "hidden", backgroundColor: c.surface.canvas, borderWidth: 1, borderColor: c.line.chalk }}>
+        <PhoneFrame.Provider value={{ width: 390, height: h }}>{children}</PhoneFrame.Provider>
+      </View>
     </View>
   );
 }

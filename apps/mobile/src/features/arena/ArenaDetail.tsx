@@ -81,6 +81,8 @@ export function ArenaDetail({ id }: { id: string }) {
       { scale: interpolate(y.value, [-HERO, 0], [2, 1], Extrapolation.CLAMP) },
     ],
   }));
+  // The photo arrows fade as the page scrolls, so they never slide under the top bar's buttons.
+  const arrows = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, HERO * 0.2], [1, 0], Extrapolation.CLAMP) }));
   const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [HERO - BAR_H - insets.top - 48, HERO - BAR_H - insets.top], [0, 1], Extrapolation.CLAMP) }));
 
   const code = arena.error instanceof ApiError ? arena.error.code : arena.error ? "server_error" : undefined;
@@ -133,10 +135,10 @@ export function ArenaDetail({ id }: { id: string }) {
               </Press>
             )}
             {a && a.photos.length > 1 && Platform.OS === "web" && (
-              <>
+              <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, arrows]}>
                 {photo > 0 && <View style={{ position: "absolute", left: gutter, top: HERO / 2 - 22 }}><IconButton icon="back" tone="glass" label={en.core.arena.prevPhoto} onPress={() => goPhoto(photo - 1)} /></View>}
                 {photo < a.photos.length - 1 && <View style={{ position: "absolute", right: gutter, top: HERO / 2 - 22 }}><IconButton icon="chevron" tone="glass" label={en.core.arena.nextPhoto} onPress={() => goPhoto(photo + 1)} /></View>}
-              </>
+              </Animated.View>
             )}
             {a && a.photos.length > 1 && (
               <Glass variant="control" style={{ position: "absolute", right: gutter, bottom: space[4], height: 32, paddingHorizontal: space[3], justifyContent: "center" }}>

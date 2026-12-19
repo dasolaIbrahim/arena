@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { BlurView } from "expo-blur";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
@@ -78,11 +78,20 @@ export function FloatingTabBar({ tabs, value, onChange, hidden, label }: { tabs:
 }
 
 /**
+ * The phone frame a wide browser shows the app in (web only; null on phones and narrow browsers). Overlays that render
+ * outside the app tree (sheets) read it to open inside the phone, not across the page (owner, 19 Dec 2026: "the modals
+ * are supposed to popup on the phone not the entire webpage screen").
+ */
+export const PhoneFrame = createContext<{ width: number; height: number } | null>(null);
+
+/**
  * A sheet from the bottom. Drag the header down to dismiss: a critically damped spring that carries the release
  * velocity (owner: "best gestures possible"). Tap the scrim to close.
  */
 export function BottomSheet({ open, onClose, title, children, footer, closeLabel = "Close" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string }) {
-  const { height } = useWindowDimensions();
+  const frame = useContext(PhoneFrame);
+  const win = useWindowDimensions();
+  const height = frame?.height ?? win.height;
   const insets = useSafeAreaInsets();
   const y = useSharedValue(height);
   const [mounted, setMounted] = useState(open);
@@ -114,7 +123,9 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
   if (!mounted) return null;
   return (
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <GestureHandlerRootView style={{ flex: 1 }}>
+      <GestureHandlerRootView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        {frame && <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />}
+        <View style={frame ? { width: frame.width, height: frame.height, borderRadius: radius.xl, borderWidth: 1, borderColor: "transparent", overflow: "hidden" } : StyleSheet.absoluteFill}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.scrim }, scrim]}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={closeLabel} />
         </Animated.View>
@@ -131,6 +142,7 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
           <View style={{ paddingHorizontal: space[6], gap: space[6] }}>{children}</View>
           {footer && <View style={{ paddingHorizontal: space[6], paddingTop: space[6] }}>{footer}</View>}
         </Animated.View>
+        </View>
       </GestureHandlerRootView>
     </Modal>
   );
