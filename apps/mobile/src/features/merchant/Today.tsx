@@ -1,6 +1,6 @@
 // M04 Today, the merchant home: the day's takings and counts in the Dugout header, the arenas as lanes with the now
 // line, then "Needs you". M01's coach mark on first arrival; ＋ for walk-ins (M06) and phone bookings (M07).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Linking, Share, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,8 +8,9 @@ import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 import type { RealtimeEvent } from "@arena/api";
 import { en } from "@arena/copy";
 import { clock, day, lagosHHMM, naira } from "@arena/format";
-import { arenaLinkFor, earnings, is, type OwnerBooking } from "@arena/mocks";
-import { Banner, BottomSheet, Button, DayLanes, EmptyState, Icon, IconButton, Press, Rise, RollingNumber, Row, Rows, Skeleton, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type, type LaneBlock } from "@arena/ui-native";
+import { arenaLinkFor, earnings, is, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
+import { Banner, BottomSheet, Button, DayLanes, EmptyState, Icon, IconButton, Press, Rise, RollingNumber, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type, type LaneBlock } from "@arena/ui-native";
+import type { Status } from "@arena/brand/native";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query";
@@ -35,6 +36,7 @@ export function Today() {
   const arriving = useMerchantUi((s) => s.arriving);
   const [coach, setCoach] = useState(() => flag(COACH_KEY) !== "1");
   const [earlier, setEarlier] = useState(false);
+  const [fullDay, setFullDay] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [inUse, setInUse] = useState<{ open: boolean; arenaId?: string }>({ open: false });
   const [quick, setQuick] = useState<OwnerBooking | null>(null);
@@ -60,6 +62,8 @@ export function Today() {
   const bookings = useMemo(() => (q.data?.bookings ?? []).filter((b) => arenas.some((a) => a.id === b.arena.id)), [q.data, arenas]);
   const blocks = useMemo(() => toLaneBlocks(bookings, (q.data?.blocks ?? []).filter((k) => arenas.some((a) => a.id === k.arenaId)), now), [bookings, q.data, arenas, now]);
   const needs = useMemo(() => needsYou(bookings, now), [bookings, now]);
+  const dayBlocks = useMemo(() => (q.data?.blocks ?? []).filter((k) => arenas.some((a) => a.id === k.arenaId)), [q.data, arenas]);
+  const next = useMemo(() => nextUp(bookings, now, 3), [bookings, now]);
   const summary = todaySummary(bookings, now);
   // Takings follow the lanes in view: the venue, or the one pitch the owner chose.
   const takings = useMemo(() => (q.data ? earnings(bookings).today : undefined), [q.data, bookings]);
@@ -90,7 +94,7 @@ export function Today() {
         </View>
         {q.data ? (
           <T v="body" style={{ color: c.merchant.chromeMuted }} numberOfLines={1}>
-            {[en.merchant.today.bookings(summary.bookings), en.merchant.today.liveNow(summary.live), en.merchant.today.toConfirm(summary.toConfirm)].join(" · ")}
+            {[en.merchant.today.bookings(summary.bookings), en.merchant.today.liveNow(summary.live)].join(" · ")}
           </T>
         ) : <Skeleton width={220} height={type.body.lineHeight} />}
       </View>
@@ -102,36 +106,62 @@ export function Today() {
       <DugoutScreen header={header}>
         <View style={{ gap: stack.block }}>
           {is("offline") && <Banner tone="offline">{en.offline.banner(clock(new Date(now).toISOString()))}</Banner>}
-          {q.isPending ? <LanesSkeleton /> : q.isError ? (
+          {q.isPending ? <RowsSkeleton /> : q.isError ? (
             <EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors }).code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} />
           ) : bookings.length === 0 ? (
             <EmptyState title={en.merchant.today.emptyTitle} body={en.merchant.today.emptyBody} action={en.merchant.today.shareLink} actionVariant="go" onAction={() => void share()} />
           ) : (
-            <Rise style={{ gap: space[4] }}>
-              {(earlierCount > 0 || earlier) && (
-                <Press onPress={() => setEarlier((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: earlier }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start" }}>
-                  <T v="label" tone="secondary">{earlier ? en.merchant.today.hideEarlier : en.merchant.today.earlier(earlierCount)}</T>
-                  <View style={{ transform: [{ rotate: earlier ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
-                </Press>
+            <Rise style={{ gap: stack.block }}>
+              {needs.length > 0 && (
+                <View style={{ gap: space[3] }}>
+                  <Section>{en.merchant.today.needsYou}</Section>
+                  <Rows>
+                    {needs.map((n) => (
+                      <Animated.View key={n.booking.id} layout={LinearTransition.duration(dur.change).easing(ease)} exiting={FadeOut.duration(dur.change)}>
+                        <NeedRow need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} onPaid={() => paid.mutate([n.booking.id, true])} />
+                      </Animated.View>
+                    ))}
+                  </Rows>
+                </View>
               )}
-              <View style={{ marginHorizontal: -space[2] }}>
-                <DayLanes arenas={arenas} blocks={blocks} from={from} till={CLOSE} now={now} label={en.merchant.lanes.label} onPress={onBlock} onLongPress={onLong} onRelease={(b) => release.mutate([b.id, false])} />
+
+              <View style={{ gap: space[3] }}>
+                <Section>{en.merchant.today.rightNow}</Section>
+                <Card>
+                  {arenas.map((a) => {
+                    const p = pitchNow(a.id, a.name, bookings, dayBlocks, now);
+                    return <PitchRow key={a.id} p={p} onPress={() => (p.bookingId ? open(p.bookingId) : setInUse({ open: true, arenaId: a.id }))} />;
+                  })}
+                </Card>
+              </View>
+
+              {next.length > 0 && (
+                <View style={{ gap: space[3] }}>
+                  <Section>{en.merchant.today.nextUp}</Section>
+                  <Card>{next.map((b) => <NextRow key={b.id} b={b} showPitch={arenas.length > 1} onPress={() => open(b.id)} />)}</Card>
+                </View>
+              )}
+
+              <View style={{ gap: space[4] }}>
+                <Press onPress={() => setFullDay((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: fullDay }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start" }}>
+                  <T v="label" tone="secondary">{fullDay ? en.merchant.today.hideDay : en.merchant.today.fullDay}</T>
+                  <View style={{ transform: [{ rotate: fullDay ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
+                </Press>
+                {fullDay && (
+                  <Rise style={{ gap: space[4] }}>
+                    {(earlierCount > 0 || earlier) && (
+                      <Press onPress={() => setEarlier((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: earlier }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start" }}>
+                        <T v="label" tone="secondary">{earlier ? en.merchant.today.hideEarlier : en.merchant.today.earlier(earlierCount)}</T>
+                        <View style={{ transform: [{ rotate: earlier ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
+                      </Press>
+                    )}
+                    <View style={{ marginHorizontal: -space[2] }}>
+                      <DayLanes arenas={arenas} blocks={blocks} from={from} till={CLOSE} now={now} label={en.merchant.lanes.label} onPress={onBlock} onLongPress={onLong} onRelease={(b) => release.mutate([b.id, false])} />
+                    </View>
+                  </Rise>
+                )}
               </View>
             </Rise>
-          )}
-          {q.data && bookings.length > 0 && (
-            <View style={{ gap: space[4] }}>
-              <T v="titleM">{en.merchant.today.needsYou}</T>
-              {needs.length === 0 ? <T v="body" tone="secondary">{en.merchant.today.allGood}</T> : (
-                <Rows>
-                  {needs.map((n) => (
-                    <Animated.View key={`${n.kind}-${n.booking.id}`} layout={LinearTransition.duration(dur.change).easing(ease)} exiting={FadeOut.duration(dur.change)}>
-                      <NeedRow need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} onPaid={() => paid.mutate([n.booking.id, true])} />
-                    </Animated.View>
-                  ))}
-                </Rows>
-              )}
-            </View>
           )}
         </View>
       </DugoutScreen>
@@ -149,16 +179,77 @@ export function Today() {
   );
 }
 
-function LanesSkeleton() {
+function RowsSkeleton() {
   return (
-    <View style={{ gap: space[4] }} aria-hidden>
-      <Row style={{ gap: space[2], paddingLeft: 44 }}>{[0, 1, 2].map((i) => <Skeleton key={i} width={64} height={16} />)}</Row>
-      <Row style={{ gap: space[2], paddingLeft: 44, alignItems: "flex-start" }}>
-        <View style={{ flex: 1, gap: space[2] }}><Skeleton height={78} radius={radius.sm} /><Skeleton height={78} radius={radius.sm} style={{ marginTop: 80 }} /></View>
-        <View style={{ flex: 1, gap: space[2] }}><Skeleton height={78} radius={radius.sm} style={{ marginTop: 80 }} /><Skeleton height={158} radius={radius.sm} /></View>
-        <View style={{ flex: 1, gap: space[2] }}><Skeleton height={78} radius={radius.sm} /><Skeleton height={78} radius={radius.sm} style={{ marginTop: 160 }} /></View>
-      </Row>
+    <View style={{ gap: space[3] }} aria-hidden>
+      <Skeleton width={96} height={16} />
+      <View style={{ gap: space[2] }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={64} radius={radius.lg} />)}</View>
     </View>
+  );
+}
+
+/** A quiet section name: the content under it is what matters (owner, 19 Dec 2026: "this hompage for merchants is too busy"). */
+function Section({ children }: { children: string }) {
+  return <T v="label" tone="secondary" accessibilityRole="header">{children}</T>;
+}
+
+/** One tone container, rows split by the quiet divider. */
+function Card({ children }: { children: ReactNode }) {
+  return <View style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, paddingHorizontal: space[5] }}><Rows>{children}</Rows></View>;
+}
+
+type PitchNow = { name: string; status: Status | "late"; word: string; line: string; bookingId?: string };
+
+/** What one pitch is doing at this minute: live, late, checking in, blocked, or free until the next booking. */
+function pitchNow(arenaId: string, name: string, bookings: readonly OwnerBooking[], blocks: readonly ArenaBlock[], now: number): PitchNow {
+  const t = new Date(now).toISOString();
+  const here = bookings.filter((b) => b.arena.id === arenaId);
+  const cur = here.find((b) => { const st = bookingState(b, now); return Date.parse(b.start) <= now && st !== "cancelled" && st !== "completed"; });
+  if (cur) {
+    const st = bookingState(cur, now);
+    const who = cur.player.name;
+    if (st === "live") return { name, status: "live", word: en.merchant.lanes.status.live, line: en.merchant.today.until(who, clock(cur.end)), bookingId: cur.id };
+    if (st === "late") return { name, status: "late", word: en.merchant.lanes.status.late, line: who, bookingId: cur.id };
+    return { name, status: "booked", word: en.merchant.lanes.status.checkin, line: who, bookingId: cur.id };
+  }
+  const block = blocks.find((k) => k.arenaId === arenaId && k.start <= t && t < k.end);
+  if (block) return { name, status: "closed", word: en.merchant.lanes.status.blocked, line: en.merchant.today.until(en.merchant.lanes.blocked[block.reason], clock(block.end)) };
+  // Free until whatever comes first: the next booking or the next block.
+  const starts = [...here.filter((b) => Date.parse(b.start) > now && bookingState(b, now) !== "cancelled").map((b) => b.start), ...blocks.filter((k) => k.arenaId === arenaId && k.start > t).map((k) => k.start)].sort();
+  return { name, status: "available", word: en.merchant.today.free, line: starts[0] ? en.merchant.today.freeTill(clock(starts[0])) : en.merchant.today.freeRest };
+}
+
+/** The next bookings across the pitches in view, soonest first. */
+function nextUp(bookings: readonly OwnerBooking[], now: number, n: number) {
+  return bookings.filter((b) => Date.parse(b.start) > now && bookingState(b, now) !== "cancelled").sort((x, y) => x.start.localeCompare(y.start)).slice(0, n);
+}
+
+function PitchRow({ p, onPress }: { p: PitchNow; onPress: () => void }) {
+  return (
+    <Press onPress={onPress} accessibilityLabel={`${p.name}, ${p.word}, ${p.line}`} style={{ minHeight: 64, flexDirection: "row", alignItems: "center", gap: space[4], paddingVertical: space[3] }}>
+      <View style={{ flex: 1, gap: space[0.5] }}>
+        <T v="bodyStrong" numberOfLines={1}>{p.name}</T>
+        <T v="caption" tone="secondary" numberOfLines={1}>{p.line}</T>
+      </View>
+      {p.status === "late" ? (
+        // Late reads as the lanes show it: the amber alert and the word.
+        <Row accessibilityLabel={p.word} style={{ gap: space[2] }}><Icon name="alert" size={16} color={c.feedback.warning} /><T v="label" tone="warning">{p.word}</T></Row>
+      ) : <StatusBadge status={p.status}>{p.word}</StatusBadge>}
+    </Press>
+  );
+}
+
+function NextRow({ b, showPitch, onPress }: { b: OwnerBooking; showPitch: boolean; onPress: () => void }) {
+  const line = [showPitch ? b.arena.name : undefined, b.paid ? en.merchant.lanes.paid : naira(b.price.slot.amount)].filter(Boolean).join(" · ");
+  return (
+    <Press onPress={onPress} accessibilityLabel={`${clock(b.start)}, ${b.player.name}, ${line}`} style={{ minHeight: 64, flexDirection: "row", alignItems: "center", gap: space[4], paddingVertical: space[3] }}>
+      <T v="label" style={{ width: 48, fontVariant: ["tabular-nums"] }}>{clock(b.start)}</T>
+      <View style={{ flex: 1, gap: space[0.5] }}>
+        <T v="body" numberOfLines={1}>{b.player.name}</T>
+        <T v="caption" tone="secondary" numberOfLines={1}>{line}</T>
+      </View>
+      <Icon name="chevron" size={20} color={c.text.tertiary} />
+    </Press>
   );
 }
 
@@ -176,9 +267,9 @@ function SheetRow({ icon, label, onPress }: { icon: "live" | "phone"; label: str
 function NeedRow({ need, onOpen, onArrive, onRelease, onPaid }: { need: Need; onOpen: () => void; onArrive: () => void; onRelease: () => void; onPaid: () => void }) {
   const b = need.booking;
   const line = need.kind === "release"
-    ? en.merchant.today.releaseLine(b.arena.name, b.player.name.split(" ")[0] ?? b.player.name, clock(b.start), need.minutesLate)
-    : en.merchant.today.paidLine(naira(b.price.slot.amount), b.player.name.split(" ")[0] ?? b.player.name, b.arena.name, clock(b.start));
-  const main = need.kind === "release" ? { label: en.owner.theyreHere, onPress: onArrive } : { label: en.owner.markedPaid.replace(en.owner.markedPaid, en.merchant.booking.markPaid), onPress: onPaid };
+    ? en.merchant.today.releaseLine(b.arena.name, b.player.name.split(" ")[0] ?? b.player.name, need.minutesLate)
+    : en.merchant.today.paidLine(naira(b.price.slot.amount), b.player.name.split(" ")[0] ?? b.player.name, b.arena.name);
+  const main = need.kind === "release" ? { label: en.owner.theyreHere, onPress: onArrive } : { label: en.merchant.booking.markPaid, onPress: onPaid };
   return (
     <SwipeRow action={{ label: main.label, icon: "check", tone: "go" }} onAction={main.onPress} style={{ marginHorizontal: -space[2] }}>
       <View style={{ paddingVertical: space[4], paddingHorizontal: space[2], gap: space[3], backgroundColor: c.surface.canvas }}>

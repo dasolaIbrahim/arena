@@ -46,16 +46,19 @@ export function setFlag(key: string, value: string | null) {
 export const COACH_KEY = "arena.merchant.coach.v1";
 export const KYC_DRAFT_KEY = "arena.merchant.kyc.v1";
 
-/** A dev pin from the URL on the web, so every builder's shots show the same evening. */
-function pinnedNow(): number | undefined {
-  if (typeof location === "undefined") return undefined;
-  const at = new URLSearchParams(location.search).get("at");
-  return at && /^\d{2}:\d{2}$/.test(at) ? Date.parse(showcase.at(showcase.TODAY, at)) : undefined;
+/**
+ * The merchant demo runs on the showcase evening (5:20 pm), because the fixtures say who is live, late and played at
+ * that hour; on the real clock a 2 pm visit showed 3 pm games as played (19 Dec 2026). `?at=HH:MM` moves the pin.
+ * TODO(api): drop the pin once Today comes from the backend; real time is then right.
+ */
+function pinnedNow(): number {
+  const at = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("at");
+  return at && /^\d{2}:\d{2}$/.test(at) ? Date.parse(showcase.at(showcase.TODAY, at)) : showcase.NOW.getTime();
 }
 
 const PINNED = pinnedNow();
 
-/** The clock the merchant screens share: real time every 30 s, or the pinned one (read once, at load). */
+/** The clock the merchant screens share: the pinned showcase evening (read once, at load). */
 export function useMerchantNow(): number {
   return useNow(30_000, PINNED);
 }

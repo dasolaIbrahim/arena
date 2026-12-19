@@ -256,10 +256,14 @@ export async function buyBadge() {
 }
 
 /** Another tab marked an arena in use or released it: mirror it in the owner's day. */
+const ENDED = new Set<OwnerBooking["status"]>(["completed", "cancelled", "released", "no_show"]);
 export function applyArenaEvent(e: RealtimeEvent) {
   if (e.type !== "arena.changed") return;
-  const live = [...state.bookings.values()].filter((b) => b.arena.id === e.arenaId && b.source === "walk_in" && b.status === "live");
-  if (e.state === "live" && e.liveUntil && live.length === 0) {
+  const here = [...state.bookings.values()].filter((b) => b.arena.id === e.arenaId);
+  const live = here.filter((b) => b.source === "walk_in" && b.status === "live");
+  // A game already on here (a confirmed arrival sends this same event): no extra walk-in.
+  const busy = here.some((b) => !ENDED.has(b.status) && (b.status === "live" || !!b.checkIn.confirmedByOwnerAt || !!b.checkIn.checkedInAt));
+  if (e.state === "live" && e.liveUntil && !busy) {
     const a = OWNER_ARENAS.find((x) => x.id === e.arenaId);
     if (!a) return;
     const now = Date.now();
@@ -345,7 +349,18 @@ export const usePaymentLink = (bookingId: string, live: boolean) => useQuery({ q
 
 /** One mutation shape for every owner action: run, then refresh everything merchant. */
 export function useOwnerAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, onDone?: (r: R, ...args: A) => void) {
-  return useMutation({ mutationFn: (args: A) => fn(...args), onSuccess: (r, args) => { void invalidateMerchant(); onDone?.(r, ...args); } });
+  return useMutation({
+    mutationFn: (args: A) => fn(...args),
+    onSuccess: (r, args) => {
+      // The changed booking goes straight into the day, so the row moves with its toast; the refetch then settles takings.
+      if (isBooking(r)) queryClient.setQueryData<TodayData>(mk.today, (d) => d && { ...d, bookings: d.bookings.map((b) => (b.id === r.id ? r : b)) });
+      void invalidateMerchant();
+      onDone?.(r, ...args);
+    },
+  });
+}
+function isBooking(r: unknown): r is OwnerBooking {
+  return !!r && typeof r === "object" && "id" in r && "arena" in r && "checkIn" in r;
 }
 
 /** A toast's Undo: the reverse call, then the screens refresh. Plain function, so an action can name it inside its own onDone. */
