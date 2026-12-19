@@ -24,7 +24,7 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Shots, critiques, usability, gate reviews | `studio/` |
 | **Design as it stands** (the current UI, updated on every iteration) | `docs/brain/design.md` |
 | **Phase status (19 Dec 2026):** Phases 0, 1 and 2 approved (Phase 2: "i approve them, you can add more components", 18 Dec 21:50); Phase 3 (splash + walkthrough) next | gate docs in `studio/gates/` |
-| **Floodlight, the design-system site** (side menu: Overview · Foundations · Web components · Phone components · Brand; built as a light web app; live at https://arena-design-system.netlify.app, not indexed) | `apps/web/app/design-system/`; build `scripts/build-design-site.mjs`, deploy `scripts/deploy-netlify.mjs`, site id `scripts/netlify-site.json` |
+| **Floodlight, the design-system site** (side menu: Overview · Foundations · Web components · Phone components · Brand; built as a light web app; live at https://arena-design-system.netlify.app, not indexed) | `apps/web/app/design-system/`; the brand book it shows: `apps/web/public/brand-book/`; build `scripts/build-design-site.mjs`, deploy `scripts/deploy-netlify.mjs`, site id `scripts/netlify-site.json` |
 | Kitchen Sinks (every component, every state; the site shows them one group at a time) | web `apps/web/app/kitchen-sink/`, phone `apps/mobile/src/dev/KitchenSink.tsx` |
 | The six explainer videos: contact sheets, transcripts, notes | `references/videos/` (the films themselves stay in Downloads) |
 | Studio pages: brand specimen and the Phase 1 tiles | `apps/web/app/studio/brand/`, `apps/web/app/studio/tiles/` (brief: `studio/tiles/brief.md`) |

@@ -146,3 +146,5 @@ Hosting stays on Netlify (two sites). Repo made clonable: README with setup and 
 ### 01:50 · "the design system site is secondary, the app ui itself is the main thing"
 Priority order from now: the app UI first. Floodlight is updated after, when components change. The Brand page build continues in the background.
 
+### 02:10 · "brand identity module design, use this, the code is already in the cloud sessions" (link to the artifact "ARENA brand identity")
+Floodlight's Brand page now shows that brand book exactly as published, inside the shell, with its chapters as the app-bar tabs. It replaces the studio's own web-UI version of docs/15. One fix made in our copy: on narrow screens each page stopped 39 px short of the right edge (also true in the published artifact). Deployed 19 Dec 07:50.
