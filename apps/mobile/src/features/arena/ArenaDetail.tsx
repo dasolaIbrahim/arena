@@ -53,13 +53,14 @@ function Where({ a, onPress }: { a: Arena; onPress: () => void }) {
 export function ArenaDetail({ id }: { id: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const padBottom = useBottomPad("bar");
   const session = useApp((s) => s.session);
   const sc = useScenarios();
   const requireSession = useRequireSession();
   useRefetchOnScenario();
-  const HERO = Math.round((width * 3) / 4);
+  // The photo covers 65 % of the screen (owner, 19 Dec 2026: "the hero image for arena profle should cover 65% of the screen").
+  const HERO = Math.round(height * 0.65);
 
   const arena = useQuery({ queryKey: keys.arena(id), queryFn: () => api().arenas.get(id) });
   const a = arena.data;
