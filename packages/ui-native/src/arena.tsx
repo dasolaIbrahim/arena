@@ -37,17 +37,22 @@ function NoPhoto() {
   );
 }
 
+const CARD = { gap: space[4], padding: space[2], borderRadius: radius.lg, backgroundColor: c.surface.base } as const;
+
 /**
- * The feed card: one arena per row at full width, like a photo feed (owner, 18 Dec). Photo 4:3.4 on radius 24,
- * a status pill only when it isn't plain "available", the save heart on glass, then name, rating and one meta line.
+ * The feed card: one arena per row at full width, like a photo feed (owner, 18 Dec), in a quiet container one tone up
+ * from the canvas (19 Dec). Photo 4:3.4 inset 8 on radius 16, a status pill only when it isn't plain "available", the
+ * save heart on glass, then name, rating and one meta line.
  */
 export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; saved?: boolean; onSave?: () => void; onOpen?: () => void }) {
   const name = arenaName(a);
   return (
-    <View style={{ gap: space[5] }}>
+    // A very quiet container, one tone up from the canvas (owner, 19 Dec 2026: "a visible container ... very very
+    // subtly"). The photo sits inside it with a concentric corner: outer 24 less the 8 inset = 16.
+    <View style={CARD}>
       {/* The heart is a sibling laid over the photo, never inside the card's own pressable: no nested controls. */}
       <View>
-        <Press onPress={onOpen} accessibilityLabel={`${name}, ${statusLine(a)}`} style={{ aspectRatio: 4 / 3.4, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
+        <Press onPress={onOpen} accessibilityLabel={`${name}, ${statusLine(a)}`} style={{ aspectRatio: 4 / 3.4, borderRadius: radius.md, overflow: "hidden", backgroundColor: c.surface.raised }}>
           {a.photo ? (
             <Image source={photoUri(a.photo.url)} accessibilityLabel={a.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} placeholder={a.photo.thumbhash ? { thumbhash: a.photo.thumbhash } : undefined} />
           ) : <NoPhoto />}
@@ -65,7 +70,7 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; s
           </View>
         )}
       </View>
-      <View style={{ gap: stack.pair, paddingHorizontal: space[1] }}>
+      <View style={{ gap: stack.pair, paddingHorizontal: space[2], paddingBottom: space[2] }}>
         <Row style={{ justifyContent: "space-between", gap: space[4] }}>
           <T v="titleM" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
           <Row style={{ gap: space[1] }} accessibilityLabel={en.arena.rating(rating(a.rating.avg), a.rating.count)}>
@@ -81,9 +86,9 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; s
 
 export function ArenaCardSkeleton() {
   return (
-    <View style={{ gap: space[5] }} aria-hidden>
-      <Skeleton height="auto" radius={radius.lg} style={{ aspectRatio: 4 / 3.4 }} />
-      <View style={{ gap: space[3], paddingHorizontal: space[1] }}>
+    <View style={CARD} aria-hidden>
+      <Skeleton height="auto" radius={radius.md} style={{ aspectRatio: 4 / 3.4 }} />
+      <View style={{ gap: space[3], paddingHorizontal: space[2], paddingBottom: space[2] }}>
         <Skeleton width="62%" height={22} />
         <Skeleton width="44%" height={14} />
       </View>

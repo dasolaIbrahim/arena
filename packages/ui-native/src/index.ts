@@ -11,3 +11,6 @@ export * from "./chrome";
 export * from "./arena";
 export * from "./booking";
 export * from "./community";
+export * from "./switch";
+export * from "./numbers";
+export * from "./rise";

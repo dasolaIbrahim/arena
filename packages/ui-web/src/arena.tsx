@@ -87,7 +87,7 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen, priority }: { arena
 export function ArenaCardSkeleton() {
   return (
     <div className={s.card} aria-hidden="true">
-      <Skeleton height="auto" radius="var(--radius-lg)" className={s.skeletonFrame} />
+      <Skeleton height="auto" radius="var(--radius-md)" className={s.skeletonFrame} />
       <div className={s.text}>
         <Skeleton width="62%" height={22} />
         <Skeleton width="44%" height={14} />
