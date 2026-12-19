@@ -1,6 +1,6 @@
 // P11 Checkout: honest money. The hold clock, what you're booking and for whom, the breakdown, the policy in naira,
 // then one button: Pay, or Confirm when you pay at the venue.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -8,7 +8,7 @@ import Animated, { FadeIn, FadeInDown, ReduceMotion, useAnimatedStyle, withTimin
 import { ApiError, type BookFor, type Booking, type Hold } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, clock, clockRange, day, naira } from "@arena/format";
-import { Banner, BottomSheet, Button, Chip, HoldTimer, PolicyBadge, Press, PriceBreakdown, Row, Skeleton, T, buzz, c, dur, ease, radius, space, stack } from "@arena/ui-native";
+import { Banner, BottomSheet, Button, Chip, HoldTimer, PolicyBadge, Press, PriceBreakdown, Row, Skeleton, T, buzz, c, dur, ease, radius, space, stack, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -37,7 +37,8 @@ export function Checkout({ holdId }: { holdId: string }) {
   const forValue = bookFor.kind === "team" ? bookFor.teamId : "me";
   const prepay = hold ? hold.price.commission !== undefined && hold.price.commission.amount > 0 : true;
   const offline = sc.has("offline");
-  const minutes = hold ? Math.max(1, Math.round((Date.parse(hold.expiresAt) - Date.now()) / 60_000)) : 10;
+  const now = useNow();
+  const minutes = hold ? Math.max(1, Math.round((Date.parse(hold.expiresAt) - now) / 60_000)) : 10;
 
   const keep = (h: Hold) => { queryClient.setQueryData(["hold", h.id], h); setHold(h); setExpired(undefined); setFailure(undefined); };
   const rehold = useMutation({
@@ -74,7 +75,6 @@ export function Checkout({ holdId }: { holdId: string }) {
   const confirmVenue = useMutation({ mutationFn: () => api().bookings.confirmPayAtVenue(hold!.id), onSuccess: done, onError: fail });
   const busy = pay.isPending || confirmVenue.isPending;
 
-  useEffect(() => { if (failure) setFailure(undefined); }, [hold?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const dim = useAnimatedStyle(() => ({ opacity: withTiming(expired ? 0.4 : 1, { duration: dur.change, easing: ease }) }), [expired]);
 
   if (!hold) {

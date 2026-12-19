@@ -2,7 +2,7 @@
 // at the top holds four chalk bars and Skip; a glass panel over the bottom of the stage holds the headline, the line,
 // and the one action. Autoplay runs about 3.2 s a scene; a horizontal pan scrubs the same timeline and settles with
 // the release velocity; tap right or left to step; press and hold to pause. Always dark.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, BackHandler, Platform, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -49,54 +49,57 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
   const [splash, setSplash] = useState(frozen === undefined || splashAt !== undefined);
   const [scene, setScene] = useState(() => sceneAt(frozen ?? 0));
   const welcome = scene === SCENES;
-  const srOn = useRef(false);
+  const srOn = useSharedValue(false);
 
   // Autoplay pauses while a screen reader is on (docs/06b). react-native-web answers "true" to this question for
   // everyone, so the web keeps autoplay and relies on the focusable Continue button.
   useEffect(() => {
     if (Platform.OS === "web") return;
-    AccessibilityInfo.isScreenReaderEnabled().then((on) => { srOn.current = on; }).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener("screenReaderChanged", (on) => { srOn.current = on; if (on) cancelAnimation(progress); });
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => { srOn.set(on); }).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener("screenReaderChanged", (on) => { srOn.set(on); if (on) cancelAnimation(progress); });
     return () => sub?.remove?.();
-  }, [progress]);
+  }, [progress, srOn]);
 
   useAnimatedReaction(() => sceneAt(progress.value), (v, prev) => { if (v !== prev) runOnJS(setScene)(v); }, []);
   // The go-live moment carries a success haptic.
   useAnimatedReaction(() => progress.value >= 2.8, (v, prev) => { if (v && prev === false) runOnJS(buzz)("success"); }, []);
 
   // ── Autoplay and stepping ──
-  const playFrom = useCallback((from: number) => {
-    if (frozen !== undefined || reduce || srOn.current) return;
-    if (from >= SCENES - 1e-6) return;
-    const next = Math.min(SCENES, Math.floor(from + 1e-6) + 1);
-    const ms = (SCENE_MS[next - 1] ?? 3200) * (next - from);
-    progress.value = withTiming(next, { duration: ms, easing: Easing.linear }, (done) => { if (done) runOnJS(playFrom)(next); });
-  }, [frozen, reduce, progress]);
+  const playFrom = useCallback((start: number) => {
+    function step(from: number) {
+      if (frozen !== undefined || reduce || srOn.get()) return;
+      if (from >= SCENES - 1e-6) return;
+      const next = Math.min(SCENES, Math.floor(from + 1e-6) + 1);
+      const ms = (SCENE_MS[next - 1] ?? 3200) * (next - from);
+      progress.set(withTiming(next, { duration: ms, easing: Easing.linear }, (done) => { if (done) runOnJS(step)(next); }));
+    }
+    step(start);
+  }, [frozen, reduce, progress, srOn]);
 
   const crossfadeTo = useCallback((value: number) => {
-    stageOpacity.value = withTiming(0, { duration: dur.feedback, easing: ease }, (ok) => {
+    stageOpacity.set(withTiming(0, { duration: dur.feedback, easing: ease }, (ok) => {
       if (ok) {
-        progress.value = value;
-        stageOpacity.value = withTiming(1, { duration: dur.feedback, easing: ease });
+        progress.set(value);
+        stageOpacity.set(withTiming(1, { duration: dur.feedback, easing: ease }));
       }
-    });
+    }));
   }, [progress, stageOpacity]);
 
   const goTo = useCallback((target: number) => {
     const to = Math.max(0, Math.min(SCENES, target));
     cancelAnimation(progress);
     if (reduce) { crossfadeTo(END_FRAME[to] ?? to); return; }
-    progress.value = withTiming(to, { duration: dur.enter, easing: ease }, (ok) => { if (ok) runOnJS(playFrom)(to); });
+    progress.set(withTiming(to, { duration: dur.enter, easing: ease }, (ok) => { if (ok) runOnJS(playFrom)(to); }));
   }, [progress, reduce, crossfadeTo, playFrom]);
 
-  const next = useCallback(() => goTo(Math.floor(progress.value + 1e-6) + 1), [goTo, progress]);
+  const next = useCallback(() => goTo(Math.floor(progress.get() + 1e-6) + 1), [goTo, progress]);
   const prev = useCallback(() => {
-    const p = progress.value;
+    const p = progress.get();
     const f = Math.floor(p + 1e-6);
     goTo(!reduce && p - f > 0.15 ? f : Math.max(0, f - 1));
   }, [goTo, progress, reduce]);
   const pause = useCallback(() => cancelAnimation(progress), [progress]);
-  const resume = useCallback(() => playFrom(progress.value), [playFrom, progress]);
+  const resume = useCallback(() => playFrom(progress.get()), [playFrom, progress]);
   const skip = useCallback(() => { cancelAnimation(progress); markSeen(); crossfadeTo(SCENES); }, [progress, markSeen, crossfadeTo]);
   const finish = useCallback(() => { markSeen(); router.push("/sign-up"); }, [markSeen, router]);
 
@@ -105,7 +108,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
   useEffect(() => {
     if (Platform.OS === "web") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (progress.value > 0.15) { prev(); return true; }
+      if (progress.get() > 0.15) { prev(); return true; }
       return false;
     });
     return () => sub.remove();
@@ -114,10 +117,10 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
   // ── Gestures on the stage: pan scrubs, tap steps, long press pauses ──
   const startP = useSharedValue(0);
   const pan = Gesture.Pan().activeOffsetX([-8, 8])
-    .onStart(() => { cancelAnimation(progress); startP.value = progress.value; })
+    .onStart(() => { cancelAnimation(progress); startP.set(progress.get()); })
     .onUpdate((e) => {
       if (reduce) return;
-      progress.value = Math.max(0, Math.min(SCENES, startP.value - e.translationX / w));
+      progress.set(Math.max(0, Math.min(SCENES, startP.get() - e.translationX / w)));
     })
     .onEnd((e) => {
       if (reduce) {
@@ -125,11 +128,11 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
         else if (e.translationX > 40) runOnJS(prev)();
         return;
       }
-      const p = progress.value;
+      const p = progress.get();
       let target = Math.round(p);
       if (Math.abs(e.velocityX) > 600) target = e.velocityX < 0 ? Math.ceil(p) : Math.floor(p);
       target = Math.max(0, Math.min(SCENES, target));
-      progress.value = withSpring(target, settle(-e.velocityX / w), (ok) => { if (ok) runOnJS(playFrom)(target); });
+      progress.set(withSpring(target, settle(-e.velocityX / w), (ok) => { if (ok) runOnJS(playFrom)(target); }));
     });
   const tap = Gesture.Tap().maxDuration(250).onEnd((e, ok) => {
     if (!ok) return;
@@ -143,7 +146,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
 
   // ── Welcome: the CTA morphs from Continue to Continue with phone; I have an account and the ticker fade in; Skip goes ──
   const wv = useSharedValue(welcome ? 1 : 0);
-  useEffect(() => { wv.value = withTiming(welcome ? 1 : 0, { duration: dur.change, easing: ease }); }, [welcome, wv]);
+  useEffect(() => { wv.set(withTiming(welcome ? 1 : 0, { duration: dur.change, easing: ease })); }, [welcome, wv]);
   const showW = useAnimatedStyle(() => ({ opacity: wv.value }));
   const hideW = useAnimatedStyle(() => ({ opacity: 1 - wv.value }));
   const stageStyle = useAnimatedStyle(() => ({ opacity: stageOpacity.value }));
@@ -209,7 +212,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
         <Splash width={w} height={h} target={heroTarget(s)} frozenAt={splashAt} reduce={reduce}
           onDone={() => {
             setSplash(false);
-            if (reduce && frozen === undefined) progress.value = END_FRAME[0] ?? 0;
+            if (reduce && frozen === undefined) progress.set(END_FRAME[0] ?? 0);
             playFrom(0);
           }} />
       )}
@@ -230,12 +233,15 @@ function Bar({ i, progress }: { i: number; progress: SharedValue<number> }) {
 /** Cross-fades its child when `id` changes: the body line rises 6 px in after 120 ms, the old one fades out. */
 function Swap({ id, children }: { id: string; children: ReactNode }) {
   const [shown, setShown] = useState<{ id: string; node: ReactNode; out: boolean }[]>(() => [{ id, node: children, out: false }]);
-  useEffect(() => {
+  // A new id brings its child in while the old one fades out (state adjusted during render, not in an effect).
+  const [lastId, setLastId] = useState(id);
+  if (id !== lastId) {
+    setLastId(id);
     setShown((prev) => [...prev.filter((x) => x.id !== id).map((x) => ({ ...x, out: true })), { id, node: children, out: false }]);
+  }
+  useEffect(() => {
     const tm = setTimeout(() => setShown((prev) => prev.filter((x) => !x.out)), dur.change + 150);
     return () => clearTimeout(tm);
-    // The child belongs to the id.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   return (
     <View style={StyleSheet.absoluteFill}>

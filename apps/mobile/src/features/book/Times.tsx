@@ -53,7 +53,9 @@ export function Times({ id }: { id: string }) {
   const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me(), enabled: !!session });
 
   useEffect(() => api().realtime.subscribe(`arena:${id}`, () => void queryClient.invalidateQueries({ queryKey: ["availability", id] })), [id]);
-  useEffect(() => { setSelected(undefined); setConflict(undefined); }, [date, duration]);
+  // A new day or length clears the pick.
+  const pickDate = (d: string) => { setDate(d); setSelected(undefined); setConflict(undefined); };
+  const pickDuration = (m: number) => { setDuration(m); setSelected(undefined); setConflict(undefined); };
 
   const days = useMemo(() => showcase.DAYS.map((d) => ({ date: d.date, available: !(a?.status === "closed" && d.date === showcase.TODAY) })), [a?.status]);
   const slots = avail.data ?? [];
@@ -122,8 +124,8 @@ export function Times({ id }: { id: string }) {
 
         {prepay && <Banner tone="info">{en.errors.prepay_required}</Banner>}
 
-        <DateStrip days={days} value={date} onChange={setDate} today={showcase.TODAY} />
-        <SegmentedControl label={en.book.duration} value={String(duration)} onChange={(v) => setDuration(Number(v))} options={DURATIONS.map((m) => ({ value: String(m), label: en.core.times.dur[m] ?? `${m}` }))} />
+        <DateStrip days={days} value={date} onChange={pickDate} today={showcase.TODAY} />
+        <SegmentedControl label={en.book.duration} value={String(duration)} onChange={(v) => pickDuration(Number(v))} options={DURATIONS.map((m) => ({ value: String(m), label: en.core.times.dur[m] ?? `${m}` }))} />
 
         {avail.isPending ? (
           <Row style={{ gap: space[2], paddingTop: space[8] }} aria-busy>{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} width={56} height={48} radius={radius.pill} />)}</Row>
@@ -132,7 +134,7 @@ export function Times({ id }: { id: string }) {
         ) : free.length === 0 && !conflict ? (
           <View style={{ gap: stack.item, paddingTop: space[4] }}>
             <T v="body" tone="secondary">{en.core.times.noneOn(day(`${date}T12:00:00+01:00`))}</T>
-            {nextDay && <Row><Chip icon="calendar" onPress={() => setDate(nextDay.date)}>{en.core.times.tryDay(day(`${nextDay.date}T12:00:00+01:00`))}</Chip></Row>}
+            {nextDay && <Row><Chip icon="calendar" onPress={() => pickDate(nextDay.date)}>{en.core.times.tryDay(day(`${nextDay.date}T12:00:00+01:00`))}</Chip></Row>}
           </View>
         ) : (
           <View style={{ gap: stack.group }}>

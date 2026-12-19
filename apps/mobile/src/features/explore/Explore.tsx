@@ -12,7 +12,7 @@ import { en } from "@arena/copy";
 import { SPORT_ICON } from "@arena/icons";
 import { clock } from "@arena/format";
 import { HERE, showcase } from "@arena/mocks";
-import { ArenaCard, ArenaCardSkeleton, ArenaRow, Banner, Chip, EmptyState, Glass, Icon, IconButton, MapPeekCard, Press, ROW_INSET, Rise, Row, Rows, T, Toast, buzz, c, dur, gutter, layout, radius, space, stack, type } from "@arena/ui-native";
+import { ArenaCard, ArenaCardSkeleton, ArenaRow, Banner, Chip, EmptyState, Glass, Icon, IconButton, MapPeekCard, Press, ROW_INSET, Rise, Row, Rows, T, Toast, buzz, c, dur, gutter, layout, radius, space, stack, type, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { useArenaFeed, useLiveArenas } from "@/lib/arenas";
 import { keys } from "@/lib/query";
@@ -103,7 +103,7 @@ export function Explore() {
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [sheet, setSheet] = useState(false);
   const [sort, setSort] = useState<Sort>("distance");
-  const [selected, setSelected] = useState<string | undefined>();
+  const [picked, setSelected] = useState<string | undefined>();
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | undefined>();
 
@@ -121,13 +121,15 @@ export function Explore() {
   const count = activeCount(filters);
   const code = search.error instanceof ApiError ? search.error.code : search.error ? "server_error" : undefined;
   const offline = (sc.has("offline") || code === "offline") && !!search.data;
-  const updatedAt = clock(new Date(search.dataUpdatedAt || Date.now()).toISOString());
+  const now = useNow(60_000);
+  const updatedAt = clock(new Date(search.dataUpdatedAt || now).toISOString());
 
   const top = insets.top + space[3] + CHROME_H;
   const bottom = padBottom + 56;
   const { markers, you } = useMarkers(items, HERE, width, height, top, bottom);
-  const current = markers.find((m) => m.key === selected);
-  useEffect(() => { if (selected && !current) setSelected(undefined); }, [selected, current]);
+  const current = markers.find((m) => m.key === picked);
+  // A pick whose marker is filtered away reads as no pick.
+  const selected = current ? picked : undefined;
 
   const open = (a: Arena) => router.push(`/arena/${a.id}`);
   const book = (a: Arena) => router.push(`/arena/${a.id}/times`);

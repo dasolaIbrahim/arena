@@ -13,16 +13,19 @@ const IN = 320;
 const STAGGER = 40;
 const OUT = 180;
 
-type Shown = { id: number; lines: ReadonlyArray<HeadlineLine>; out: boolean };
+type Shown = { id: number; lines: readonly HeadlineLine[]; out: boolean };
 
-export function Headline({ id, lines }: { id: number; lines: ReadonlyArray<HeadlineLine> }) {
+export function Headline({ id, lines }: { id: number; lines: readonly HeadlineLine[] }) {
   const [shown, setShown] = useState<Shown[]>(() => [{ id, lines, out: false }]);
-  useEffect(() => {
+  // The lines belong to the id: a new id brings new lines in while the old ones leave (adjusted during render).
+  const [lastId, setLastId] = useState(id);
+  if (id !== lastId) {
+    setLastId(id);
     setShown((prev) => [...prev.filter((h) => h.id !== id).map((h) => ({ ...h, out: true })), { id, lines, out: false }]);
+  }
+  useEffect(() => {
     const tm = setTimeout(() => setShown((prev) => prev.filter((h) => !h.out)), OUT + 60);
     return () => clearTimeout(tm);
-    // The lines belong to the id; a new id brings new lines.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={lines.map((l) => l.text).join(". ")}>
@@ -31,7 +34,7 @@ export function Headline({ id, lines }: { id: number; lines: ReadonlyArray<Headl
   );
 }
 
-function Words({ lines, out }: { lines: ReadonlyArray<HeadlineLine>; out: boolean }) {
+function Words({ lines, out }: { lines: readonly HeadlineLine[]; out: boolean }) {
   const reduce = useReducedMotion();
   const r = useSharedValue(out ? 1 : 0);
   const words = lines.flatMap((l, li) => l.text.split(" ").map((w) => ({ w, li, tone: l.tone })));

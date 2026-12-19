@@ -14,7 +14,7 @@ import {
   Cluster, EmptyState, FeedPost, FloatingTabBar, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
   MatchdayTicket, ModePill, ModeSwitch, OtpField, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
   ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StandingsTable, StatusBadge, T, Toast, TournamentCard, c,
-  gutter, photoUri, radius, space, stack,
+  gutter, photoUri, radius, space, stack, useNow,
 } from "@arena/ui-native";
 import { Image } from "expo-image";
 import { ScenarioSheet, ScenarioToggle } from "./ScenarioSheet";
@@ -44,7 +44,7 @@ function Spec({ label, children, wrap }: { label: string; children: ReactNode; w
   );
 }
 
-const ICON_GROUPS: Array<[string, IconName[]]> = [
+const ICON_GROUPS: [string, IconName[]][] = [
   ["Navigation", ["home", "search", "map", "list", "filter", "tournaments", "live", "notifications", "profile", "bookings"]],
   ["Sports, courts from above", ["pitch", "basketball", "tennis", "volleyball", "padel", "track", "pool"]],
   ["Amenities", ["floodlights", "showers", "parking", "tuck_shop", "seating", "cctv", "accessible", "verified", "location", "changing_rooms", "water"]],
@@ -209,15 +209,16 @@ function Arenas() {
   );
 }
 
-const SLOT_STATES: Array<Slot["state"] | "selected"> = ["free", "selected", "taken", "held_by_me", "live", "past"];
+const SLOT_STATES: (Slot["state"] | "selected")[] = ["free", "selected", "taken", "held_by_me", "live", "past"];
 
 function Booking() {
   const [date, setDate] = useState(TODAY);
   const [duration, setDuration] = useState(60);
   const slots = useMemo(() => slotsFor(date, duration), [date, duration]);
   const [sel, setSel] = useState<Slot | undefined>(() => slotsFor(TODAY, 60).find((x) => x.start.includes("T19:00")));
-  const holdEnds = useMemo(() => new Date(Date.now() + 581_000).toISOString(), []);
-  const holdLow = useMemo(() => new Date(Date.now() + 45_000).toISOString(), []);
+  const now = useNow(60_000);
+  const [holdEnds] = useState(() => new Date(now + 581_000).toISOString());
+  const [holdLow] = useState(() => new Date(now + 45_000).toISOString());
   const sample = slotsFor(TODAY, 60).find((x) => x.state === "free");
   return (
     <Section title="Booking" note="A day, a length, an hour · the full price before you pay">

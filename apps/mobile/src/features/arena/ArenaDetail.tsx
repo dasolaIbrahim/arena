@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { G, Path } from "react-native-svg";
-import Animated, { Extrapolation, FadeIn, interpolate, ReduceMotion, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { ApiError, type Arena, type Slot } from "@arena/api";
 import { PinMark, svgA11y } from "@arena/brand/native";
@@ -15,7 +15,7 @@ import { AMENITY_ICON } from "@arena/icons";
 import { arenaName, clock, day, km, naira, rating as fmtRating, time } from "@arena/format";
 import { showcase } from "@arena/mocks";
 import { palette } from "@arena/tokens";
-import { ArenaRow, Avatar, Banner, BottomSheet, Button, CourtLines, EmptyState, Glass, Icon, IconButton, PolicyBadge, Press, ROW_INSET, RatingStars, Row, Rows, Skeleton, SlotChip, StatusBadge, T, Toast, c, dur, ease, gutter, radius, space, stack, photoUri } from "@arena/ui-native";
+import { ArenaRow, Avatar, Banner, BottomSheet, Button, CourtLines, EmptyState, Glass, Icon, IconButton, PolicyBadge, Press, ROW_INSET, RatingStars, Row, Rows, Skeleton, SlotChip, StatusBadge, T, Toast, c, dur, ease, gutter, radius, space, stack, photoUri, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -84,6 +84,7 @@ export function ArenaDetail({ id }: { id: string }) {
 
   const code = arena.error instanceof ApiError ? arena.error.code : arena.error ? "server_error" : undefined;
   const offline = sc.has("offline") && !!a;
+  const now = useNow(60_000);
   const blocked = sc.has("blocked_by_arena") || (me.data?.standing.blockedByArenaIds.includes(id) ?? false);
   const todaySlots = useMemo<Slot[]>(() => (avail.data ?? []).filter((s) => s.state !== "past").slice(0, 8), [avail.data]);
   const freeToday = todaySlots.some((s) => s.state === "free");
@@ -130,7 +131,7 @@ export function ArenaDetail({ id }: { id: string }) {
           </Animated.View>
 
           <View style={{ backgroundColor: c.surface.canvas, paddingHorizontal: gutter, paddingTop: stack.group, gap: stack.block }}>
-            {offline && <Banner tone="offline">{en.offline.banner(clock(new Date(arena.dataUpdatedAt || Date.now()).toISOString()))}</Banner>}
+            {offline && <Banner tone="offline">{en.offline.banner(clock(new Date(arena.dataUpdatedAt || now).toISOString()))}</Banner>}
             {!a ? (
               <View style={{ gap: stack.item }} aria-busy>
                 <Skeleton width="70%" height={28} />
