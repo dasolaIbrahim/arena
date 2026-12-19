@@ -17,6 +17,7 @@ import { Group, GroupRow, SwitchRow, Headline, SectionLabel, href, Settle, useSc
 import { useFeedLocal } from "@/features/feed/data";
 import { useAccountLocal, type AlertType, type Appearance } from "./data";
 import { AccountSheet, type AccountSheetName } from "./sheets";
+import { PREF_SPORTS, prefsSummary } from "@/features/auth/prefs";
 
 const APPEARANCES: Appearance[] = ["dark", "light", "system"];
 
@@ -30,6 +31,9 @@ export function ProfileScreen() {
   const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me() });
   const user = me.data ?? ME;
   const [sheet, setSheet] = useState<AccountSheetName | null>(null);
+  const prefs = me.data?.prefs ?? app.session?.user.prefs;
+  const sports = prefs?.sports.length ? PREF_SPORTS.filter((s) => prefs.sports.includes(s)) : PLAYER_SPORTS;
+  const editPrefs = () => router.push(href("/preferences?edit=1"));
   const favourite = ARENAS.find((a) => a.id === PLAYER_STATS.favouriteArenaId);
   const logOut = () => { app.setSession(null); queryClient.clear(); router.replace("/home"); };
   const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? ARENAS[0]!.id); router.replace(href("/today")); };
@@ -46,11 +50,12 @@ export function ProfileScreen() {
               <T v="body" tone="secondary">{user.area ?? ME.area}</T>
             </View>
           </Row>
-          <Row style={{ gap: space[2] }}>
-            {PLAYER_SPORTS.map((s) => <Chip key={s} selected>{en.sport[s]}</Chip>)}
+          <Row style={{ gap: space[2], flexWrap: "wrap" }}>
+            {sports.map((s) => <Chip key={s} selected onPress={editPrefs}>{en.sport[s]}</Chip>)}
           </Row>
           <Group>
             <GroupRow label={en.account.gamesPlayed} value={String(PLAYER_STATS.gamesPlayed)} />
+            <GroupRow label={en.core.prefs.row} value={prefsSummary(prefs) ?? en.core.prefs.notSet} onPress={editPrefs} />
             {favourite && <GroupRow label={en.account.favourite} value={arenaName(favourite)} onPress={() => router.push(href(`/arena/${favourite.id}`))} />}
           </Group>
         </Settle>

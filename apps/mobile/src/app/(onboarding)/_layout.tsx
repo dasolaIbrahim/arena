@@ -1,4 +1,4 @@
-// First run: the walkthrough, then sign-up, the code, and location. Browsing is open without an account.
+// First run: the walkthrough, then sign-up, the code, location and preferences (skippable). Browsing is open without an account.
 import { Stack } from "expo-router";
 import { c } from "@arena/ui-native";
 

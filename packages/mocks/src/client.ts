@@ -1,6 +1,6 @@
 // The mock adapter: the whole ApiClient on fixtures, with real latency, the BRD rules and every scenario. The demo runs on this;
 // the front-end team swaps it for createHttpClient at the app root and nothing else changes.
-import { ApiError, type ApiClient, type Arena, type Booking, type Hold, type RealtimeEvent, type Slot } from "@arena/api";
+import { ApiError, type ApiClient, type Arena, type Booking, type Hold, type PlayerPrefs, type RealtimeEvent, type Slot } from "@arena/api";
 import { arenaSummary, ARENAS, ME, demoBooking } from "./fixtures";
 import { HOLD_MINUTES, afterNoShow, priceBreakdown, refundPreview } from "./rules";
 import { emit, startAmbient, subscribe } from "./realtime";
@@ -10,6 +10,9 @@ import { is } from "./scenarios";
 const PAGE = 8;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The player's preferences (P05), kept in module memory for the session like the backend would keep them on the user. */
+let prefs: PlayerPrefs | undefined;
 
 /** Every call goes through here: latency, then the network scenarios. */
 async function net<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -84,9 +87,14 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           // Demo: any six digits sign you in (owner, 19 Dec 2026: "allow user enter random numbers for now"). The real check is
           // the backend's; the wrong-code state stays reachable through the otp_wrong scenario.
           if (is("otp_wrong") || !/^\d{6}$/.test(code)) throw new ApiError("otp_wrong");
-          return { token: "mock-token", user: { ...ME, standing } };
+          return { token: "mock-token", user: { ...ME, standing, prefs } };
         }),
-      me: () => net(() => (is("new_user") ? { ...ME, name: "", standing } : { ...ME, standing })),
+      me: () => net(() => (is("new_user") ? { ...ME, name: "", standing, prefs } : { ...ME, standing, prefs })),
+      savePrefs: (next) =>
+        net(() => {
+          prefs = structuredClone(next);
+          return { ...ME, standing, prefs };
+        }),
     },
 
     arenas: {

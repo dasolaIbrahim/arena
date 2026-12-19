@@ -20,12 +20,13 @@ export function Chip({ selected, icon, count, onPress, children }: { selected?: 
   );
 }
 
-/** Two to four options; the thumb slides on transform in the brand easing. */
-export function SegmentedControl<V extends string>({ options, value, onChange, label }: { options: ReadonlyArray<{ value: V; label: string }>; value: V; onChange: (v: V) => void; label: string }) {
+/** Two to four options; the thumb slides on transform in the brand easing. With no `value`, nothing is chosen yet and the thumb waits, hidden. */
+export function SegmentedControl<V extends string>({ options, value, onChange, label }: { options: ReadonlyArray<{ value: V; label: string }>; value: V | undefined; onChange: (v: V) => void; label: string }) {
   const [w, setW] = useState(0);
-  const i = Math.max(0, options.findIndex((o) => o.value === value));
+  const found = options.findIndex((o) => o.value === value);
+  const i = Math.max(0, found);
   const seg = w ? (w - space[1] * 2) / options.length : 0;
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(i * seg, { duration: dur.change, easing: ease }) }] }), [i, seg]);
+  const thumb = useAnimatedStyle(() => ({ opacity: withTiming(found < 0 ? 0 : 1, { duration: dur.change, easing: ease }), transform: [{ translateX: withTiming(i * seg, { duration: dur.change, easing: ease }) }] }), [i, seg, found]);
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
       style={{ flexDirection: "row", padding: space[1], borderRadius: radius.pill, backgroundColor: c.surface.base, alignSelf: "stretch" }}>

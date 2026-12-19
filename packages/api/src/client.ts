@@ -1,6 +1,6 @@
 // The one interface every screen talks to (docs/08). Two adapters implement it: mock (@arena/mocks) and http (./http).
 // Screens never import an adapter; they get the client from context, so swapping mock → http is one line at the app root.
-import type { Arena, Booking, Hold, Page, PaystackInit, RealtimeEvent, RefundPreview, Session, Slot, Sport, User } from "./schema";
+import type { Arena, Booking, Hold, Page, PaystackInit, PlayerPrefs, RealtimeEvent, RefundPreview, Session, Slot, Sport, User } from "./schema";
 
 export interface SearchQuery {
   near?: { lat: number; lng: number };
@@ -54,6 +54,8 @@ export interface ApiClient {
     sendOtp(phone: string): Promise<void>;
     verifyOtp(phone: string, code: string): Promise<Session>;
     me(): Promise<User>;
+    /** Replaces the player's preferences (sports, times, style) and returns the updated user. */
+    savePrefs(prefs: PlayerPrefs): Promise<User>;
   };
   arenas: {
     search(q: SearchQuery): Promise<Page<Arena>>;

@@ -1,5 +1,5 @@
 // P04 Location: the pin over court lines, one honest sentence, allow or pick an area. Denied players keep an area chip
-// and a way to Settings.
+// and a way to Settings. Then Preferences (P05) for a player who has none yet.
 import { useState } from "react";
 import { Linking, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -18,7 +18,12 @@ export function Location() {
   const location = useApp((s) => s.location);
   const area = useApp((s) => s.area);
   const [sheet, setSheet] = useState(false);
-  const finish = () => router.replace(afterAuth(param(returnTo) || undefined));
+  // A player who hasn't told us what they play gets the last step (P05, skippable); everyone else goes straight on.
+  const finish = () => {
+    const next = param(returnTo) || undefined;
+    if (useApp.getState().session?.user.prefs) router.replace(afterAuth(next));
+    else router.push({ pathname: "/preferences", params: { returnTo: next ?? "" } });
+  };
 
   // TODO(native): ask the OS through expo-location when the team adds it; the prototype records the answer and moves on.
   const allow = () => { useApp.getState().setLocation("granted"); finish(); };

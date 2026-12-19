@@ -51,6 +51,7 @@ export function createHttpClient(opts: HttpOptions): ApiClient {
       sendOtp: (phone) => call("POST", "/auth/otp", z.any(), { phone }).then(() => undefined),
       verifyOtp: (phone, code) => call("POST", "/auth/otp/verify", S.Session, { phone, code }),
       me: () => call("GET", "/me", S.User),
+      savePrefs: (prefs) => call("PUT", "/me/prefs", S.User, prefs),
     },
     arenas: {
       search: (sq) => call("GET", "/arenas" + q({ lat: sq.near?.lat, lng: sq.near?.lng, sport: sq.sport, text: sq.text, sort: sq.sort, cursor: sq.cursor, limit: sq.limit }), S.Page(S.Arena)),

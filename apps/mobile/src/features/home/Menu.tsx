@@ -14,6 +14,7 @@ import { ScenarioSheet, useScenarios } from "@/dev/ScenarioSheet";
 import { Screen } from "@/features/shared/Screen";
 import { href } from "@/features/auth/session";
 import { shareText, useGoBack } from "@/features/shared/actions";
+import { prefsSummary } from "@/features/auth/prefs";
 import { AccountSheet, type AccountSheetName } from "@/features/account/sheets";
 
 const ROW_H = 52;
@@ -21,8 +22,8 @@ const ROW_H = 52;
 function MenuRow({ label, value, onPress }: { label: string; value?: string; onPress: () => void }) {
   return (
     <Press onPress={onPress} accessibilityLabel={value ? `${label}, ${value}` : label} style={{ minHeight: ROW_H, flexDirection: "row", alignItems: "center", gap: space[2] }}>
-      <T v="body" style={{ flex: 1 }}>{label}</T>
-      {value && <T v="body" tone="secondary" style={{ marginRight: space[1] }}>{value}</T>}
+      <T v="body" style={value ? { flexShrink: 0 } : { flex: 1 }}>{label}</T>
+      {value && <T v="body" tone="secondary" numberOfLines={1} style={{ flex: 1, textAlign: "right", marginRight: space[1] }}>{value}</T>}
       <Icon name="chevron" size={16} color={c.text.secondary} />
     </Press>
   );
@@ -95,6 +96,7 @@ export function Menu() {
           <Group>
             <MenuRow label={en.tournaments.title} onPress={() => router.push(href("/tournaments"))} />
             <MenuRow label={en.menu.teams} onPress={() => router.push(href("/profile"))} />
+            <MenuRow label={en.core.prefs.row} value={prefsSummary(user?.prefs) ?? en.core.prefs.notSet} onPress={() => router.push(href("/preferences?edit=1"))} />
             <MenuRow label={en.menu.favourites} onPress={() => router.push(href("/saved"))} />
             <MenuRow label={en.menu.payments} value={en.menu.paymentsValue} onPress={() => setSheet("payments")} />
           </Group>

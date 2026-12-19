@@ -443,6 +443,22 @@ export const en = {
       openSettings: "Open settings",
       nearArea: (area: string) => `Showing arenas near ${area}`,
     },
+    /** P05 Preferences: the last sign-up step (skippable), and Profile's "Your game" row that reopens it. */
+    prefs: {
+      title: "What do you play",
+      editTitle: "Your game",
+      lede: "We'll show these first. Change them in Profile anytime.",
+      sportsLabel: "Sports",
+      styleLabel: "How you play",
+      timesLabel: "When you play",
+      styles: { solo: "On my own", team: "With a team", both: "Both" },
+      times: { mornings: "Mornings", afternoons: "Afternoons", evenings: "Evenings", weekends: "Weekends" },
+      done: "Done",
+      save: "Save",
+      skip: "Skip for now",
+      row: "Your game",
+      notSet: "Not set",
+    },
     explore: {
       search: "Find a pitch near you",
       map: "Map",

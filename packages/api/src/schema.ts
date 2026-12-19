@@ -97,7 +97,13 @@ export const PlayerStanding = z.object({
   strikesClearOn: z.string().optional(),
   blockedByArenaIds: z.array(z.string()),
 });
-export const User = z.object({ id: z.string(), name: z.string(), phone: z.string(), avatarUrl: z.string().optional(), area: z.string().optional(), standing: PlayerStanding, teams: z.array(TeamSummary) });
+/** When a player likes to play, picked at the end of sign-up (P05) or later in Profile. */
+export const PlayTime = z.enum(["mornings", "afternoons", "evenings", "weekends"]);
+/** How they book: on their own, with a team, or both (BRD: players book as individuals or as a team). */
+export const PlayStyle = z.enum(["solo", "team", "both"]);
+/** What a player plays and when; Home and Explore show these first. Every part can be empty: the step can be skipped. */
+export const PlayerPrefs = z.object({ sports: z.array(Sport), times: z.array(PlayTime), style: PlayStyle.optional() });
+export const User = z.object({ id: z.string(), name: z.string(), phone: z.string(), avatarUrl: z.string().optional(), area: z.string().optional(), standing: PlayerStanding, teams: z.array(TeamSummary), prefs: PlayerPrefs.optional() });
 export const Session = z.object({ token: z.string(), user: User });
 export const PaystackInit = z.object({ authorizationUrl: z.string(), reference: z.string() });
 export const Page = <T extends z.ZodTypeAny>(item: T) => z.object({ items: z.array(item), next: z.string().optional() });
@@ -128,6 +134,9 @@ export type Booking = z.infer<typeof Booking>;
 export type RefundPreview = z.infer<typeof RefundPreview>;
 export type Strike = z.infer<typeof Strike>;
 export type PlayerStanding = z.infer<typeof PlayerStanding>;
+export type PlayTime = z.infer<typeof PlayTime>;
+export type PlayStyle = z.infer<typeof PlayStyle>;
+export type PlayerPrefs = z.infer<typeof PlayerPrefs>;
 export type User = z.infer<typeof User>;
 export type Session = z.infer<typeof Session>;
 export type PaystackInit = z.infer<typeof PaystackInit>;
