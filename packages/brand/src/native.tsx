@@ -40,9 +40,10 @@ export function svgA11y(label?: string): object {
   return web ? { "aria-hidden": true } : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" };
 }
 
-export function ShoulderBadge({ status, dot = "live", pulse = false }: { status?: Status; dot?: "live" | "mono"; pulse?: boolean }) {
+/** `fill` is the pin's colour: a mono dot takes it, as on the web (one-colour versions, brand book p 10). */
+export function ShoulderBadge({ status, dot = "live", pulse = false, fill = PIN }: { status?: Status; dot?: "live" | "mono"; pulse?: boolean; fill?: string }) {
   const { cx, cy, r } = DOT;
-  if (!status) return <Circle cx={cx} cy={cy} r={r} fill={dot === "live" ? LIVE : PIN} />;
+  if (!status) return <Circle cx={cx} cy={cy} r={r} fill={dot === "live" ? LIVE : fill} />;
   if (status === "available") return <Circle cx={cx} cy={cy} r={3.45} fill="none" stroke={STATUS_DOT.available} strokeWidth={1.6} />;
   return (
     <G>
@@ -92,7 +93,7 @@ export function PinShape({ status, dot, sport, pulse, fill = PIN }: { status?: S
       </Mask>
       <Path d={HEAD_PATH} fill={fill} mask={`url(#${maskId})`} />
       {!sport && <Rect x={CENTRE_BAR.x} y={CENTRE_BAR.y} width={CENTRE_BAR.w} height={CENTRE_BAR.h} rx={CENTRE_BAR.r} fill={fill} />}
-      <ShoulderBadge status={status} dot={dot} pulse={pulse} />
+      <ShoulderBadge status={status} dot={dot} pulse={pulse} fill={fill} />
     </G>
   );
 }
