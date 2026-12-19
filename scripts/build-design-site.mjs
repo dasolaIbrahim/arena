@@ -43,7 +43,7 @@ writeFileSync(
 // Public link, but not for search engines.
 writeFileSync(join(out, "_headers"), ["/*", "  X-Robots-Tag: noindex, nofollow", ""].join("\n"));
 
-for (const p of ["design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "phone/index.html"]) {
+for (const p of ["design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "brand-book/index.html", "brand-book/video/arena_launch_film.mp4", "phone/index.html"]) {
   if (!existsSync(join(out, p))) throw new Error(`missing ${p}`);
 }
 console.log(`\nDesign-system site ready in ${out}`);
