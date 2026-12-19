@@ -70,6 +70,8 @@ export const ICONS = {
   menu: [dot(7.5, 7.5, 2.25), dot(16.5, 7.5, 2.25), dot(7.5, 16.5, 2.25), dot(16.5, 16.5, 2.25)],
   back: [p("M14.5 5.5 8 12l6.5 6.5")],
   chevron: [p("M9.5 6l6 6-6 6")],
+  // Opens the thing the card is about (the next game on Home).
+  open: [p("M7 17 17 7M9 7h8v8")],
   down: [p("M6 9.5l6 6 6-6")],
   close: [p("M6.5 6.5l11 11M17.5 6.5l-11 11")],
   plus: [p("M12 5v14M5 12h14")],
