@@ -461,6 +461,8 @@ export const en = {
       policyInfo: "About this policy",
       photo: (i: number, n: number) => `${i} of ${n}`,
       gallery: "Photos",
+      prevPhoto: "Previous photo",
+      nextPhoto: "Next photo",
       nothingToday: "Nothing free today",
       policyExample: (hours: number, amount: string) => `Cancel ${hours} hours or more before your slot and you get back ${amount}, minus the Paystack fee.`,
       policyExampleStrict: (amount: string) => `Cancel 48 hours or more before your slot and you get half of ${amount} back, minus the Paystack fee. After that, nothing.`,

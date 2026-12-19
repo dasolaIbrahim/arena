@@ -1,7 +1,7 @@
 // P09 Arena detail: the photos first, then trust (name, rating, policy), then a taste of today's hours, and See times
 // always in reach. The hero parallaxes under the content; a solid title bar fades in once the photo has scrolled away.
-import { useMemo, useState } from "react";
-import { Linking, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useMemo, useRef, useState, type ComponentRef } from "react";
+import { Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -96,6 +96,14 @@ export function ArenaDetail({ id }: { id: string }) {
   const call = () => contact && void Linking.openURL(`tel:${contact.phone}`);
   const whatsapp = () => contact && void Linking.openURL(`https://wa.me/${contact.whatsapp}`);
   const onPage = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPhoto(Math.round(e.nativeEvent.contentOffset.x / width));
+  // Swipe on phones; on the web (a mouse can't swipe) two arrows step the photos (owner, 19 Dec 2026: "no way to see the
+  // rest of the pictures").
+  const gallery = useRef<ComponentRef<typeof ScrollView>>(null);
+  const goPhoto = (i: number) => {
+    const n = Math.max(0, Math.min((a?.photos.length ?? 1) - 1, i));
+    gallery.current?.scrollTo({ x: n * width, animated: true });
+    setPhoto(n);
+  };
 
   const tomorrow = new Date(Date.parse(`${showcase.TODAY}T12:00:00+01:00`) + 864e5).toISOString();
 
@@ -110,7 +118,7 @@ export function ArenaDetail({ id }: { id: string }) {
           {/* Hero: swipe the photos; the whole block parallaxes under the content. */}
           <Animated.View style={[{ height: HERO, backgroundColor: c.surface.base }, hero]}>
             {!a ? <Skeleton height={HERO} radius={0} /> : a.photos.length ? (
-              <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onPage} accessibilityLabel={en.core.arena.gallery}>
+              <ScrollView ref={gallery} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onPage} scrollEventThrottle={32} onMomentumScrollEnd={onPage} accessibilityLabel={en.core.arena.gallery}>
                 {a.photos.map((p) => <Image key={p.url} source={photoUri(p.url)} accessibilityLabel={p.alt} style={{ width, height: HERO }} contentFit="cover" transition={dur.change} placeholder={p.thumbhash ? { thumbhash: p.thumbhash } : undefined} />)}
               </ScrollView>
             ) : (
@@ -123,6 +131,12 @@ export function ArenaDetail({ id }: { id: string }) {
               <Press onPress={() => router.push("/live")} style={{ position: "absolute", left: gutter, bottom: space[4] }}>
                 <StatusBadge status="live" size="full" tone="inverse">{statusLine(a)}</StatusBadge>
               </Press>
+            )}
+            {a && a.photos.length > 1 && Platform.OS === "web" && (
+              <>
+                {photo > 0 && <View style={{ position: "absolute", left: gutter, top: HERO / 2 - 22 }}><IconButton icon="back" tone="glass" label={en.core.arena.prevPhoto} onPress={() => goPhoto(photo - 1)} /></View>}
+                {photo < a.photos.length - 1 && <View style={{ position: "absolute", right: gutter, top: HERO / 2 - 22 }}><IconButton icon="chevron" tone="glass" label={en.core.arena.nextPhoto} onPress={() => goPhoto(photo + 1)} /></View>}
+              </>
             )}
             {a && a.photos.length > 1 && (
               <Glass variant="control" style={{ position: "absolute", right: gutter, bottom: space[4], height: 32, paddingHorizontal: space[3], justifyContent: "center" }}>

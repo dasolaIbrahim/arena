@@ -173,3 +173,4 @@ Done 08:05. Home and Explore's list load arenas page by page as you scroll (8 at
 - About 09:36: "for the OTP page allow user enter random numbers for now". Any six digits sign you in on the demo; the wrong-code state is the `otp_wrong` scenario.
 - About 09:40, on the Become a merchant header: "add background visuals to this, and use the bright green". The owner's exception to "Signal is never a large background": this hero is Signal, with Black type and the Black one-colour pin. Behind it, top right and clear of the words, a pitch in faint Black lines with three quiet pins. Signal stays off other large grounds.
 - About 09:45: "the hero image for arena profle should cover 65% of the screen". The arena page photo is 65 % of the screen height (was ¾ of the width).
+- About 09:50: "no way to see the rest of the pictures". The arena photos get previous and next arrows on the web (a mouse can't swipe); phones keep the swipe. The "1 of 3" counter follows any scroll.
