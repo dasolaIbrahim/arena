@@ -738,7 +738,6 @@ export const en = {
       verificationValue: { none: "Not started", pending: "In review", approved: "Verified", rejected: "Needs a fix" },
       share: "Share your arena link",
       web: "Web dashboard",
-      webValue: "arena.ng/owner",
       tips: "Show the tips again",
       switchPlayer: "Switch to player mode",
       studio: "Studio",
