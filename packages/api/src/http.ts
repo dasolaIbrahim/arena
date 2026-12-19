@@ -53,7 +53,7 @@ export function createHttpClient(opts: HttpOptions): ApiClient {
       me: () => call("GET", "/me", S.User),
     },
     arenas: {
-      search: (sq) => call("GET", "/arenas" + q({ lat: sq.near?.lat, lng: sq.near?.lng, sport: sq.sport, text: sq.text, sort: sq.sort, cursor: sq.cursor }), S.Page(S.Arena)),
+      search: (sq) => call("GET", "/arenas" + q({ lat: sq.near?.lat, lng: sq.near?.lng, sport: sq.sport, text: sq.text, sort: sq.sort, cursor: sq.cursor, limit: sq.limit }), S.Page(S.Arena)),
       get: (id) => call("GET", `/arenas/${id}`, S.Arena),
       availability: (arenaId, date, durationMin) => call("GET", `/arenas/${arenaId}/availability` + q({ date, duration: durationMin }), z.array(S.Slot)),
     },

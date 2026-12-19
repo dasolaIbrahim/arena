@@ -8,7 +8,10 @@ export interface SearchQuery {
   text?: string;
   /** "now" sorts what's on first; the default. */
   sort?: "now" | "distance" | "price" | "rating";
+  /** The `next` of the page before; leave out for the first page. */
   cursor?: string;
+  /** Page size. Lists leave it out (the server's default; the mock's is 8); the map asks for every pin in one go (up to 50). */
+  limit?: number;
 }
 
 export type BookingFilter = "upcoming" | "past" | "all";

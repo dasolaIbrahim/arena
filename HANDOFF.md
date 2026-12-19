@@ -23,7 +23,7 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 | `auth.sendOtp(phone)` | `POST /auth/otp` `{phone}` | none |
 | `auth.verifyOtp(phone, code)` | `POST /auth/otp/verify` `{phone, code}` | `Session` |
 | `auth.me()` | `GET /me` | `User` |
-| `arenas.search(q)` | `GET /arenas?lat&lng&sport&text&sort&cursor` | `Page<Arena>` |
+| `arenas.search(q)` | `GET /arenas?lat&lng&sport&text&sort&cursor&limit` | `Page<Arena>`: `next` is the cursor of the following page, left out on the last one. Lists load page by page as you scroll (default page size is the server's; the mock uses 8); the map sends `limit=50` to get every pin at once. |
 | `arenas.get(id)` | `GET /arenas/:id` | `Arena` |
 | `arenas.availability(id, date, durationMin)` | `GET /arenas/:id/availability?date&duration` | `Slot[]` |
 | `bookings.hold(slot, bookFor?)` | `POST /holds` `{arenaId, start, end, bookFor: {kind:"me"} \| {kind:"team", teamId}}` | `Hold` |

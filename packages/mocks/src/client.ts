@@ -6,6 +6,9 @@ import { HOLD_MINUTES, afterNoShow, priceBreakdown, refundPreview } from "./rule
 import { emit, startAmbient, subscribe } from "./realtime";
 import { is } from "./scenarios";
 
+/** Arenas per page of `arenas.search` when the caller sets no `limit`. */
+const PAGE = 8;
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Every call goes through here: latency, then the network scenarios. */
@@ -102,7 +105,11 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
             : by === "distance" ? (x.distanceKm ?? 0) - (y.distanceKm ?? 0)
             : live(x) - live(y) || (x.distanceKm ?? 0) - (y.distanceKm ?? 0),
           );
-          return { items };
+          // Cursor paging, as the real endpoint does: `next` is where the following page starts, absent on the last page.
+          const from = Number(q.cursor ?? 0) || 0;
+          const size = Math.min(Math.max(q.limit ?? PAGE, 1), 50);
+          const end = from + size;
+          return end < items.length ? { items: items.slice(from, end), next: String(end) } : { items: items.slice(from) };
         }),
       get: (id) => net(() => getArena(id)),
       availability: (arenaId, date, durationMin) =>
