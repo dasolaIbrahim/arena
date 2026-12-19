@@ -89,6 +89,7 @@ export function Menu() {
 
         <View style={{ gap: stack.group }}>
           <Group>
+            <MenuRow label={en.tournaments.title} onPress={() => router.push(href("/tournaments"))} />
             <MenuRow label={en.menu.teams} onPress={() => router.push(href("/profile"))} />
             <MenuRow label={en.menu.favourites} onPress={() => router.push(href("/saved"))} />
             <MenuRow label={en.menu.payments} value={en.menu.paymentsValue} onPress={() => router.push(href("/profile"))} />
