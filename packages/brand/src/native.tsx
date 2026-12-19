@@ -8,7 +8,7 @@ import Animated, { ReduceMotion, useAnimatedProps, useSharedValue, withDelay, wi
 import { palette, themes } from "@arena/tokens";
 import { CENTRE_BAR, COURT_WINDOW, DOT, HEAD_PATH, LOCKUP, MARK_BOX, PIN_VIEWBOX, PITCH_CUT, STATUS_LABEL, WORDMARK, type Sport, type Status } from "./web";
 
-export { STATUS_LABEL, type Sport, type Status };
+export { STATUS_LABEL, DOT, HEAD_PATH, MARK_BOX, PIN_VIEWBOX, type Sport, type Status };
 
 const T = themes.floodlight;
 const LIVE = palette.signal;
