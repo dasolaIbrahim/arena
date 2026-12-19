@@ -91,6 +91,12 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Share uses `shareText`: the phone's share sheet, or the clipboard and a "Link copied" note on desktop browsers (`NoteHost`, low on the screen, inside the phone frame).
 - `Press` sends its accessibility state as aria attributes, so switches, chips and tabs read correctly on the web.
 
+## Preferences, the last sign-up step (19 Dec 2026, about 13:38)
+- P05 "WHAT DO YOU PLAY", step 4 of 4 after Location: sport chips with court icons · a segmented control for how you play · time chips. Groups 24 apart, rising in one beat apart. The headline stays put and the choices scroll.
+- No preselection: the segmented control hides its thumb until a choice is made. Done (Signal) stays off until something is picked; "Skip for now" is the ghost button.
+- Edit mode (`/preferences?edit=1`) is "YOUR GAME" with Save, no progress bar and no lede. Profile and the Menu show it as a row with a two-item summary ("5-a-side · Evenings").
+- Rows keep their label on one line; a long value shortens with an ellipsis.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.
