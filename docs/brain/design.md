@@ -97,6 +97,20 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Edit mode (`/preferences?edit=1`) is "YOUR GAME" with Save, no progress bar and no lede. Profile and the Menu show it as a row with a two-item summary ("5-a-side · Evenings").
 - Rows keep their label on one line; a long value shortens with an ellipsis.
 
+## Merchant Today, calmer (19 Dec 2026, about 14:12)
+- Order: the Dugout header (taken today · bookings · live now) → Needs you → Right now → Next up → "See the full day". Only Needs you has buttons; everything else is a row that opens the booking.
+- Right now is one card, one row per pitch: the name, who is on and till when, a status (Live; Late in amber with the alert sign; Free till 7 pm; Closed until…). Late is the only warning tone on the screen.
+- Needs you lines are short and dotted: "Tunde is 20 min late · Pitch B" with Release and They're here; "₦11,000 to collect · Ada · Pitch C" with Mark as paid. Each action changes the day at once, with a toast and Undo.
+- The lanes (DayLanes) are unchanged, folded away by default. `useMerchantNow` is pinned to the showcase evening (`?at=HH:MM` overrides) until the API sends real days.
+
+## Log in (19 Dec 2026, about 14:30)
+- "WELCOME BACK", the lede "The number you signed up with. We'll text you a code.", the phone field, Send code; under it "New to ARENA? Create an account". No step bar (two steps, not four). Sign up carries the mirror line "Already have an account? Log in". Both are `SignUp` with `mode`.
+- After the code a returning player goes straight back (`returnTo` or Home); no location or preferences steps. Any six digits sign in on the demo.
+
+## Room for the host's badge (19 Dec 2026, about 14:42)
+- Netlify's free plan pins a 202 × 64 "Powered by Netlify" frame bottom-right on phones. `BadgeRoom` in the root layout measures it and adds its height to the bottom safe-area inset on phone-width browsers; every bottom-anchored piece (tab bars, Screen padding, sheets, toasts, bottom bars) already reads that inset, so they all rise by 64. Nothing is hidden; on a paid plan the frame is gone and so is the room.
+- Found on the way: the Menu's body used a raw `entering` animation, which on the web left it absolutely positioned (the quirk `rise.tsx` documents), so the Menu's scroll height ignored it. It uses `Rise` now.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.
