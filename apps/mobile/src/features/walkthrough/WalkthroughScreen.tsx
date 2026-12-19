@@ -102,6 +102,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
   const resume = useCallback(() => playFrom(progress.get()), [playFrom, progress]);
   const skip = useCallback(() => { cancelAnimation(progress); markSeen(); crossfadeTo(SCENES); }, [progress, markSeen, crossfadeTo]);
   const finish = useCallback(() => { markSeen(); router.push("/sign-up"); }, [markSeen, router]);
+  const logIn = useCallback(() => { markSeen(); router.push("/log-in"); }, [markSeen, router]);
 
   useEffect(() => { if (welcome) markSeen(); }, [welcome, markSeen]);
 
@@ -202,7 +203,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
               </Animated.View>
             </View>
             <Animated.View style={showW} pointerEvents={welcome ? "auto" : "none"} aria-hidden={!welcome}>
-              <Button variant="ghost" size="m" onPress={finish}>{en.walkthrough.haveAccount}</Button>
+              <Button variant="ghost" size="m" onPress={logIn}>{en.walkthrough.haveAccount}</Button>
             </Animated.View>
           </View>
         </Glass>

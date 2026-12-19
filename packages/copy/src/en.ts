@@ -340,6 +340,13 @@ export const en = {
     codeSent: (phone: string) => `Sent to ${phone}`,
     resend: "Send a new code",
     resendIn: (s: number) => `New code in ${s} s`,
+    /** P02b Log in: the same phone and code, for a player who already has an account. */
+    loginTitle: "Welcome back",
+    loginHint: "The number you signed up with. We'll text you a code.",
+    haveAccount: "Already have an account?",
+    logIn: "Log in",
+    newHere: "New to ARENA?",
+    createAccount: "Create an account",
   },
 
   actions: {

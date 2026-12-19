@@ -10,15 +10,17 @@ import { Button, Icon, OtpField, Press, Row, T, buzz, c, space } from "@arena/ui
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { AuthFrame } from "./AuthFrame";
-import { param } from "./session";
+import { afterAuth, param } from "./session";
 
 const RESEND_SECONDS = 42;
 
 export function Otp() {
   const router = useRouter();
-  const p = useLocalSearchParams<{ phone?: string; returnTo?: string }>();
+  const p = useLocalSearchParams<{ phone?: string; returnTo?: string; mode?: string }>();
   const phone = param(p.phone) ?? "";
   const returnTo = param(p.returnTo) || undefined;
+  /** Logging in: the code is the whole proof, so a returning player skips location and preferences. */
+  const login = param(p.mode) === "login";
   const [code, setCode] = useState("");
   const [state, setState] = useState<"idle" | "wrong" | "success">("idle");
   const [resendIn, setResendIn] = useState(RESEND_SECONDS);
@@ -45,7 +47,8 @@ export function Otp() {
       buzz("success");
       setTimeout(() => {
         useApp.getState().setSession(session);
-        router.push({ pathname: "/location", params: { returnTo: returnTo ?? "" } });
+        if (login) router.replace(afterAuth(returnTo));
+        else router.push({ pathname: "/location", params: { returnTo: returnTo ?? "" } });
       }, 400);
     },
     onError: (e) => {
@@ -59,7 +62,7 @@ export function Otp() {
 
   return (
     <AuthFrame
-      step={2}
+      step={login ? undefined : 2}
       title={en.auth.codeTitle}
       lede={
         <Row style={{ gap: space[2], flexWrap: "wrap" }}>
