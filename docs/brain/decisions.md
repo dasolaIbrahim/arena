@@ -151,3 +151,7 @@ Floodlight's Brand page now shows that brand book exactly as published, inside t
 
 ### 07:38 · "continue building the app" · 07:45 "build the interfaces one batch after another"
 The app is built in batches, one at a time: each batch is reviewed, committed, put on the app site and shown before the next starts. Order: 1 walkthrough (done) · 2 player core P02–P12 · 3 player P13–P27 · 4 merchant mode M01–M10 · 5 the owners' web dashboard W01–W16. The builders for 3–5 were paused with their work on disk and resume in turn.
+
+### 07:57 · "on the homepage plus wherever arena library is.. use endless scroll istead of each arena card sliding on eachother as we scroll" · "also put each arena should have a visible container the color of the card used to show the container very very subtyly"
+Done 08:05. Home and Explore's list load arenas page by page as you scroll (8 at a time, from the API's `next` cursor; HANDOFF.md documents `cursor` and `limit`), with no staggered entrance, so cards no longer slide over each other. Each arena card sits in a very quiet container one tone up from the canvas, the photo inset inside it with a matching corner. The map keeps every pin. Saved arenas stays a short list of rows.
+
