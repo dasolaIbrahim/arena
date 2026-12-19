@@ -15,6 +15,8 @@ type Persisted = {
   merchantArenaId: string | null;
   location: LocationState;
   area: string;
+  /** The top of Home: the widget (false) or everything (true). Remembered (owner, 19 Dec 2026: an accordion). */
+  homeOpen: boolean;
 };
 
 type AppState = Persisted & {
@@ -25,10 +27,11 @@ type AppState = Persisted & {
   setMode: (m: Mode, merchantArenaId?: string) => void;
   setLocation: (l: LocationState, area?: string) => void;
   setTabBarHidden: (hidden: boolean) => void;
+  setHomeOpen: (open: boolean) => void;
 };
 
 const KEY = "arena.app.v1";
-const DEFAULTS: Persisted = { session: null, seenWalkthrough: false, mode: "player", merchantArenaId: null, location: "unknown", area: "Ikeja" };
+const DEFAULTS: Persisted = { session: null, seenWalkthrough: false, mode: "player", merchantArenaId: null, location: "unknown", area: "Ikeja", homeOpen: false };
 
 function load(): Persisted {
   try {
@@ -48,7 +51,7 @@ function save(s: Persisted) {
   }
 }
 
-const pick = (s: AppState): Persisted => ({ session: s.session, seenWalkthrough: s.seenWalkthrough, mode: s.mode, merchantArenaId: s.merchantArenaId, location: s.location, area: s.area });
+const pick = (s: AppState): Persisted => ({ session: s.session, seenWalkthrough: s.seenWalkthrough, mode: s.mode, merchantArenaId: s.merchantArenaId, location: s.location, area: s.area, homeOpen: s.homeOpen });
 
 export const useApp = create<AppState>((set, get) => {
   const commit = (patch: Partial<Persisted>) => {
@@ -64,5 +67,6 @@ export const useApp = create<AppState>((set, get) => {
     setMode: (mode, merchantArenaId) => commit({ mode, merchantArenaId: merchantArenaId ?? get().merchantArenaId }),
     setLocation: (location, area) => commit({ location, area: area ?? get().area }),
     setTabBarHidden: (tabBarHidden) => set({ tabBarHidden }),
+    setHomeOpen: (homeOpen) => commit({ homeOpen }),
   };
 });

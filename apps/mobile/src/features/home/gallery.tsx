@@ -1,0 +1,184 @@
+// Home's arena gallery in the Apple Music direction (owner, 19 Dec 2026, with three Apple Music Home screens: "use this as
+// the arena gallery direction"). Shelves: a title with a chevron, then cards in a row that swipes, the next one peeking
+// at the edge. Three card shapes: tall with the words on the photo (live now, tournaments), square with the words below
+// (near you, endless as you swipe), and one full-width feature (top rated), set like a brand poster.
+import { useState, type ReactNode } from "react";
+import { FlatList, View, type LayoutChangeEvent } from "react-native";
+import { Image } from "expo-image";
+import type { Arena } from "@arena/api";
+import { en, statusLine } from "@arena/copy";
+import { arenaName, km, naira, rating } from "@arena/format";
+import { STATUS_LABEL, StatusSymbol } from "@arena/brand/native";
+import { Glass, Icon, PhotoScrim, Press, Row, Skeleton, T, c, dur, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
+
+type Photo = { url: string; alt?: string; thumbhash?: string };
+const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
+
+function Picture({ photo }: { photo?: Photo }) {
+  if (!photo) return null;
+  return <Image source={photoUri(photo.url)} accessibilityLabel={photo.alt} style={FILL} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />;
+}
+
+/** The width a shelf's content gets (the screen less its gutters), measured once it lays out. */
+export function useShelfWidth() {
+  const [w, setW] = useState(0);
+  return [w, (e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width))] as const;
+}
+/** Tall cards show about one and a half; square cards about two and a bit. */
+export const tallWidth = (w: number) => Math.round(w * 0.7);
+/** The branded poster cards: wider than the photo cards, so their pills and headlines have room. */
+export const posterWidth = (w: number) => Math.round(w * 0.76);
+export const squareWidth = (w: number) => Math.round((w - space[3]) * 0.47);
+
+/** A shelf's title, sentence case, with a chevron when it leads somewhere (Apple's "Recently Played ›"). */
+export function ShelfTitle({ title, onMore }: { title: string; onMore?: () => void }) {
+  const text = <T v="titleM" accessibilityRole="header">{title}</T>;
+  if (!onMore) return <Row style={{ minHeight: 44 }}>{text}</Row>;
+  return (
+    <Press onPress={onMore} accessibilityRole="link" accessibilityLabel={`${title}, ${en.home.seeAll}`} style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: space[1], minHeight: 44 }}>
+      {text}
+      <Icon name="chevron" size={20} color={c.text.secondary} />
+    </Press>
+  );
+}
+
+/** A row of cards that swipes and settles on a card; it bleeds to the screen edges so the next card peeks. */
+export function Shelf<I>({ data, keyOf, itemWidth, render, onEndReached, footer }: {
+  data: readonly I[]; keyOf: (i: I) => string; itemWidth: number; render: (i: I) => ReactNode; onEndReached?: () => void; footer?: ReactNode;
+}) {
+  return (
+    <FlatList
+      horizontal
+      data={data as I[]}
+      keyExtractor={keyOf}
+      renderItem={({ item }) => <View style={{ width: itemWidth }}>{render(item)}</View>}
+      ItemSeparatorComponent={() => <View style={{ width: space[3] }} />}
+      ListFooterComponent={footer ? <View style={{ paddingLeft: space[3] }}>{footer}</View> : undefined}
+      snapToInterval={itemWidth + space[3]}
+      decelerationRate="fast"
+      showsHorizontalScrollIndicator={false}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={1}
+      style={{ marginHorizontal: -gutter }}
+      contentContainerStyle={{ paddingHorizontal: gutter }}
+    />
+  );
+}
+
+/** A status on a photo: its symbol and words on glass (only when it changes the plan: live, full, ask, closed). */
+function PhotoStatus({ arena: a, short }: { arena: Arena; short?: boolean }) {
+  if (a.status === "available") return null;
+  return (
+    <Glass variant="control" style={{ flexDirection: "row", alignItems: "center", gap: space[2], height: 32, paddingLeft: space[2], paddingRight: space[3], alignSelf: "flex-start" }}>
+      <StatusSymbol status={a.status} size={16} pulse={a.status === "live"} />
+      {/* On a small square, the one word ("Live", "Full"); the full line ("Live · 8 playing") where there's room. */}
+      <T v="label" numberOfLines={1}>{short ? STATUS_LABEL[a.status] : statusLine(a)}</T>
+    </Glass>
+  );
+}
+
+/**
+ * Tall card, the words on the photo (Apple's "Top Picks"): a status or a pill at the top, then at the foot a small
+ * line, the name, and one line of detail, over the brand scrim. 3:4.
+ */
+export function TallCard({ photo, top, kicker, title, detail, trailing, label, onPress }: {
+  photo?: Photo; top?: ReactNode; kicker?: string; title: string; detail?: string; trailing?: string; label: string; onPress: () => void;
+}) {
+  return (
+    <Press onPress={onPress} accessibilityLabel={label} style={{ aspectRatio: 3 / 4, borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <Picture photo={photo} />
+      <PhotoScrim />
+      {top && <View style={{ position: "absolute", top: space[4], left: space[4], right: space[4] }}>{top}</View>}
+      <Row style={{ position: "absolute", left: space[5], right: space[5], bottom: space[5], alignItems: "flex-end", gap: space[3] }}>
+        <View style={{ flex: 1, gap: space[1] }}>
+          {kicker && <T v="caption" tone="onPanelMuted" numberOfLines={1}>{kicker}</T>}
+          <T v="bodyStrong" numberOfLines={2}>{title}</T>
+          {detail && <T v="caption" tone="onPanelMuted" numberOfLines={1}>{detail}</T>}
+        </View>
+        {trailing && <T v="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{trailing}</T>}
+      </Row>
+    </Press>
+  );
+}
+
+const venue = (a: Arena) => a.venueName ?? a.name;
+const pitchAndArea = (a: Arena) => [a.venueName ? a.name : undefined, a.area, a.distanceKm !== undefined ? km(a.distanceKm) : undefined].filter(Boolean).join(" · ");
+
+/** An arena as a tall card: live status on top, the venue big, the pitch, area and distance under it. */
+export function TallArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
+  return (
+    <TallCard photo={a.photo} top={<PhotoStatus arena={a} />} title={venue(a)} detail={pitchAndArea(a)}
+      label={`${arenaName(a)}, ${statusLine(a)}`} onPress={onOpen} />
+  );
+}
+
+/**
+ * Square card, the words below (Apple's "Recently Played"), in the quiet container every arena sits in (owner, 19 Dec
+ * 07:57): the photo, the name, then distance and price.
+ */
+export function SquareArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
+  return (
+    <Press onPress={onOpen} accessibilityLabel={`${arenaName(a)}, ${statusLine(a)}`} style={{ padding: space[2], gap: space[3], borderRadius: radius.lg, borderCurve: "continuous", backgroundColor: c.surface.base }}>
+      <View style={{ aspectRatio: 1, borderRadius: radius.md, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+        <Picture photo={a.photo} />
+        <View style={{ position: "absolute", top: space[2], left: space[2], right: space[2] }}><PhotoStatus arena={a} short /></View>
+      </View>
+      <View style={{ gap: space[1], paddingHorizontal: space[1], paddingBottom: space[1] }}>
+        <T v="label" numberOfLines={1}>{arenaName(a)}</T>
+        <T v="caption" tone="secondary" numberOfLines={1}>
+          {a.distanceKm !== undefined ? `${km(a.distanceKm)} · ` : ""}
+          <T v="caption" tone="primary">{naira(a.priceFrom.amount)}</T>
+          {en.arena.perHour}
+        </T>
+      </View>
+    </Press>
+  );
+}
+
+export function SquareSkeleton() {
+  return (
+    <View style={{ padding: space[2], gap: space[3], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
+      <View style={{ aspectRatio: 1 }}><Skeleton height="100%" radius={radius.md} /></View>
+      <View style={{ gap: space[2], paddingHorizontal: space[1], paddingBottom: space[1] }}>
+        <Skeleton height={14} width="80%" />
+        <Skeleton height={12} width="55%" />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The feature (Apple's "Best of"): one arena at full width, set like a brand poster: its name in display capitals at 40
+ * over the photo, rating and where below it.
+ */
+export function FeatureArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
+  return (
+    <Press onPress={onOpen} accessibilityLabel={`${arenaName(a)}, ${en.arena.rating(rating(a.rating.avg), a.rating.count)}`}
+      style={{ aspectRatio: 4 / 5, borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <Picture photo={a.photo} />
+      <PhotoScrim />
+      <View style={{ position: "absolute", top: space[4], left: space[4] }}><PhotoStatus arena={a} /></View>
+      <View style={{ position: "absolute", left: space[5], right: space[5], bottom: space[6], gap: space[3] }}>
+        <T v="displayL" numberOfLines={2}>{venue(a)}</T>
+        <Row style={{ gap: space[2] }}>
+          <Icon name="star" size={16} />
+          <T v="label">{rating(a.rating.avg)}</T>
+          <T v="caption" tone="onPanelMuted" numberOfLines={1} style={{ flexShrink: 1 }}>{`· ${pitchAndArea(a)}`}</T>
+        </Row>
+      </View>
+    </Press>
+  );
+}
+
+export function ShelfSkeleton({ width, tall }: { width: number; tall?: boolean }) {
+  return (
+    <View style={{ gap: stack.item }} aria-busy>
+      <Skeleton height={24} width={160} />
+      <Row style={{ gap: space[3], overflow: "hidden" }}>
+        {[0, 1, 2].map((i) => tall
+          ? <View key={i} style={{ width: tallWidth(width) }}><Skeleton height={Math.round(tallWidth(width) * 4 / 3)} radius={radius.lg} /></View>
+          : <View key={i} style={{ width: squareWidth(width) }}><SquareSkeleton /></View>)}
+      </Row>
+    </View>
+  );
+}

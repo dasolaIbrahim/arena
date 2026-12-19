@@ -16,4 +16,6 @@ Added 18 Dec 2026 (night games with African players; replace pitch-player.jpg an
 | night-stride.jpg | sammy swae | https://unsplash.com/photos/gwVm10wXNv4 |
 | night-trophy.jpg | sammy swae | https://unsplash.com/photos/cneBYhGBUtM |
 | day-touch.jpg | Skiking Photos | https://unsplash.com/photos/d-f7hjdjNjw |
-| avatar.jpg | Skiking Photos (crop of day-touch.jpg) | https://unsplash.com/photos/d-f7hjdjNjw |
+| avatar.jpg | From the owner's brand poster YOUR COURT IS FREE AT 6 (19 Dec 2026: the old crop of day-touch.jpg was "too ugly") | references/inbox/2026-12-19-photo-posters/06.jpg |
+
+Added 19 Dec 2026: `../posters/` holds photos cut clean from the owner's own brand posters (references/inbox/2026-12-19-photo-posters), for Home's "Made for you" cards.
