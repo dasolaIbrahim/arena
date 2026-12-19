@@ -398,7 +398,6 @@ export const en = {
       change: "Change",
       callInstead: "Get a call instead",
       sentAgain: "We've sent a new code",
-      studioCode: (code: string) => `Studio: the code is ${code}`,
       locationTitle: "See games near you",
       chooseArea: "Choose my area instead",
       pickArea: "Pick your area",

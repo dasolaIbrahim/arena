@@ -5,6 +5,7 @@ export const SCENARIOS = {
   // who you are
   new_user: "First open, nothing booked",
   returning_user: "Signed in, a few past games",
+  otp_wrong: "Every code you enter is wrong",
   // bookings and check-in
   has_upcoming_booking: "A game tonight at 7 pm",
   checkin_open: "Check-in is open and you're at the arena",
@@ -39,7 +40,7 @@ export type Scenario = keyof typeof SCENARIOS;
 
 /** The switcher's groups, shared by the web panel and the mobile sheet. */
 export const SCENARIO_GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Scenario>]> = [
-  ["You", ["new_user", "returning_user"]],
+  ["You", ["new_user", "returning_user", "otp_wrong"]],
   ["Bookings", ["has_upcoming_booking", "checkin_open", "checkin_far", "checkin_too_early", "checkin_closed", "location_denied"]],
   ["Standing", ["strike_1", "prepay_required", "blocked_by_arena"]],
   ["Checkout", ["hold_expiring", "hold_expired", "payment_failed", "late_payment_refund", "slot_conflict_realtime"]],

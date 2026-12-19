@@ -13,7 +13,6 @@ import { AuthFrame } from "./AuthFrame";
 import { param } from "./session";
 
 const RESEND_SECONDS = 42;
-const STUDIO_CODE = "123456";
 
 export function Otp() {
   const router = useRouter();
@@ -105,7 +104,6 @@ export function Otp() {
             <T v="caption" tone="secondary">{en.core.auth.sentAgain}</T>
           </Row>
         )}
-        {__DEV__ && state !== "success" && <T v="caption" tone="tertiary">{en.core.auth.studioCode(STUDIO_CODE)}</T>}
       </View>
     </AuthFrame>
   );
