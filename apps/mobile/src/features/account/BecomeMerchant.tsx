@@ -1,8 +1,13 @@
-// P27 Become a merchant: a Night hero with the pin and one line, three reasons, what you need, Start.
-import { View } from "react-native";
+// P27 Become a merchant: a Signal hero with the pin and one line over a pitch drawn in Black, three reasons, what you need,
+// Start. Signal as a ground here is the owner's call (19 Dec 2026: "add background visuals to this, and use the bright
+// green"); type and the mark are Black on it (Black on Signal passes AAA).
+import { StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { PinMark } from "@arena/brand/native";
+import { HEAD_PATH, PinMark, svgA11y } from "@arena/brand/native";
+import { palette } from "@arena/tokens";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { Button, Icon, IconButton, Row, T, c, gutter, space, stack } from "@arena/ui-native";
@@ -19,12 +24,14 @@ export function BecomeMerchantScreen() {
   return (
     <Shell bar={<BottomBar><Button variant="go" onPress={() => router.push(href("/merchant-signup"))}>{en.account.start}</Button></BottomBar>}>
     <Screen bottom="bar" gutters={false} top={false}>
-      <Settle i={0} style={{ backgroundColor: c.surface.panel, paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: stack.section, gap: stack.block }}>
-        <Row style={{ minHeight: 44 }}><IconButton icon="back" label={en.actions.back} tone="plain" onPress={() => router.back()} /></Row>
-        <PinMark size={64} status="live" pulse />
+      <StatusBar style="dark" />
+      <Settle i={0} style={{ backgroundColor: palette.signal, overflow: "hidden", paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: stack.section, gap: stack.block }}>
+        <FillArt />
+        <Row style={{ minHeight: 44 }}><IconButton icon="back" label={en.actions.back} tone="plain" color={palette.black} onPress={() => router.back()} /></Row>
+        <PinMark size={64} dot="mono" color={palette.black} />
         <View style={{ gap: stack.item }}>
-          <T v="displayM" tone="onPanel" accessibilityRole="header">{en.account.merchantTitle}</T>
-          <T v="body" tone="onPanelMuted">{en.account.merchantLine}</T>
+          <T v="displayM" tone="inverse" accessibilityRole="header">{en.account.merchantTitle}</T>
+          <T v="body" tone="inverse" style={{ opacity: 0.8, maxWidth: 300 }}>{en.account.merchantLine}</T>
         </View>
       </Settle>
 
@@ -52,5 +59,27 @@ export function BecomeMerchantScreen() {
       </View>
     </Screen>
     </Shell>
+  );
+}
+
+/** Behind the hero, top right and clear of the words: a pitch in faint Black lines running off the edge, three quiet pins on it. */
+function FillArt() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" viewBox="0 0 390 340" preserveAspectRatio="xMaxYMin slice" {...svgA11y()}>
+        <G fill="none" stroke={palette.black} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={0.14}>
+          <Rect x={176} y={28} width={300} height={136} rx={14} />
+          <Path d="M330 28v136" />
+          <Circle cx={330} cy={96} r={28} />
+          <Path d="M176 66h30v60h-30" />
+          <Path d="M176 82h12v28h-12" />
+        </G>
+        <G fill={palette.black} opacity={0.16}>
+          <Path d={HEAD_PATH} transform="translate(236 40) scale(0.52)" />
+          <Path d={HEAD_PATH} transform="translate(352 104) scale(0.52)" />
+          <Path d={HEAD_PATH} transform="translate(270 110) scale(0.44)" />
+        </G>
+      </Svg>
+    </View>
   );
 }
