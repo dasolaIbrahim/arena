@@ -71,6 +71,11 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Made for you** (`features/home/posters.tsx`, `madeForYou()`): 2:3 cards at 76 % of the shelf width. The frame is the lockup top left (a pill beside it when the poster has one), the picture in the middle (fitted to the space), the headline at 24 in capitals at the foot. No support line on screen; it stays in the accessible label. Grounds: Chalk, Night, Black, taking turns. Containers: the pin's head (the photo clipped to `HEAD_PATH`, the dot cut clear), the circle (dot on the rim), the arch, the rounded rectangle; pills Chalk on photos, Black on Chalk. Photos are the posters' own people, cut from the owner's files (`public/posters/`), and the night set in `public/tiles/`, one per card.
 - **Month by month** (`features/home/months.tsx`): 4:5 cards, the lockup and the year, one Signal dot per game stacked by week (an empty ring for a week without a game), the count at 40 with "games", the month at 24 in capitals. Light and dark take turns.
 
+## Walkthrough on Black, and the poster note (19 Dec 2026, 09:40 to 09:50)
+
+- The walkthrough's stage is Black like the rest of the app (owner: "they should all be black (dark mode)"). Streets draw on in `line.strong`; the hour card, the ticket and the result card sit on `surface.raised`; text on the ticket is primary and secondary. Pins, the Signal dots and the glass panel are unchanged.
+- Posters can carry one grey note above the headline (caption, the ground's muted grey: inverseMuted on Chalk, onPanelMuted on Night, secondary on Black). KICK-OFF uses it for the area; its pill says Booked or Live alone.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.

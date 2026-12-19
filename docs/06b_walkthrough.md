@@ -28,7 +28,7 @@ A single animated **stage** (the top ~62% of the screen) holds one continuous wo
 │ [      Continue      ]  →    │  ← bottom third (scene 4: Continue with phone)
 └──────────────────────────────┘
 ```
-Theme: **always Floodlight (dark)** for the walkthrough. Night pitch, chalk lines and one green light: the brand at its best. The rest of the app is dark by default as well; if a returning user has chosen Light, the walkthrough replay still plays in dark.
+Theme: **always Floodlight (dark)** for the walkthrough, on **Black** (owner, 19 Dec 2026: "they should all be black (dark mode)"): a black night map, quiet streets and one green light. The rest of the app is dark by default as well; if a returning user has chosen Light, the walkthrough replay still plays in dark.
 
 ## Timeline (each scene ≈ 3.2 s autoplay; swiping scrubs the same timeline)
 
