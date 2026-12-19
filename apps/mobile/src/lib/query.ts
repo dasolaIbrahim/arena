@@ -11,6 +11,8 @@ export const queryClient = new QueryClient({
 export const keys = {
   me: ["me"] as const,
   arenas: (q: object) => ["arenas", q] as const,
+  /** An endless list (lib/arenas.ts). Shares the "arenas" prefix so live patches reach it. */
+  arenaFeed: (q: object) => ["arenas", "feed", q] as const,
   arena: (id: string) => ["arena", id] as const,
   availability: (id: string, date: string, duration: number) => ["availability", id, date, duration] as const,
   bookings: (filter: string) => ["bookings", filter] as const,

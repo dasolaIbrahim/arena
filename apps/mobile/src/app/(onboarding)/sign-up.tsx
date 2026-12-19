@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { SignUp } from "@/features/auth/SignUp";
 
-export default function SignUp() {
-  return <Placeholder id="P02" title="Sign up" bottom="none" back />;
+export default function SignUpRoute() {
+  return <SignUp />;
 }

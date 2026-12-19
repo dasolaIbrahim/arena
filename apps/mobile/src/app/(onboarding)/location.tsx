@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { Location } from "@/features/auth/Location";
 
-export default function Location() {
-  return <Placeholder id="P04" title="See games near you" bottom="none" back />;
+export default function LocationRoute() {
+  return <Location />;
 }

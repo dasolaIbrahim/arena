@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { Explore } from "@/features/explore/Explore";
 
-export default function Explore() {
-  return <Placeholder id="P06 · P07 · P08" title="Explore" />;
+export default function ExploreRoute() {
+  return <Explore />;
 }

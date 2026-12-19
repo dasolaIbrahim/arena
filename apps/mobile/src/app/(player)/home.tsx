@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { Home } from "@/features/home/Home";
 
-export default function Home() {
-  return <Placeholder id="P05" title="Home" />;
+export default function HomeRoute() {
+  return <Home />;
 }

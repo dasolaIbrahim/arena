@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { Menu } from "@/features/home/Menu";
 
-export default function Menu() {
-  return <Placeholder id="Menu" title="Menu" bottom="none" back />;
+export default function MenuRoute() {
+  return <Menu />;
 }
