@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { TextInput, View, type TextInputProps } from "react-native";
+import { Platform, TextInput, View, type TextInputProps, type TextStyle } from "react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { c, radius, space, type } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 import { buzz } from "./now";
 
 /** Label above, quiet base box, a focus ring of 2 px Signal, the helper or the error underneath. */
+/** The field draws its own focus border; the browser's blue ring would sit beside it on the web (found 19 Dec 2026). */
+// React Native types outlineStyle without "none", which React Native Web passes through to CSS.
+const NO_WEB_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown as TextStyle) : null;
+
 export function Input({ label, prefix, helper, error, editable = true, ...rest }: { label: string; prefix?: string; helper?: string; error?: string } & TextInputProps) {
   const [focus, setFocus] = useState(false);
   const note = error ?? helper;
@@ -25,7 +29,7 @@ export function Input({ label, prefix, helper, error, editable = true, ...rest }
           onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
           onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
           maxFontSizeMultiplier={1.3}
-          style={[type.body, { flex: 1, height: "100%", color: editable ? c.text.primary : c.text.disabled, paddingVertical: 0 }]}
+          style={[type.body, { flex: 1, height: "100%", color: editable ? c.text.primary : c.text.disabled, paddingVertical: 0 }, NO_WEB_RING]}
           {...rest}
         />
       </Row>
