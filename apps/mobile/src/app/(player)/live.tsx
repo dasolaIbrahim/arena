@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { LiveFeedScreen } from "@/features/feed/LiveFeed";
 
 export default function Live() {
-  return <Placeholder id="P21" title="Live" />;
+  return <LiveFeedScreen />;
 }
