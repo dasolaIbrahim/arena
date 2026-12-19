@@ -60,6 +60,9 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Book**: arena name, date strip, one lane of hour chips (56 wide, 8 apart), the pitch photo, the total (24) above a glass pay bar with the hold timer and the Signal Pay button.
 - **Menu**: as above.
 
+## The app, built screen by screen (from 19 Dec, "lets build the aui, for the 2 user groups")
+- **Walkthrough (P00 splash, P01, Phase 3; built 19 Dec, commit 6d93f36):** one map on the Night ground carries all four scenes, so nothing cuts. Find: streets draw, pins light. Book: the peek card becomes one arena's lane, 7 pm picked, the price rolls to ₦12,500, the refund line shows. Play: the ticket, a 200 m check-in radar closing, hold to check in. Share: the result card, 7-5, shared with the team. Welcome: the brand line in three lines, the last in live green, a live ticker, one green Continue with phone. Glass only on the progress pill and the bottom panel. Times on tickets use the ticket style ("7 pm"), never the capitals display style.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.
