@@ -56,7 +56,7 @@ Every request from the owner goes here the moment it's given, in their words, wi
 
 ## Done
 - **Brand module from the owner's artifact (19 Dec 2026, 02:10).** Owner: "brand identity module design, use this, the code is already in the cloud sessions https://claude.ai/artifact/JWB4BH8MkvsAtrf5PaESoL". The Brand page on the design-system site follows that artifact's design.
-  - Done 19 Dec 07:50: the Brand page shows the book as published, chapter tabs in the app bar, live at https://arena-design-system.netlify.app/design-system/brand/ (commit 3c20c31).
+  - Done 19 Dec 07:24: the Brand page shows the book as published, chapter tabs in the app bar, live at https://arena-design-system.netlify.app/design-system/brand/ (commit 3c20c31).
 - **Use the local models (19 Dec 2026, 00:20).** Owner: "use local models on my system to perform some tasks". Standing rule, again: Ollama (qwen2.5-coder:14b for code drafts, qwen2.5:14b / qwen3:14b for writing, qwen2.5vl:7b for images) and local Whisper for audio take every bounded task; Claude reviews and fixes. Tonight: the deploy script, the video notes, the video transcripts.
   - Standing rule; applied tonight (Whisper, qwen2.5-coder, qwen2.5). Stays in the brain, not the queue.
 - **Book as yourself or as a team (19 Dec 2026, 00:01).** Owner: "one important thing to note you can book a slot both as an individual and as a team". A business rule: the booking flow lets the player book a slot for themselves or for one of their teams; record it in the specs, the brain and the mock API.
