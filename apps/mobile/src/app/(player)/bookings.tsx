@@ -1,5 +1,5 @@
-import { Placeholder } from "@/features/shared/Placeholder";
+import { BookingsScreen } from "@/features/bookings/Bookings";
 
 export default function Bookings() {
-  return <Placeholder id="P13" title="Bookings" />;
+  return <BookingsScreen />;
 }

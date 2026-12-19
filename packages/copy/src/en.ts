@@ -766,7 +766,7 @@ export const en = {
   },
 
   // ── The player after booking, social and account (P13–P27, 19 Dec 2026). Headlines are set in display caps by the type style.
-  common: { errorTitle: "Something went wrong", offlineTitle: "You're offline" },
+  common: { errorTitle: "Something went wrong", offlineTitle: "You're offline", offlineBody: "Reconnect and try again." },
 
   bookings: {
     title: "Your games",
