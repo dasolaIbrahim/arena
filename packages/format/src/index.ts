@@ -105,6 +105,22 @@ export function day(iso: string): string {
   return `${(DAYS[d.getUTCDay()] ?? "").slice(0, 3)} ${d.getUTCDate()} ${(MONTHS[d.getUTCMonth()] ?? "").slice(0, 3)}`;
 }
 
+/** "November" for a calendar month key ("2026-11"). */
+export function monthName(ym: string): string {
+  return MONTHS[Number(ym.slice(5, 7)) - 1] ?? "";
+}
+
+/** "Saturday" for an ISO instant, on the Lagos calendar (the posters: "Who takes it on Saturday"). */
+export function weekday(iso: string): string {
+  return DAYS[inLagos(iso).getUTCDay()] ?? "";
+}
+
+/** "19 Dec" for an ISO instant, on the Lagos calendar: where the weekday doesn't matter (when a strike clears). */
+export function dayMonth(iso: string): string {
+  const d = inLagos(iso);
+  return `${d.getUTCDate()} ${(MONTHS[d.getUTCMonth()] ?? "").slice(0, 3)}`;
+}
+
 /** "Tonight" (today, from 5 pm) · "Today" · "Tomorrow" · "Fri 19 Dec" (docs/07: relative within 2 days). */
 export function when(iso: string, now: Date = new Date()): string {
   const diff = lagosDayKey(iso) - lagosDayKey(now);

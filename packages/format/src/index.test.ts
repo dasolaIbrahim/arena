@@ -34,7 +34,7 @@ describe("@arena/format", () => {
   });
 });
 
-import { arenaName, clock, clockRange, countdown, day, lagosHHMM, perHour, rating, when } from "./index";
+import { arenaName, clock, clockRange, countdown, day, dayMonth, monthName, weekday, lagosHHMM, perHour, rating, when } from "./index";
 
 describe("@arena/format · instants in Lagos time", () => {
   // 18:00 UTC is 7 pm in Lagos.
@@ -69,6 +69,12 @@ describe("@arena/format · instants in Lagos time", () => {
   it("names arenas, prices per hour and ratings", () => {
     expect(arenaName({ name: "Pitch A", venueName: "Legends Court" })).toBe("Pitch A · Legends Court");
     expect(arenaName({ name: "The Cage" })).toBe("The Cage");
+    expect(dayMonth("2026-01-04T10:00:00Z")).toBe("4 Jan");
+    // 3 Jan 2026 is a Saturday; 23:30 UTC on Friday is already Saturday in Lagos.
+    expect(weekday("2026-01-03T10:00:00Z")).toBe("Saturday");
+    expect(monthName("2026-11")).toBe("November");
+    expect(weekday("2026-01-02T23:30:00Z")).toBe("Saturday");
+    expect(dayMonth("2026-12-31T23:30:00Z")).toBe("1 Jan");
     expect(perHour(1_250_000)).toBe("₦12,500/hr");
     expect(rating(4.75)).toBe("4.8");
   });
