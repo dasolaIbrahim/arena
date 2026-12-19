@@ -1,0 +1,139 @@
+// P25 Profile and settings: you (photo, name, area, your sports, two numbers), then the settings in quiet groups:
+// preferences (appearance with three small previews, data saver), alerts per type, money and reviews, saved, help,
+// terms, the merchant door, and log out last.
+import { View } from "react-native";
+import { useRouter } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { en } from "@arena/copy";
+import { arenaName } from "@arena/format";
+import { ARENAS, ME, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
+import { Avatar, Chip, Press, Row, Switch, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
+import { api } from "@/lib/api";
+import { keys, queryClient } from "@/lib/query";
+import { useApp } from "@/lib/store";
+import { Screen, TopBar } from "@/features/shared/Screen";
+import { Group, GroupRow, SwitchRow, Headline, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
+import { useFeedLocal } from "@/features/feed/data";
+import { useAccountLocal, type AlertType, type Appearance } from "./data";
+
+const APPEARANCES: Appearance[] = ["dark", "light", "system"];
+
+export function ProfileScreen() {
+  useScenarioParam();
+  const router = useRouter();
+  const app = useApp();
+  const local = useAccountLocal();
+  const dataSaver = useFeedLocal((s) => s.dataSaver);
+  const setDataSaver = useFeedLocal((s) => s.setDataSaver);
+  const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me() });
+  const user = me.data ?? ME;
+  const favourite = ARENAS.find((a) => a.id === PLAYER_STATS.favouriteArenaId);
+  const logOut = () => { app.setSession(null); queryClient.clear(); router.replace("/home"); };
+  const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? ARENAS[0]!.id); router.replace(href("/today")); };
+  let i = 0;
+  return (
+    <Screen bottom="none">
+      <TopBar onBack="router" />
+      <View style={{ gap: stack.section }}>
+        <Settle i={i++} style={{ gap: stack.group }}>
+          <Row style={{ gap: space[4] }}>
+            <Avatar name={user.name || ME.name} src={photoUri(user.avatarUrl ?? "/tiles/avatar.jpg")} size={72} />
+            <View style={{ flex: 1, gap: stack.pair }}>
+              <Headline style={{ marginTop: 0, marginBottom: 0 }}>{user.name || ME.name}</Headline>
+              <T v="body" tone="secondary">{user.area ?? ME.area}</T>
+            </View>
+          </Row>
+          <Row style={{ gap: space[2] }}>
+            {PLAYER_SPORTS.map((s) => <Chip key={s} selected>{en.sport[s]}</Chip>)}
+          </Row>
+          <Group>
+            <GroupRow label={en.account.gamesPlayed} value={String(PLAYER_STATS.gamesPlayed)} />
+            {favourite && <GroupRow label={en.account.favourite} value={arenaName(favourite)} onPress={() => router.push(href(`/arena/${favourite.id}`))} />}
+          </Group>
+        </Settle>
+
+        <Settle i={i++} style={{ gap: stack.item }}>
+          <SectionLabel>{en.menu.teams}</SectionLabel>
+          <Group>
+            {user.teams.map((t) => <GroupRow key={t.id} label={t.name} value={en.core.checkout.players(t.members)} />)}
+            <GroupRow label={en.account.personal} onPress={() => undefined} />
+          </Group>
+        </Settle>
+
+        <Settle i={i++} style={{ gap: stack.item }}>
+          <SectionLabel>{en.account.appearance}</SectionLabel>
+          <Group>
+            <View style={{ padding: space[5], gap: stack.item }}>
+              <Row style={{ gap: space[3] }}>
+                {APPEARANCES.map((a) => <AppearanceTile key={a} a={a} selected={local.appearance === a} onPress={() => local.setAppearance(a)} />)}
+              </Row>
+              {local.appearance !== "dark" && <T v="caption" tone="secondary">{en.account.lightLater}</T>}
+            </View>
+            <SwitchRow value={dataSaver} onChange={setDataSaver} label={en.account.dataSaver} />
+          </Group>
+        </Settle>
+
+        <Settle i={i++} style={{ gap: stack.item }}>
+          <SectionLabel>{en.account.alerts}</SectionLabel>
+          <Group>
+            {(Object.keys(en.account.alertTypes) as AlertType[]).map((k) => (
+              <SwitchRow key={k} value={local.alerts[k]} onChange={(v) => local.setAlert(k, v)} label={en.account.alertTypes[k]} />
+            ))}
+          </Group>
+        </Settle>
+
+        <Settle i={i++}>
+          <Group>
+            <GroupRow label={en.account.paymentHistory} value={en.menu.paymentsValue} onPress={() => undefined} />
+            <GroupRow label={en.account.reviews} value="3" onPress={() => undefined} />
+            <GroupRow label={en.account.saved} value={String(local.saved.length)} onPress={() => router.push(href("/saved"))} />
+          </Group>
+        </Settle>
+
+        <Settle i={i++}>
+          <Group>
+            <GroupRow label={en.account.help} onPress={() => undefined} />
+            <GroupRow label={en.core.menu.howItWorks} onPress={() => { app.resetWalkthrough(); router.push("/walkthrough"); }} />
+            <GroupRow label={en.account.terms} onPress={() => undefined} />
+          </Group>
+        </Settle>
+
+        <Settle i={i++}>
+          <Group>
+            {app.merchantArenaId
+              ? <GroupRow label={en.core.menu.switchMerchant} onPress={toMerchant} />
+              : <GroupRow label={en.account.ownVenue} onPress={() => router.push(href("/become-a-merchant"))} />}
+          </Group>
+        </Settle>
+
+        <Settle i={i++}>
+          <Group><GroupRow label={en.account.logOut} icon="logout" tone="error" onPress={logOut} chevron={false} /></Group>
+        </Settle>
+      </View>
+    </Screen>
+  );
+}
+
+/** A small preview of each appearance: the canvas, one card, the live dot. Only dark is built; the others are promised. */
+function AppearanceTile({ a, selected, onPress }: { a: Appearance; selected: boolean; onPress: () => void }) {
+  const dark = { bg: c.surface.canvas, card: c.surface.raised };
+  const light = { bg: c.surface.inverse, card: c.line.inverse };
+  const half = a === "system";
+  const left = a === "light" ? light : dark;
+  const right = a === "light" ? light : half ? light : dark;
+  return (
+    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={en.account.appearances[a]}
+      style={{ flex: 1, alignItems: "center", gap: space[2], padding: space[2], borderRadius: radius.md, backgroundColor: selected ? c.surface.selected : "transparent" }}>
+      <View style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: radius.xs, overflow: "hidden", flexDirection: "row" }}>
+        {[left, right].map((side, i) => (
+          <View key={i} style={{ flex: 1, backgroundColor: side.bg, padding: space[2], justifyContent: "flex-end" }}>
+            <View style={{ height: 14, borderRadius: 4, backgroundColor: side.card }} />
+          </View>
+        ))}
+        <View style={{ position: "absolute", top: space[2], left: space[2], width: 6, height: 6, borderRadius: 3, backgroundColor: c.status.live.dot }} />
+      </View>
+      <T v="caption" tone={selected ? "primary" : "secondary"} numberOfLines={1}>{en.account.appearances[a]}</T>
+      {a === "dark" && <T v="caption" tone="tertiary" style={{ marginTop: -space[1] }}>{en.account.appearanceDefault}</T>}
+    </Press>
+  );
+}
