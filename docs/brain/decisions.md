@@ -155,3 +155,13 @@ The app is built in batches, one at a time: each batch is reviewed, committed, p
 ### 07:57 · "on the homepage plus wherever arena library is.. use endless scroll istead of each arena card sliding on eachother as we scroll" · "also put each arena should have a visible container the color of the card used to show the container very very subtyly"
 Done 08:05. Home and Explore's list load arenas page by page as you scroll (8 at a time, from the API's `next` cursor; HANDOFF.md documents `cursor` and `limit`), with no staggered entrance, so cards no longer slide over each other. Each arena card sits in a very quiet container one tone up from the canvas, the photo inset inside it with a matching corner. The map keeps every pin. Saved arenas stays a short list of rows.
 
+
+### 08:40 to 09:00 · Home's poster shelves, round 2
+- 08:40, with twelve photo posters: "use the ones i just attached". The gallery's branded cards are the brand's photo posters (pin, circle, arch, rounded rectangle, the app card on a photo, the bracket, the map, the giant pin), filled with the player's own facts. The line-drawn posters are out.
+- 08:41: "the 7pm text is too huge". The folded card's time is a 24 figure.
+- 08:50: "the posters on the homepage and gallery should not have supporting text to make the ui breathe and simplicity". Posters show the headline and one pill only.
+- 08:52, with KICK-OFF IN 20 MIN in Night and Chalk: "add these ones to the list". It is the card for your next game.
+- 08:54: "mix between light mode and dark mode posters". Chalk cards take turns with Night and Black.
+- 08:56: another section "showing their activities month after month like apple music", and "both sections should not come after each other". "Month by month" sits after Near Yaba, apart from "Made for you".
+- 08:58: "live now section should come before made for you".
+- 09:01: "the avatar and its container is too ugly". The player's avatar is a clear, whole face from the owner's own poster photo, in a plain circle at 48, no ring.
