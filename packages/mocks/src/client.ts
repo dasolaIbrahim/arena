@@ -55,8 +55,8 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
     bookings.set(b.id, b);
   };
   seedBookings();
-  if (is("strike_1")) standing = { ...standing, strikesIn30Days: 1 };
-  if (is("prepay_required")) standing = { ...standing, strikesIn30Days: 2, prepayRequiredUntil: new Date(Date.now() + 60 * 864e5).toISOString() };
+  if (is("strike_1")) standing = { ...standing, strikesIn30Days: 1, strikesClearOn: new Date(Date.now() + 23 * 864e5).toISOString() };
+  if (is("prepay_required")) standing = { ...standing, strikesIn30Days: 2, strikesClearOn: new Date(Date.now() + 9 * 864e5).toISOString(), prepayRequiredUntil: new Date(Date.now() + 60 * 864e5).toISOString() };
   if (is("blocked_by_arena")) standing = { ...standing, blockedByArenaIds: [ARENAS[0]!.id] };
 
   if (opts.ambient) {
@@ -224,7 +224,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
             const b = bookings.get(id);
             if (b && b.paymentMode === "pay_at_venue") {
               const s = afterNoShow({ paymentMode: b.paymentMode, strikesIn30Days: standing.strikesIn30Days });
-              standing = { ...standing, strikesIn30Days: s.strikes as 0 | 1 | 2 };
+              standing = { ...standing, strikesIn30Days: s.strikes as 0 | 1 | 2, strikesClearOn: standing.strikesClearOn ?? new Date(Date.now() + 30 * 864e5).toISOString() };
             }
             throw new ApiError("checkin_closed");
           }

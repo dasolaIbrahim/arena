@@ -93,6 +93,8 @@ export const RefundPreview = z.object({ refundable: Money, paystackFee: Money, y
 export const PlayerStanding = z.object({
   strikesIn30Days: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   prepayRequiredUntil: z.string().optional(),
+  /** The day the oldest strike in the last 30 days drops off; set while there is at least one. */
+  strikesClearOn: z.string().optional(),
   blockedByArenaIds: z.array(z.string()),
 });
 export const User = z.object({ id: z.string(), name: z.string(), phone: z.string(), avatarUrl: z.string().optional(), area: z.string().optional(), standing: PlayerStanding, teams: z.array(TeamSummary) });
