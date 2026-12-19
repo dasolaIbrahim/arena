@@ -13,5 +13,8 @@ export * from "./booking";
 export * from "./community";
 export * from "./switch";
 export * from "./numbers";
+export * from "./lanes";
+export * from "./checkin";
+export * from "./social";
 export * from "./rise";
 export * from "./photo";
