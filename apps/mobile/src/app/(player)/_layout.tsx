@@ -7,22 +7,23 @@ import { FloatingTabBar, c, space, type TabKey } from "@arena/ui-native";
 import { en } from "@arena/copy";
 import { useApp } from "@/lib/store";
 
-const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
+const TABS: readonly { key: TabKey; label: string }[] = [
   { key: "home", label: en.tabs.home },
   { key: "explore", label: en.tabs.explore },
   { key: "bookings", label: en.tabs.bookings },
   { key: "live", label: en.tabs.live },
 ];
 
-type BarProps = { state: { index: number; routes: ReadonlyArray<{ key: string; name: string }> }; navigation: { navigate: (name: string) => void } };
+// Expo Router 58's tab bar gets `navigateToTab(routeKey)`, not a `navigation` object.
+type BarProps = { state: { index: number; routes: readonly { key: string; name: string }[] }; navigateToTab: (routeKey: string) => void };
 
-function PlayerTabBar({ state, navigation }: BarProps) {
+function PlayerTabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
   const hidden = useApp((s) => s.tabBarHidden);
   const current = (state.routes[state.index]?.name ?? "home") as TabKey;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + space[3] }}>
-      <FloatingTabBar tabs={TABS} value={current} hidden={hidden} label={en.tabs.home} onChange={(k) => navigation.navigate(k)} />
+      <FloatingTabBar tabs={TABS} value={current} hidden={hidden} label={en.tabs.home} onChange={(k) => { const r = state.routes.find((x) => x.name === k); if (r) navigateToTab(r.key); }} />
     </View>
   );
 }
