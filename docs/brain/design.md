@@ -80,6 +80,11 @@ The current truth of the UI, updated every time a design decision is iterated or
 
 - The hero is Signal (owner: "add background visuals to this, and use the bright green"), the one place Signal is a large ground. Type is Black (headline 24 ExtraBold, body at 80 %); the pin is the one-colour Black mark (the mono dot now follows the pin colour on phones, as on the web). Art: a pitch in Black lines at 14 %, three pin heads at 16 %, top right, never behind words. The status bar goes dark over it.
 
+## The phone on a wide browser (19 Dec 2026, about 09:50 to 09:57)
+- Sheets open inside the 390 phone frame, not across the page; only the phone dims and a click outside it closes the sheet (`PhoneFrame` context in ui-native `chrome.tsx`, provided by `PhoneOnWide`).
+- Money that rolls stays on one line: each character animates its own value (`numbers.tsx`).
+- The Menu leads with Tournaments, then Your teams, Favourite arenas, Payments.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.
