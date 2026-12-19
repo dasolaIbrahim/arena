@@ -1,4 +1,4 @@
-// The Night map (tile C, after poster 02): a Night ground, soft chalk-green streets, no tiles and no labels. One pin per
+// The night map (tile C, after poster 02): a Black ground (owner, 19 Dec 2026: "yes black"), quiet grey streets, no tiles and no labels. One pin per
 // venue, where it is relative to you; venues that would sit on top of each other merge into one cluster pill. Live pins
 // pulse; the rest fade when Live now is on.
 import { useMemo } from "react";
@@ -10,7 +10,6 @@ import { MapPin, svgA11y } from "@arena/brand/native";
 import type { Arena } from "@arena/api";
 import { en, statusLine } from "@arena/copy";
 import { arenaName } from "@arena/format";
-import { palette } from "@arena/tokens";
 import { Cluster, Press, Skeleton, c, dur, ease, space } from "@arena/ui-native";
 
 /** Where the pin's tip sits inside its own box, as a fraction of the width. */
@@ -28,7 +27,7 @@ export interface Marker { key: string; x: number; y: number; arenas: Arena[]; li
 function Streets() {
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" {...svgA11y()}>
-      <G fill="none" stroke={palette.green[700]} strokeLinecap="round">
+      <G fill="none" stroke={c.line.default} strokeLinecap="round">
         <G strokeWidth={6}>
           <Path d="M-20 300C120 280 260 330 420 290" />
           <Path d="M132-20C112 200 162 500 122 880" />
@@ -116,7 +115,7 @@ export function NightMap({ markers, you, selected, liveOnly, loading, onSelect, 
 }) {
   const { width } = useWindowDimensions();
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.map }]}>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.canvas }]}>
       <Streets />
       <Pressable style={StyleSheet.absoluteFill} onPress={onClear} accessibilityLabel={en.menu.close} />
       {loading && [0.3, 0.55, 0.7, 0.42, 0.62].map((f, i) => (
