@@ -33,6 +33,7 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Brand colour shares inside each phone frame (the Signal 3-5 % check) | `scripts/palette-share.mjs` |
 | The 3D awards: renderer, images, shots (rebuild: `pnpm --filter @arena/brand medals`) | `packages/brand/scripts/medals/`, `apps/mobile/assets/medals/`, `studio/shots/awards-2026-12-22/`; design.md "The awards in 3D" |
 | Sharing: the cards, the sheet, the dialog, the pages behind links (rebuild the images: `node scripts/build-share-images.mjs`, run by the site build) | `packages/ui-native/src/share.tsx`, `apps/mobile/src/features/share/`, `packages/ui-web/src/share.tsx`, `apps/web/app/(public)/s/`, `studio/shots/share-2026-12-22/`; design.md "Sharing" |
+| The player card, flat: two solid tones per tier, the player behind the panel, flip and tilt; the awards' month medals | `packages/ui-native/src/playercard.tsx`, `apps/mobile/src/features/playercard/`, `apps/mobile/src/dev/kit/PlayerCard.tsx`, `studio/shots/player-card-2026-12-22/` (flat-01 to flat-12, kit-playercard); design.md "The player card, redone and flat"; decisions.md 15:46 and 15:52 |
 | Code (from Phase 0 scaffold) | `apps/mobile` (Expo), `apps/web` (Next.js), `packages/*` |
 
 ## Outside this folder
