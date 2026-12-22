@@ -9,7 +9,7 @@ import { Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold } from "@expo-goog
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { PhoneFrame, c, radius, setPhotoBase } from "@arena/ui-native";
+import { PhoneFrame, c, motion, radius, setPhotoBase } from "@arena/ui-native";
 import { initScenarios } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 import { NoteHost } from "@/features/shared/actions";
@@ -61,11 +61,37 @@ function BadgeRoom({ children }: { children: ReactNode }) {
   return <SafeAreaInsetsContext.Provider value={value}>{children}</SafeAreaInsetsContext.Provider>;
 }
 
+/**
+ * The web's splash. The exported HTML shell paints a static Live Pin on Black from the first byte
+ * (scripts/app-splash.html, put there by scripts/build-app-site.mjs), so a first visit on a phone is never a blank
+ * page while the bundles download. Once the fonts are in and the app has committed, it fades on the one easing
+ * (opacity only) and leaves the DOM. Two frames first, so the app's own first paint lands underneath it.
+ */
+function hideWebSplash(): () => void {
+  if (Platform.OS !== "web" || typeof document === "undefined") return () => {};
+  const splash = document.getElementById("arena-splash");
+  if (!splash) return () => {};
+  const ms = motion.duration.change;
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
+      splash.style.transition = `opacity ${ms}ms cubic-bezier(${motion.easing.brand.join(", ")})`;
+      splash.style.opacity = "0";
+      window.setTimeout(() => {
+        splash.remove();
+        document.getElementById("arena-splash-style")?.remove();
+      }, ms + 50);
+    });
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
 export default function RootLayout() {
   // Sora 400 / 600 / 800 (brand book ed. 2). The wordmark is drawn outlines in @arena/brand, so it needs no font.
   const [loaded] = useFonts({ Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold });
   useEffect(() => {
-    if (loaded) void SplashScreen.hideAsync();
+    if (!loaded) return;
+    void SplashScreen.hideAsync();
+    return hideWebSplash();
   }, [loaded]);
   if (!loaded) return null;
   return (
