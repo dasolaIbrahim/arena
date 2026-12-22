@@ -75,8 +75,6 @@
   margin: 0 calc(-1 * var(--layout-screen-gutter));
   overflow-x: auto;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, var(--palette-black) calc(100% - var(--space-6)), transparent);
-  mask-image: linear-gradient(to right, var(--palette-black) calc(100% - var(--space-6)), transparent);
 }
 .lane::-webkit-scrollbar { display: none; }
 .laneRow { display: flex; gap: var(--space-2); padding: var(--space-8) var(--layout-screen-gutter) var(--space-2); width: max-content; }

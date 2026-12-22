@@ -160,7 +160,7 @@ export function Home() {
         {open ? (
           <Rise key="open" from={space[3]} style={{ gap: stack.group }}>
             <ShowLess onPress={() => setOpen(false)} />
-            {session && upcoming.isPending ? <Skeleton height={214} radius={radius.lg} />
+            {session && upcoming.isPending ? <Skeleton height={352} radius={radius.lg} />
               : next ? <NextGameCard booking={next} now={now} onOpen={() => router.push(href(`/booking/${next.id}`))} />
               : <QuietRow line={en.core.home.bookNext} onPress={() => router.push("/explore")} />}
             <Row style={{ gap: stack.item, alignItems: "stretch" }}>

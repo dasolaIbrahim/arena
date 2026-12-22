@@ -12,7 +12,9 @@ import { SPORT_ICON } from "@arena/icons";
 import { StatusSymbol } from "@arena/brand/native";
 import type { Tournament } from "@arena/mocks";
 import { palette } from "@arena/tokens";
-import { Avatar, Glass, Icon, IconButton, PhotoScrim, Press, Row, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Avatar, Glass, Icon, IconButton, Press, Row, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
+
+const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
 const fade = (on: boolean) => {
   "worklet";
@@ -62,30 +64,33 @@ export function PhotoPill({ icon, dot, children }: { icon?: "team"; dot?: string
   );
 }
 
-/** Your next game as the one photo on the page: when, the time at 40, the arena, and until when. */
+/**
+ * Your next game as the one photo on the page: the photo on top (16:10) with when on a pill and the open control; under
+ * it, on the card's own surface, the time at 40, the arena and until when. No scrim (owner, 22 Dec 2026: "no gradient
+ * layout anywhere please"): the words sit under the picture, as the brand's posters set them.
+ */
 export function NextGameCard({ booking: b, now, onOpen }: { booking: Booking; now: number; onOpen: () => void }) {
   const name = arenaName(b.arena);
   const whenLabel = b.status === "live" ? en.status.live() : when(b.start, new Date(now));
   return (
     <Press onPress={onOpen} accessibilityLabel={`${en.home.nextGame}: ${whenLabel}, ${clock(b.start)}, ${name}. ${en.home.openGame}`}
-      style={{ aspectRatio: 16 / 10, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.raised }}>
-      {b.arena.photo && (
-        <Image source={photoUri(b.arena.photo.url)} accessibilityIgnoresInvertColors style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={dur.change}
-          placeholder={b.arena.photo.thumbhash ? { thumbhash: b.arena.photo.thumbhash } : undefined} />
-      )}
-      <PhotoScrim />
-      <Row style={{ position: "absolute", top: space[4], left: space[4], right: space[4], justifyContent: "space-between" }}>
-        <PhotoPill dot={b.status === "live" ? c.status.live.dot : undefined}>{whenLabel}</PhotoPill>
-        <Glass variant="control" style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
-          <Icon name="open" size={20} />
-        </Glass>
-      </Row>
-      <View style={{ position: "absolute", left: space[5], right: space[5], bottom: space[5], gap: stack.pair }}>
+      style={{ borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <View style={{ aspectRatio: 16 / 10, backgroundColor: c.surface.base }}>
+        {b.arena.photo && (
+          <Image source={photoUri(b.arena.photo.url)} accessibilityIgnoresInvertColors style={FILL} contentFit="cover" transition={dur.change}
+            placeholder={b.arena.photo.thumbhash ? { thumbhash: b.arena.photo.thumbhash } : undefined} />
+        )}
+        <Row style={{ position: "absolute", top: space[4], left: space[4], right: space[4], justifyContent: "space-between" }}>
+          <PhotoPill dot={b.status === "live" ? c.status.live.dot : undefined}>{whenLabel}</PhotoPill>
+          <Glass variant="control" style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
+            <Icon name="open" size={20} />
+          </Glass>
+        </Row>
+      </View>
+      <View style={{ padding: space[5], gap: stack.pair }}>
         <T v="scoreL">{clock(b.start)}</T>
-        <View>
-          <T v="bodyStrong" numberOfLines={1}>{name}</T>
-          <T v="caption" tone="onPanelMuted" numberOfLines={1}>{`${en.home.until(clock(b.end))} · ${b.arena.area}`}</T>
-        </View>
+        <T v="bodyStrong" numberOfLines={1}>{name}</T>
+        <T v="caption" tone="secondary" numberOfLines={1}>{`${en.home.until(clock(b.end))} · ${b.arena.area}`}</T>
       </View>
     </Press>
   );

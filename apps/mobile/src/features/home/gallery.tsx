@@ -1,7 +1,8 @@
 // Home's arena gallery in the Apple Music direction (owner, 19 Dec 2026, with three Apple Music Home screens: "use this as
 // the arena gallery direction"). Shelves: a title with a chevron, then cards in a row that swipes, the next one peeking
-// at the edge. Three card shapes: tall with the words on the photo (live now, tournaments), square with the words below
-// (near you, endless as you swipe), and one full-width feature (top rated), set like a brand poster.
+// at the edge. Three card shapes: tall (live now, tournaments), square (near you, endless as you swipe), and one
+// full-width feature (top rated), set like a brand poster. In every one the words sit under the photo on the card's own
+// surface (owner, 22 Dec 2026: "no gradient layout anywhere please"; the posters put the headline under the picture).
 import { useState, type ReactNode } from "react";
 import { FlatList, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
@@ -9,7 +10,7 @@ import type { Arena } from "@arena/api";
 import { en, statusLine } from "@arena/copy";
 import { arenaName, km, naira, rating } from "@arena/format";
 import { STATUS_LABEL, StatusSymbol } from "@arena/brand/native";
-import { Glass, Icon, PhotoScrim, Press, Row, Skeleton, T, c, dur, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Glass, Icon, Press, Row, Skeleton, T, c, dur, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
 
 type Photo = { url: string; alt?: string; thumbhash?: string };
 const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
@@ -78,22 +79,24 @@ function PhotoStatus({ arena: a, short }: { arena: Arena; short?: boolean }) {
 }
 
 /**
- * Tall card, the words on the photo (Apple's "Top Picks"): a status or a pill at the top, then at the foot a small
- * line, the name, and one line of detail, over the brand scrim. 3:4.
+ * Tall card (Apple's "Top Picks"): a status or a pill on the photo, then under it, on the card's own surface, a small
+ * line, the name and one line of detail. 2:3 like the poster cards; the photo takes what the words leave, about two
+ * thirds. No scrim (owner, 22 Dec 2026): the words never sit on the picture.
  */
 export function TallCard({ photo, top, kicker, title, detail, trailing, label, onPress }: {
   photo?: Photo; top?: ReactNode; kicker?: string; title: string; detail?: string; trailing?: string; label: string; onPress: () => void;
 }) {
   return (
-    <Press onPress={onPress} accessibilityLabel={label} style={{ aspectRatio: 3 / 4, borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
-      <Picture photo={photo} />
-      <PhotoScrim />
-      {top && <View style={{ position: "absolute", top: space[4], left: space[4], right: space[4] }}>{top}</View>}
-      <Row style={{ position: "absolute", left: space[5], right: space[5], bottom: space[5], alignItems: "flex-end", gap: space[3] }}>
-        <View style={{ flex: 1, gap: space[1] }}>
-          {kicker && <T v="caption" tone="onPanelMuted" numberOfLines={1}>{kicker}</T>}
+    <Press onPress={onPress} accessibilityLabel={label} style={{ aspectRatio: 2 / 3, borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <View style={{ flex: 1, backgroundColor: c.surface.base }}>
+        <Picture photo={photo} />
+        {top && <View style={{ position: "absolute", top: space[4], left: space[4], right: space[4] }}>{top}</View>}
+      </View>
+      <Row style={{ padding: space[4], alignItems: "flex-end", gap: space[3] }}>
+        <View style={{ flex: 1, gap: stack.pair }}>
+          {kicker && <T v="caption" tone="secondary" numberOfLines={1}>{kicker}</T>}
           <T v="bodyStrong" numberOfLines={2}>{title}</T>
-          {detail && <T v="caption" tone="onPanelMuted" numberOfLines={1}>{detail}</T>}
+          {detail && <T v="caption" tone="secondary" numberOfLines={1}>{detail}</T>}
         </View>
         {trailing && <T v="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{trailing}</T>}
       </Row>
@@ -147,22 +150,24 @@ export function SquareSkeleton() {
 }
 
 /**
- * The feature (Apple's "Best of"): one arena at full width, set like a brand poster: its name in display capitals at 40
- * over the photo, rating and where below it.
+ * The feature (Apple's "Best of"): one arena at full width, set like a brand poster: the photo (4:3) with its status,
+ * then its name in display capitals at 40 under the picture on the card's own surface, rating and where under that
+ * (owner, 22 Dec 2026: no scrim, no gradient anywhere).
  */
 export function FeatureArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
   return (
     <Press onPress={onOpen} accessibilityLabel={`${arenaName(a)}, ${en.arena.rating(rating(a.rating.avg), a.rating.count)}`}
-      style={{ aspectRatio: 4 / 5, borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
-      <Picture photo={a.photo} />
-      <PhotoScrim />
-      <View style={{ position: "absolute", top: space[4], left: space[4] }}><PhotoStatus arena={a} /></View>
-      <View style={{ position: "absolute", left: space[5], right: space[5], bottom: space[6], gap: space[3] }}>
+      style={{ borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <View style={{ aspectRatio: 4 / 3, backgroundColor: c.surface.base }}>
+        <Picture photo={a.photo} />
+        <View style={{ position: "absolute", top: space[4], left: space[4] }}><PhotoStatus arena={a} /></View>
+      </View>
+      <View style={{ padding: space[5], gap: stack.pair }}>
         <T v="displayL" numberOfLines={2}>{venue(a)}</T>
         <Row style={{ gap: space[2] }}>
           <Icon name="star" size={16} />
           <T v="label">{rating(a.rating.avg)}</T>
-          <T v="caption" tone="onPanelMuted" numberOfLines={1} style={{ flexShrink: 1 }}>{`· ${pitchAndArea(a)}`}</T>
+          <T v="caption" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>{`· ${pitchAndArea(a)}`}</T>
         </Row>
       </View>
     </Press>
@@ -175,7 +180,7 @@ export function ShelfSkeleton({ width, tall }: { width: number; tall?: boolean }
       <Skeleton height={24} width={160} />
       <Row style={{ gap: space[3], overflow: "hidden" }}>
         {[0, 1, 2].map((i) => tall
-          ? <View key={i} style={{ width: tallWidth(width) }}><Skeleton height={Math.round(tallWidth(width) * 4 / 3)} radius={radius.lg} /></View>
+          ? <View key={i} style={{ width: tallWidth(width) }}><Skeleton height={Math.round(tallWidth(width) * 3 / 2)} radius={radius.lg} /></View>
           : <View key={i} style={{ width: squareWidth(width) }}><SquareSkeleton /></View>)}
       </Row>
     </View>

@@ -16,7 +16,6 @@ import { en } from "@arena/copy";
 import { Logo, svgA11y } from "@arena/brand/native";
 import { c, dur, motion, radius, space, stack } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
-import { PhotoScrim } from "./photo";
 import { photoUri } from "./arena";
 
 const M = motion.sponsored;
@@ -121,9 +120,12 @@ type Photo = { url: string; alt?: string; thumbhash?: string };
 type Size = { w: number; h: number };
 
 /**
- * The motion stage: the photo, the court lines, the brand scrim and the offer. Layers, bottom up: the photo (pushes in
- * and settles), the lines (drawn on top to bottom by a sliding window), the scrim (which also fades the lines into the
- * dark at the foot), the offer (rises in).
+ * The motion stage: the photo with the court lines, and the offer on a solid surface (owner, 22 Dec 2026: "no gradient
+ * layout anywhere please"; the scrim is gone). On the photo, bottom up: the photo (pushes in and settles) and the lines
+ * (drawn on top to bottom by a sliding window). The offer rises in on its panel: under the photo, on the stage's own
+ * surface, for the card; on an inset Night panel over the picture, as the brand's poster 08 sets its app card, for the
+ * square (which keeps the size of the arena card beside it) and the social shape (where the picture fills the frame and
+ * the foot, name, label and action, shares the panel).
  */
 function Stage({ photo, offer, t, shape, foot }: { photo: Photo; offer: string; t: SharedValue<number>; shape: SponsoredShape; foot?: ReactNode }) {
   const [box, setBox] = useState<Size | null>(null);
@@ -151,11 +153,8 @@ function Stage({ photo, offer, t, shape, foot }: { photo: Photo; offer: string; 
     return { opacity: back ? p : 1 - part(t.value, M.clear), transform: [{ translateY: (1 - p) * RISE }] };
   });
 
-  const social = shape === "social";
-  const square = shape === "square";
-  const inset = square ? space[3] : space[5];
-  return (
-    <View onLayout={onLayout} style={[{ overflow: "hidden", backgroundColor: c.surface.raised, borderCurve: "continuous" }, social ? FILL : { aspectRatio: square ? 1 : 4 / 3.4, borderRadius: radius.md }]}>
+  const picture = (
+    <>
       <Animated.View style={[FILL, push]}>
         <Image source={photoUri(photo.url)} accessibilityLabel={photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />
       </Animated.View>
@@ -164,12 +163,34 @@ function Stage({ photo, offer, t, shape, foot }: { photo: Photo; offer: string; 
           <Animated.View style={held}><KickOff w={box.w} h={box.h} /></Animated.View>
         </Animated.View>
       )}
-      <PhotoScrim />
-      {social && <View style={{ position: "absolute", top: space[5], left: space[5] }}><Logo size={space[5]} /></View>}
-      {/* The offer keeps clear of the right edge, where the halfway line runs. */}
-      <View style={{ position: "absolute", left: inset, right: inset, bottom: social ? space[6] : inset, gap: space[5] }}>
-        <Animated.View style={[{ marginRight: inset }, rise]}>
-          <T v={social ? "displayM" : square ? "label" : "titleM"} numberOfLines={square ? 3 : 2}>{offer}</T>
+    </>
+  );
+
+  if (shape === "card") return (
+    <View style={{ borderRadius: radius.md, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <View onLayout={onLayout} style={{ aspectRatio: 4 / 3, overflow: "hidden", backgroundColor: c.surface.base }}>{picture}</View>
+      <Animated.View style={[{ padding: space[4] }, rise]}>
+        <T v="titleM" numberOfLines={2}>{offer}</T>
+      </Animated.View>
+    </View>
+  );
+
+  if (shape === "square") return (
+    <View onLayout={onLayout} style={{ aspectRatio: 1, borderRadius: radius.md, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      {picture}
+      <Animated.View style={[{ position: "absolute", left: space[2], right: space[2], bottom: space[2], padding: space[3], borderRadius: radius.md, borderCurve: "continuous", backgroundColor: c.surface.panel }, rise]}>
+        <T v="label" tone="onPanel" numberOfLines={3}>{offer}</T>
+      </Animated.View>
+    </View>
+  );
+
+  return (
+    <View onLayout={onLayout} style={[FILL, { overflow: "hidden" }]}>
+      {picture}
+      <View style={{ position: "absolute", top: space[5], left: space[5] }}><Logo size={space[5]} /></View>
+      <View style={{ position: "absolute", left: space[3], right: space[3], bottom: space[3], padding: space[4], gap: space[4], borderRadius: radius.md, borderCurve: "continuous", backgroundColor: c.surface.panel }}>
+        <Animated.View style={rise}>
+          <T v="displayM" tone="onPanel" numberOfLines={2}>{offer}</T>
         </Animated.View>
         {foot}
       </View>
@@ -178,10 +199,10 @@ function Stage({ photo, offer, t, shape, foot }: { photo: Photo; offer: string; 
 }
 
 /** "Sponsored" first, then where: the label's one place, the line right under the business name, in every shape. */
-export function SponsoredLine({ where, onPhoto }: { where?: string; onPhoto?: boolean }) {
+export function SponsoredLine({ where, onPanel }: { where?: string; onPanel?: boolean }) {
   return (
-    <T v="caption" tone={onPhoto ? "onPanelMuted" : "secondary"} numberOfLines={1}>
-      <T v="label" tone={onPhoto ? "onPanel" : "secondary"}>{en.sponsored.label}</T>
+    <T v="caption" tone={onPanel ? "onPanelMuted" : "secondary"} numberOfLines={1}>
+      <T v="label" tone={onPanel ? "onPanel" : "secondary"}>{en.sponsored.label}</T>
       {where ? ` · ${where}` : ""}
     </T>
   );
@@ -221,7 +242,7 @@ export interface SponsoredCardProps {
 }
 
 /**
- * A paid place, cloned from the one template: the business's photo moving through the loop, its offer on the photo,
+ * A paid place, cloned from the one template: the business's photo moving through the loop, its offer on a solid panel,
  * then its name with the action, and "Sponsored" leading the line under the name. It takes the size of the card it sits
  * among, so a list keeps its rhythm. Never Signal green, never a badge: a quiet label that is always there.
  */
@@ -238,10 +259,10 @@ export function SponsoredCard({ shape = "card", photo, name, offer, action, wher
         <Stage photo={photo} offer={offer} t={t} shape="social" foot={
           <>
             <View style={{ gap: space[1] }}>
-              <T v="bodyStrong" numberOfLines={1}>{name}</T>
-              <SponsoredLine where={where} onPhoto />
+              <T v="bodyStrong" tone="onPanel" numberOfLines={1}>{name}</T>
+              <SponsoredLine where={where} onPanel />
             </View>
-            {/* One pill per layout, inverse on the photo (brand book, the poster gallery). */}
+            {/* One pill per layout, inverse on the Night panel (brand book, the poster gallery). */}
             <View style={{ alignSelf: "flex-start", paddingVertical: space[2], paddingHorizontal: space[4], borderRadius: radius.pill, backgroundColor: c.surface.inverse }}>
               <T v="label" tone="inverse">{action}</T>
             </View>

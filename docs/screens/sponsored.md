@@ -23,14 +23,13 @@ The card takes the size of the card it sits among, so a list keeps its rhythm an
 |---|---|---|---|
 | `card` | Same as `ArenaCard`: quiet container (surface base, radius 24, 8 inset), stage 4 : 3.4 on radius 16 | Explore's list | Stage with the offer on it · name (title 20) with the action on the right, where an arena card has its rating · label line |
 | `square` | Same as `SquareArenaCard`: stage 1 : 1 | Home's shelves | Stage with the offer (label 14, up to three lines) · name · label line · action |
-| `social` | 4 : 5, words on the photo | Posts outside the app, the kit | Lockup top left · offer in display 24 capitals · name · label line · the action as one inverse Chalk pill |
+| `social` | 4 : 5, words on an inset Night panel | Posts outside the app, the kit | Lockup top left · offer in display 24 capitals · name · label line · the action as one inverse Chalk pill |
 
 The stage, from the bottom layer up:
 
 1. The photo, which pushes in.
 2. The kick-off in court lines: a centre circle and the halfway line near the right edge, the circle cut by it. Lines are Chalk 24 % (`line.strong`), 1.5 stroke. Court lines are the brand's only illustration, and this is the same kick-off as the hub and the merchant Today card.
-3. The brand scrim, which also fades the lines into the dark at the foot.
-4. The offer, held clear of the halfway line.
+3. The offer, under the photo on the stage's own raised surface (the card shape), or on an inset solid Night panel at radius 16 where the picture fills the frame (the square and the social shapes). No scrim: nothing graded anywhere (owner, 22 Dec 2026).
 
 ## 3. Timing and motion
 
