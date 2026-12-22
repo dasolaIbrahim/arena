@@ -51,6 +51,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - AA contrast; ≥ 44 pt targets; body ≥ 16 pt; font scale 1.3× without clipping.
 - Copy from `packages/copy/en.ts`, following `docs/07`.
 - **Every share carries its design** (owner, 22 Dec 2026, about 14:36: "whenever user, merchants etc share anything from arena to anywhere else, whatever is sent should show in the way its been designed (ie the card visuals, etc)"). Anything that leaves ARENA (an arena, a booked game, a team or tournament invite, a bracket or results, an award, the player card, a payment link, an app invite) goes out as its designed share card: an image built from the same components, plus a link whose preview shows the same card. Never a bare text link.
+- **No gradients anywhere** (owner, 22 Dec 2026, about 15:46: "no gradient layout anywhere please"): no graded grounds, glows, fades, scrims or fading masks, in any medium. Depth comes from solid tone steps and hairlines; text over a photo sits on a solid surface (the brand's poster grammar: the words under the picture). Hatched fills are stripes, not gradients.
 - No slop: no purple, no decorative glass (only the functional Glass material in docs/04 §9), no neon glow, no emoji icons, no default component-library look, no lorem ipsum.
 
 ## Working rules
