@@ -279,3 +279,17 @@ Two builders are on it:
   - A new owner's Today shows their own arena in review, not someone else's day.
 - **Web:** the owner start lives at `/m/start/`, a focused page without the sidebar. When it finishes, Overview shows the setup list with real progress, and a new arena appears as "In review".
 - **Hub:** the owner cards will open these starts.
+
+### About 13:33 · "arena owners doesnt need initiator and authorizer.. so creating arena or anyother form doesnt require sending for review"
+No maker-checker for owners. Nothing an owner creates or submits waits for ARENA:
+- A new arena is live as soon as it's published.
+- A tournament publishes at once, verified owner or not.
+- The NIN is checked with NIMC on the spot, so the sign-up ends verified, or with a fix to make right there. There is no "We're reviewing your details" wait.
+
+This replaces the brief's "Unverified owners need admin approval" and drops the admin queues A03 and A04 (admin keeps suspend). It is now a locked decision in CLAUDE.md.
+
+What it changes:
+- **The Verified badge** no longer gets anyone past a review. Its benefit is the Verified label on the arena and its tournaments. The owner may want to say what else it gives.
+- **The owner's approval of teams** registering for their own tournament stays. That is the owner's choice, not ARENA reviewing the owner.
+
+Applied by three builders: the phone owner start and Add arena; the web owner start and the arena form; the web tournaments (W08/W09) and badge (W13).

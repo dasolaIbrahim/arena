@@ -27,6 +27,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - **Glass:** clean, moderate, functional glass in the style of the latest iOS, **only on floating chrome** (floating tab bar, scroll-in top bars, map controls and peek cards, sheet headers, the bottom action bar, toasts). Content and primary buttons stay solid. Use the one `<Glass>` component; Android defaults to frosted solid. See `docs/04 §9`.
 - **Merchant mode:** Dugout chrome (dark-green header and tab bar) + mode pill + its own tab set.
 - **Stack:** Expo (React Native, New Architecture) + Next.js App Router, in a pnpm/Turborepo monorepo (`docs/08`).
+- **No review for owners** (owner, 22 Dec 2026, about 13:33: "arena owners doesnt need initiator and authorizer.. so creating arena or anyother form doesnt require sending for review"): nothing an owner creates or submits waits for ARENA. A new arena is live at once, a tournament publishes at once, the NIN is checked with NIMC on the spot. No "In review", "Pending approval" or "Submit for review" anywhere on the owner side. This replaces the brief's approval rule for unverified owners.
 - **Payments:** Paystack only. **KYC:** NIN only. **The arena is the bookable unit** (owner, 18 Dec 2026, `docs/14`): no courts inside an arena; an owner with three pitches lists three arenas.
 
 ## First principle

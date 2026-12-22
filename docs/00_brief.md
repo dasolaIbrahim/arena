@@ -46,10 +46,10 @@ ARENA is the home of local sport in Nigeria, starting in Lagos. Players find nea
 - **Double-booking.** Entering checkout holds the slot for **10 minutes**, with a visible countdown. A pay-at-venue booking confirms instantly. A late payment on a taken slot → automatic refund and a clear message (not a generic error).
 - **Offline bookings.** The owner logs phone or WhatsApp bookings, which blocks the slot. The optional **"Send payment link"** button creates a Paystack link to share on WhatsApp. Link bookings pay commission. Cash bookings don't.
 - **Tournaments.**
-  - Verified owners publish directly. Unverified owners need admin approval, and the UI shows an "approval needed" notice.
+  - Verified owners publish directly. Unverified owners need admin approval, and the UI shows an "approval needed" notice. **Replaced 22 Dec 2026 (owner, about 13:33): "arena owners doesnt need initiator and authorizer.. so creating arena or anyother form doesnt require sending for review". Every owner publishes directly; arenas and tournaments go live at once.**
   - Entry fees go to the owner immediately, after commission.
   - If the owner cancels, players get a full refund.
-- **Revenue.** Commission is split between owner and player on Paystack payments. ARENA also sells the verification badge, and verified owners skip tournament approval.
+- **Revenue.** Commission is split between owner and player on Paystack payments. ARENA also sells the verification badge (since 22 Dec 2026 no owner waits for approval, so the badge is the Verified label, not a way past review).
 - **Payments:** Paystack only. **KYC:** NIN only.
 
 ## Booking state machine (every state must be visible to both player and owner)
