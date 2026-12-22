@@ -725,3 +725,74 @@ export const z = {
   "toast": 40,
   "modal": 50
 } as const;
+/** Medal art only: the colours of the rendered 3D awards. Never for UI. */
+export const medal = {
+  "note": "Medal art only: the colours of the rendered 3D awards (packages/brand/scripts/medals). Never for UI. Owner, 22 Dec 2026, about 14:58: 'all the badges should be in our brand colors, each categroy per shape and brand color'. Each category has one face colour from the palette and one shape; the icon is Chalk or Black, whichever reads on the face; the tier shows only in the band round the face, a lighter step of the same colour family for a higher tier (night, then chalk, then signal). Black is the ground, never a face. Locked is one dim unpainted cast in Stone grey.",
+  "family": {
+    "games": {
+      "face": "#1F9D63",
+      "icon": "#F3F1EA",
+      "band": {
+        "night": "#0F3B2B",
+        "chalk": "#167A4C",
+        "signal": "#22E27A"
+      },
+      "note": "Hexagon."
+    },
+    "habits": {
+      "face": "#DDEFE4",
+      "icon": "#0A0B0A",
+      "band": {
+        "night": "#1F9D63",
+        "chalk": "#22E27A",
+        "signal": "#6EEDA6"
+      },
+      "note": "Capsule."
+    },
+    "explore": {
+      "face": "#F3F1EA",
+      "icon": "#0A0B0A",
+      "band": {
+        "night": "#858F89",
+        "chalk": "#AEB5AF",
+        "signal": "#D3D6CF"
+      },
+      "note": "The Live Pin's outline."
+    },
+    "squad": {
+      "face": "#0F3B2B",
+      "icon": "#F3F1EA",
+      "band": {
+        "night": "#145E3F",
+        "chalk": "#167A4C",
+        "signal": "#1F9D63"
+      },
+      "note": "Shield."
+    },
+    "tournaments": {
+      "face": "#22E27A",
+      "icon": "#0A0B0A",
+      "band": {
+        "night": "#167A4C",
+        "chalk": "#1F9D63",
+        "signal": "#6EEDA6"
+      },
+      "note": "Disc."
+    },
+    "accolades": {
+      "face": "#8A918D",
+      "icon": "#F3F1EA",
+      "band": {
+        "night": "#3F4742",
+        "chalk": "#5E6862",
+        "signal": "#AEB5AF"
+      },
+      "note": "Rounded square. Accolades are counted, not tiered: they take the signal step."
+    }
+  },
+  "accent": "#22E27A",
+  "cast": {
+    "locked": "#8A918D",
+    "note": "Locked: the same object, unpainted and dim, in Stone grey. The accent is the Live Pin's dot on the explore award, always lit."
+  }
+} as const;

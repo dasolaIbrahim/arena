@@ -40,6 +40,8 @@ const palette = resolveDeep(tokens.palette);
 const glass = resolveDeep(tokens.material.glass);
 const brand = resolveDeep(tokens.brand);
 const image = resolveDeep(tokens.image);
+/** Medal art only (the rendered awards, packages/brand/scripts/medals): no CSS variables, never for UI. */
+const medal = resolveDeep(tokens.medal);
 
 const px = (n) => `${n}px`;
 const staticVars = [];
@@ -123,6 +125,7 @@ writeFileSync(
     `export const icon = ${JSON.stringify(tokens.icon, null, 2)} as const;\n` +
     `export const image = ${JSON.stringify(image, null, 2)} as const;\n` +
     `export const brand = ${JSON.stringify(brand, null, 2)} as const;\n` +
-    `export const z = ${JSON.stringify(tokens.z, null, 2)} as const;\n`,
+    `export const z = ${JSON.stringify(tokens.z, null, 2)} as const;\n` +
+    `/** Medal art only: the colours of the rendered 3D awards. Never for UI. */\nexport const medal = ${JSON.stringify(medal, null, 2)} as const;\n`,
 );
 console.log(`tokens: ${staticVars.length} static + ${themeVars("floodlight").length} per theme → dist/tokens.css, src/generated.ts`);

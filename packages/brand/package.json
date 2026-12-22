@@ -12,7 +12,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "svg": "node scripts/build-svg.mjs"
+    "svg": "node scripts/build-svg.mjs",
+    "medals": "node scripts/medals/render.mjs"
   },
   "dependencies": {
     "@arena/tokens": "workspace:*"

@@ -362,3 +362,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 
 ## 22 Dec 2026, 15:14: the surprise need not be the brand
 - Owner: "ok, the surprise doest always have to come from the brand itself". So the Signal dot is one option among several. Each category's surprise is one small deliberate detail a player notices on the second look, from brand, craft or play: a cut-through (the pitch's centre circle open to the canvas), breaking the frame (the calendar's tick past its frame; the bracket's final line running over the rim), an overlap (a squad figure crossing the hairline ring), the brand (the pin's lit dot), or a finish contrast (the one satin-polished star against the matte face). Never more than one, never a fifth part.
+
+## 22 Dec 2026, about 15:25: the awards rendered
+- Built to the owner's lines from 14:13 to 15:35 (above): all 23 awards, earned and locked, at three sizes, in `apps/mobile/assets/medals/`, served by `medalArt()`. Details in design.md, "The awards in 3D"; shots in `studio/shots/awards-2026-12-22/`.
+- The render agent's calls, open to the owner: the capsule's icon takes 62% of its narrow face so it weighs as much as the others · the floodlight's surprise is its beam running out of the lamp · the pitch's corner arcs are left out (they merge at the brand stroke) · "25" has no closed counter, so it has no cut-through · the reeding is coarser at the small sizes so it never shimmers.
