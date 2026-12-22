@@ -294,10 +294,11 @@ export interface LogoProps {
 
 /**
  * The lockup geometry, in C (the cap height), from the book (ed. 2, p 13): the mark is 1.75 C tall beside the wordmark,
- * centred on the capitals (0.37 C above them, 0.37 C below the baseline); 0.56 C from the dot to the A; the wordmark
- * is 5.4 C wide. Stacked: the mark is 2.2 C tall, 1 C above the caps.
+ * centred on the capitals (0.37 C above them, 0.37 C below the baseline); the wordmark is 5.4 C wide. Stacked: the mark
+ * is 2.2 C tall, 1 C above the caps. The gap from the dot to the A was the book's 0.56 C until the team tightened it to
+ * 0.36 C (meeting, 20 Dec 2026: "tighten the spacing between the logo and wordmark"; applied 22 Dec after five options).
  */
-export const LOCKUP = { markC: 1.75, gapC: 0.56, stackedMarkC: 2.2, stackedGapC: 1 } as const;
+export const LOCKUP = { markC: 1.75, gapC: 0.36, stackedMarkC: 2.2, stackedGapC: 1 } as const;
 
 /** The wordmark: ARENA in Sora ExtraBold, drawn as outlines (never live text), one cap height tall. */
 export function Wordmark({ cap, color = "var(--color-brand-pin)", title, className, style }: { cap: number; color?: string; title?: string; className?: string; style?: CSSProperties }) {
@@ -311,7 +312,7 @@ export function Wordmark({ cap, color = "var(--color-brand-pin)", title, classNa
 }
 
 /**
- * The logo. `size` is the mark's height: in the horizontal lockup the whole lockup is that tall and 7.46 × C wide.
+ * The logo. `size` is the mark's height: in the horizontal lockup the whole lockup is that tall and 7.26 × C wide.
  * The wordmark is Sora ExtraBold (book ed. 2); the brand's own outline files replace it when 07_Final_Assets arrives.
  */
 export function Logo({ variant = "lockup", status, size = 28, color = "var(--color-brand-pin)", dot = "live", pulse, className, style }: LogoProps) {

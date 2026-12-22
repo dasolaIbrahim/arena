@@ -14,7 +14,7 @@ The current truth of the UI, updated every time a design decision is iterated or
 
 ## Logo
 - The Live Pin + wordmark. **The wordmark is Sora ExtraBold**, as the book draws it (owner, 21:25: "the word mark beside the icon is in sora"). It is **drawn as outlines, never typed** (`scripts/build-wordmark.py` → `packages/brand/src/wordmark.ts`), the same shape on iOS, Android and web, no font to load. Archivo is gone from both apps.
-- Lockup geometry, the book's (ed. 2 p 13), shared as `LOCKUP` by web and native: wordmark **5.4 C** wide (tracking +0.040 em), mark **1.75 C** tall and centred on the capitals (0.37 C above them, 0.37 C below the baseline), **0.56 C** from the dot to the A. Stacked: mark 2.2 C, 1 C above the caps. `size` is the mark's height; a 24 px lockup is 103 px wide.
+- Lockup geometry, the book's (ed. 2 p 13), shared as `LOCKUP` by web and native: wordmark **5.4 C** wide (tracking +0.040 em), mark **1.75 C** tall and centred on the capitals (0.37 C above them, 0.37 C below the baseline), **0.36 C** from the dot to the A (was the book's 0.56 C; the team meeting of 20 Dec 2026 asked to "tighten the spacing between the logo and wordmark"; five gaps compared on 22 Dec, 0.36 kept: 0.28 and under crowd the dot into the A at header size). Stacked: mark 2.2 C, 1 C above the caps. `size` is the mark's height; a 24 px lockup is 100 px wide.
 - **App icon** (ed. 2 pp 33-35): Night tile edge to edge, Chalk pin 59.5% of the height, Signal dot; dark and tinted iOS versions; Android adaptive layers inside the safe circle; splash = the mark on Black. Built by `scripts/build-app-icons.mjs`.
 
 ## Colour
@@ -183,3 +183,9 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Five drawings** in `@arena/icons` (`EMPTY_ART`), shared by web and phone through `EmptyState`'s `art` prop (default `pitch`): pitch (games, posts, reviews, money) · court (free hours, today, caught up) · pin (arenas, saved, not found) · map (no match, no arenas here) · bracket (tournaments, teams, fixtures). Never a character, a ball or a fill.
 - Inside a section of a full page (arena reviews, Profile teams) the empty is one quiet line, not a drawing.
 - Floodlight: phone kit "Empty states" (Players · Arena owners) and a web "Empty states" group. Inventory and open gaps: `studio/critiques/empty-states-2026-12-22.md`.
+
+## Sponsored places (20 Dec meeting action item, built 22 Dec 2026)
+- Paid listings move, unpaid stay still photos. One template, cloned per business by props alone: photo (or a clip later), name, one offer line, one action (`SponsoredCard`, `packages/ui-native/src/sponsored.tsx`; spec `docs/screens/sponsored.md`).
+- The card takes the size of the card beside it: `card` = ArenaCard (Explore's list, third place), `square` = SquareArenaCard (Home's "Near you" shelf, second place), `social` = 4:5 with the lockup and one inverse pill. Never first, one per list, gone on a search or when filters rule it out.
+- The loop (`motion.sponsored`, 7 s, starts and ends on the poster): hold, the lines and offer clear, the photo pushes in 1 → 1.05, the kick-off (centre circle and halfway line, Chalk 24 %) draws on top to bottom, the offer rises in, the photo settles back. Three loops in view, then the poster; off screen it stops. Still with reduce motion, save-data or 2G, weak phones.
+- The label: "Sponsored" first on the line under the name ("Sponsored · Yaba · 2.8 km"), label 600 in secondary grey. Never a badge, never green, never animated.
