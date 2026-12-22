@@ -1,12 +1,12 @@
 // P26 Saved arenas: the arenas you've hearted, with their live status, one per row. Swipe left to remove, Undo in a toast.
 import { useState } from "react";
 import { View } from "react-native";
-import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated, {  } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Arena } from "@arena/api";
 import { en } from "@arena/copy";
-import { ArenaRow, EmptyState, ROW_INSET, SwipeRow, Toast, dur, space } from "@arena/ui-native";
+import { ArenaRow, dur, EmptyState, fadeOut, ROW_INSET, settle, space, SwipeRow, Toast } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/query";
 import { Screen, TopBar, useBottomPad } from "@/features/shared/Screen";
@@ -16,7 +16,8 @@ import { useAccountLocal } from "./data";
 export function SavedScreen() {
   useScenarioParam();
   const router = useRouter();
-  const { saved, setSaved } = useAccountLocal();
+  const saved = useAccountLocal((s) => s.saved);
+  const setSaved = useAccountLocal((s) => s.setSaved);
   const [undo, setUndo] = useState<{ id: string; index: number } | null>(null);
   const q = useQuery({ queryKey: keys.arenas({ saved: true }), queryFn: () => api().arenas.search({ limit: 50 }) });
   const pad = useBottomPad("none");
@@ -35,7 +36,7 @@ export function SavedScreen() {
               <Settle>
                 <Group inset={space[5] + ROW_INSET}>
                   {list.map((a) => (
-                    <Animated.View key={a.id} exiting={FadeOut.duration(dur.change)} layout={LinearTransition.duration(dur.change)}>
+                    <Animated.View key={a.id} exiting={fadeOut(dur.change)} layout={settle()}>
                       <SwipeRow action={{ label: en.account.clear, icon: "heart", tone: "secondary" }} onAction={() => remove(a.id)}>
                         <View style={{ paddingHorizontal: space[5] }}>
                           <ArenaRow arena={a} onOpen={() => router.push(href(`/arena/${a.id}`))} />

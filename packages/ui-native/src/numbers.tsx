@@ -32,7 +32,7 @@ function Char({ ch, delay, v, tone, color }: { ch: string; delay: number; v: Typ
 export function RollingNumber({ value, v = "body", tone = "primary", color }: { value: string; v?: TypeName; tone?: Tone; color?: string }) {
   const chars = [...value];
   return (
-    <View accessibilityLabel={value} accessible style={{ flexDirection: "row" }}>
+    <View accessibilityRole="summary" accessibilityLabel={value} accessible style={{ flexDirection: "row" }}>
       {chars.map((ch, i) => <Char key={`${i}:${ch}`} ch={ch} delay={(chars.length - 1 - i) * STAGGER} v={v} tone={tone} color={color} />)}
     </View>
   );

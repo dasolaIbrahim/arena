@@ -144,8 +144,8 @@ export function Bookings() {
 function OfflineForm({ arenas, defaultArena, date, pending, onSave }: { arenas: ReadonlyArray<{ id: string; name: string }>; defaultArena: string; date: string; pending: boolean; onSave: (i: OfflineBookingInput) => void }) {
   const [f, setF] = useState({ name: "", phone: "", arenaId: defaultArena, date, hhmm: "18:00", hours: 1, paid: false });
   const [touched, setTouched] = useState(false);
-  const errName = touched && f.name.trim().length < 2 ? W.arenaForm.errors.name.replace("arena", "player") : undefined;
-  const errPhone = touched && f.phone.replace(/\D/g, "").length < 10 ? W.arenaForm.errors.phone : undefined;
+  const errName = touched && f.name.trim().length < 2 ? W.bookings.offline.errors.name : undefined;
+  const errPhone = touched && f.phone.replace(/\D/g, "").length < 10 ? W.bookings.offline.errors.phone : undefined;
   const valid = f.name.trim().length >= 2 && f.phone.replace(/\D/g, "").length >= 10 && !!f.arenaId && /^\d{4}-\d{2}-\d{2}$/.test(f.date);
   return (
     <Form onSubmit={() => { setTouched(true); if (valid) onSave({ arenaId: f.arenaId, date: f.date, hhmm: f.hhmm, hours: f.hours, name: f.name, phone: f.phone, paid: f.paid }); }}>

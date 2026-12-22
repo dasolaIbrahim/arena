@@ -51,7 +51,7 @@ export function CheckInRadar({ distanceM, radiusM = 200, state, caption, label, 
   const greenProps = useAnimatedProps(() => ({ opacity: solid.value }));
   const showDot = state === "far" || state === "near" || state === "live";
   return (
-    <View style={[{ gap: stack.group, alignItems: "center" }, style]} accessible accessibilityLabel={label}>
+    <View accessibilityRole="summary" style={[{ gap: stack.group, alignItems: "center" }, style]} accessible accessibilityLabel={label}>
       <View style={{ width: size, height: size, borderRadius: radius.lg, backgroundColor: c.surface.panel, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
         <Svg width={size} height={size} {...svgA11y()} style={{ position: "absolute" }}>
           {/* Two quiet streets, so the ground reads as a map and not a dial. */}
@@ -82,7 +82,7 @@ export interface TimelineStep { key: string; title: string; meta?: string; state
 /** Where a booking has got to: done steps filled, the current one live, the next ones quiet, a stopped one marked closed. */
 export function BookingTimeline({ steps, label }: { steps: ReadonlyArray<TimelineStep>; label: string }) {
   return (
-    <View accessibilityLabel={label}>
+    <View accessibilityRole="summary" accessibilityLabel={label}>
       {steps.map((s, i) => {
         const last = i === steps.length - 1;
         return (

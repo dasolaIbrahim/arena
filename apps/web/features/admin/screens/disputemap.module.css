@@ -1,0 +1,14 @@
+.map { display: grid; gap: var(--space-3); margin: 0; }
+.stage { position: relative; }
+.svg { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.ground { fill: var(--color-surface-canvas); }
+.streets path { fill: none; stroke: var(--color-line-default); stroke-width: 2; stroke-linecap: round; }
+.ring { fill: none; stroke: var(--color-line-default); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.tether { stroke: var(--color-line-divider); stroke-width: 1; }
+.dot { fill: var(--color-status-live-dot); stroke: var(--color-surface-canvas); stroke-width: 2; }
+.dotLabel { fill: var(--color-text-on-action); font-size: var(--type-caption-size); font-weight: var(--type-label-weight); }
+.pin { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--color-text-secondary); }
+.legendItem { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legendDot { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-pill); background: var(--color-status-live-dot); }
+.legendRing { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-pill); border: 1px dashed var(--color-line-default); }

@@ -14,9 +14,9 @@ import Svg, { Circle, Line } from "react-native-svg";
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
 import { en } from "@arena/copy";
 import { Logo, svgA11y } from "@arena/brand/native";
-import { c, dur, motion, radius, space, stack } from "./theme";
+import { c, dur, imageFade, motion, radius, space, stack } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
-import { photoUri } from "./arena";
+import { photoUri, useScreenPx } from "./arena";
 
 const M = motion.sponsored;
 const brand = Easing.bezierFn(...motion.easing.brand);
@@ -128,6 +128,7 @@ type Size = { w: number; h: number };
  * the foot, name, label and action, shares the panel).
  */
 function Stage({ photo, offer, t, shape, foot }: { photo: Photo; offer: string; t: SharedValue<number>; shape: SponsoredShape; foot?: ReactNode }) {
+  const px = useScreenPx(shape === "square" ? 0.5 : 0.9);
   const [box, setBox] = useState<Size | null>(null);
   const h = useSharedValue(0);
   const onLayout = (e: LayoutChangeEvent) => {
@@ -156,7 +157,7 @@ function Stage({ photo, offer, t, shape, foot }: { photo: Photo; offer: string; 
   const picture = (
     <>
       <Animated.View style={[FILL, push]}>
-        <Image source={photoUri(photo.url)} accessibilityLabel={photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />
+        <Image source={photoUri(photo.url, px)} accessibilityLabel={photo.alt} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />
       </Animated.View>
       {box && (
         <Animated.View pointerEvents="none" style={[FILL, { overflow: "hidden" }, sweep]}>

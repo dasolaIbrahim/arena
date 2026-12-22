@@ -2,10 +2,10 @@
 // read as one run, a booked hour says so when tapped, and the picked chip shakes when someone else takes it first.
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeOut, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import type { Slot } from "@arena/api";
 import { en } from "@arena/copy";
-import { SlotChip, T, buzz, c, dur, gutter, radius, space } from "@arena/ui-native";
+import { buzz, c, dur, fadeIn, fadeOut, gutter, radius, SlotChip, space, T } from "@arena/ui-native";
 
 const CELL = 56 + space[2];
 
@@ -42,10 +42,10 @@ export function Lane({ slots, selected, onSelect, now, today, shake }: { slots: 
         const chip = <SlotChip slot={s} state={isSel ? "selected" : undefined} inRange={!isSel && covered(s)} onPress={() => onSelect(s)} onTaken={() => { buzz("warning"); setTip(s.start); }} />;
         return (
           <View key={s.start}>
-            {i === nowIndex && <View accessibilityLabel={en.book.now} style={{ position: "absolute", left: -space[1] - 1, top: -space[2], bottom: -space[2], width: 2, borderRadius: 1, backgroundColor: c.status.live.dot }} />}
+            {i === nowIndex && <View accessibilityRole="image" accessibilityLabel={en.book.now} style={{ position: "absolute", left: -space[1] - 1, top: -space[2], bottom: -space[2], width: 2, borderRadius: 1, backgroundColor: c.status.live.dot }} />}
             {isSel ? <Animated.View style={shaking}>{chip}</Animated.View> : chip}
             {tip === s.start && (
-              <Animated.View entering={FadeIn.duration(dur.change)} exiting={FadeOut.duration(dur.feedback)} accessibilityLiveRegion="polite"
+              <Animated.View entering={fadeIn(dur.change)} exiting={fadeOut(dur.feedback)} accessibilityLiveRegion="polite"
                 style={{ position: "absolute", bottom: 48 + space[2], alignSelf: "center", paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: c.surface.raised }}>
                 <T v="caption" numberOfLines={1}>{en.book.booked}</T>
               </Animated.View>

@@ -10,7 +10,7 @@ import { en } from "@arena/copy";
 import { arenaName, naira } from "@arena/format";
 import { ME, type Tournament } from "@arena/mocks";
 import type { Status } from "@arena/brand/native";
-import { AvatarStack, Banner, BottomSheet, Bracket, Button, EmptyState, Icon, Input, LiveScore, Press, Row, SpotsMeter, StandingsTable, StatusBadge, T, buzz, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
+import { AvatarStack, Banner, BottomSheet, Bracket, Button, buzz, c, EmptyState, Icon, imageFade, Input, LiveScore, photoUri, Press, radius, Row, space, SpotsMeter, stack, StandingsTable, StatusBadge, T } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, Shell, href, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, datesLine, formatLine, getTournament, joinedAs, liveMatch, spotsLabel, useTournamentsLocal } from "./data";
@@ -47,8 +47,11 @@ export function TournamentDetailScreen({ id }: { id: string }) {
 function Detail({ t }: { t: Tournament }) {
   const router = useRouter();
   const need = useRequireSession();
-  const local = useTournamentsLocal();
-  const team = joinedAs(t, local.joined);
+  const joined = useTournamentsLocal((s) => s.joined);
+  const notify = useTournamentsLocal((s) => s.notify);
+  const setNotify = useTournamentsLocal((s) => s.setNotify);
+  const joinTeam = useTournamentsLocal((s) => s.join);
+  const team = joinedAs(t, joined);
   const arena = arenaOf(t);
   const [rules, setRules] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -72,7 +75,7 @@ function Detail({ t }: { t: Tournament }) {
   const join = () => {
     if (own) { joinOwnTeam.mutate([t.id, { name: teamName.trim(), captain: captain.trim() }]); return; }
     setJoining(true);
-    setTimeout(() => { local.join(t.id, teamName); setJoining(false); setSheet(false); buzz("success"); }, 800);
+    setTimeout(() => { joinTeam(t.id, teamName); setJoining(false); setSheet(false); buzz("success"); }, 800);
   };
   const bar = joinable && gated ? (
     <BottomBar><Button variant="secondary" disabled reason={en.tournaments.run.inviteOnly}>{en.tournaments.joinFor(feeWord)}</Button></BottomBar>
@@ -80,7 +83,7 @@ function Detail({ t }: { t: Tournament }) {
     <BottomBar><Button variant="go" onPress={() => need(() => setSheet(true))}>{en.tournaments.joinFor(feeWord)}</Button></BottomBar>
   ) : t.status === "full" && !team ? (
     <BottomBar>
-      {local.notify[t.id] ? <Button variant="secondary" disabled reason={en.tournaments.notifying}>{en.tournaments.notify}</Button> : <Button variant="secondary" onPress={() => { local.setNotify(t.id); buzz("light"); }}>{en.tournaments.notify}</Button>}
+      {notify[t.id] ? <Button variant="secondary" disabled reason={en.tournaments.notifying}>{en.tournaments.notify}</Button> : <Button variant="secondary" onPress={() => { setNotify(t.id); buzz("light"); }}>{en.tournaments.notify}</Button>}
     </BottomBar>
   ) : t.status === "closed" && !team ? (
     <BottomBar><Button variant="secondary" disabled reason={en.tournaments.closed}>{en.tournaments.joinFor(naira(t.feeKobo))}</Button></BottomBar>
@@ -96,7 +99,7 @@ function Detail({ t }: { t: Tournament }) {
           {/* A player-run one with no arena yet has no photo to show, so the name leads. */}
           {(arena || !own) && (
             <View style={{ aspectRatio: 16 / 10, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
-              {arena?.photo && <Image source={photoUri(arena.photo.url)} accessibilityLabel={arena.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} />}
+              {arena?.photo && <Image source={photoUri(arena.photo.url)} accessibilityLabel={arena.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} />}
             </View>
           )}
           <View style={{ gap: stack.pair }}>

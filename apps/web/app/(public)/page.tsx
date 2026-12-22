@@ -18,16 +18,20 @@ export const metadata: Metadata = {
 
 const t = en.hub;
 
-type Door = { key: string; href: string; shot: string; alt: string; kind: "phone" | "web"; who: string; what: string; line: string };
+type Words = { who: string; what: string; line: string };
+type Door = Words & ({ key: string; empty?: false; href: string; shot: string; kind: "phone" | "web" } | { key: string; empty: true });
 
+// Two rows of three (owner, 22 Dec 19:13: "add admin portal to this and an empty card for the website... 3 card on a row").
+// 12:46: "add 2 more cards for website and coming soon page"; 12:48: "stick with the size of the current cards".
+// 13:42: "delete the public site for now": /website/ is off (features/site keeps its sections, which coming soon shares);
+// its card stays as the empty one until the public site comes back.
 const DOORS: Door[] = [
-  { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", alt: "The walkthrough's first scene", kind: "phone", ...t.players },
-  { key: "owner-phone", href: "/phone/become-a-merchant?fresh=1", shot: "/hub/merchant-phone.jpg", alt: "The arena owner's Today", kind: "phone", ...t.ownerPhone },
-  { key: "owner-web", href: "/m/start/?fresh=1", shot: "/hub/merchant-web.jpg", alt: "The owner's web dashboard", kind: "web", ...t.ownerWeb },
-  // Owner, 12:46: "add 2 more cards for website and coming soon page"; 12:48: "stick with the size of the current cards".
-  // 13:42: "delete the public site for now": the Website card and /website/ are off (features/site keeps its sections,
-  // which coming soon shares). Four cards make two rows of two at the same size, so the balancing blank card went too.
-  { key: "coming-soon", href: "/coming-soon/", shot: "/hub/coming-soon.jpg", alt: "The coming-soon page", kind: "web", ...t.comingSoon },
+  { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", kind: "phone", ...t.players },
+  { key: "owner-phone", href: "/phone/become-a-merchant?fresh=1", shot: "/hub/merchant-phone.jpg", kind: "phone", ...t.ownerPhone },
+  { key: "owner-web", href: "/m/start/?fresh=1", shot: "/hub/merchant-web.jpg", kind: "web", ...t.ownerWeb },
+  { key: "admin", href: "/admin/?fresh=1", shot: "/hub/admin.jpg", kind: "web", ...t.admin },
+  { key: "website", empty: true, ...t.website },
+  { key: "coming-soon", href: "/coming-soon/", shot: "/hub/coming-soon.jpg", kind: "web", ...t.comingSoon },
 ];
 
 export default function Hub() {
@@ -48,10 +52,29 @@ export default function Hub() {
       <ul className={s.doors}>
         {DOORS.map((d, i) => (
           <li key={d.key} className={s.item} style={{ animationDelay: `${120 + i * 80}ms` }}>
-            <a className={s.door} href={d.href} target="_blank" rel="noopener" aria-label={`${d.who}, ${d.what}: ${d.line} (${t.newTab})`}>
+            {d.empty ? (
+              <div className={s.door} data-empty>
+                <div className={s.stage}>
+                  <svg className={s.emptyLines} viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
+                    <line x1="200" y1="0" x2="200" y2="300" />
+                    <circle cx="200" cy="150" r="72" />
+                    <circle cx="200" cy="150" r="3" fill="currentColor" stroke="none" />
+                  </svg>
+                </div>
+                <div className={s.body}>
+                  <span className={s.what}>{d.what}</span>
+                  <span className={s.who}>{d.who}</span>
+                  <span className={s.blurb}>{d.line}</span>
+                </div>
+                <span className={s.bar} aria-hidden>
+                  <span className={s.barLive} />
+                </span>
+              </div>
+            ) : (
+            <a className={s.door} href={d.href} target="_blank" rel="noopener">
               <div className={s.stage} data-kind={d.kind}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a static export with unoptimized images */}
-                <img className={s.shot} src={d.shot} alt={d.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+                <img className={s.shot} src={d.shot} alt="" loading={i === 0 ? "eager" : "lazy"} decoding="async" />
               </div>
               <div className={s.body}>
                 <span className={s.what}>{d.what}</span>
@@ -60,11 +83,13 @@ export default function Hub() {
                   <Icon name="open" size={20} className={s.open} />
                 </span>
                 <span className={s.blurb}>{d.line}</span>
+                <span className={s.vh}> ({t.newTab})</span>
               </div>
               <span className={s.bar} aria-hidden>
                 <span className={s.barLive} />
               </span>
             </a>
+            )}
           </li>
         ))}
       </ul>

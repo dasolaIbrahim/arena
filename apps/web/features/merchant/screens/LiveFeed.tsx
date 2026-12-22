@@ -5,6 +5,7 @@
 // highlighted. Videos show their poster only (low data: nothing plays by itself).
 import { useState } from "react";
 import { en } from "@arena/copy";
+import { photoAttrs } from "@arena/ui-web/src/photo";
 import { clock, when } from "@arena/format";
 import { Avatar, Button, EmptyState, Icon, SideDrawer, Skeleton, cx } from "@arena/ui-web";
 import { undoAction, useOwnerAction } from "../data";
@@ -65,6 +66,7 @@ function Monitor({ posts }: { posts: FeedPost[] }) {
           className={s.filterMenu}
           align="end"
           label={W.arena}
+          named
           button={(o) => <><span className="t-label">{scope ? arenaName(scope) : W.allArenas}</span><Icon name="down" size={16} className={cx(s.chev, o && s.chevUp)} /></>}
           items={[
             { id: "all", label: W.allArenas, on: !scope, run: () => ui.setArenaId(null) },
@@ -84,7 +86,7 @@ function Monitor({ posts }: { posts: FeedPost[] }) {
                   <li key={p.id} className={s.post}>
                     <button type="button" className={s.thumb} onClick={() => setOpenId(p.id)} aria-label={W.open(p.user.name)}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixture photos */}
-                      <img src={posterOf(p)} alt={p.media.alt} width={112} height={140} loading="lazy" decoding="async" />
+                      <img {...photoAttrs(posterOf(p), "112px")} alt={p.media.alt} width={112} height={140} loading="lazy" decoding="async" />
                       {p.media.kind === "video" && <VideoMark />}
                     </button>
                     <div className={s.body}>
@@ -128,7 +130,7 @@ function Monitor({ posts }: { posts: FeedPost[] }) {
               <article key={pinned.id} className={s.pin}>
                 <button type="button" className={s.pinMedia} onClick={() => setOpenId(pinned.id)} aria-label={W.open(pinned.user.name)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixture photos */}
-                  <img src={posterOf(pinned)} alt={pinned.media.alt} loading="lazy" decoding="async" />
+                  <img {...photoAttrs(posterOf(pinned), "(min-width: 1024px) 33vw, 100vw")} alt={pinned.media.alt} loading="lazy" decoding="async" />
                   {pinned.media.kind === "video" && <VideoMark />}
                 </button>
                 <div className={s.pinWho}>

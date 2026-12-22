@@ -7,11 +7,11 @@ import { ScrollView, StyleSheet, TextInput, View, type LayoutChangeEvent } from 
 import { Image } from "expo-image";
 import Svg, { Circle, G, Path } from "react-native-svg";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { FadeIn, FadeOut, LinearTransition, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { LinearTransition, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { MARK_BOX, PinMark, svgA11y } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { time } from "@arena/format";
-import { BottomSheet, Button, Icon, Press, Row, Rows, StatusBadge, T, buzz, c, dur, ease, photoUri, radius, space, stack, type } from "@arena/ui-native";
+import { BottomSheet, Button, buzz, c, dur, ease, fadeIn, fadeOut, Icon, imageFade, photoUri, Press, radius, Row, Rows, space, stack, StatusBadge, T, type } from "@arena/ui-native";
 import { FIRST_HOUR, LAST_HOUR, LIBRARY, LISTING_SYMBOL, MAX_PHOTOS, hhmm, metresBetween, type DraftPhoto, type LatLng, type MyArena } from "./arenas";
 
 const A = en.merchant.addArena;
@@ -114,7 +114,7 @@ export function HourStepper({ label, value, onChange, min = FIRST_HOUR, max = LA
     <Row style={{ minHeight: 64, gap: space[3] }}>
       <T v="body" style={{ flex: 1 }}>{label}</T>
       {button("minus", -1, value <= min, A.earlierLabel(label))}
-      <View accessibilityLiveRegion="polite" accessibilityLabel={`${label}, ${time(hhmm(value))}`} style={{ minWidth: 88, alignItems: "center" }}>
+      <View accessibilityRole="summary" accessibilityLiveRegion="polite" accessibilityLabel={`${label}, ${time(hhmm(value))}`} style={{ minWidth: 88, alignItems: "center" }}>
         <T v="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{time(hhmm(value))}</T>
       </View>
       {button("plus", 1, value >= max, A.laterLabel(label))}
@@ -153,7 +153,7 @@ function Tile({ p, name, n, total, cover, selected, big, onPress, onLongPress, o
     <Press onPress={p.state === "failed" ? onRetry : onPress} onLongPress={p.state === "ready" ? onLongPress : undefined} delayLongPress={300}
       accessibilityLabel={p.state === "failed" ? `${label}. ${A.failed}. ${A.retry}` : label} accessibilityState={{ selected }}
       style={{ flex: 1, aspectRatio: big ? 4 / 3 : 1, borderRadius: big ? radius.md : radius.sm, overflow: "hidden", backgroundColor: c.surface.raised }}>
-      <Image source={photoUri(p.url)} style={{ flex: 1, opacity: p.state === "ready" ? 1 : 0.4 }} contentFit="cover" transition={dur.change} accessibilityLabel={p.alt} />
+      <Image source={photoUri(p.url)} style={{ flex: 1, opacity: p.state === "ready" ? 1 : 0.4 }} contentFit="cover" transition={imageFade()} accessibilityLabel={p.alt} />
       {cover && p.state === "ready" && (
         <View style={{ position: "absolute", left: space[3], top: space[3] }}>
           <View style={{ paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: c.surface.inverse }}><T v="label" tone="inverse">{A.cover}</T></View>
@@ -202,7 +202,7 @@ export function PhotoGrid({ photos, name, error, onChange, onAdd, onRetry }: {
   const full = photos.length >= MAX_PHOTOS;
   const [cover, ...rest] = photos;
   const cells: ReactNode[] = rest.map((p, k) => (
-    <Animated.View key={p.id} layout={settle} entering={FadeIn.duration(dur.change)} exiting={FadeOut.duration(dur.feedback)} style={{ width: "31.5%" }}>
+    <Animated.View key={p.id} layout={settle} entering={fadeIn(dur.change)} exiting={fadeOut(dur.feedback)} style={{ width: "31.5%" }}>
       <Tile p={p} name={name} n={k + 2} total={photos.length} cover={false} selected={picked === p.id} onPress={() => pick(p.id)} onLongPress={() => pick(p.id)} onRetry={() => onRetry(p.id)} />
     </Animated.View>
   ));
@@ -232,7 +232,7 @@ export function PhotoGrid({ photos, name, error, onChange, onAdd, onRetry }: {
       )}
       {cells.length > 0 && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], justifyContent: "flex-start" }}>{cells}</View>}
       {i >= 0 ? (
-        <Animated.View entering={FadeIn.duration(dur.change)} style={{ gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: c.surface.base }}>
+        <Animated.View entering={fadeIn(dur.change)} style={{ gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: c.surface.base }}>
           <Row style={{ gap: space[2] }}>
             <T v="caption" tone="secondary" style={{ flex: 1 }}>{A.photoN(i + 1, photos.length)}</T>
             <Button variant="ghost" size="s" full={false} onPress={remove}>{A.remove}</Button>
@@ -278,7 +278,7 @@ export function PhotoPicker({ open, onClose, taken, room, onAdd }: { open: boole
           return (
             <Press key={p.url} onPress={() => toggle(p.url)} disabled={off} accessibilityRole="checkbox" accessibilityState={{ checked: had || k >= 0, disabled: off }} accessibilityLabel={p.alt}
               style={{ width: "31.5%", aspectRatio: 1, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.surface.raised }}>
-              <Image source={photoUri(p.url)} style={{ flex: 1, opacity: off && !had ? 0.4 : had ? 0.5 : 1 }} contentFit="cover" />
+              <Image source={photoUri(p.url)} alt={p.alt ?? ""} style={{ flex: 1, opacity: off && !had ? 0.4 : had ? 0.5 : 1 }} contentFit="cover" />
               {(k >= 0 || had) && (
                 <View style={{ position: "absolute", right: space[2], top: space[2], width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: had ? c.surface.inverse : c.action.go.bg }}>
                   {had ? <Icon name="check" size={16} color={c.text.inverse} /> : <T v="label" style={{ color: c.action.go.fg }}>{k + 1}</T>}
@@ -408,7 +408,7 @@ export function MyArenaRow({ arena: a, onPress }: { arena: MyArena; onPress: () 
   return (
     <Press onPress={onPress} accessibilityLabel={`${a.name}, ${a.area}, ${word}`} style={{ minHeight: 80, paddingVertical: space[4], flexDirection: "row", alignItems: "center", gap: space[4] }}>
       <View style={{ width: 56, height: 56, borderRadius: radius.xs, overflow: "hidden", backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
-        {a.photo ? <Image source={photoUri(a.photo.url)} style={{ width: 56, height: 56, opacity: a.status === "hidden" ? 0.5 : 1 }} contentFit="cover" /> : <Icon name="pitch" size={24} color={c.text.secondary} />}
+        {a.photo ? <Image source={photoUri(a.photo.url, 56)} alt={a.photo.alt ?? ""} style={{ width: 56, height: 56, opacity: a.status === "hidden" ? 0.5 : 1 }} contentFit="cover" /> : <Icon name="pitch" size={24} color={c.text.secondary} />}
       </View>
       <View style={{ flex: 1, gap: stack.pair }}>
         <T v="bodyStrong" numberOfLines={1}>{a.name}</T>

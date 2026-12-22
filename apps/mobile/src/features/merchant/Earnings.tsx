@@ -36,7 +36,7 @@ export function Earnings() {
       ) : (
         <View style={{ gap: stack.block }}>
           {/* One number leads (the week), the rest is one quiet line under it (QA 22 Dec 2026: no 2 × 2 tile grid). */}
-          <View accessible accessibilityLabel={`${en.merchant.earnings.week}, ${naira(e.week.amount)}. ${summary}`} style={{ gap: stack.pair }}>
+          <View accessibilityRole="summary" accessible accessibilityLabel={`${en.merchant.earnings.week}, ${naira(e.week.amount)}. ${summary}`} style={{ gap: stack.pair }}>
             <T v="label" tone="secondary">{en.merchant.earnings.week}</T>
             <View style={{ height: type.scoreL.lineHeight }}><RollingNumber value={naira(e.week.amount)} v="scoreL" /></View>
             <T v="body" tone="secondary">{summary}</T>
@@ -68,7 +68,7 @@ export function Earnings() {
 function TxRow({ t }: { t: Transaction }) {
   const sub = t.status === "paid" ? en.merchant.earnings.net(naira(t.net.amount)) : en.merchant.earnings.status[t.status];
   return (
-    <Row style={{ paddingVertical: space[4], gap: space[4], alignItems: "flex-start" }} accessibilityLabel={`${t.player}, ${t.arenaName}, ${naira(t.gross.amount)}, ${sub}`}>
+    <Row accessibilityRole="summary" style={{ paddingVertical: space[4], gap: space[4], alignItems: "flex-start" }} accessibilityLabel={`${t.player}, ${t.arenaName}, ${naira(t.gross.amount)}, ${sub}`}>
       <View style={{ flex: 1, gap: stack.pair }}>
         <T v="bodyStrong" numberOfLines={1}>{t.player}</T>
         <T v="caption" tone="secondary" numberOfLines={1}>{t.arenaName} · {day(t.at)} · {clock(t.at)} · {en.source[t.source]}</T>

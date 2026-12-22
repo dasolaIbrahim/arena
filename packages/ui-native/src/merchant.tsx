@@ -5,11 +5,11 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { FadeIn, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { FadeIn, ReduceMotion, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { StatusSymbol, svgA11y, type Status } from "@arena/brand/native";
 import type { IconName } from "@arena/icons";
 import { palette } from "@arena/tokens";
-import { c, dur, ease, radius, space, stack, type } from "./theme";
+import { c, dur, ease, radius, space, spring, stack, type } from "./theme";
 import { Icon, Press, Row, T, type Tone } from "./primitives";
 import { Button, type ButtonVariant } from "./buttons";
 import { RollingNumber } from "./numbers";
@@ -18,7 +18,7 @@ import { buzz } from "./now";
 /** A label over a rolling number, one step up from the canvas; two to a row on a phone. A `live` note leads with the Signal dot. */
 export function KpiTile({ label, value, note, live, tone = "primary" }: { label: string; value: string; note?: string; live?: boolean; tone?: Tone }) {
   return (
-    <View accessible accessibilityLabel={[label, value, note].filter(Boolean).join(", ")} style={{ flex: 1, padding: space[5], gap: space[2], borderRadius: radius.md, backgroundColor: c.surface.base }}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={[label, value, note].filter(Boolean).join(", ")} style={{ flex: 1, padding: space[5], gap: space[2], borderRadius: radius.md, backgroundColor: c.surface.base }}>
       <T v="caption" tone="secondary" numberOfLines={1}>{label}</T>
       <View style={{ height: type.scoreM.lineHeight }}><RollingNumber value={value} v="scoreM" tone={tone} /></View>
       {note && (
@@ -39,7 +39,7 @@ export function KpiTile({ label, value, note, live, tone = "primary" }: { label:
  */
 export function HeroStat({ label, aside, value, note, live, hours, now, hoursLabel }: { label: string; aside?: string; value: string; note: string; live?: string; hours?: ReadonlyArray<number>; now?: number; hoursLabel?: string }) {
   return (
-    <View accessible accessibilityLabel={[label, value, note, live, hoursLabel].filter(Boolean).join(", ")} style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, padding: space[5], gap: space[4], overflow: "hidden" }}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={[label, value, note, live, hoursLabel].filter(Boolean).join(", ")} style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, padding: space[5], gap: space[4], overflow: "hidden" }}>
       <PitchPattern />
       <View style={{ gap: space[1] }}>
         <Row style={{ justifyContent: "space-between", gap: space[3] }}>
@@ -100,6 +100,18 @@ export function ActionCard({ title, meta, onOpen, children }: { title: string; m
   );
 }
 
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+/** One bar: the quiet tone with a Chalk copy over it whose opacity cross-fades when the day is picked (a fill colour would snap). */
+function DayBarRect({ x, y, width, height, picked }: { x: number; y: number; width: number; height: number; picked: boolean }) {
+  const chalk = useAnimatedProps(() => ({ fillOpacity: withTiming(picked ? 1 : 0, { duration: dur.feedback, easing: ease }) }), [picked]);
+  return (
+    <>
+      <Rect x={x} y={y} width={width} height={height} rx={4} fill={c.surface.selected} />
+      <AnimatedRect x={x} y={y} width={width} height={height} rx={4} fill={c.text.primary} animatedProps={chalk} />
+    </>
+  );
+}
+
 export interface DayBar { key: string; label: string; value: number; text: string }
 
 /** Seven days as bars in SVG; the picked day is Chalk and says its figure. Tap a bar to pick it. */
@@ -111,13 +123,13 @@ export function DayBars({ days, selected, onSelect, label, height = 120 }: { day
   const picked = days.find((d) => d.key === selected);
   const top = type.caption.lineHeight ?? 20;
   return (
-    <View accessibilityLabel={label} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} style={{ gap: space[2] }}>
+    <View accessibilityRole="summary" accessibilityLabel={label} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} style={{ gap: space[2] }}>
       <View style={{ height: top + space[2] + height }}>
         {w > 0 && (
           <Svg width={w} height={height} style={{ position: "absolute", left: 0, top: top + space[2] }} {...svgA11y()}>
             {days.map((d, i) => {
               const h = Math.max(4, (d.value / max) * height);
-              return <Rect key={d.key} x={i * (bw + gap)} y={height - h} width={bw} height={h} rx={4} fill={d.key === selected ? c.text.primary : c.surface.selected} />;
+              return <DayBarRect key={d.key} x={i * (bw + gap)} y={height - h} width={bw} height={h} picked={d.key === selected} />;
             })}
           </Svg>
         )}
@@ -187,7 +199,6 @@ export function SwipeRow({ action, onAction, children, width = 112, style }: { a
   // While the row is closed its action is invisible, so it is also out of reach: no taps, no tab stop, not read twice (QA 22 Dec
   // 2026). Screen readers get the same action from the row itself (the accessibility action below).
   const [open, setOpen] = useState(false);
-  const spring = (v: number) => ({ velocity: v, mass: 1, stiffness: 484, damping: 44, reduceMotion: ReduceMotion.System }); // critically damped
   const pan = Gesture.Pan()
     .activeOffsetX([-12, 12])
     .failOffsetY([-8, 8])

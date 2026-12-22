@@ -58,7 +58,7 @@ function Game({ m, left, top, w, lines, yourTeam, tone }: { m: Match; left: numb
     );
   };
   return (
-    <View accessible accessibilityLabel={spoken(m)} style={{ position: "absolute", left, top, width: w, height: rowH * 2 + 1, borderRadius: radius.sm, borderCurve: "continuous", backgroundColor: c.surface[tone] }}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={spoken(m)} style={{ position: "absolute", left, top, width: w, height: rowH * 2 + 1, borderRadius: radius.sm, borderCurve: "continuous", backgroundColor: c.surface[tone] }}>
       {yours && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.sm, backgroundColor: c.surface.selected }} />}
       {side("a")}
       <View style={{ height: 1, marginHorizontal: PAD_X, backgroundColor: c.line.divider }} />
@@ -117,7 +117,7 @@ function Tree({ rounds, colW, lines, yourTeam, tone, final, gapY }: { rounds: Re
         <Game key={g.id} m={g} left={x(i)} top={cy(i, j) - h / 2} w={colW} lines={lines} yourTeam={yourTeam} tone={tone} />
       )))}
       {champ && (
-        <View accessible accessibilityLabel={winner ? `${F.champions}, ${winner}` : `${F.champions}, ${F.toDecide}`}
+        <View accessibilityRole="summary" accessible accessibilityLabel={winner ? `${F.champions}, ${winner}` : `${F.champions}, ${F.toDecide}`}
           style={{ position: "absolute", left: x(m - 1), top: champTop, width: colW, alignItems: "center", gap: space[0.5] }}>
           <View style={{ marginBottom: space[2] - space[0.5] }}><Icon name="tournaments" size={24} color={winner ? c.text.primary : c.text.tertiary} /></View>
           <T v="caption" tone="secondary">{F.champions}</T>
@@ -138,7 +138,7 @@ export function BracketTree({ rounds, yourTeam, label, width, colW: fixed, tone 
   if (fixed || !width) {
     const colW = fixed ?? 168;
     return (
-      <View accessibilityLabel={label}>
+      <View accessibilityRole="summary" accessibilityLabel={label}>
         <Tree rounds={live} colW={colW} lines={linesFor(live, colW)} yourTeam={yourTeam} tone={tone} final gapY={GAP_Y.row} />
       </View>
     );
@@ -153,7 +153,7 @@ export function BracketTree({ rounds, yourTeam, label, width, colW: fixed, tone 
     // Three rounds or fewer (or an uneven draw): one tree across the width.
     const w = (width - (n - 1) * GAP_X) / n;
     return (
-      <View accessibilityLabel={label}>
+      <View accessibilityRole="summary" accessibilityLabel={label}>
         <Tree rounds={live} colW={w} lines={linesFor(live, w)} yourTeam={yourTeam} tone={tone} final gapY={GAP_Y.fit} />
       </View>
     );
@@ -167,7 +167,7 @@ export function BracketTree({ rounds, yourTeam, label, width, colW: fixed, tone 
   const rest = live.slice(3);
   const restW = rest.length * colW + (rest.length - 1) * GAP_X;
   return (
-    <View accessibilityLabel={label} style={{ gap: space[8] }}>
+    <View accessibilityRole="summary" accessibilityLabel={label} style={{ gap: space[8] }}>
       {sections.map((s, p) => <Tree key={p} rounds={s} colW={colW} lines={lines} yourTeam={yourTeam} tone={tone} gapY={GAP_Y.fit} />)}
       <View style={{ alignSelf: "center", width: restW }}>
         <Tree rounds={rest} colW={colW} lines={lines} yourTeam={yourTeam} tone={tone} final gapY={GAP_Y.fit} />
@@ -182,7 +182,7 @@ export function BracketTree({ rounds, yourTeam, label, width, colW: fixed, tone 
  */
 export function ResultsList({ rounds, yourTeam, label, tone = "raised" }: { rounds: ReadonlyArray<Round>; yourTeam?: string; label: string; tone?: Tone }) {
   return (
-    <View accessibilityLabel={label} style={{ gap: space[5] }}>
+    <View accessibilityRole="summary" accessibilityLabel={label} style={{ gap: space[5] }}>
       {rounds.filter((r) => r.matches.length > 0).map((r) => (
         <View key={r.name} style={{ gap: space[2] }}>
           <T v="label" tone="secondary" accessibilityRole="header">{r.name}</T>
@@ -208,7 +208,7 @@ function Result({ m, yourTeam, first }: { m: Match; yourTeam?: string; first: bo
     return <T v={won(k) || t.name === yourTeam ? "label" : "caption"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1, textAlign: k === "a" ? "right" : "left" }}>{t.name}</T>;
   };
   return (
-    <View accessible accessibilityLabel={spoken(m)} style={{ borderTopWidth: first ? 0 : 1, borderTopColor: c.line.divider }}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={spoken(m)} style={{ borderTopWidth: first ? 0 : 1, borderTopColor: c.line.divider }}>
       {yours && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.surface.selected }} />}
       {/* Read, not pressed: rows sit tight so a six-team league's five matchdays fit one screen. */}
       <Row style={{ minHeight: LINE + space[1.5] * 2, paddingHorizontal: space[4], gap: space[3] }}>

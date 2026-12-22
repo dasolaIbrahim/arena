@@ -38,7 +38,7 @@ export function MyArenas() {
           {draft && (
             <Press onPress={add} accessibilityLabel={`${draft.values.name.trim() || A.titleNew}, ${en.merchant.arenas.draft(A.steps[draft.step] ?? "")}`}
               style={{ minHeight: 80, paddingVertical: space[4], paddingHorizontal: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base, flexDirection: "row", alignItems: "center", gap: space[4] }}>
-              {cover && <Image source={photoUri(cover.url)} style={{ width: 56, height: 56, borderRadius: radius.xs }} contentFit="cover" />}
+              {cover && <Image source={photoUri(cover.url, 56)} alt={cover.alt ?? ""} style={{ width: 56, height: 56, borderRadius: radius.xs }} contentFit="cover" />}
               <View style={{ flex: 1, gap: stack.pair }}>
                 <T v="bodyStrong" numberOfLines={1}>{draft.values.name.trim() || A.titleNew}</T>
                 <T v="caption" tone="secondary" numberOfLines={1}>{en.merchant.arenas.draft(A.steps[draft.step] ?? "")}</T>

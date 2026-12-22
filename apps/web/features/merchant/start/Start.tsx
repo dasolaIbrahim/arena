@@ -163,7 +163,7 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
   // there); a returning owner goes to the dashboard.
   const arrive = (a: Arrival) => {
     if (!a.isNew) {
-      ui.showToast(a.reset ? D.reset.saved : D.login.welcome(firstName(ownerName())));
+      if (a.reset) ui.showToast(D.reset.saved);
       router.push("/m");
       return;
     }

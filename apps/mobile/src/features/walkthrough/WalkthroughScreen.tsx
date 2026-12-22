@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { Easing, cancelAnimation, runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { en } from "@arena/copy";
-import { Button, Glass, Press, Row, StatusBadge, T, buzz, c, dur, ease, gutter, radius, space, stack } from "@arena/ui-native";
+import { Button, Glass, Press, Row, StatusBadge, T, buzz, c, dur, ease, gutter, radius, space, spring, stack } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { lin } from "./anim";
@@ -24,9 +24,6 @@ const COPY = [
   { headline: en.walkthrough.headline.play, line: en.pillars.play.line },
   { headline: en.walkthrough.headline.share, line: en.pillars.share.line },
 ] as const;
-
-/** Critically damped: damping = 2·√(stiffness·mass), ω = 22, so a release settles in about 300 ms with no bounce. */
-const settle = (velocity: number) => ({ velocity, mass: 1, stiffness: 484, damping: 44, overshootClamping: true });
 
 export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splashAt?: number }) {
   const router = useRouter();
@@ -134,7 +131,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
       let target = Math.round(p);
       if (Math.abs(e.velocityX) > 600) target = e.velocityX < 0 ? Math.ceil(p) : Math.floor(p);
       target = Math.max(0, Math.min(SCENES, target));
-      progress.set(withSpring(target, settle(-e.velocityX / w), (ok) => { if (ok) runOnJS(playFrom)(target); }));
+      progress.set(withSpring(target, spring(-e.velocityX / w), (ok) => { if (ok) runOnJS(playFrom)(target); }));
     });
   const tap = Gesture.Tap().maxDuration(250).onEnd((e, ok) => {
     if (!ok) return;

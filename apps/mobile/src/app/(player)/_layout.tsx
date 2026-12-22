@@ -32,7 +32,7 @@ function PlayerTabBar({ state, navigateToTab }: BarProps) {
 
 export default function PlayerLayout() {
   return (
-    <Tabs tabBar={(p) => <PlayerTabBar {...(p as unknown as BarProps)} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.surface.canvas } }} backBehavior="initialRoute">
+    <Tabs tabBar={(p) => <PlayerTabBar {...(p as unknown as BarProps)} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.surface.canvas }, animation: "fade" }} backBehavior="initialRoute">
       <Tabs.Screen name="home" />
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="tournaments" />

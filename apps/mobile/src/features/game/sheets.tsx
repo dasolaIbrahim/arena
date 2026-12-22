@@ -53,12 +53,12 @@ export function ScoreSheet({ open, onClose, progress }: { open: boolean; onClose
           <T v="label" tone="secondary">{s.earn}</T>
           <Rows>
             {RULES.map(([k, n]) => (
-              <Row key={k} accessible accessibilityLabel={`${s.rules[k]}, ${s.plus(pts(n))}`} style={{ minHeight: 44, justifyContent: "space-between", gap: space[3] }}>
+              <Row accessibilityRole="summary" key={k} accessible accessibilityLabel={`${s.rules[k]}, ${s.plus(pts(n))}`} style={{ minHeight: 44, justifyContent: "space-between", gap: space[3] }}>
                 <T v="body">{s.rules[k]}</T>
                 <T v="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{s.plus(pts(n))}</T>
               </Row>
             ))}
-            <Row accessible accessibilityLabel={`${s.rules.badge}, ${s.range(pts(POINTS.badge.night), pts(POINTS.badge.signal))}`} style={{ minHeight: 44, justifyContent: "space-between", gap: space[3] }}>
+            <Row accessibilityRole="summary" accessible accessibilityLabel={`${s.rules.badge}, ${s.range(pts(POINTS.badge.night), pts(POINTS.badge.signal))}`} style={{ minHeight: 44, justifyContent: "space-between", gap: space[3] }}>
               <T v="body">{s.rules.badge}</T>
               <T v="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{s.range(pts(POINTS.badge.night), pts(POINTS.badge.signal))}</T>
             </Row>

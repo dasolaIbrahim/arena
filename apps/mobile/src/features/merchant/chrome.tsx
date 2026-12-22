@@ -5,11 +5,11 @@ import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "
 import { ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeIn, FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { PinMark } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
-import { Icon, IconButton, ModePill, Press, Row, T, Toast, c, dur, ease, gutter, layout, radius, space } from "@arena/ui-native";
+import { c, dur, ease, fadeIn, gutter, Icon, IconButton, layout, ModePill, Press, radius, Row, space, T, Toast } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
 import { endNewOwner } from "./arenas";
 import { arenaLabel } from "./data";
@@ -192,7 +192,7 @@ export function ArrivalCover({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(t);
   }, [onDone]);
   return (
-    <Animated.View entering={FadeIn.duration(dur.feedback)} exiting={FadeOut.duration(dur.enter).easing(ease)} pointerEvents="none"
+    <Animated.View entering={fadeIn(dur.feedback)} exiting={FadeOut.duration(dur.enter).easing(ease)} pointerEvents="none"
       style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: c.merchant.chrome, alignItems: "center", justifyContent: "center" }}>
       <PinMark size={72} title={en.brand.name} />
     </Animated.View>

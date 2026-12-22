@@ -5,12 +5,13 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Logo } from "@arena/brand";
 import { en } from "@arena/copy";
 import { arenaName, clock, phone } from "@arena/format";
 import { onScenarios } from "@arena/mocks";
 import { Avatar, CommandPalette, Icon, Switch, Toast, cx, type Command } from "@arena/ui-web";
+import { useExit } from "@arena/ui-web/src/exit";
 import { ScenarioPanel } from "@/app/_dev/ScenarioPanel";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query";
@@ -115,7 +116,7 @@ function TopBar() {
   return (
     <header className={s.top}>
       <Menu
-        label={W.shell.switchArena}
+        label={W.shell.switchArena} named
         button={(open) => (
           <>
             <Icon name="pitch" size={20} className={s.topIcon} />
@@ -135,7 +136,7 @@ function TopBar() {
           <kbd className={cx("t-caption", s.kbd)}>{W.shell.searchKey}</kbd>
         </button>
         <Menu
-          label={W.shell.account}
+          label={W.shell.account} named
           align="end"
           button={() => (
             <>
@@ -178,11 +179,16 @@ function Palette() {
 
 function ToastHost() {
   const { toast, hideToast } = useMerchantUi();
-  if (!toast) return null;
+  // The last toast stays up for its exit (a fade and a drop), then the host unmounts.
+  const last = useRef(toast);
+  if (toast) last.current = toast;
+  const { mounted, closing } = useExit(!!toast);
+  const shown = toast ?? last.current;
+  if (!mounted || !shown) return null;
   return (
-    <div className={s.toastHost}>
-      <Toast key={toast.id} tone={toast.tone} onDismiss={hideToast} undoLabel={W.common.undo} onUndo={toast.undo ? () => { toast.undo?.(); hideToast(); } : undefined}>
-        {toast.message}
+    <div className={cx(s.toastHost, closing && s.toastClosing)}>
+      <Toast key={shown.id} tone={shown.tone} onDismiss={hideToast} undoLabel={W.common.undo} onUndo={shown.undo ? () => { shown.undo?.(); hideToast(); } : undefined}>
+        {shown.message}
       </Toast>
     </div>
   );

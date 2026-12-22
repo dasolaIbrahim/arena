@@ -36,6 +36,10 @@ export const SCENARIOS = {
   merchant_unverified: "Owner not verified",
   merchant_rejected: "Owner verification rejected",
   owner_cancelled_booking: "The arena cancelled your game",
+  // the admin console (Phase 9)
+  admin_not_on_team: "Your Google account isn't on the ARENA team",
+  admin_quiet: "Every admin queue is clear",
+  admin_incident: "Paystack webhooks failing, realtime behind",
 } as const;
 
 export type Scenario = keyof typeof SCENARIOS;
@@ -48,6 +52,7 @@ export const SCENARIO_GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Scen
   ["Checkout", ["hold_expiring", "hold_expired", "payment_failed", "late_payment_refund", "slot_conflict_realtime"]],
   ["Network", ["offline", "slow_network", "server_error", "empty_everything"]],
   ["Owner", ["merchant_new", "merchant_unverified", "merchant_rejected", "owner_cancelled_booking"]],
+  ["Admin", ["admin_not_on_team", "admin_quiet", "admin_incident"]],
 ];
 const KEY = "arena.scenarios";
 let active = new Set<Scenario>();

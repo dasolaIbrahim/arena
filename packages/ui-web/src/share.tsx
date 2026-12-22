@@ -7,6 +7,7 @@
 // still works) and a thing made after the build (the kind's own card until its own is drawn). Focus moves in on open,
 // stays inside, and goes back to the button that opened it.
 import { useEffect, useId, useRef, useState } from "react";
+import { useExit } from "./exit";
 import { shareImagePath, shareKindImagePath, type ShareItem } from "@arena/api";
 import { en } from "@arena/copy";
 import { Button, IconButton } from "./Button";
@@ -25,7 +26,12 @@ const fileName = (item: ShareItem) => `arena-${item.kind}-${item.id || "card"}.p
 export const shareImageSrc = (item: ShareItem, size: "og" | "story", origin = "") =>
   `${origin}${item.built ? shareImagePath(item.kind, item.id, size) : shareKindImagePath(item.kind, size)}`;
 
-export function ShareDialog({ open, item, onClose, origin = "" }: { open: boolean; item: ShareItem | null; onClose: () => void; origin?: string }) {
+export function ShareDialog({ open, item: itemIn, onClose, origin = "" }: { open: boolean; item: ShareItem | null; onClose: () => void; origin?: string }) {
+  // The dialog keeps its item and stays mounted for its exit (a fade), then goes.
+  const lastItem = useRef(itemIn);
+  if (itemIn) lastItem.current = itemIn;
+  const item = itemIn ?? lastItem.current;
+  const { mounted, closing } = useExit(open);
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
   const [img, setImg] = useState<"loading" | "ready" | "missing">("loading");
@@ -54,7 +60,7 @@ export function ShareDialog({ open, item, onClose, origin = "" }: { open: boolea
     return () => { live = false; root.style.overflow = was; opener?.focus({ preventScroll: true }); };
   }, [open, item, origin]);
 
-  if (!open || !item) return null;
+  if (!mounted || !item) return null;
 
   const words = `${item.text} ${item.url}`;
   const copy = async (text: string) => {
@@ -111,7 +117,7 @@ export function ShareDialog({ open, item, onClose, origin = "" }: { open: boolea
   const done = phase === "shared" ? S.shared : phase === "copied" ? S.copied : phase === "saved" ? S.saved : null;
 
   return (
-    <div className={s.root}>
+    <div className={cx(s.root, closing && s.closing)}>
       <div className={s.scrim} onClick={onClose} aria-hidden="true" />
       <div ref={box} className={s.dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKey}>
         <div className={s.head}>

@@ -34,13 +34,17 @@ export function TournamentsScreen() {
   const q = useQuery({ queryKey: ["tournaments"], queryFn: listTournaments });
   return (
     <Screen bottom="tabs">
+      <Settle>
       <Row style={{ gap: space[3], justifyContent: "space-between", flexWrap: "wrap", marginTop: space[3], marginBottom: stack.group }}>
         <Headline style={{ marginTop: 0, marginBottom: 0, flexShrink: 1 }}>{en.tournaments.title}</Headline>
         <Button variant="secondary" size="s" full={false} icon="plus" onPress={() => router.push(href("/tournaments/new"))}>{en.tournaments.create.entry}</Button>
       </Row>
+      </Settle>
+      <Settle i={1}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, gap: space[2] }}>
         {SPORTS.map((s) => <Chip key={s} selected={sport === s} onPress={() => setSport(s)}>{s === "all" ? en.core.explore.all : en.sport[s]}</Chip>)}
       </ScrollView>
+      </Settle>
       <View style={{ marginTop: stack.block }}>
         <Async q={q} skeleton={<RowsSkeleton rows={2} height={400} />} empty={(all) => all.length ? null : (
           <EmptyState art="bracket" title={en.tournaments.noneNear} body={en.emptyStates.tournamentsNear.body}

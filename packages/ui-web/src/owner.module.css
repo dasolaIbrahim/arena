@@ -102,12 +102,12 @@
 .table tbody tr:focus-visible { background: var(--color-surface-raised); box-shadow: inset 2px 0 0 var(--color-line-focus); }
 .rowPicked { background: var(--color-surface-selected); }
 .end { text-align: right !important; }
-.sortButton { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.sortButton { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--space-10); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .sortIcon { opacity: 0; transition: opacity var(--duration-feedback) var(--easing-brand), transform var(--duration-change) var(--easing-brand); }
 .sortButton:hover .sortIcon, .sortOn { opacity: 1; }
 .sortUp { transform: rotate(180deg); }
 .checkCell { width: var(--space-12); }
-.check { width: var(--space-5); height: var(--space-5); margin: 0; accent-color: var(--color-action-go-bg); cursor: pointer; }
+.check { width: var(--space-6); height: var(--space-6); margin: 0; accent-color: var(--color-action-go-bg); cursor: pointer; }
 .actions { text-align: right; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

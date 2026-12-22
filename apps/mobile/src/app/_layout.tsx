@@ -4,8 +4,11 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import Constants from "expo-constants";
-import { useFonts } from "expo-font";
-import { Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold } from "@expo-google-fonts/sora";
+// By file path: the package index re-exports all eight weights, and only these three ship.
+import { FontDisplay, useFonts } from "expo-font";
+import { Sora_400Regular } from "@expo-google-fonts/sora/400Regular";
+import { Sora_600SemiBold } from "@expo-google-fonts/sora/600SemiBold";
+import { Sora_800ExtraBold } from "@expo-google-fonts/sora/800ExtraBold";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -90,7 +93,14 @@ function hideWebSplash(): () => void {
 
 export default function RootLayout() {
   // Sora 400 / 600 / 800 (brand book ed. 2). The wordmark is drawn outlines in @arena/brand, so it needs no font.
-  const [loaded] = useFonts({ Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold });
+  // Swap, not block (perf pass): on the web the first screen paints in the fallback face and Sora swaps in when its three files
+  // (174 KB) arrive, instead of a blank page behind the splash for about 3.5 s on 3G. Native loads from the bundle, so it waits.
+  const [fontsIn] = useFonts({
+    Sora_400Regular: { uri: Sora_400Regular, display: FontDisplay.SWAP },
+    Sora_600SemiBold: { uri: Sora_600SemiBold, display: FontDisplay.SWAP },
+    Sora_800ExtraBold: { uri: Sora_800ExtraBold, display: FontDisplay.SWAP },
+  });
+  const loaded = fontsIn || Platform.OS === "web";
   useEffect(() => {
     if (!loaded) return;
     void SplashScreen.hideAsync();

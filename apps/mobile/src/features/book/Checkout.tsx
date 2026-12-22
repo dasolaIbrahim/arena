@@ -4,11 +4,11 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import Animated, { FadeIn, FadeInDown, ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
+import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { ApiError, type BookFor, type Booking, type Hold } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, clock, clockRange, day, naira } from "@arena/format";
-import { Banner, BottomSheet, Button, Chip, HoldTimer, PolicyBadge, Press, PriceBreakdown, Row, Skeleton, T, buzz, c, dur, ease, radius, space, stack, useNow } from "@arena/ui-native";
+import { Banner, BottomSheet, Button, buzz, c, Chip, dur, ease, fadeIn, HoldTimer, PolicyBadge, Press, PriceBreakdown, radius, Row, Skeleton, space, stack, T, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -108,7 +108,7 @@ export function Checkout({ holdId }: { holdId: string }) {
           </Animated.View>
         ) : late ? null : (
           <View style={{ gap: space[2] }}>
-            {phase === "confirming" && <Animated.View entering={FadeIn.duration(dur.change)}><T v="caption" tone="secondary" style={{ textAlign: "center" }} accessibilityLiveRegion="polite">{en.payment.confirming}</T></Animated.View>}
+            {phase === "confirming" && <Animated.View entering={fadeIn(dur.change)}><T v="caption" tone="secondary" style={{ textAlign: "center" }} accessibilityLiveRegion="polite">{en.payment.confirming}</T></Animated.View>}
             {prepay
               ? <Button variant="go" price={naira(hold.price.total.amount)} loading={busy} disabled={offline} reason={offline ? en.offline.pay : undefined} onPress={() => pay.mutate()}>{en.core.checkout.payLabel}</Button>
               : <Button variant="go" loading={busy} disabled={offline} reason={offline ? en.offline.pay : undefined} onPress={() => confirmVenue.mutate()}>{en.core.checkout.confirm}</Button>}

@@ -68,7 +68,7 @@ export function OwnerSetupKit() {
       </Spec>
       <Spec label="Price field · ₦ prefix, grouped digits, per hour · error under the minimum">
         <PriceField label={A.weekday} helper={naira(price) + "/hr"} value={price} onChange={setPrice} />
-        <PriceField label={A.weekend} helper="" value={50_000} onChange={() => {}} error={A.errors.price} />
+        <PriceField label={A.weekend} helper="" value={50_000} onChange={() => {}} error={A.errors.price(naira(100_000))} />
       </Spec>
       <Spec label="Hour stepper · 5 am to midnight, minus and plus 44 pt">
         <HourStepper label={A.opens} value={from} onChange={setFrom} />
@@ -88,7 +88,7 @@ export function OwnerSetupKit() {
         <SummaryCard items={[
           { key: "basics", label: A.steps[0]!, value: "Pitch A · 5-a-side · Artificial turf · Outdoor", onChange: () => {} },
           { key: "photos", label: A.steps[2]!, value: A.summary.photos(4), onChange: () => {} },
-          { key: "price", label: A.steps[3]!, value: `${naira(2_500_000)}/hr · 6 am to 11 pm`, error: A.errors.price, onChange: () => {} },
+          { key: "price", label: A.steps[3]!, value: `${naira(2_500_000)}/hr · 6 am to 11 pm`, error: A.errors.price(naira(100_000)), onChange: () => {} },
         ]} />
       </Spec>
       <Spec label="Public card preview · no stars until the first review">

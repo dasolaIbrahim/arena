@@ -10,6 +10,7 @@ import { en } from "@arena/copy";
 import { clock } from "@arena/format";
 import { shareUrl } from "@arena/api";
 import { Button, Chip, Icon, IconButton, cx } from "@arena/ui-web";
+import { useExit } from "@arena/ui-web/src/exit";
 import type { DeskMatch, DeskRound, DeskSide, DeskStanding, DeskStatus, Form, Score } from "../data-tournaments";
 import { useMerchantUi } from "../ui";
 import { openShare, tournamentShare } from "../share";
@@ -260,6 +261,7 @@ function Champion({ m }: { m: DeskMatch }) {
 export function BracketFull({ open, onClose, onShare, title, line, rounds }: { open: boolean; onClose: () => void; onShare: () => void; title: string; line: string; rounds: ReadonlyArray<DeskRound> }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  const { mounted, closing } = useExit(open);
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
@@ -269,7 +271,7 @@ export function BracketFull({ open, onClose, onShare, title, line, rounds }: { o
     box.current?.querySelector<HTMLButtonElement>("[data-close]")?.focus();
     return () => { root.style.overflow = was; opener?.focus({ preventScroll: true }); };
   }, [open]);
-  if (!open || typeof document === "undefined") return null;
+  if (!mounted || typeof document === "undefined") return null;
   const key = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); onClose(); return; }
     if (e.key !== "Tab" || !box.current) return;
@@ -281,7 +283,7 @@ export function BracketFull({ open, onClose, onShare, title, line, rounds }: { o
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
   return createPortal(
-    <div ref={box} className={s.full} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} onKeyDown={key}>
+    <div ref={box} className={cx(s.full, closing && s.fullClosing)} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} onKeyDown={key}>
       <header className={s.fullHead}>
         <div className={s.fullText}>
           <h2 id={`${id}-t`} className={cx("t-title-m", s.fullTitle)}>{title}</h2>

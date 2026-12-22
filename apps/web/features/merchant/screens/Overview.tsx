@@ -40,7 +40,7 @@ export function Overview() {
     <QueryState q={owner} skeleton={<OverviewSkeleton />} isEmpty={(o) => o.arenas.length === 0 || setup.on} empty={<Setup name={owner.data ? firstName(owner.data.name) : ""} />}>
       {(o) => (
         <div className={s.page}>
-          <PageHead title={W.overview.evening(firstName(o.name))} line={today.data ? W.overview.line(arenas.length, counted, live) : <Skeleton width={280} height={20} />} />
+          <PageHead title={W.overview.greeting(new Date(now).getHours(), firstName(o.name))} line={today.data ? W.overview.line(arenas.length, counted, live) : <Skeleton width={280} height={20} />} />
 
           <section className={s.kpis} aria-label={W.overview.title}>
             {ov.data ? (
@@ -185,6 +185,7 @@ function TournamentRow({ t, onOpen }: { t: OwnerTournament; onOpen: () => void }
  * a link, and the first of them is the one main button. An owner fresh from the start can hide the list (with Undo). */
 function Setup({ name }: { name: string }) {
   const ui = useMerchantUi();
+  const now = useMerchantNow();
   const router = useRouter();
   const setup = useSetup();
   const S = W.ownerStartDesk.setup;
@@ -192,7 +193,7 @@ function Setup({ name }: { name: string }) {
   const hide = () => { dismissSetup(); ui.showToast(S.hidden, { tone: "info", undo: restoreSetup }); };
   return (
     <div className={s.page}>
-      <PageHead title={W.overview.evening(name)} line={S.body} />
+      <PageHead title={W.overview.greeting(new Date(now).getHours(), name)} line={S.body} />
       <Panel className={s.setup}>
         <SectionHead title={S.title}>
           <span className={s.setupHead}>

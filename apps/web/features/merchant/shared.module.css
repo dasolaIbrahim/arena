@@ -84,3 +84,13 @@
 .lift { --color-surface-base: var(--color-surface-raised); color-scheme: dark; }
 .form { display: grid; gap: var(--layout-stack-group); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+
+/* Data arriving: the same fade and 8 px rise as a page entering. */
+.enter { animation: dataIn var(--duration-change) var(--easing-brand); }
+@keyframes dataIn { from { opacity: 0; transform: translateY(var(--space-2)); } }
+/* A popover leaving: a fade out on the feedback duration, then it unmounts (useExit). */
+.closing { animation: fadeOut var(--duration-feedback) var(--easing-brand) forwards; pointer-events: none; }
+@keyframes fadeOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .enter, .closing { animation: none; }
+}

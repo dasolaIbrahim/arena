@@ -90,6 +90,7 @@ function Desk({ data }: { data: ReviewsData }) {
             <Menu
               className={s.filterMenu}
               label={W.rating}
+              named
               button={(o) => <><span className="t-label">{f.rating ? W.stars(f.rating) : W.anyRating}</span><Icon name="down" size={16} className={cx(s.chev, o && s.chevUp)} /></>}
               items={[
                 { id: "any", label: W.anyRating, on: f.rating === null, run: () => set({ rating: null }) },
@@ -99,6 +100,7 @@ function Desk({ data }: { data: ReviewsData }) {
             <Menu
               className={s.filterMenu}
               label={W.arena}
+              named
               button={(o) => <><span className="t-label">{scope === "all" ? W.allArenas : arenaOf(scope)}</span><Icon name="down" size={16} className={cx(s.chev, o && s.chevUp)} /></>}
               items={[
                 { id: "all", label: W.allArenas, on: scope === "all", run: () => ui.setArenaId(null) },

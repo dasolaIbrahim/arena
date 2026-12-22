@@ -10,7 +10,7 @@ export { ProviderButton, ProviderMark, SocialButton, SocialRow, OrDivider, Phone
 export { StatusBadge, PolicyBadge, Banner, Toast, EmptyState, EmptyArtLines, type BannerTone, type ToastTone, type EmptyArt } from "./feedback";
 export { ArenaCard, ArenaCardSkeleton, ArenaRow, ROW_INSET, MapMarker, Cluster, MapPeekCard, PeekRail, statusLine } from "./arena";
 export { DateStrip, SlotChip, SlotPicker, PriceBreakdown, HoldTimer, MatchdayTicket, BookingCard, ticketState, type TicketState, type SlotChipState } from "./booking";
-export { Glass, FloatingTabBar, BottomSheet, SideDrawer, CommandPalette, type GlassVariant, type Tab, type Command } from "./chrome";
+export { Glass, FloatingTabBar, BottomSheet, SideDrawer, CommandPalette, Dialog, type GlassVariant, type Tab, type Command } from "./chrome";
 export { spring } from "./spring";
 export { ArenaLanes, LaneSwatch, ModePill, ModeSwitch, KpiTile, DataTable, type LaneBooking, type LaneSource, type Column } from "./owner";
 export { WeekGrid, type GridBlock, type GridKind } from "./scheduler";

@@ -16,7 +16,7 @@ export function Roll({ to, from, t, v = "scoreM", tone = "primary", label }: { t
   const lh = type[v].lineHeight ?? size * 1.1;
   const w = Math.ceil(size * 0.66);
   return (
-    <View accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "flex-end", height: lh, overflow: "hidden" }}>
+    <View accessibilityRole="summary" accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "flex-end", height: lh, overflow: "hidden" }}>
       {chars.map((ch, i) => {
         const k = digitAt.indexOf(i);
         if (k < 0) return <T key={i} v={v} tone={tone}>{ch}</T>;

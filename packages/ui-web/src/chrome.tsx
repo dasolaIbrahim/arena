@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { IconName } from "@arena/icons";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
@@ -56,6 +57,7 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
   const [mounted, setMounted] = useState(open);
   const drag = useRef<{ y0: number; last: number; t: number; v: number; y: number } | null>(null);
   const cancel = useRef<() => void>(() => {});
+  const previous = useRef<HTMLElement | null>(null);
   const height = () => sheet.current?.offsetHeight ?? 400;
   const place = (y: number) => {
     if (sheet.current) sheet.current.style.transform = `translateY(${Math.max(0, y)}px)`;
@@ -69,11 +71,14 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
     if (!mounted) return;
     cancel.current();
     if (open) {
+      previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       place(height());
       cancel.current = spring(height(), 0, 0, place);
       sheet.current?.focus();
     } else {
       cancel.current = spring(0, height(), 0, place, () => setMounted(false));
+      previous.current?.focus();
+      previous.current = null;
     }
     return () => cancel.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,6 +146,17 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
  * and Escape close it; it leaves the way it came (docs/05: symmetric paths). Always in the tree, hidden and inert when
  * closed, so opening and closing are one transform and one opacity and nothing is ever cut.
  */
+/** Keeps Tab inside a modal panel (aria-modal alone does not): the last control wraps to the first and back. */
+function loopTab(e: ReactKeyboardEvent<HTMLElement>, root: HTMLElement | null) {
+  if (e.key !== "Tab" || !root) return;
+  const items = [...root.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])")];
+  if (!items.length) { e.preventDefault(); return; }
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
 export function SideDrawer({ open, onClose, title, children, footer, closeLabel = "Close", wide }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; wide?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   const previous = useRef<HTMLElement | null>(null);
@@ -163,7 +179,7 @@ export function SideDrawer({ open, onClose, title, children, footer, closeLabel 
   return (
     <div className={cx(s.drawerRoot, open && s.drawerRootOpen)} aria-hidden={!open} inert={!open}>
       <div className={s.drawerScrim} onClick={onClose} aria-hidden="true" />
-      <div ref={panel} className={cx(s.drawer, wide && s.drawerWide)} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} tabIndex={-1}>
+      <div ref={panel} className={cx(s.drawer, wide && s.drawerWide)} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} tabIndex={-1} onKeyDown={(e) => loopTab(e, panel.current)}>
         <div className={s.drawerHead}>
           <h2 className="t-title-m">{title}</h2>
           <IconButton icon="close" label={closeLabel} tone="plain" onClick={onClose} />
@@ -187,6 +203,7 @@ export function CommandPalette({ commands, placeholder, emptyLabel, open, onOpen
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const previous = useRef<HTMLElement | null>(null);
   const list = useMemo(() => commands.filter((c) => c.label.toLowerCase().includes(q.trim().toLowerCase())), [commands, q]);
   const set = useCallback((next: boolean) => {
     onOpenChange?.(next);
@@ -201,7 +218,15 @@ export function CommandPalette({ commands, placeholder, emptyLabel, open, onOpen
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, set]);
-  useEffect(() => { if (isOpen) requestAnimationFrame(() => input.current?.focus()); }, [isOpen]);
+  useEffect(() => {
+    if (isOpen) {
+      previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const f = requestAnimationFrame(() => input.current?.focus());
+      return () => cancelAnimationFrame(f);
+    }
+    previous.current?.focus();
+    previous.current = null;
+  }, [isOpen]);
   if (!isOpen) return null;
   const run = (c?: Command) => { if (!c) return; set(false); c.run(); };
   return (
@@ -248,5 +273,51 @@ export function CommandPalette({ commands, placeholder, emptyLabel, open, onOpen
         </ul>
       </Glass>
     </div>
+  );
+}
+
+/**
+ * A centred dialog on a scrim: a title, what it has to say or ask, the actions. Escape and the scrim close it; focus
+ * moves to the first `data-autofocus` control (else the first control), stays inside, and goes back where it was.
+ * `tone="alert"` is for a question with a destructive answer (role alertdialog). It stays in the tree while it fades
+ * out, so nothing cuts; a dialog over a drawer takes Escape for itself.
+ */
+export function Dialog({ open, title, children, actions, onClose, tone = "dialog", wide }: { open: boolean; title: ReactNode; children?: ReactNode; actions?: ReactNode; onClose: () => void; tone?: "dialog" | "alert"; wide?: boolean }) {
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const bodyId = useId();
+  // Focus in when it opens, back out when it closes.
+  useEffect(() => {
+    if (!open) return;
+    const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const f = requestAnimationFrame(() => {
+      const first = panel.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panel.current?.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled]), select, textarea, a[href]");
+      (first ?? panel.current)?.focus();
+    });
+    return () => { cancelAnimationFrame(f); back?.focus?.(); };
+  }, [open]);
+  // Leave the tree once the fade is over (a timer, so reduce motion and a missing animation both unmount it).
+  useEffect(() => {
+    if (open || !mounted) return;
+    const t = setTimeout(() => setMounted(false), 200);
+    return () => clearTimeout(t);
+  }, [open, mounted]);
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
+    loopTab(e, panel.current);
+  };
+  if (!mounted || typeof document === "undefined") return null;
+  return createPortal(
+    <div className={cx(s.dialogRoot, !open && s.dialogClosing)}>
+      <div className={s.dialogScrim} onClick={onClose} aria-hidden="true" />
+      <div ref={panel} className={cx(s.dialog, wide && s.dialogWide)} role={tone === "alert" ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={titleId} aria-describedby={children ? bodyId : undefined} tabIndex={-1} onKeyDown={onKey}>
+        <h2 id={titleId} className="t-title-m">{title}</h2>
+        {children && <div id={bodyId} className={s.dialogBody}>{children}</div>}
+        {actions && <div className={s.dialogActions}>{actions}</div>}
+      </div>
+    </div>,
+    document.body,
   );
 }

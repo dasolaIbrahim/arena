@@ -31,8 +31,11 @@
 .spacer { flex: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.98); } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+.closing { pointer-events: none; }
+.closing .scrim, .closing .dialog { animation: fadeOut var(--duration-feedback) var(--easing-brand) forwards; }
 @keyframes breathe { from { opacity: 1; } to { opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) {
-  .dialog, .scrim, .cardLoading { animation: none; }
+  .dialog, .scrim, .cardLoading, .closing .scrim, .closing .dialog { animation: none; }
   .image { transition: none; }
 }

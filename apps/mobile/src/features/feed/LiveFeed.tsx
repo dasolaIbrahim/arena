@@ -2,21 +2,26 @@
 // on cellular ("Tap to play · 2.4 MB"). Double-tap likes with a short heart; the ⋯ offers Report. Your own uploads sit on
 // top with their progress.
 import { useState } from "react";
+import { FlashList } from "@shopify/flash-list";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { FadeIn, FadeOut, LinearTransition, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName, clock, when } from "@arena/format";
 import { shareFallback, shareFor, type FeedPostFixture } from "@arena/mocks";
 import { StatusSymbol } from "@arena/brand/native";
-import { BottomSheet, Button, Chip, EmptyState, FeedPost, Icon, IconButton, Press, Row, T, Toast, buzz, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
-import { Screen, useBottomPad } from "@/features/shared/Screen";
+import { BottomSheet, Button, buzz, c, Chip, dur, ease, EmptyState, fadeIn, fadeOut, FeedPost, gutter, Icon, IconButton, photoUri, Press, radius, Row, settle, space, stack, T, Toast } from "@arena/ui-native";
+import { Screen, useBottomPad, useHideTabBarOnScroll } from "@/features/shared/Screen";
 import { Async, Headline, RowsSkeleton, Settle, href, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, listFeed, megabytes, startUpload, useFeedLocal, type FeedFilter, type LocalPost } from "./data";
 import { shareThing } from "@/features/share";
+
+/** A module-level separator: an inline one is a new component on every render. */
+const PostGap = () => <View style={{ height: stack.section }} />;
 
 export function LiveFeedScreen() {
   useScenarioParam();
@@ -25,34 +30,57 @@ export function LiveFeedScreen() {
   const [playing, setPlaying] = useState<string>();
   const [report, setReport] = useState<string>();
   const [toast, setToast] = useState<string>();
-  const local = useFeedLocal();
+  const posts = useFeedLocal((s) => s.posts);
+  const dataSaver = useFeedLocal((s) => s.dataSaver);
+  const liked = useFeedLocal((s) => s.liked);
+  const toggleLike = useFeedLocal((s) => s.toggleLike);
   const q = useQuery({ queryKey: ["feed", filter], queryFn: () => listFeed(filter) });
   const pad = useBottomPad("tabs");
-  return (
-    <>
-      <Screen bottom="tabs">
+  const insets = useSafeAreaInsets();
+  const onScroll = useHideTabBarOnScroll();
+  const header = (
+    <View>
+      <Settle>
         <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <Headline>{en.live.title}</Headline>
           <View style={{ marginTop: space[3] }}><IconButton icon="camera" label={en.live.newPost} onPress={() => router.push(href("/post/new"))} /></View>
         </Row>
+      </Settle>
+      <Settle i={1}>
         <Row style={{ gap: space[2] }}>
           {(Object.keys(en.live.filters) as FeedFilter[]).map((k) => <Chip key={k} selected={filter === k} onPress={() => setFilter(k)}>{en.live.filters[k]}</Chip>)}
         </Row>
-        <View style={{ marginTop: stack.block, gap: stack.section }}>
-          {local.posts.map((p) => <UploadCard key={p.id} p={p} />)}
-          <Async q={q} skeleton={<RowsSkeleton rows={2} height={420} />} empty={(list) => list.length || local.posts.length ? null : <EmptyState title={en.live.noPosts} body={en.live.noPostsBody} action={en.live.post} onAction={() => router.push(href("/post/new"))} />}>
-            {(list) => (
-              <>
-                {list.map((p) => (
-                  <Settle key={p.id}>
-                    <Post p={p} playing={playing === p.id} dataSaver={local.dataSaver} liked={!!local.liked[p.id]} onLike={() => local.toggleLike(p.id)}
-                      onPlay={() => setPlaying(playing === p.id ? undefined : p.id)} onReport={() => setReport(p.id)} />
-                  </Settle>
-                ))}
-              </>
-            )}
-          </Async>
-        </View>
+      </Settle>
+      <View style={{ marginTop: stack.block, gap: stack.section, paddingBottom: posts.length ? stack.section : 0 }}>
+        {posts.map((p) => <UploadCard key={p.id} p={p} />)}
+      </View>
+    </View>
+  );
+  return (
+    <>
+      {/* One post per row, windowed (FlashList): a feed of 4:5 photos is the heaviest list in the app. */}
+      <Screen scroll={false} gutters={false} top={false} style={{ paddingBottom: 0 }}>
+        <FlashList
+          style={{ flex: 1 }}
+          data={q.data ?? []}
+          keyExtractor={(p) => p.id}
+          extraData={[playing, liked, dataSaver]}
+          renderItem={({ item: p }) => (
+            <Post p={p} playing={playing === p.id} dataSaver={dataSaver} liked={!!liked[p.id]} onLike={() => toggleLike(p.id)}
+              onPlay={() => setPlaying(playing === p.id ? undefined : p.id)} onReport={() => setReport(p.id)} />
+          )}
+          ItemSeparatorComponent={PostGap}
+          ListHeaderComponent={header}
+          ListEmptyComponent={
+            <Async q={q} skeleton={<RowsSkeleton rows={2} height={420} />} empty={(list) => list.length || posts.length ? null : <EmptyState title={en.live.noPosts} body={en.live.noPostsBody} action={en.live.post} onAction={() => router.push(href("/post/new"))} />}>
+              {() => null}
+            </Async>
+          }
+          contentContainerStyle={{ paddingTop: insets.top + space[3], paddingBottom: pad, paddingHorizontal: gutter }}
+          onScroll={onScroll}
+          scrollEventThrottle={32}
+          showsVerticalScrollIndicator={false}
+        />
       </Screen>
       {toast && (
         <View pointerEvents="box-none" style={{ position: "absolute", left: space[4], right: space[4], bottom: pad }}>
@@ -113,9 +141,9 @@ function UploadCard({ p }: { p: LocalPost }) {
   const arena = arenaOf(p.arenaId);
   const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(p.progress, { duration: dur.change, easing: ease }) }] }), [p.progress]);
   return (
-    <Animated.View entering={FadeIn.duration(dur.enter)} exiting={FadeOut.duration(dur.change)} layout={LinearTransition.duration(dur.change)}
+    <Animated.View entering={fadeIn(dur.enter)} exiting={fadeOut(dur.change)} layout={settle()}
       style={{ flexDirection: "row", gap: space[4], padding: space[4], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
-      <Image source={photoUri(p.photo)} style={{ width: 56, height: 70, borderRadius: radius.xs }} contentFit="cover" />
+      <Image source={photoUri(p.photo, 56)} alt="" accessible={false} style={{ width: 56, height: 70, borderRadius: radius.xs }} contentFit="cover" />
       <View style={{ flex: 1, gap: space[2], justifyContent: "center" }}>
         <T v="body" numberOfLines={1}>{p.caption || (arena ? arenaName(arena) : "")}</T>
         {p.status === "uploading" && (

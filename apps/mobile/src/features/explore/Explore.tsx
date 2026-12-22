@@ -1,10 +1,11 @@
 // P06 map · P07 list · P08 filters. One screen, two views of the same search: the Night map with pins where the arenas
 // are, or the feed of cards. Glass only on what floats: the search field, the filter button, the peek card, the controls.
 import { useContext, useEffect, useMemo, useState } from "react";
-import { FlatList, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, {  } from "react-native-reanimated";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ApiError, type Arena, type Sport } from "@arena/api";
 import { StatusSymbol } from "@arena/brand/native";
@@ -12,7 +13,8 @@ import { en } from "@arena/copy";
 import { SPORT_ICON } from "@arena/icons";
 import { clock } from "@arena/format";
 import { HERE, showcase } from "@arena/mocks";
-import { ArenaCard, ArenaCardSkeleton, ArenaRow, Banner, Chip, EmptyState, Glass, Icon, IconButton, MapPeekCard, PhoneFrame, Press, ROW_INSET, Rise, Row, Rows, T, Toast, buzz, c, dur, gutter, layout, radius, space, stack, type, useNow } from "@arena/ui-native";
+import { Settle } from "@/features/bookings/lib";
+import { ArenaCard, ArenaCardSkeleton, ArenaRow, Banner, buzz, c, Chip, dur, EmptyState, fadeIn, fadeOut, Glass, gutter, Icon, IconButton, layout, MapPeekCard, PhoneFrame, Press, radius, Rise, Row, ROW_INSET, Rows, space, stack, T, Toast, type, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { useArenaFeed, useLiveArenas } from "@/lib/arenas";
 import { keys } from "@/lib/query";
@@ -71,7 +73,7 @@ function Peek({ marker, onOpen, onBook }: { marker: Marker; onOpen: (a: Arena) =
   const avail = useQuery({ queryKey: keys.availability(one?.id ?? "", showcase.TODAY, 60), queryFn: () => api().arenas.availability(one!.id, showcase.TODAY, 60), enabled: !!one && one.status !== "closed" });
   const next = avail.data?.find((s) => s.state === "free");
   return (
-    <Rise key={marker.key} from={space[6]} exiting={FadeOut.duration(dur.feedback)}>
+    <Rise key={marker.key} from={space[6]} exiting={fadeOut(dur.feedback)}>
       {one ? (
         <MapPeekCard arena={one} nextFree={next ? clock(next.start) : undefined} onOpen={() => onOpen(one)} onBook={() => onBook(one)} />
       ) : (
@@ -88,6 +90,9 @@ function Peek({ marker, onOpen, onBook }: { marker: Marker; onOpen: (a: Arena) =
     </Rise>
   );
 }
+
+/** A module-level separator: an inline one is a new component on every render. */
+const RowGap = () => <View style={{ height: stack.group }} />;
 
 export function Explore() {
   const router = useRouter();
@@ -199,9 +204,10 @@ export function Explore() {
         </>
       ) : (
         <>
-          <FlatList
+          <FlashList
             style={{ flex: 1 }}
             data={rows}
+            getItemType={(item) => (isSponsored(item) ? "sponsored" : "arena")}
             keyExtractor={itemKey}
             renderItem={({ item }) => (
               <View style={{ paddingHorizontal: gutter }}>
@@ -209,18 +215,18 @@ export function Explore() {
                   : <ArenaCard arena={item} saved={saved.has(item.id)} onSave={() => save(item)} onOpen={() => open(item)} />}
               </View>
             )}
-            ItemSeparatorComponent={() => <View style={{ height: stack.group }} />}
+            ItemSeparatorComponent={RowGap}
             ListFooterComponent={<FeedFooter feed={feed} inset={gutter} />}
             onEndReached={feed.more}
             onEndReachedThreshold={1.5}
             ListHeaderComponent={
-              <View style={{ gap: stack.group, paddingBottom: stack.block }}>
+              <Settle style={{ gap: stack.group, paddingBottom: stack.block }}>
                 {chrome}
                 {offline && <View style={{ paddingHorizontal: gutter }}><Banner tone="offline">{en.offline.banner(updatedAt)}</Banner></View>}
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, gap: space[2] }} accessibilityLabel={en.core.explore.sortLabel}>
                   {SORTS.map((s) => <Chip key={s} selected={sort === s} onPress={() => setSort(s)}>{en.core.explore.sort[s]}</Chip>)}
                 </ScrollView>
-              </View>
+              </Settle>
             }
             ListEmptyComponent={listEmpty}
             contentContainerStyle={{ paddingTop: insets.top + space[3], paddingBottom: padBottom }}
@@ -239,7 +245,7 @@ export function Explore() {
         </>
       )}
       {toast && (
-        <Animated.View entering={FadeIn.duration(dur.change)} style={{ position: "absolute", left: space[3], right: space[3], bottom: layout.tabBarHeight + insets.bottom + space[3] + space[3] + (view === "map" ? 56 : 0) }}>
+        <Animated.View entering={fadeIn(dur.change)} style={{ position: "absolute", left: space[3], right: space[3], bottom: layout.tabBarHeight + insets.bottom + space[3] + space[3] + (view === "map" ? 56 : 0) }}>
           <Toast tone="success" onDismiss={() => setToast(undefined)}>{toast}</Toast>
         </Animated.View>
       )}

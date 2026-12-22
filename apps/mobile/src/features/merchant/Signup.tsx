@@ -9,7 +9,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { en } from "@arena/copy";
-import { Banner, Button, Chip, Icon, Input, Press, ProgressSteps, Rise, Row, Rows, T, buzz, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Banner, Button, buzz, c, Chip, dur, Icon, imageFade, Input, photoUri, Press, ProgressSteps, radius, Rise, Row, Rows, space, stack, T } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/query";
 import { useScenarios } from "@/dev/ScenarioSheet";
@@ -216,7 +216,7 @@ function IdPhoto({ d, patch }: { d: Draft; patch: (p: Partial<Draft>) => void })
             </View>
           )}
           {(cam === "blurry" || cam === "ok") && (
-            <Image source={photoUri("/tiles/avatar.jpg")} style={{ width: "100%", height: "100%" }} contentFit="cover" blurRadius={cam === "blurry" ? 6 : 0} transition={dur.change} accessibilityLabel={s.head} />
+            <Image source={photoUri("/tiles/avatar.jpg")} style={{ width: "100%", height: "100%" }} contentFit="cover" blurRadius={cam === "blurry" ? 6 : 0} transition={imageFade()} accessibilityLabel={s.head} />
           )}
         </View>
         <Row style={{ justifyContent: "space-between", minHeight: 44 }}>

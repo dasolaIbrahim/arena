@@ -16,6 +16,7 @@
 //   GET    /merchant/profile                         the business the owner gave in M02 (the pill and the chooser say it)
 // Until then: localStorage (`arena.merchant.arenas.v1`, the draft, the profile), the mock client's latency and network
 // scenarios, and the fixtures for the demo owner's three pitches. Money is kobo both ways.
+import { naira } from "@arena/format";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, type Amenity, type Arena, type CancellationPreset, type PaymentMode, type Photo, type Sport } from "@arena/api";
 import type { Status } from "@arena/brand/native";
@@ -259,8 +260,8 @@ export function validate(v: ArenaValues): Partial<Record<Field, string>> {
   if (!v.area) e.area = E.area;
   if (v.photos.some((p) => p.state === "uploading")) e.photos = E.uploading;
   else if (!v.photos.some((p) => p.state === "ready")) e.photos = E.photo;
-  if (v.priceWeekday < PRICE_MIN) e.priceWeekday = E.price;
-  if (v.priceWeekend < PRICE_MIN) e.priceWeekend = E.price;
+  if (v.priceWeekday < PRICE_MIN) e.priceWeekday = E.price(naira(PRICE_MIN));
+  if (v.priceWeekend < PRICE_MIN) e.priceWeekend = E.price(naira(PRICE_MIN));
   return e;
 }
 

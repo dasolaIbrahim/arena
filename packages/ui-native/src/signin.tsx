@@ -102,7 +102,7 @@ export function SocialButton({ provider, onPress, loading, disabled }: { provide
 /** The rule under a new password: a hollow ring until it's met, then a tick. The symbol carries it, not the colour. */
 export function PasswordRule({ text, met }: { text: string; met: boolean }) {
   return (
-    <Row style={{ gap: space[2] }} accessibilityLabel={met ? `${text}, ${en.auth.ruleMet}` : text} accessibilityLiveRegion="polite">
+    <Row accessibilityRole="summary" style={{ gap: space[2] }} accessibilityLabel={met ? `${text}, ${en.auth.ruleMet}` : text} accessibilityLiveRegion="polite">
       {met ? <Icon name="check" size={16} color={c.text.primary} /> : (
         <Svg width={16} height={16} viewBox="0 0 24 24" {...svgA11y()}>
           <Circle cx={12} cy={12} r={7} stroke={c.text.tertiary} strokeWidth={1.75} fill="none" />

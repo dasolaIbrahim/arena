@@ -136,14 +136,14 @@ export function Medal({ tier, art, earned = true, progress = 0, fresh, size = 88
 }) {
   if (image) {
     return (
-      <View accessible={!!label} accessibilityLabel={label} style={{ width: size, height: size }}>
-        <Image source={image} style={{ width: size, height: size }} resizeMode="contain" accessibilityIgnoresInvertColors />
+      <View accessible={!!label} accessibilityRole={label ? "image" : undefined} accessibilityLabel={label} style={{ width: size, height: size }}>
+        <Image source={image} alt="" accessible={false} style={{ width: size, height: size }} resizeMode="contain" accessibilityIgnoresInvertColors />
       </View>
     );
   }
   const t = TIER[earned ? tier : "locked"];
   return (
-    <View accessible={!!label} accessibilityLabel={label} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+    <View accessibilityRole="image" accessible={!!label} accessibilityLabel={label} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
       <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill} {...svgA11y()}>
         <Circle cx={50} cy={50} r={50} fill={t.face} />
         <Circle cx={50} cy={50} r={RIM_R} stroke={t.rim} strokeOpacity={t.rimOpacity} strokeWidth={earned ? 1.5 : 3.5} fill="none" />
@@ -200,7 +200,7 @@ export const MEDAL_CELL = { width: "33.333%" } as const;
 /** An accolade in the cabinet's list: the medal, the name, where it last came from, and the count. */
 export function AccoladeRow({ medal, name, line, count, none, label }: { medal: ReactNode; name: string; line?: string; count: number; none: string; label: string }) {
   return (
-    <Row accessible accessibilityLabel={label} style={{ gap: space[4], minHeight: 72, paddingHorizontal: space[5], paddingVertical: space[3] }}>
+    <Row accessibilityRole="summary" accessible accessibilityLabel={label} style={{ gap: space[4], minHeight: 72, paddingHorizontal: space[5], paddingVertical: space[3] }}>
       {medal}
       <View style={{ flex: 1, gap: space[0.5] }}>
         <T v="body" tone={count ? "primary" : "secondary"} numberOfLines={2}>{name}</T>
@@ -241,7 +241,7 @@ export function Meter({ value, done, height = 6, style }: { value: number; done?
 /** The level, video-game style: "Level 10 · First team", what's left to the next level, and the bar. */
 export function LevelBar({ level, tier, toNext, progress, label }: { level: string; tier: string; toNext: string; progress: number; label: string }) {
   return (
-    <View accessible accessibilityLabel={label} style={{ gap: space[2] }}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={label} style={{ gap: space[2] }}>
       <Row style={{ justifyContent: "space-between", gap: space[3] }}>
         <T v="label" numberOfLines={1} style={{ flexShrink: 1 }}>{level}<T v="label" tone="secondary">{` · ${tier}`}</T></T>
         <T v="caption" tone="secondary" numberOfLines={1}>{toNext}</T>
@@ -276,7 +276,7 @@ function RingArc({ r, stroke, color, target, delay }: { r: number; stroke: numbe
 export function Rings({ rings, size = 112, stroke = 12, label }: { rings: ReadonlyArray<RingValue>; size?: number; stroke?: number; label: string }) {
   const gap = Math.max(2, Math.round(stroke / 4));
   return (
-    <View accessible accessibilityLabel={label} style={{ width: size, height: size }}>
+    <View accessibilityRole="image" accessible accessibilityLabel={label} style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} style={{ transform: [{ rotate: "-90deg" }] }} {...svgA11y()}>
         {rings.map((ring, i) => (
           <RingArc key={ring.key} r={size / 2 - stroke / 2 - i * (stroke + gap)} stroke={stroke} color={ring.color} target={ring.goal ? Math.min(1, ring.value / ring.goal) : 0} delay={i * 80} />
@@ -292,7 +292,7 @@ export function RingKey({ color, name, value, closed, closedLabel }: { color: st
     <Row style={{ gap: space[2], minHeight: 28 }}>
       <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 3, borderColor: color }} />
       <T v="body" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
-      {closed && <View accessibilityLabel={closedLabel}><Icon name="check" size={16} color={color} /></View>}
+      {closed && <View accessibilityRole="summary" accessibilityLabel={closedLabel}><Icon name="check" size={16} color={color} /></View>}
       <T v="bodyStrong" style={{ fontVariant: ["tabular-nums"] }}>{value}</T>
     </Row>
   );
@@ -301,7 +301,7 @@ export function RingKey({ color, name, value, closed, closedLabel }: { color: st
 /** The streak: one dot a week, oldest first, lit when there was a game (as Month by month draws games). */
 export function StreakDots({ weeks, label, size = 10 }: { weeks: ReadonlyArray<boolean>; label: string; size?: number }) {
   return (
-    <Row accessible accessibilityLabel={label} style={{ gap: space[1.5] }}>
+    <Row accessibilityRole="summary" accessible accessibilityLabel={label} style={{ gap: space[1.5] }}>
       {weeks.map((on, i) => (
         <View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: on ? c.status.live.dot : "transparent", borderWidth: on ? 0 : 1.5, borderColor: c.line.strong }} />
       ))}
@@ -317,7 +317,7 @@ export function ChallengeCard({ month, title, goal, count, left, progress, done,
   image?: ImageSourcePropType;
 }) {
   return (
-    <View accessible accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: space[5], padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: space[5], padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
       {/* The month's own medal, earned when it's done; the bar alone says how far along. */}
       <Medal tier="chalk" art={{ text: month }} image={image} earned={done} size={72} ground={c.surface.base} />
       <View style={{ flex: 1, gap: space[3] }}>

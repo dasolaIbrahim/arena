@@ -100,6 +100,7 @@ export function Availability() {
             {others.length > 0 && (
               <Menu
                 label={W.availability.copyWeek}
+                named
                 align="end"
                 button={() => <span className={cx("t-label", s.menuLabel)}>{W.availability.copyWeek}<Icon name="down" size={16} /></span>}
                 items={[

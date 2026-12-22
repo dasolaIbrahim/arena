@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
-import Animated, { FadeIn, FadeOut, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
 import { ticketState, type Booking, type CancellationPreset, type PaymentMode, type PriceBreakdown as Price, type Slot, type TicketState } from "@arena/api";
 import { svgA11y, type Status } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { arenaName, clock, countdown, day, hour, lagosHHMM, naira, when } from "@arena/format";
-import { c, dur, ease, layout, radius, space, stack } from "./theme";
+import { c, dur, ease, fadeIn, fadeOut, layout, radius, space, stack } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 import { Button } from "./buttons";
 import { SegmentedControl } from "./controls";
@@ -114,10 +114,10 @@ export function SlotPicker({ days, date, today, onDate, duration, onDuration, sl
           const isSel = selected?.start === x.start;
           return (
             <View key={x.start}>
-              {i === nowIndex && <View accessibilityLabel={en.book.now} style={{ position: "absolute", left: -space[1] - 1, top: -space[2], bottom: -space[2], width: 2, borderRadius: 1, backgroundColor: c.status.live.dot }} />}
+              {i === nowIndex && <View accessibilityRole="image" accessibilityLabel={en.book.now} style={{ position: "absolute", left: -space[1] - 1, top: -space[2], bottom: -space[2], width: 2, borderRadius: 1, backgroundColor: c.status.live.dot }} />}
               <SlotChip slot={x} state={isSel ? "selected" : undefined} inRange={!isSel && covered(x)} onPress={() => onSelect(x)} onTaken={() => { buzz("warning"); setTip(x.start); }} />
               {tip === x.start && (
-                <Animated.View entering={FadeIn.duration(dur.change)} exiting={FadeOut.duration(dur.feedback)} accessibilityLiveRegion="polite"
+                <Animated.View entering={fadeIn(dur.change)} exiting={fadeOut(dur.feedback)} accessibilityLiveRegion="polite"
                   style={{ position: "absolute", bottom: 48 + space[2], alignSelf: "center", paddingVertical: space[1], paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: c.surface.raised }}>
                   <T v="caption" numberOfLines={1}>{en.book.booked}</T>
                 </Animated.View>
@@ -166,7 +166,7 @@ export function HoldTimer({ expiresAt, totalMs = 10 * 60_000, onExpire, now }: {
   const w = useSharedValue(0);
   const p = useSharedValue(1);
   const frac = Math.max(0, Math.min(1, left / totalMs));
-  useEffect(() => { p.value = withTiming(frac, { duration: 250 }); }, [frac, p]);
+  useEffect(() => { p.value = withTiming(frac, { duration: dur.change, easing: Easing.linear }); }, [frac, p]);
   useEffect(() => {
     if (now !== undefined) { setLeft(end - now); return; }
     const id = setInterval(() => {
@@ -214,7 +214,7 @@ export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now, c
     </Row>
   );
   return (
-    <View accessibilityLabel={`${arenaName(b.arena)}, ${rel(b.start)} ${clock(b.start)}`}
+    <View accessibilityRole="summary" accessibilityLabel={`${arenaName(b.arena)}, ${rel(b.start)} ${clock(b.start)}`}
       style={{ gap: stack.block, padding: space[6], borderRadius: radius.lg, backgroundColor: c.surface.panel, overflow: "hidden", opacity: st === "cancelled" || st === "no_show" ? 0.72 : 1 }}>
       {(st === "checkin" || st === "live") && <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: space[1], backgroundColor: c.status.live.dot }} />}
       <Row style={{ alignItems: "flex-start", justifyContent: "space-between", gap: space[4] }}>

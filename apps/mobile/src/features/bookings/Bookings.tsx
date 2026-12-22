@@ -38,8 +38,10 @@ export function BookingsScreen() {
   const q = useQuery({ queryKey: ["bookings", seg, "player"], queryFn: () => listBookings(seg) });
   return (
     <Screen bottom="tabs">
+      <Settle>
       <Headline>{en.bookings.title}</Headline>
       <SegmentedControl label={en.bookings.title} value={seg} onChange={setSeg} options={[{ value: "upcoming", label: en.bookings.upcoming }, { value: "past", label: en.bookings.past }]} />
+      </Settle>
       <View style={{ marginTop: stack.block }}>
         <Async
           q={q}
@@ -117,7 +119,7 @@ function PastRow({ b, now }: { b: Booking; now: number }) {
     : b.status === "cancelled" && b.refund ? <T v="caption" tone="secondary">{b.refund.status === "paid" ? en.bookings.refunded(naira(b.refund.amount.amount)) : en.bookings.refundPending(naira(b.refund.amount.amount))}</T>
     : b.strike ? (
       <Row style={{ gap: space[4] }}>
-        <Row style={{ gap: space[1] }} accessibilityLabel={en.bookings.strike(b.strike.count)}>
+        <Row accessibilityRole="image" style={{ gap: space[1] }} accessibilityLabel={en.bookings.strike(b.strike.count)}>
           <Icon name="alert" size={16} color={b.strike.dispute?.status === "upheld" ? c.text.tertiary : c.feedback.warning} />
           <T v="label" tone={b.strike.dispute?.status === "upheld" ? "tertiary" : "warning"}>{en.bookings.strike(b.strike.count)}</T>
         </Row>

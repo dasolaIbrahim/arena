@@ -189,6 +189,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .holdButton, .chip, .thumb, .segment, .starButton, .step, .track, .knob { transition: none; }
-  .hold_holding .ringFill { transition: stroke-dashoffset 900ms linear; }
+  /* !important: the global reduce-motion rule would zero this, and a 900 ms hold must still show 900 ms. */
+  .hold_holding .ringFill { transition: stroke-dashoffset 900ms linear !important; }
   .skeleton { animation: none; }
 }

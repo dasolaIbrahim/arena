@@ -1,0 +1,108 @@
+.secondary { color: var(--color-text-secondary); }
+.title { margin: 0; }
+.line { margin: 0; }
+.note { margin: 0; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Page head: title and its line as a pair (6), the actions on the right. */
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--layout-stack-block); }
+.headText { display: grid; gap: var(--layout-stack-pair); min-width: 0; }
+.headText p { margin: 0; }
+.headActions { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+
+.panel { border-radius: var(--radius-lg); background: var(--color-surface-base); color: var(--color-text-primary); }
+.panelPad { padding: var(--layout-card-padding); }
+
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--layout-tap-target-min); }
+
+.skeleton { display: grid; gap: var(--layout-stack-group); }
+.skeleton > :nth-child(2) { margin-top: calc(-1 * var(--space-3)); }
+.skeletonTiles { display: grid; gap: var(--space-4); }
+
+/* Key caps */
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-6); height: var(--space-6); padding: 0 var(--space-1_5); border-radius: var(--radius-xs); background: var(--color-surface-selected); color: var(--color-text-primary); font-family: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.confirmKey { color: inherit; background: rgba(10, 11, 10, 0.12); }
+
+/* Status mark: symbol + word */
+.mark { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; color: var(--color-text-primary); }
+.markIcon { color: var(--color-text-secondary); }
+.mark_ok .markIcon { color: var(--color-status-live-fg); }
+.mark_warn .markIcon { color: var(--color-feedback-warning); }
+.mark_bad .markIcon { color: var(--color-feedback-error); }
+.mark_quiet { color: var(--color-text-secondary); }
+.mark_plain .markIcon { color: var(--color-text-primary); }
+
+/* "Removed by Ada · 7:42 pm" */
+.activity { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+.activityIcon { flex: none; }
+
+/* Figures: number over label */
+.figures { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-10); margin: 0; }
+.figure { display: grid; gap: var(--space-1); }
+.figure dd { margin: 0; }
+
+/* Fields */
+.field { display: grid; gap: var(--space-2); }
+.selectBox { position: relative; }
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: calc(var(--space-12) + var(--space-2));
+  padding: 0 var(--space-12) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  color-scheme: dark;
+  cursor: pointer;
+}
+.select:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 0; }
+.selectChev { position: absolute; right: var(--space-4); top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--color-text-secondary); }
+.textarea {
+  width: 100%;
+  min-height: calc(var(--space-16) + var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  resize: vertical;
+}
+.textarea::placeholder { color: var(--color-text-tertiary); }
+.textarea:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 0; }
+
+/* The reason dialog */
+.reasonBody { display: grid; gap: var(--layout-stack-group); }
+.reasons { display: grid; gap: var(--space-0_5); margin: 0 calc(-1 * var(--space-3)); }
+.reasonRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand);
+}
+.reasonRow:hover { background: var(--color-surface-raised); }
+.reasonOn { background: var(--color-surface-selected); }
+.reasonRow:has(.radio:focus-visible) { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+.radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.radioMark { position: relative; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--border-strong) var(--color-line-strong); flex: none; transition: box-shadow var(--duration-feedback) var(--easing-brand); }
+.reasonOn .radioMark { box-shadow: inset 0 0 0 var(--border-strong) var(--color-text-primary); }
+.reasonOn .radioMark::after { content: ""; position: absolute; inset: var(--space-1); border-radius: var(--radius-pill); background: var(--color-text-primary); }
+.reasonLabel { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reasonRow, .radioMark { transition: none; }
+}
+
+/* Facts: label then value, one per row */
+.facts { display: grid; gap: var(--space-2); margin: 0; }
+.fact { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--space-4); align-items: baseline; min-height: var(--space-6); }
+.fact dd { margin: 0; }
+/* A small button in a dense row keeps the 44 px target */
+.tap { min-height: var(--layout-tap-target-min); }

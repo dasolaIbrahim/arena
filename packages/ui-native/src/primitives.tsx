@@ -40,7 +40,11 @@ export function Press({ style, children, disabled, onPressIn, onPressOut, ...res
   // React Native Web drops accessibilityState, so switches, chips and tabs told screen readers nothing on the web
   // (found 19 Dec 2026). The same state goes out as aria-* too.
   const st = rest.accessibilityState;
-  const aria = st ? { "aria-checked": st.checked, "aria-selected": st.selected, "aria-disabled": st.disabled, "aria-expanded": st.expanded, "aria-busy": st.busy } : undefined;
+  // A button that is on or off (a chip, a slot) says aria-pressed; aria-selected belongs to tabs, options and rows (axe aria-allowed-attr).
+  // Only a button given a `selected` state is a toggle: Back and Menu pass none and announce none.
+  const toggle = (rest.accessibilityRole ?? "button") === "button";
+  const sel = st?.selected === undefined ? {} : toggle ? { "aria-pressed": st.selected } : { "aria-selected": st.selected };
+  const aria = st ? { "aria-checked": st.checked, ...sel, "aria-disabled": st.disabled, "aria-expanded": st.expanded, "aria-busy": st.busy } : undefined;
   return (
     <AnimatedPressable
       accessibilityRole="button"

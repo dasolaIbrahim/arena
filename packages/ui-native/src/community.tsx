@@ -7,13 +7,13 @@ import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import type { Sport } from "@arena/api";
 import { en } from "@arena/copy";
 import { SPORT_ICON } from "@arena/icons";
-import { c, dur, ease, radius, space, stack } from "./theme";
+import { c, dur, ease, imageFade, radius, space, stack } from "./theme";
 import { Divider, Icon, Press, Row, T } from "./primitives";
 import { Avatar, SegmentedControl } from "./controls";
 import { StatusBadge } from "./feedback";
 import { Button, IconButton } from "./buttons";
 import { BottomSheet } from "./chrome";
-import { photoUri } from "./arena";
+import { photoUri, useScreenPx } from "./arena";
 import { buzz } from "./now";
 import { BracketTree, ResultsList } from "./bracket";
 
@@ -45,7 +45,7 @@ export function TournamentCard({ name, sport, dates, fee, taken, total, status, 
         </View>
       </Row>
       <View style={{ aspectRatio: 16 / 9, backgroundColor: c.surface.raised }}>
-        {photo && <Image source={photo.uri} accessibilityLabel={photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />}
+        {photo && <Image source={photo.uri} accessibilityLabel={photo.alt} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />}
       </View>
       <View style={{ padding: space[5], gap: space[5] }}>
         <View style={{ gap: stack.pair }}>
@@ -138,7 +138,7 @@ export function StandingsTable({ rows, yourTeam, label, onPress }: { rows: Reado
   // The team name gets the room; the stats sit at label size, tabular, so a 390 pt screen fits every column.
   const cell = { width: 24, textAlign: "right" as const, fontVariant: ["tabular-nums" as const] };
   return (
-    <View accessibilityLabel={label}>
+    <View accessibilityRole="summary" accessibilityLabel={label}>
       <Row style={{ paddingHorizontal: space[2], paddingBottom: space[3] }}>
         <T v="label" tone="secondary" style={{ width: 32 }}>{h.pos}</T>
         <T v="label" tone="secondary" style={{ flex: 1 }}>{h.team}</T>
@@ -162,7 +162,7 @@ export function StandingsTable({ rows, yourTeam, label, onPress }: { rows: Reado
         return onPress ? (
           <Press key={r.team} onPress={() => onPress(r.team)} accessibilityLabel={a11y} style={line}>{cells}</Press>
         ) : (
-          <View key={r.team} accessibilityLabel={a11y} style={line}>{cells}</View>
+          <View accessibilityRole="summary" key={r.team} accessibilityLabel={a11y} style={line}>{cells}</View>
         );
       })}
     </View>
@@ -172,7 +172,7 @@ export function StandingsTable({ rows, yourTeam, label, onPress }: { rows: Reado
 /** The last results, newest last: a win is a lit Signal dot, a draw a stone dot, a loss an empty ring. */
 export function FormDots({ form, label, size = 8 }: { form: ReadonlyArray<"W" | "D" | "L">; label: string; size?: number }) {
   return (
-    <Row accessibilityLabel={label} style={{ gap: space[1] }}>
+    <Row accessibilityRole="summary" accessibilityLabel={label} style={{ gap: space[1] }}>
       {form.map((f, i) => (
         <View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: f === "W" ? c.status.live.dot : f === "D" ? c.text.tertiary : "transparent", borderWidth: f === "L" ? 1.5 : 0, borderColor: c.line.strong }} />
       ))}
@@ -185,6 +185,7 @@ export interface FeedMedia { kind: "photo" | "video"; url: string; alt: string; 
 /** A post in the live feed: who and where, the photo or video (never autoplays on cellular), caption, like and share. */
 export function FeedPost({ user, arena, time, media, caption, likes, onShare, onPlay }: { user: { name: string; avatarUrl?: string }; arena: string; time: string; media: FeedMedia; caption: string; likes: number; onShare?: () => void; onPlay?: () => void }) {
   const [liked, setLiked] = useState(false);
+  const px = useScreenPx();
   return (
     <View style={{ gap: space[4] }}>
       <Row style={{ gap: space[3] }}>
@@ -195,7 +196,7 @@ export function FeedPost({ user, arena, time, media, caption, likes, onShare, on
         </View>
       </Row>
       <View style={{ aspectRatio: 4 / 5, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
-        <Image source={photoUri(media.kind === "photo" ? media.url : media.poster ?? media.url)} accessibilityLabel={media.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} />
+        <Image source={photoUri(media.kind === "photo" ? media.url : media.poster ?? media.url, px)} accessibilityLabel={media.alt} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} />
         {media.kind === "video" && (
           <Press onPress={onPlay} accessibilityLabel={en.feed.play} style={{ position: "absolute", alignSelf: "center", top: "50%", marginTop: -28, width: 56, height: 56, borderRadius: 28, backgroundColor: c.surface.scrim, alignItems: "center", justifyContent: "center" }}>
             <Svg width={24} height={24} viewBox="0 0 24 24" {...svgA11y()}><Path d="M8 5.5v13l10.5-6.5z" fill={c.text.primary} /></Svg>

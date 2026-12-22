@@ -25,8 +25,8 @@ type Seg = keyof typeof en.tournaments.stats.segments;
 const isSets = (t: Tournament) => t.sport === "padel" || t.sport === "tennis";
 
 function Stats({ t }: { t: Tournament }) {
-  const local = useTournamentsLocal();
-  const team = joinedAs(t, local.joined);
+  const joined = useTournamentsLocal((s) => s.joined);
+  const team = joinedAs(t, joined);
   const metrics = metricsFor(t.sport);
   const teams = useMemo(() => teamStats(t), [t]);
   const hasPlayers = (t.players?.length ?? 0) > 0 && metrics.length > 0;

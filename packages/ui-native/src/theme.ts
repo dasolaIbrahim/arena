@@ -1,7 +1,7 @@
 // Floodlight (dark) only for now (owner, 18 Dec 2026). Every value comes from @arena/tokens.
-import { Easing } from "react-native-reanimated";
+import { Easing, FadeIn, FadeOut, LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { font, glass, layout, motion, radius, space, themes } from "@arena/tokens";
-import type { TextStyle } from "react-native";
+import { AccessibilityInfo, type TextStyle } from "react-native";
 
 export const c = themes.floodlight;
 export const g = glass.floodlight;
@@ -29,6 +29,27 @@ export const type = Object.fromEntries(
 /** The one easing (brand book p 53). */
 export const ease = Easing.bezier(0.22, 1, 0.36, 1);
 export const dur = motion.duration;
+
+/**
+ * The one drag spring (docs/05): critically damped (damping = 2·√(stiffness·mass), ω = 22 rad/s), so a release settles in
+ * about 300 ms with no bounce and carries the release velocity. A worklet, so gesture callbacks on the UI thread can call it.
+ */
+export function spring(velocity: number) {
+  "worklet";
+  return { velocity, mass: 1, stiffness: 484, damping: 44, overshootClamping: true, reduceMotion: ReduceMotion.System };
+}
+
+// Whether the system asks for less motion, kept current for places that cannot call a hook (an image's `transition` prop).
+let stillNow = false;
+void AccessibilityInfo.isReduceMotionEnabled().then((on) => { stillNow = on; }).catch(() => {});
+AccessibilityInfo.addEventListener("reduceMotionChanged", (on) => { stillNow = on; });
+/** The fade an image plays when it arrives (expo-image `transition`): the change duration, none under reduce motion. */
+export const imageFade = () => (stillNow ? 0 : dur.change);
+
+/** Entrance, exit and layout presets on the one easing (a bare preset falls back to Reanimated's in-out quad). */
+export const fadeIn = (d: number = dur.change) => FadeIn.duration(d).easing(ease);
+export const fadeOut = (d: number = dur.feedback) => FadeOut.duration(d).easing(ease);
+export const settle = () => LinearTransition.duration(dur.change).easing(ease);
 
 /**
  * Spacing roles (owner, 18 Dec 2026: "mature spacing"): a pair (a title and its meta) 6, items in a group 12, groups 24,

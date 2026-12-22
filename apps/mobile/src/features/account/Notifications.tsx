@@ -1,7 +1,7 @@
 // P24 Notifications: Today, then Earlier. Each row says what happened and offers the one thing to do about it; swipe
 // left to clear. Nothing left: "You're all caught up."
 import { View } from "react-native";
-import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated, {  } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Status } from "@arena/brand/native";
@@ -9,7 +9,7 @@ import { en } from "@arena/copy";
 import { clock, day } from "@arena/format";
 import type { IconName } from "@arena/icons";
 import type { PlayerNotification, PlayerNotificationType } from "@arena/mocks";
-import { Button, EmptyState, IconButton, NotificationRow, SwipeRow, dur, space, stack } from "@arena/ui-native";
+import { Button, dur, EmptyState, fadeOut, IconButton, NotificationRow, settle, space, stack, SwipeRow } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, Headline, RowsSkeleton, SectionLabel, Settle, href, useScenarioNow, useScenarioParam } from "@/features/bookings/lib";
 import { listNotifications, useAccountLocal } from "./data";
@@ -25,11 +25,12 @@ export function NotificationsScreen() {
   useScenarioParam();
   const router = useRouter();
   const now = useScenarioNow();
-  const { cleared, clear } = useAccountLocal();
+  const cleared = useAccountLocal((s) => s.cleared);
+  const clear = useAccountLocal((s) => s.clear);
   const q = useQuery({ queryKey: ["notifications"], queryFn: listNotifications });
   const today = lagosDayKey(now);
   const row = (n: PlayerNotification) => (
-    <Animated.View key={n.id} exiting={FadeOut.duration(dur.change)} layout={LinearTransition.duration(dur.change)}>
+    <Animated.View key={n.id} exiting={fadeOut(dur.change)} layout={settle()}>
       <SwipeRow action={{ label: en.account.clear, icon: "trash", tone: "danger" }} onAction={() => clear(n.id)}>
         <View style={{ paddingHorizontal: space[5] }}>
           <NotificationRow status={LOOK[n.type].status} icon={LOOK[n.type].icon} title={n.title} body={n.body} unread={n.unread}

@@ -18,7 +18,7 @@ import { DOT, HEAD_PATH, Logo, PinMark, PinShape, StatusSymbol, type Status } fr
 import { en } from "@arena/copy";
 import { arenaName, clock, km, time, weekday, when } from "@arena/format";
 import { palette } from "@arena/tokens";
-import { Press, Row, T, c, dur, photoUri, radius, space } from "@arena/ui-native";
+import { c, imageFade, photoUri, Press, radius, Row, space, T } from "@arena/ui-native";
 import type { HomeTournament } from "./parts";
 
 type Ground = "night" | "black" | "chalk";
@@ -142,7 +142,7 @@ function ArchPhoto({ url, pill }: { url: string; pill: ReactNode }) {
   return (
     <Fit aspect={2016 / 1530}>{(w) => (
       <View style={{ flex: 1, borderTopLeftRadius: w / 2, borderTopRightRadius: w / 2, borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md, overflow: "hidden", backgroundColor: c.surface.raised }}>
-        <Image source={photoUri(url)} style={FILL} contentFit="cover" transition={dur.change} />
+        <Image source={photoUri(url)} alt="" accessible={false} style={FILL} contentFit="cover" transition={imageFade()} />
         <View style={{ position: "absolute", left: space[3], right: space[3], bottom: space[3], alignItems: "center" }}>{pill}</View>
       </View>
     )}</Fit>
@@ -156,7 +156,7 @@ function RectPhoto({ url, aspect, pill, pillAt = "foot", children }: {
   return (
     <Fit aspect={aspect}>{(w, h) => (
       <View style={{ flex: 1, borderRadius: radius.md, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
-        <Image source={photoUri(url)} style={FILL} contentFit="cover" transition={dur.change} />
+        <Image source={photoUri(url)} alt="" accessible={false} style={FILL} contentFit="cover" transition={imageFade()} />
         {children?.(w, h)}
         {pill && (
           <View style={[{ position: "absolute", left: space[3], right: space[3] }, pillAt === "top" ? { top: space[3] } : { bottom: space[3], alignItems: "center" }]}>{pill}</View>
@@ -197,7 +197,7 @@ function BracketPhotos({ top, bottom }: { top: string; bottom: string }) {
         <View style={{ flex: 1 }}>
           {[{ url: top, y: 0 }, { url: bottom, y: h - ph }].map((p) => (
             <View key={p.url} style={{ position: "absolute", left: 0, top: p.y, width: pw, height: ph, borderRadius: radius.md, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
-              <Image source={photoUri(p.url)} style={FILL} contentFit="cover" transition={dur.change} />
+              <Image source={photoUri(p.url)} alt="" accessible={false} style={FILL} contentFit="cover" transition={imageFade()} />
             </View>
           ))}
           <View style={[line, { left: pw, top: y1 - 1, width: xv - pw, height: 2 }]} />

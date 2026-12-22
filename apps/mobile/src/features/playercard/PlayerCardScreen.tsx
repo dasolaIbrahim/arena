@@ -6,12 +6,12 @@
 import { useEffect, useState } from "react";
 import { View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeOut, ReduceMotion } from "react-native-reanimated";
+import Animated, {  } from "react-native-reanimated";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { clock } from "@arena/format";
 import { ME, scenarios, setScenarios, shareFor } from "@arena/mocks";
-import { Button, Medal, PlayerCardFlip, PlayerCardSkeleton, PlayerCardTurnButton, T, dur, gutter, layout, space, stack, type PlayerCardFinish } from "@arena/ui-native";
+import { Button, dur, fadeOut, gutter, layout, Medal, type PlayerCardFinish, PlayerCardFlip, PlayerCardSkeleton, PlayerCardTurnButton, space, stack, T } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/query";
 import { useScenarios } from "@/dev/ScenarioSheet";
@@ -113,7 +113,7 @@ export function PlayerCardScreen({ preview }: { preview?: PlayerCardPreview }) {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: stack.item }}>
                   <PlayerCardTurnButton flipped={flipped} onPress={turn} label={flipped ? en.playerCard.flip.toFront : en.playerCard.flip.toBack} />
                   {hint ? (
-                    <Animated.View exiting={FadeOut.duration(dur.change).reduceMotion(ReduceMotion.System)}>
+                    <Animated.View exiting={fadeOut(dur.change)}>
                       <T v="caption" tone="secondary">{en.playerCard.flip.hint}</T>
                     </Animated.View>
                   ) : null}

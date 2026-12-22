@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { PixelRatio, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import type { Arena } from "@arena/api";
 import { en, statusLine } from "@arena/copy";
 import { arenaName, km, naira, rating } from "@arena/format";
 import { StatusSymbol } from "@arena/brand/native";
-import { c, dur, layout, radius, space, stack } from "./theme";
+import { c, imageFade, layout, radius, space, stack } from "./theme";
 import { Icon, Press, Row, Skeleton, T } from "./primitives";
 import { Button, IconButton } from "./buttons";
 import { CourtLines, StatusBadge } from "./feedback";
@@ -14,7 +14,25 @@ import { Glass } from "./chrome";
 let photoBase = "";
 /** Mock photos are app-relative ("/tiles/…"). Native builds point this at the dev or CDN origin; the real API sends absolute URLs. */
 export function setPhotoBase(base: string) { photoBase = base.replace(/\/$/, ""); }
-export const photoUri = (url: string) => (url.startsWith("/") ? photoBase + url : url);
+/** The sizes written beside every /tiles photo at build time (scripts/build-photo-variants.mjs): <name>-480.webp and -960.webp. */
+const PHOTO_SIZES = [480, 960] as const;
+const TILE = /^\/tiles\/([\w-]+)\.jpg$/;
+/**
+ * A photo's address. Give `px`, the width it is laid out at, and a mock tile comes in the smallest size that is sharp on this
+ * screen (480 or 960 px WebP instead of the 1600 px original: Home was loading ten of those, 3 MB, for 170 px cards). The
+ * thumbhash still shows first. Without `px`, or for any other address (the real API's absolute URLs), it is unchanged.
+ */
+export function photoUri(url: string, px?: number) {
+  const tile = px ? TILE.exec(url) : null;
+  if (tile && px) {
+    const need = PixelRatio.getPixelSizeForLayoutSize(px) * 0.85;
+    const size = PHOTO_SIZES.find((s) => s >= need);
+    if (size) url = `/tiles/${tile[1]}-${size}.webp`;
+  }
+  return url.startsWith("/") ? photoBase + url : url;
+}
+/** The layout width of a card that is `fraction` of the screen wide, for photoUri. */
+export const useScreenPx = (fraction = 1) => Math.round(useWindowDimensions().width * fraction);
 
 /**
  * Area, distance and the price. Money is never clamped (QA 22 Dec 2026: "₦12,500…" lost its "/hr"): on the full-width
@@ -59,6 +77,7 @@ const CARD = { gap: space[4], padding: space[2], borderRadius: radius.lg, backgr
  */
 export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; saved?: boolean; onSave?: () => void; onOpen?: () => void }) {
   const name = arenaName(a);
+  const cardPx = useScreenPx();
   return (
     // A very quiet container, one tone up from the canvas (owner, 19 Dec 2026: "a visible container ... very very
     // subtly"). The photo sits inside it with a concentric corner: outer 24 less the 8 inset = 16.
@@ -67,7 +86,7 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; s
       <View>
         <Press onPress={onOpen} accessibilityLabel={`${name}, ${statusLine(a)}`} style={{ aspectRatio: 4 / 3.4, borderRadius: radius.md, overflow: "hidden", backgroundColor: c.surface.raised }}>
           {a.photo ? (
-            <Image source={photoUri(a.photo.url)} accessibilityLabel={a.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} placeholder={a.photo.thumbhash ? { thumbhash: a.photo.thumbhash } : undefined} />
+            <Image source={photoUri(a.photo.url, cardPx)} accessibilityLabel={a.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} placeholder={a.photo.thumbhash ? { thumbhash: a.photo.thumbhash } : undefined} />
           ) : <NoPhoto />}
           {a.status !== "available" && (
             <View style={{ position: "absolute", left: space[4], top: space[4] }}>
@@ -88,7 +107,7 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; s
           <T v="titleM" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
           {/* No reviews yet (a new arena, the owner's Review step): no stars rather than "0.0". */}
           {a.rating.count > 0 && (
-            <Row style={{ gap: space[1] }} accessibilityLabel={en.arena.rating(rating(a.rating.avg), a.rating.count)}>
+            <Row accessibilityRole="image" style={{ gap: space[1] }} accessibilityLabel={en.arena.rating(rating(a.rating.avg), a.rating.count)}>
               <Icon name="star" size={16} />
               <T v="label">{rating(a.rating.avg)}</T>
             </Row>
@@ -115,7 +134,7 @@ export function ArenaCardSkeleton() {
 function Thumb({ a }: { a: Arena }) {
   return (
     <View style={{ width: 56, height: 56, borderRadius: radius.xs, overflow: "hidden", backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
-      {a.photo ? <Image source={photoUri(a.photo.url)} style={{ width: 56, height: 56 }} contentFit="cover" /> : <Icon name="pitch" size={24} color={c.text.secondary} />}
+      {a.photo ? <Image source={photoUri(a.photo.url, 56)} alt={a.photo.alt ?? ""} style={{ width: 56, height: 56 }} contentFit="cover" /> : <Icon name="pitch" size={24} color={c.text.secondary} />}
     </View>
   );
 }

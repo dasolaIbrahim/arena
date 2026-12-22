@@ -3,14 +3,14 @@
 // when it starts), your form or the sport on the right. Opened, each of your tournaments is a row that opens it. The ones
 // you run (P29) say "You run this" and open the organiser's view.
 import { View } from "react-native";
-import { FadeOut } from "react-native-reanimated";
+import {  } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { StatusSymbol, type Status } from "@arena/brand/native";
 import { en, ordinal } from "@arena/copy";
 import { clock, day } from "@arena/format";
 import { SPORT_ICON } from "@arena/icons";
 import type { Tournament } from "@arena/mocks";
-import { FormDots, Icon, Press, Rise, Row, StackedCard, StackHeader, T, c, dur, radius, space, stack, type } from "@arena/ui-native";
+import { c, dur, fadeOut, FormDots, Icon, Press, radius, Rise, Row, space, stack, StackedCard, StackHeader, T, type } from "@arena/ui-native";
 import { href } from "@/features/bookings/lib";
 import { liveMatch, myNextMatch } from "./data";
 import { isMine } from "./organise";
@@ -79,7 +79,7 @@ export function YourTournaments({ mine, joined, open, onToggle }: { mine: readon
 
   if (!open) {
     return (
-      <Rise key="folded" from={space[2]} exiting={FadeOut.duration(dur.change)}>
+      <Rise key="folded" from={space[2]} exiting={fadeOut(dur.change)}>
         <StackedCard onOpen={() => onToggle(true)} label={`${en.tournaments.mine}, ${mine.length}. ${g.line}, ${g.big}${g.aside ? `, ${g.aside}` : ""}`} hint={G.hint}>
           <Row style={{ justifyContent: "space-between", gap: space[3] }}>
             <T v="label" tone="secondary">{en.tournaments.mine}</T>
@@ -114,7 +114,7 @@ export function YourTournaments({ mine, joined, open, onToggle }: { mine: readon
   }
 
   return (
-    <Rise key="open" from={space[2]} exiting={FadeOut.duration(dur.change)} style={{ gap: stack.item }}>
+    <Rise key="open" from={space[2]} exiting={fadeOut(dur.change)} style={{ gap: stack.item }}>
       <StackHeader title={en.tournaments.mine} onClose={() => onToggle(false)} />
       {sorted.map((t, i) => {
         const gt = glance(t, joined(t) ?? "");

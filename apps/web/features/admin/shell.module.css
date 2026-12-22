@@ -1,0 +1,142 @@
+/* The console shell: an ink rail (ink 850, one step up from the Black canvas; the spec's step, which the semantic set has
+   no name for yet) and the screen on the canvas. Tokens only. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--layout-admin-rail) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+}
+.skip { position: absolute; left: var(--space-4); top: var(--space-2); z-index: var(--z-modal); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: var(--color-surface-inverse); color: var(--color-text-inverse); transform: translateY(-200%); }
+.skip:focus { transform: none; outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+
+/* ── Rail ── */
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--palette-ink-850);
+  color: var(--color-text-primary);
+}
+.muted { color: var(--color-text-secondary); }
+.lockup { display: flex; align-items: center; gap: var(--space-3); height: var(--space-10); padding: 0 var(--space-2); color: inherit; text-decoration: none; }
+.lockup:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+.mode { color: var(--color-text-secondary); padding-top: var(--space-0_5); }
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--layout-tap-target-min);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  cursor: text;
+  text-align: left;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.search:hover { color: var(--color-text-primary); }
+.search:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.searchText { flex: 1; }
+
+.nav { display: flex; flex-direction: column; gap: var(--layout-stack-group); }
+.group { display: flex; flex-direction: column; gap: var(--space-0_5); }
+.groupName { margin: 0 0 var(--space-1); padding: 0 var(--space-3); color: var(--color-text-secondary); }
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand);
+}
+.item:hover { color: var(--color-text-primary); }
+.item:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+/* The active mark: a 3 px Signal bar on the rail's edge, as the Dugout draws it. */
+.item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-4));
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: var(--color-line-focus);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand);
+}
+.itemOn { color: var(--color-text-primary); background: var(--color-surface-raised); }
+.itemOn::before { opacity: 1; transform: none; }
+.itemLabel { flex: 1; white-space: nowrap; }
+.count { color: var(--color-text-primary); }
+
+.foot { margin-top: auto; display: grid; gap: var(--space-3); padding-top: var(--space-6); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
+.who { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2); }
+.whoText { display: grid; gap: var(--space-0_5); min-width: 0; }
+.whoName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.footActions { display: grid; gap: var(--space-0_5); }
+.footButton { justify-content: flex-start; min-height: var(--layout-tap-target-min); padding: 0 var(--space-3); }
+.footButton kbd { margin-left: auto; }
+/* Same voice as the rail's items: the kit Button's own size and weight would shout here. */
+.rail .footButton { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--type-label-weight); color: var(--color-text-secondary); }
+.rail .footButton:hover { color: var(--color-text-primary); }
+
+/* ── Main ── */
+.main { min-width: 0; padding: var(--space-8) var(--space-10) var(--space-20); outline: none; }
+.page { max-width: var(--layout-web-max-content); animation: enter var(--duration-change) var(--easing-brand); }
+@keyframes enter { from { opacity: 0; transform: translateY(var(--space-2)); } }
+
+.toastHost { position: fixed; left: 50%; bottom: var(--space-6); z-index: var(--z-toast); width: min(520px, calc(100vw - 2 * var(--space-6))); transform: translateX(-50%); }
+
+/* ── Shortcuts sheet ── */
+.keysLine { margin: 0; }
+.keysGroups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--layout-stack-group) var(--space-8); }
+.keysGroup { display: grid; gap: var(--space-3); align-content: start; }
+.keysGroup h3 { margin: 0; }
+.keysList { display: grid; gap: var(--space-2); margin: 0; }
+.keysRow { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.keysCaps { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.keysRow dd { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .item::before, .search, .skip { transition: none; }
+  .page { animation: none; }
+}
+@media (max-width: 1024px) {
+  .main { padding: var(--space-6) var(--layout-screen-gutter) var(--space-16); }
+}
+@media (max-width: 600px) {
+  .keysGroups { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .rail, .skip, .toastHost { display: none; }
+  /* Paper: the ink scale turned over, so every token-coloured word prints dark on white. */
+  .shell {
+    display: block;
+    --color-surface-canvas: var(--palette-ink-0);
+    --color-surface-base: var(--palette-ink-0);
+    --color-surface-raised: var(--palette-ink-50);
+    --color-surface-selected: var(--palette-ink-100);
+    --color-text-primary: var(--palette-ink-950);
+    --color-text-secondary: var(--palette-ink-700);
+    --color-line-divider: var(--palette-ink-200);
+    --color-line-default: var(--palette-ink-300);
+    background: var(--color-surface-canvas);
+    color: var(--color-text-primary);
+  }
+  .main { padding: 0; }
+  .page { animation: none; max-width: none; }
+}

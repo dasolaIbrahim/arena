@@ -1,7 +1,7 @@
 // Tournament pieces (P18–P20): the spots-left meter and a live score. Web twins to follow in @arena/ui-web.
 import { View } from "react-native";
-import Animated, { FadeIn, ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
-import { c, dur, ease, radius, space, stack } from "./theme";
+import Animated, { ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
+import { c, dur, ease, fadeIn, radius, space, stack } from "./theme";
 import { Icon, Row, T } from "./primitives";
 import { StatusBadge } from "./feedback";
 
@@ -19,7 +19,7 @@ export function SpotsMeter({ taken, total, label, few }: { taken: number; total:
       {total <= 24 ? (
         <Row style={{ gap: space[1] }}>
           {Array.from({ length: total }, (_, i) => (
-            <Animated.View key={i} entering={FadeIn.delay(i * 20).duration(dur.change).reduceMotion(ReduceMotion.System)}
+            <Animated.View key={i} entering={fadeIn(dur.change).delay(i * 20)}
               style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < taken ? color : c.surface.raised }} />
           ))}
         </Row>
@@ -41,7 +41,7 @@ export function LiveScore({ home, away, homeScore, awayScore, status, live, your
     <T v={n === yourTeam ? "bodyStrong" : "body"} tone="onPanel" numberOfLines={2} style={{ flex: 1, textAlign: align }}>{n}</T>
   );
   return (
-    <View accessibilityLabel={label} style={{ padding: space[6], gap: stack.group, borderRadius: radius.lg, backgroundColor: c.surface.panel, overflow: "hidden" }}>
+    <View accessibilityRole="summary" accessibilityLabel={label} style={{ padding: space[6], gap: stack.group, borderRadius: radius.lg, backgroundColor: c.surface.panel, overflow: "hidden" }}>
       {live && <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: space[1], backgroundColor: c.status.live.dot }} />}
       <Row style={{ gap: space[4] }}>
         {name(home, "right")}

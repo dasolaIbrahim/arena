@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Linking, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import type { RealtimeEvent } from "@arena/api";
 import { en } from "@arena/copy";
 import { clock, day, lagosHHMM, naira } from "@arena/format";
 import { earnings, is, shareFor, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
 import { shareThing } from "@/features/share";
-import { ActionCard, Banner, BottomSheet, Button, DayLanes, DayRibbon, Divider, EmptyState, Fold, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
+import { ActionCard, Banner, BottomSheet, Button, buzz, c, DayLanes, DayRibbon, Divider, dur, ease, EmptyState, fadeOut, Fold, gutter, HeroStat, Icon, IconButton, KpiTile, type LaneBlock, Press, radius, Rise, Row, Rows, Skeleton, space, stack, StatusBadge, SwipeRow, T } from "@arena/ui-native";
 import type { Status } from "@arena/brand/native";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { api } from "@/lib/api";
@@ -109,7 +109,7 @@ export function Today() {
             note={en.merchant.today.bookings(summary.bookings)} live={summary.live ? en.merchant.today.liveNow(summary.live) : undefined}
             hours={stats.byHour} now={stats.nowIndex} hoursLabel={S.hoursOf(stats.hours, stats.open)} />
           {more && (
-            <Rise exiting={FadeOut.duration(dur.change)} style={{ gap: space[3] }}>
+            <Rise exiting={fadeOut(dur.change)} style={{ gap: space[3] }}>
               <Row style={{ gap: space[3], alignItems: "stretch" }}>
                 <KpiTile label={S.toCollect} value={naira(stats.toCollect)} note={S.unpaid(stats.unpaid)} />
                 <KpiTile label={S.booked} value={`${stats.pct}%`} note={S.hoursOf(stats.hours, stats.open)} />
@@ -154,7 +154,7 @@ export function Today() {
                   <Section>{en.merchant.today.needsYou}</Section>
                   <View style={{ gap: stack.item }}>
                     {needs.map((n) => (
-                      <Animated.View key={n.booking.id} layout={settle} exiting={FadeOut.duration(dur.change)}>
+                      <Animated.View key={n.booking.id} layout={settle} exiting={fadeOut(dur.change)}>
                         <NeedCard need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} onPaid={() => paid.mutate([n.booking.id, true])} />
                       </Animated.View>
                     ))}
@@ -267,7 +267,7 @@ function PitchRow({ p, onPress }: { p: PitchNow; onPress: () => void }) {
       </View>
       {p.status === "late" ? (
         // Late reads as the lanes show it: the amber alert and the word.
-        <Row accessibilityLabel={p.word} style={{ gap: space[2] }}><Icon name="alert" size={16} color={c.feedback.warning} /><T v="label" tone="warning">{p.word}</T></Row>
+        <Row accessibilityRole="summary" accessibilityLabel={p.word} style={{ gap: space[2] }}><Icon name="alert" size={16} color={c.feedback.warning} /><T v="label" tone="warning">{p.word}</T></Row>
       ) : <StatusBadge status={p.status}>{p.word}</StatusBadge>}
     </Press>
   );
@@ -368,7 +368,7 @@ function CoachMarks({ onDone }: { onDone: () => void }) {
   const card = cards[i] ?? cards[0]!;
   const last = i === cards.length - 1;
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.scrim }]} accessibilityViewIsModal>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.scrim }]} accessibilityViewIsModal accessibilityLabel={card.title}>
       <Rise key={i}
         style={{ position: "absolute", left: gutter, right: gutter, bottom: insets.bottom + DUGOUT_TAB_HEIGHT + space[6], padding: space[6], gap: space[3], borderRadius: radius.lg, backgroundColor: c.surface.raised }}>
         <T v="caption" tone="secondary">{en.merchant.coach.step(i + 1, cards.length)}</T>

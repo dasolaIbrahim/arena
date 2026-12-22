@@ -138,6 +138,8 @@
 .bracketScrollFull .slot { padding: var(--space-1) 0; }
 .bracketScrollFull .bSide { min-height: var(--space-10); }
 @keyframes fullIn { from { opacity: 0; transform: scale(0.98); } }
+.fullClosing { animation: fullOut var(--duration-feedback) var(--easing-brand) forwards; pointer-events: none; }
+@keyframes fullOut { to { opacity: 0; transform: scale(0.98); } }
 
 @media (prefers-reduced-motion: reduce) {
   .full { animation: none; }

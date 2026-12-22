@@ -60,10 +60,10 @@
   list-style: none;
   margin: var(--space-16) auto 0;
   padding: 0;
-  /* Two columns at the width the three had, so each card keeps its size (owner, 12:48). */
-  max-width: calc((1120px - 2 * var(--space-6)) / 3 * 2 + var(--space-6));
+  /* Three to a row (owner, 22 Dec 19:13: "3 card on a row"), each card at the size it had (owner, 12:48). */
+  max-width: 1120px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
 }
 .item {
@@ -91,6 +91,25 @@
 .door:focus-visible {
   outline: 2px solid var(--color-line-focus);
   outline-offset: 4px;
+}
+/* The empty card (owner, 22 Dec 19:13: "an empty card for the website"): the same shape, nothing to open, no lift. */
+.door[data-empty] {
+  cursor: default;
+}
+.door[data-empty]:hover {
+  transform: none;
+}
+.door[data-empty]:hover .barLive {
+  transform: scaleX(0.3333);
+}
+.emptyLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-line-divider);
+  stroke-width: 1.5;
 }
 
 /* The screen, shown as the device it runs on: a phone standing in the middle, or a browser window leaning off the edge. */
@@ -215,6 +234,13 @@
   }
 }
 
+@media (max-width: 960px) {
+  .doors {
+    max-width: calc((1120px - 2 * var(--space-6)) / 3 * 2 + var(--space-6));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .page {
     padding-top: var(--space-12);
@@ -242,4 +268,15 @@
   .barLive {
     transition: none;
   }
+}
+
+/* Read by screen readers only (the link's name is its visible text plus this note). */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

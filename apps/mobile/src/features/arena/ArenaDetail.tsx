@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { G, Path } from "react-native-svg";
-import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { ApiError, type Arena, type Slot } from "@arena/api";
 import { PinMark, svgA11y } from "@arena/brand/native";
@@ -15,7 +15,7 @@ import { AMENITY_ICON } from "@arena/icons";
 import { arenaName, clock, day, km, naira, rating as fmtRating, time } from "@arena/format";
 import { shareFor, showcase } from "@arena/mocks";
 import { palette } from "@arena/tokens";
-import { ArenaRow, Avatar, Banner, BottomSheet, Button, CourtLines, EmptyState, Glass, Icon, IconButton, PolicyBadge, Press, ROW_INSET, RatingStars, Row, Rows, Skeleton, SlotChip, StatusBadge, T, Toast, c, dur, ease, gutter, radius, space, stack, photoUri, useNow } from "@arena/ui-native";
+import { ArenaRow, Avatar, Banner, BottomSheet, Button, c, CourtLines, dur, ease, EmptyState, fadeIn, Glass, gutter, Icon, IconButton, imageFade, photoUri, PolicyBadge, Press, radius, RatingStars, Row, ROW_INSET, Rows, Skeleton, SlotChip, space, stack, StatusBadge, T, Toast, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -80,7 +80,10 @@ export function ArenaDetail({ id }: { id: string }) {
 
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
-  const hero = useAnimatedStyle(() => ({
+  // Scroll-linked motion does not go through Reanimated's reduce-motion option, so the parallax and the overscroll stretch are
+  // gated here: under reduce motion the photo scrolls with the page, still.
+  const still = useReducedMotion();
+  const hero = useAnimatedStyle(() => (still ? {} : {
     transform: [
       { translateY: interpolate(y.value, [-HERO, 0, HERO], [-HERO / 2, 0, HERO * 0.4]) },
       { scale: interpolate(y.value, [-HERO, 0], [2, 1], Extrapolation.CLAMP) },
@@ -126,7 +129,7 @@ export function ArenaDetail({ id }: { id: string }) {
           <Animated.View style={[{ height: HERO, backgroundColor: c.surface.base }, hero]}>
             {!a ? <Skeleton height={HERO} radius={0} /> : a.photos.length ? (
               <ScrollView ref={gallery} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onPage} scrollEventThrottle={32} onMomentumScrollEnd={onPage} accessibilityLabel={en.core.arena.gallery}>
-                {a.photos.map((p) => <Image key={p.url} source={photoUri(p.url)} accessibilityLabel={p.alt} style={{ width, height: HERO }} contentFit="cover" transition={dur.change} placeholder={p.thumbhash ? { thumbhash: p.thumbhash } : undefined} />)}
+                {a.photos.map((p) => <Image key={p.url} source={photoUri(p.url)} accessibilityLabel={p.alt} style={{ width, height: HERO }} contentFit="cover" transition={imageFade()} placeholder={p.thumbhash ? { thumbhash: p.thumbhash } : undefined} />)}
               </ScrollView>
             ) : (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: space[3] }}>
@@ -328,7 +331,7 @@ export function ArenaDetail({ id }: { id: string }) {
       )}
 
       {toast && (
-        <Animated.View entering={FadeIn.duration(dur.change)} style={{ position: "absolute", left: space[3], right: space[3], bottom: insets.bottom + space[3] + 88 + space[3] }}>
+        <Animated.View entering={fadeIn(dur.change)} style={{ position: "absolute", left: space[3], right: space[3], bottom: insets.bottom + space[3] + 88 + space[3] }}>
           <Toast tone="success" onDismiss={() => setToast(undefined)}>{toast}</Toast>
         </Animated.View>
       )}

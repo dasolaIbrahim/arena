@@ -16,7 +16,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Logo, svgA11y } from "@arena/brand/native";
 import { ICON_STROKE, type IconName } from "@arena/icons";
 import { elevation, palette } from "@arena/tokens";
-import { c, dur, ease, layout, radius, space, stack } from "./theme";
+import { c, dur, ease, layout, radius, space, spring, stack } from "./theme";
 import { Icon, Press, Skeleton, T } from "./primitives";
 
 // ── The finishes ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -55,7 +55,8 @@ const MATERIAL: Record<PlayerCardFinish, Material> = {
   new: { top: ink[850], panel: ink[900], ink: palette.chalk, muted: MUTED, lines: green[700], linesOpacity: 1, edge: palette.chalk, edgeOpacity: 0.2, pin: palette.chalk },
   rookie: { top: ink[700], panel: ink[800], ink: palette.chalk, muted: MUTED, lines: ink[500], linesOpacity: 0.8, edge: palette.chalk, edgeOpacity: 0.24, pin: palette.chalk },
   regular: { top: palette.night, panel: green[900], ink: palette.chalk, muted: MUTED, lines: green[500], linesOpacity: 0.6, edge: palette.chalk, edgeOpacity: 0.24, pin: palette.chalk },
-  firstTeam: { top: green[700], panel: palette.night, ink: palette.chalk, muted: MUTED, lines: green[300], linesOpacity: 0.4, edge: palette.chalk, edgeOpacity: 0.28, pin: palette.chalk },
+  // Muted lines on green.700 measured 4.41:1 (AA needs 4.5): this finish takes full Chalk for them (phase 11 accessibility, #8).
+  firstTeam: { top: green[700], panel: palette.night, ink: palette.chalk, muted: palette.chalk, lines: green[300], linesOpacity: 0.4, edge: palette.chalk, edgeOpacity: 0.28, pin: palette.chalk },
   starPlayer: { top: ink[50], panel: ink[200], ink: palette.black, muted: ink[700], lines: ink[300], linesOpacity: 0.7, edge: ink[400], edgeOpacity: 0.5, pin: palette.black },
   legend: { top: ink[800], panel: ink[900], ink: palette.chalk, muted: MUTED, lines: green[700], linesOpacity: 1, edge: palette.chalk, edgeOpacity: 0.32, double: true, pin: palette.chalk },
 };
@@ -371,8 +372,6 @@ export function PlayerCardBack({ width, height, onNeed, finish, content }: {
 /** A drag tilts the card this far at most (degrees), a pointer on the web half as far. */
 const TILT = 8;
 const HOVER = 4;
-/** Critically damped (damping = 2·√(k·m)): settles with no bounce, carrying the release velocity. */
-const spring = (v: number) => ({ velocity: v, mass: 1, stiffness: 484, damping: 44, reduceMotion: ReduceMotion.System });
 
 /**
  * The card on the screen: both faces, turned by a tap or by `flipped` (the turn button), tilted by a drag. The label
@@ -421,8 +420,10 @@ export function PlayerCardFlip({ width, finish, front, back, flipped, onFlip, la
   }, [pose?.tilt, reduce, rx, ry]);
 
   const perPoint = 20 / width;
-  const base = Gesture.Pan().enabled(!reduce);
-  const pan = (scrollable ? base.activeOffsetX([-8, 8]).failOffsetY([-10, 10]) : base.minDistance(6))
+  // The chain starts at `Gesture.Pan()` in one expression, so the worklets plugin turns every callback into a worklet and the
+  // tilt runs on the UI thread (a chain that starts at a variable is skipped). The config follows, on the same gesture.
+  const panBase = Gesture.Pan()
+    .enabled(!reduce)
     .onBegin(() => { press.value = withTiming(0.98, { duration: dur.feedback, easing: ease, reduceMotion: ReduceMotion.System }); })
     .onStart(() => { dragging.value = 1; sx.value = rx.value; sy.value = ry.value; })
     .onUpdate((e) => {
@@ -438,6 +439,7 @@ export function PlayerCardFlip({ width, finish, front, back, flipped, onFlip, la
       dragging.value = 0;
       press.value = withTiming(1, { duration: dur.change, easing: ease, reduceMotion: ReduceMotion.System });
     });
+  const pan = scrollable ? panBase.activeOffsetX([-8, 8]).failOffsetY([-10, 10]) : panBase.minDistance(6);
   const tap = Gesture.Tap().maxDistance(8).onEnd((_e, ok) => { if (ok && onFlip) runOnJS(onFlip)(); });
   const hover = Gesture.Hover()
     .enabled(!reduce)

@@ -12,6 +12,7 @@ import { en } from "@arena/copy";
 import { arenaName, clock, day, dayMonth, naira, when } from "@arena/format";
 import { SPORT_ICON } from "@arena/icons";
 import { HERE, PLAYER_SPORTS, PLAYER_STATS, showcase } from "@arena/mocks";
+import { Settle } from "@/features/bookings/lib";
 import { Banner, BottomSheet, Button, Chip, EmptyState, Icon, Press, Rise, Row, Skeleton, T, c, gutter, radius, space, stack, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { useArenaFeed, useLiveArenas } from "@/lib/arenas";
@@ -44,6 +45,9 @@ function QuietRow({ line, onPress }: { line: string; onPress: () => void }) {
     </Press>
   );
 }
+
+/** A module-level separator: an inline one is a new component on every render. */
+const SectionGap = () => <View style={{ height: stack.block }} />;
 
 export function Home() {
   const router = useRouter();
@@ -150,7 +154,7 @@ export function Home() {
   const user = me.data ?? session?.user;
 
   const header = (
-    <View onLayout={onShelfWidth} style={{ gap: stack.block, paddingBottom: sections?.length ? stack.block : 0 }}>
+    <Settle onLayout={onShelfWidth} style={{ gap: stack.block, paddingBottom: sections?.length ? stack.block : 0 }}>
       <View style={{ gap: stack.group }}>
         <Greeting name={session ? user?.name : undefined} avatarUrl={user?.avatarUrl} hour={new Date(now).getHours()} unread={unread}
           onProfile={() => (session ? router.push(href("/profile")) : router.push({ pathname: "/sign-up", params: { returnTo: "/home" } }))}
@@ -186,49 +190,49 @@ export function Home() {
           {!open && sport && <Chip icon={SPORT_ICON[sport]} selected onPress={() => setSport(undefined)}>{en.sport[sport]}</Chip>}
         </Row>
       )}
-    </View>
+    </Settle>
   );
 
   const openArena = (a: Arena) => router.push(`/arena/${a.id}`);
   // The gallery, as Apple Music lays out its Home (owner, 19 Dec 2026): shelves that swipe, the next card peeking.
-  const render = ({ item }: { item: Section }) => {
+  const render = ({ item, index }: { item: Section; index: number }) => {
     if (item === "made") return (
-      <View style={{ gap: stack.item }}>
+      <Settle i={index + 1} style={{ gap: stack.item }}>
         <ShelfTitle title={en.home.madeForYou} />
         <Shelf data={made} keyOf={(m) => m.key} itemWidth={posterWidth(shelfW)} render={(m) => m.node} />
-      </View>
+      </Settle>
     );
     if (item === "live") return (
-      <View style={{ gap: stack.item }}>
+      <Settle i={index + 1} style={{ gap: stack.item }}>
         {/* A chevron only where the shelf has a place that shows more of it (QA 22 Dec 2026): Near you → Explore, Tournaments → the tab. */}
         <ShelfTitle title={en.home.liveNow} />
         <Shelf data={live} keyOf={(a) => a.id} itemWidth={tallWidth(shelfW)} render={(a) => <TallArenaCard arena={a} onOpen={() => openArena(a)} />} />
-      </View>
+      </Settle>
     );
     if (item === "near") return (
-      <View style={{ gap: stack.item }}>
+      <Settle i={index + 1} style={{ gap: stack.item }}>
         <ShelfTitle title={en.core.home.near(area)} onMore={() => router.push("/explore")} />
         {/* Endless: the next page loads as you swipe toward the end (owner, 19 Dec 07:57). */}
         <Shelf data={nearShelf} keyOf={itemKey} itemWidth={squareWidth(shelfW)}
           render={(a) => (isSponsored(a) ? <SponsoredSlot listing={a.listing} shape="square" /> : <SquareArenaCard arena={a} onOpen={() => openArena(a)} />)}
           onEndReached={feed.more} footer={feed.isFetchingNextPage ? <View style={{ width: squareWidth(shelfW) }}><SquareSkeleton /></View> : null} />
-      </View>
+      </Settle>
     );
     if (item === "months" && months.data) return (
-      <View style={{ gap: stack.item }}>
+      <Settle i={index + 1} style={{ gap: stack.item }}>
         <ShelfTitle title={en.home.months} />
         <Shelf data={months.data} keyOf={(m) => m.month} itemWidth={tallWidth(shelfW)} render={(m) => <MonthCard m={m} index={months.data.indexOf(m)} onPress={() => router.push("/bookings")} />} />
-      </View>
+      </Settle>
     );
     if (item === "nudge") return <HomeNudge />;
     if (item === "feature" && feature) return (
-      <View style={{ gap: stack.item }}>
+      <Settle i={index + 1} style={{ gap: stack.item }}>
         <ShelfTitle title={en.home.topRated} />
         <FeatureArenaCard arena={feature} onOpen={() => openArena(feature)} />
-      </View>
+      </Settle>
     );
     if (item === "tournaments") return (
-      <View style={{ gap: stack.item }}>
+      <Settle i={index + 1} style={{ gap: stack.item }}>
         <ShelfTitle title={en.home.tournaments} onMore={() => router.push(href("/tournaments"))} />
         <Shelf data={tournaments} keyOf={(x) => x.t.id} itemWidth={tallWidth(shelfW)} render={({ t, arena, photo, spots }) => {
           const ongoing = t.status === "ongoing";
@@ -239,7 +243,7 @@ export function Home() {
               label={en.home.tournamentCard(t.name, pill)} onPress={() => router.push(href(`/tournaments/${t.id}`))} />
           );
         }} />
-      </View>
+      </Settle>
     );
     return null;
   };
@@ -264,7 +268,7 @@ export function Home() {
         data={shelfW > 0 ? sections ?? [] : []}
         keyExtractor={(it) => it}
         renderItem={render}
-        ItemSeparatorComponent={() => <View style={{ height: stack.block }} />}
+        ItemSeparatorComponent={SectionGap}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         contentContainerStyle={{ paddingTop: insets.top + space[3], paddingBottom: padBottom, paddingHorizontal: gutter }}

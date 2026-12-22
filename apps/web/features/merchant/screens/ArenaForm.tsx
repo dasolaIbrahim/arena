@@ -65,8 +65,8 @@ function validate(v: ArenaValues): Partial<Record<Field, string>> {
   if (!v.area) e.area = E.errors.area;
   if (v.photos.some((p) => p.state === "uploading")) e.photos = E.errors.uploading;
   else if (!v.photos.some((p) => p.state === "ready")) e.photos = E.errors.photo;
-  if (v.priceWeekday < PRICE_MIN) e.priceWeekday = E.errors.weekday;
-  if (v.priceWeekend < PRICE_MIN) e.priceWeekend = E.errors.weekend;
+  if (v.priceWeekday < PRICE_MIN) e.priceWeekday = E.errors.weekday(naira(PRICE_MIN));
+  if (v.priceWeekend < PRICE_MIN) e.priceWeekend = E.errors.weekend(naira(PRICE_MIN));
   return e;
 }
 /** What counts as a change: every field, and the photos that finished uploading, in order. */

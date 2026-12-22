@@ -12,7 +12,7 @@ import { SPORT_ICON } from "@arena/icons";
 import { StatusSymbol } from "@arena/brand/native";
 import type { Tournament } from "@arena/mocks";
 import { palette } from "@arena/tokens";
-import { Avatar, Glass, Icon, IconButton, Press, Row, T, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Avatar, c, dur, ease, Glass, Icon, IconButton, imageFade, photoUri, Press, radius, Row, space, stack, T, useScreenPx } from "@arena/ui-native";
 
 const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
@@ -26,7 +26,7 @@ export function Greeting({ name, avatarUrl, hour, unread, onProfile, onBell, onM
   const first = name?.split(" ")[0];
   return (
     <Row style={{ gap: space[3], minHeight: 48 }}>
-      <Press onPress={onProfile} accessibilityLabel={name ? `${en.home.greeting(hour)}, ${name}. ${en.menu.profile}` : en.core.menu.signIn}
+      <Press onPress={onProfile} accessibilityLabel={name ? `${en.home.greeting(hour)} ${first}, ${en.menu.profile}` : en.core.menu.signIn}
         style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space[3] }}>
         {/* The face, whole and clear (owner, 09:01: "the avatar and its container is too ugly"), in a quiet green ring
             with a hair of canvas between (09:12: "put an outline green toned down around the avatar"). */}
@@ -70,6 +70,7 @@ export function PhotoPill({ icon, dot, children }: { icon?: "team"; dot?: string
  * layout anywhere please"): the words sit under the picture, as the brand's posters set them.
  */
 export function NextGameCard({ booking: b, now, onOpen }: { booking: Booking; now: number; onOpen: () => void }) {
+  const px = useScreenPx();
   const name = arenaName(b.arena);
   const whenLabel = b.status === "live" ? en.status.live() : when(b.start, new Date(now));
   return (
@@ -77,7 +78,7 @@ export function NextGameCard({ booking: b, now, onOpen }: { booking: Booking; no
       style={{ borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
       <View style={{ aspectRatio: 16 / 10, backgroundColor: c.surface.base }}>
         {b.arena.photo && (
-          <Image source={photoUri(b.arena.photo.url)} accessibilityIgnoresInvertColors style={FILL} contentFit="cover" transition={dur.change}
+          <Image source={photoUri(b.arena.photo.url, px)} accessibilityIgnoresInvertColors style={FILL} contentFit="cover" transition={imageFade()}
             placeholder={b.arena.photo.thumbhash ? { thumbhash: b.arena.photo.thumbhash } : undefined} />
         )}
         <Row style={{ position: "absolute", top: space[4], left: space[4], right: space[4], justifyContent: "space-between" }}>
@@ -99,9 +100,9 @@ export function NextGameCard({ booking: b, now, onOpen }: { booking: Booking; no
 const TILE = { flex: 1, minHeight: 152, padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base, justifyContent: "space-between" } as const;
 
 /** A count near you: a status dot and its words, the number, what it counts (free now; live now for guests). */
-export function CountTile({ dot, label, count, caption, a11y, onPress }: { dot: string; label: string; count?: number; caption: string; a11y: string; onPress: () => void }) {
+export function CountTile({ dot, label, count, caption, onPress }: { dot: string; label: string; count?: number; caption: string; /** Unused: the name is the visible words, in order (WCAG 2.5.3). */ a11y?: string; onPress: () => void }) {
   return (
-    <Press onPress={onPress} accessibilityLabel={a11y} style={TILE}>
+    <Press onPress={onPress} accessibilityLabel={count === undefined ? `${label}, ${caption}` : `${label}, ${count}, ${caption}`} style={TILE}>
       <Row style={{ gap: space[2] }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} />
         <T v="label" style={{ flex: 1 }}>{label}</T>
@@ -204,7 +205,7 @@ export function GlanceWidget({ next, now, km: radiusKm, freeNow, fallback, onOpe
         </View>
         {/* The Arch: the pin's head as a window, for places. */}
         <View style={{ width: 88, borderTopLeftRadius: 44, borderTopRightRadius: 44, borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md, overflow: "hidden", backgroundColor: c.surface.base, alignItems: "center", justifyContent: "center" }}>
-          {photo && <Image source={photoUri(photo.url)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />}
+          {photo && <Image source={photoUri(photo.url, 88)} alt={photo.alt ?? ""} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={imageFade()} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />}
           <View style={{ marginTop: space[4] }}><StatusSymbol status={status} size={28} pulse={live} /></View>
         </View>
       </Press>

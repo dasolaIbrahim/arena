@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { en } from "@arena/copy";
 import { arenaName } from "@arena/format";
-import { Banner, Button, Chip, Input, Press, Row, Switch, Icon, T, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Banner, Button, c, Chip, Icon, imageFade, Input, photoUri, Press, radius, Row, space, stack, Switch, T } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { BottomBar, ChipRow, Group, GroupRow, SwitchRow, Headline, Settle, Shell, one, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { RECENT_ARENA_IDS, arenaOf, megabytes, startUpload, useFeedLocal } from "./data";
@@ -47,7 +47,7 @@ export function CreatePostScreen() {
         <Settle i={0} style={{ gap: stack.block }}>
           <View style={{ gap: stack.item }}>
             <View style={{ aspectRatio: 4 / 5, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
-              <Image source={photoUri(photo)} style={{ flex: 1 }} contentFit="cover" transition={dur.change} />
+              <Image source={photoUri(photo)} alt="" accessible={false} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} />
               <View style={{ position: "absolute", top: space[3], right: space[3] }}>
                 <Press onPress={() => setPhoto(undefined)} accessibilityLabel={en.menu.close} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface.scrim, alignItems: "center", justifyContent: "center" }}>
                   <Icon name="close" size={20} />

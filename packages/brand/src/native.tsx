@@ -4,8 +4,8 @@
 import { useEffect, useId } from "react";
 import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle, G, Mask, Path, Rect } from "react-native-svg";
-import Animated, { ReduceMotion, useAnimatedProps, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
-import { palette, themes } from "@arena/tokens";
+import Animated, { Easing, cancelAnimation, makeMutable, useAnimatedProps, useReducedMotion, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { motion, palette, themes } from "@arena/tokens";
 import { CENTRE_BAR, COURT_WINDOW, DOT, HEAD_PATH, LOCKUP, MARK_BOX, PIN_VIEWBOX, PITCH_CUT, STATUS_LABEL, WORDMARK, type Sport, type Status } from "./web";
 
 export { STATUS_LABEL, DOT, HEAD_PATH, MARK_BOX, PIN_VIEWBOX, type Sport, type Status };
@@ -21,13 +21,41 @@ const STATUS_DOT: Record<Status, string> = {
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-function PulseRing() {
-  const p = useSharedValue(0);
+// One clock for every live element on screen (docs/05 §1: they breathe in sync, and the pulse is one animation value, not one
+// per pin). It starts with the first live mark that mounts and stops when the last one goes. 0 → 1 over `pulse` on the brand
+// curve, then a rest until `pulseEvery`; still under reduce motion.
+const clock = makeMutable(0);
+let watching = 0;
+function usePulseClock() {
+  const still = useReducedMotion();
   useEffect(() => {
-    p.value = withRepeat(withSequence(withTiming(1, { duration: 800, reduceMotion: ReduceMotion.System }), withDelay(1200, withTiming(0, { duration: 0 }))), -1);
-  }, [p]);
-  const props = useAnimatedProps(() => ({ r: DOT.r * (1 + 0.3 * p.value), strokeOpacity: 0.8 * (1 - p.value) }));
-  return <AnimatedCircle cx={DOT.cx} cy={DOT.cy} fill="none" stroke={STATUS_DOT.live} strokeWidth={1} animatedProps={props} />;
+    if (still) return;
+    if (watching++ === 0) {
+      const { pulse, pulseEvery } = motion.duration;
+      const [x1, y1, x2, y2] = motion.easing.brand;
+      clock.value = withRepeat(
+        withSequence(withTiming(1, { duration: pulse, easing: Easing.bezier(x1, y1, x2, y2) }), withDelay(pulseEvery - pulse, withTiming(0, { duration: 0 }))),
+        -1,
+      );
+    }
+    return () => {
+      if (--watching === 0) { cancelAnimation(clock); clock.value = 0; }
+    };
+  }, [still]);
+  return clock;
+}
+
+/** The live dot and its ring, on the shared clock: the dot swells 1 → 1.3 and back while the ring widens and fades. */
+function LiveDot() {
+  const p = usePulseClock();
+  const dot = useAnimatedProps(() => ({ r: DOT.r * (1 + 0.3 * (1 - Math.abs(2 * p.value - 1))) }));
+  const ring = useAnimatedProps(() => ({ r: DOT.r * (1 + 0.8 * p.value), strokeOpacity: 0.6 * (1 - p.value) }));
+  return (
+    <>
+      <AnimatedCircle cx={DOT.cx} cy={DOT.cy} fill="none" stroke={STATUS_DOT.live} strokeWidth={1} animatedProps={ring} />
+      <AnimatedCircle cx={DOT.cx} cy={DOT.cy} r={DOT.r} fill={STATUS_DOT.live} animatedProps={dot} />
+    </>
+  );
 }
 
 /**
@@ -47,8 +75,7 @@ export function ShoulderBadge({ status, dot = "live", pulse = false, fill = PIN 
   if (status === "available") return <Circle cx={cx} cy={cy} r={3.45} fill="none" stroke={STATUS_DOT.available} strokeWidth={1.6} />;
   return (
     <G>
-      {status === "live" && pulse && <PulseRing />}
-      <Circle cx={cx} cy={cy} r={r} fill={STATUS_DOT[status]} />
+      {status === "live" && pulse ? <LiveDot /> : <Circle cx={cx} cy={cy} r={r} fill={STATUS_DOT[status]} />}
       {status === "live" && (<><Circle cx={cx} cy={cy} r={2.3} fill="none" stroke={GLYPH} strokeWidth={1.1} /><Circle cx={cx} cy={cy} r={0.9} fill={GLYPH} /></>)}
       {status === "booked" && <Path d="M38.5 5.6L39.9 7L42.6 4.1" fill="none" stroke={GLYPH} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />}
       {status === "full" && (<><Rect x={38.65} y={6} width={1} height={1.7} rx={0.3} fill={GLYPH} /><Rect x={40} y={5} width={1} height={2.7} rx={0.3} fill={GLYPH} /><Rect x={41.35} y={4} width={1} height={3.7} rx={0.3} fill={GLYPH} /></>)}

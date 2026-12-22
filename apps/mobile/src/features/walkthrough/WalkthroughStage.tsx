@@ -355,7 +355,7 @@ function ResultCard({ progress, s }: { progress: P; s: number }) {
   return (
     <Animated.View style={[{ position: "absolute", left: gutter, right: gutter, top: 150 * s, padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.raised, gap: stack.group }, a]}>
       <Row style={{ gap: space[4] }}>
-        <Image source={photoUri(DEMO.result.photo)} style={{ width: 72, height: 72, borderRadius: radius.md }} contentFit="cover" />
+        <Image source={photoUri(DEMO.result.photo)} alt="" accessible={false} style={{ width: 72, height: 72, borderRadius: radius.md }} contentFit="cover" />
         <View style={{ flex: 1, gap: stack.pair }}>
           <T v="scoreM">{DEMO.result.score}</T>
           <T v="bodyStrong" numberOfLines={1}>{DEMO.result.line}</T>

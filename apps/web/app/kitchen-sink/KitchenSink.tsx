@@ -4,6 +4,7 @@ import Link from "next/link";
 import { en } from "@arena/copy";
 import { CommandPalette } from "@arena/ui-web";
 import { ScenarioPanel } from "../_dev/ScenarioPanel";
+import { AdminKit } from "./Admin";
 import { Arenas } from "./Arenas";
 import { Bookings } from "./Bookings";
 import { Chrome } from "./Chrome";
@@ -22,7 +23,7 @@ import { KS_SECTIONS as NAV } from "./sections";
 const SECTIONS: Record<(typeof NAV)[number][0], () => ReactNode> = {
   icons: () => <Icons />, buttons: () => <Buttons />, hold: () => <Holds />, inputs: () => <Inputs />, signin: () => <SignIn />, choices: () => <Choices />,
   status: () => <Feedback />, arenas: () => <Arenas />, booking: () => <Bookings />, chrome: () => <Chrome />, owner: () => <Owner />,
-  community: () => <Community />, referral: () => <ReferralKit />, live: () => <Live />,
+  community: () => <Community />, referral: () => <ReferralKit />, admin: () => <AdminKit />, live: () => <Live />,
 };
 export type KsSection = keyof typeof SECTIONS;
 

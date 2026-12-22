@@ -1,0 +1,20 @@
+/* The gate: a Black canvas, one card one tone up, nothing else. */
+.gate { display: grid; place-items: center; min-height: 100dvh; padding: var(--space-6); background: var(--color-surface-canvas); color: var(--color-text-primary); }
+.card {
+  display: grid;
+  gap: var(--layout-stack-block);
+  width: min(420px, 100%);
+  padding: var(--space-12) var(--space-10) var(--space-10);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  animation: rise var(--duration-enter) var(--easing-brand);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(var(--space-3)); } }
+.words { display: grid; gap: var(--layout-stack-pair); }
+.title { margin: 0; }
+.line { margin: 0; color: var(--color-text-secondary); }
+.button { width: 100%; }
+.status { display: flex; align-items: center; gap: var(--space-2); min-height: var(--space-5); margin: calc(-1 * var(--space-4)) 0 0; color: var(--color-text-secondary); }
+.error { color: var(--color-text-primary); }
+.statusIcon { flex: none; color: var(--color-feedback-error); }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }

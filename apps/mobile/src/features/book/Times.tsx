@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { ApiError, type Hold, type Slot } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, clock, clockRange, day, km, naira, time } from "@arena/format";
 import { showcase } from "@arena/mocks";
-import { Banner, Button, Chip, DateStrip, EmptyState, Icon, RollingNumber, Row, SegmentedControl, Skeleton, T, buzz, c, dur, ease, radius, space, stack } from "@arena/ui-native";
+import { Banner, Button, buzz, c, Chip, DateStrip, dur, ease, EmptyState, fadeIn, fadeOut, Icon, radius, RollingNumber, Row, SegmentedControl, Skeleton, space, stack, T } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -136,7 +136,7 @@ export function Times({ id }: { id: string }) {
             action={nextDay ? en.core.times.tryDay(day(`${nextDay.date}T12:00:00+01:00`)) : undefined} onAction={nextDay ? () => pickDate(nextDay.date) : undefined} />
         ) : (
           <View style={{ gap: stack.group }}>
-            <Animated.View key={`${date}-${duration}`} entering={FadeIn.duration(dur.change).easing(ease).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(dur.feedback)}>
+            <Animated.View key={`${date}-${duration}`} entering={FadeIn.duration(dur.change).easing(ease).reduceMotion(ReduceMotion.System)} exiting={fadeOut(dur.feedback)}>
               <Lane slots={slots} selected={selected} onSelect={(s) => { setSelected(s); setConflict(undefined); }} now={showcase.NOW.getTime()} today={date === showcase.TODAY} shake={shake} />
             </Animated.View>
             <Legend />
@@ -144,7 +144,7 @@ export function Times({ id }: { id: string }) {
         )}
 
         {conflict && (
-          <Animated.View entering={FadeIn.duration(dur.change)} style={{ gap: stack.item, padding: space[5], borderRadius: radius.md, backgroundColor: c.surface.base }} accessibilityLiveRegion="polite">
+          <Animated.View entering={fadeIn(dur.change)} style={{ gap: stack.item, padding: space[5], borderRadius: radius.md, backgroundColor: c.surface.base }} accessibilityLiveRegion="polite">
             <Row style={{ gap: space[2] }}>
               <Icon name="alert" size={20} color={c.feedback.warning} />
               <T v="bodyStrong" style={{ flex: 1 }}>{en.core.times.justBooked(clock(conflict.at))}</T>

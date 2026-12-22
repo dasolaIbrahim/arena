@@ -41,10 +41,10 @@ export interface Figure { value: string; label: string }
 /** Three figures in one row, each a number over its label. Plain type on the canvas: no cards, no boxes. */
 export function Figures({ items }: { items: readonly Figure[] }) {
   return (
-    <Row accessible accessibilityLabel={R.figuresA11y(items.map((f) => `${f.value} ${f.label}`))} style={{ alignItems: "flex-start", gap: space[4] }}>
+    <Row accessibilityRole="summary" accessible accessibilityLabel={R.figuresA11y(items.map((f) => `${f.value} ${f.label}`))} style={{ alignItems: "flex-start", gap: space[4] }}>
       {items.map((f) => (
         <View key={f.label} style={{ flex: 1, gap: space[1] }}>
-          <T v="scoreM" numberOfLines={1}>{f.value}</T>
+          <T v="scoreM">{f.value}</T>
           <T v="caption" tone="secondary" numberOfLines={1}>{f.label}</T>
         </View>
       ))}
@@ -67,7 +67,7 @@ export function StatusMark({ mark }: { mark: MarkKind }) {
  */
 export function PersonRow({ name, line, status, mark, done, label, avatar = true }: { name: string; line: string; status: string; mark: MarkKind; done: boolean; label: string; avatar?: boolean }) {
   return (
-    <Row accessible accessibilityLabel={label} style={{ minHeight: layout.rowMinHeight, gap: space[4], paddingHorizontal: space[5], paddingVertical: space[3] }}>
+    <Row accessibilityRole="summary" accessible accessibilityLabel={label} style={{ minHeight: layout.rowMinHeight, gap: space[4], paddingHorizontal: space[5], paddingVertical: space[3] }}>
       {avatar && <Avatar name={name} size={AVATAR} />}
       <View style={{ flex: 1, gap: space[0.5] }}>
         <T v="bodyStrong" numberOfLines={2}>{name}</T>
@@ -90,7 +90,7 @@ export const PERSON_INSET_PLAIN = space[5];
 export function CodeRow({ done, onPress }: { done?: { title: string; line?: string }; onPress: () => void }) {
   if (done) {
     return (
-      <Row accessible accessibilityLabel={done.line ? `${done.title}. ${done.line}` : done.title}
+      <Row accessibilityRole="summary" accessible accessibilityLabel={done.line ? `${done.title}. ${done.line}` : done.title}
         style={{ minHeight: layout.rowMinHeight, gap: space[4], paddingHorizontal: space[5], paddingVertical: space[3], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
         <Icon name="check" size={20} color={c.status.live.fg} />
         <View style={{ flex: 1, gap: space[0.5] }}>

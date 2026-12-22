@@ -108,7 +108,7 @@ function NowMark({ y, dot }: { y: number; dot?: boolean }) {
   useEffect(() => { t.value = withTiming(y, { duration: dur.enter, easing: ease, reduceMotion: ReduceMotion.System }); }, [y, t]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateY: t.value }] }));
   return (
-    <Animated.View pointerEvents="none" accessibilityLabel={en.book.now} style={[{ position: "absolute", left: 0, right: 0, top: -1, height: 2, backgroundColor: c.status.live.dot }, a]}>
+    <Animated.View accessibilityRole="image" pointerEvents="none" accessibilityLabel={en.book.now} style={[{ position: "absolute", left: 0, right: 0, top: -1, height: 2, backgroundColor: c.status.live.dot }, a]}>
       {dot && <View style={{ position: "absolute", left: 0, top: -3, width: 8, height: 8, borderRadius: 4, backgroundColor: c.status.live.dot }} />}
     </Animated.View>
   );
@@ -142,7 +142,7 @@ export function DayLanes({ arenas, blocks, from = 6, till = 23, now, hourHeight 
   const many = arenas.length > 3;
   const laneW = many ? 112 : undefined;
   return (
-    <View accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "flex-start" }}>
+    <View accessibilityRole="summary" accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "flex-start" }}>
       {/* The hours, centred on their lines; the now dot sits in this gutter. */}
       <View style={{ width: LANE_TIME_COL, paddingTop: HEAD }}>
         <View style={{ height: bodyH }}>
@@ -215,7 +215,7 @@ export function DayRibbon({ arenas, blocks, from = 6, till = 23, now, label }: {
   const marks = [12, 18].filter((h) => h > from && h < till);
   const axis = type.caption.lineHeight ?? 20;
   return (
-    <View accessible accessibilityLabel={label}>
+    <View accessibilityRole="summary" accessible accessibilityLabel={label}>
       <Row style={{ alignItems: "flex-start", gap: named ? space[3] : 0 }}>
         {named && (
           <View style={{ width: NAME_W, paddingTop: axis + space[2], gap: ROW_GAP }}>

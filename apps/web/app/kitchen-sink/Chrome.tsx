@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { en } from "@arena/copy";
 import { TAB_ICON } from "@arena/icons";
-import { BottomSheet, Button, FloatingTabBar, Glass, PriceBreakdown, type Tab } from "@arena/ui-web";
+import { BottomSheet, Button, Dialog, FloatingTabBar, Glass, PriceBreakdown, type Tab } from "@arena/ui-web";
 import { A, PRICE } from "./data";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
@@ -13,6 +13,7 @@ export function Chrome() {
   const [tab, setTab] = useState<K>("home");
   const [hidden, setHidden] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [dialog, setDialog] = useState(false);
   return (
     <Section id="chrome" title="Glass and chrome" note="Glass only on floating chrome · content stays solid">
       <div className={s.specs}>
@@ -34,7 +35,14 @@ export function Chrome() {
           <Button variant="secondary" size="m" onClick={() => setSheet(true)}>Open the sheet</Button>
           <span className={`t-caption ${s.note}`}>Command palette: press ⌘K</span>
         </Spec>
+        <Spec label="Dialog · a question and its actions · Esc closes · focus returns to the opener">
+          <Button variant="secondary" size="m" onClick={() => setDialog(true)}>Open the dialog</Button>
+        </Spec>
       </div>
+      <Dialog open={dialog} onClose={() => setDialog(false)} title="Release Pitch B?" tone="alert"
+        actions={<><Button variant="ghost" size="m" onClick={() => setDialog(false)}>Cancel</Button><Button variant="danger" size="m" onClick={() => setDialog(false)} data-autofocus>Release</Button></>}>
+        <p className="t-body">Nobody has checked in for the 7 pm booking.</p>
+      </Dialog>
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Your booking" footer={<Button variant="go" block price="₦12,875" onClick={() => setSheet(false)}>Pay</Button>}>
         <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} paymentMode={A.live.paymentMode} />
       </BottomSheet>

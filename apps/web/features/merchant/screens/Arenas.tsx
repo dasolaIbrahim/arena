@@ -8,6 +8,7 @@ import { en } from "@arena/copy";
 import { Button, DataTable, EmptyState, Icon, SegmentedControl, Skeleton, StatusBadge, Switch, cx, type Column } from "@arena/ui-web";
 import { setListed, undoAction, useOwnerAction, useOwnerArenas, type ArenaListingStatus, type OwnerArena } from "../data";
 import { isLocalArena, localArenaRow, setLocalListed, useLocalArenas } from "../data-arenas";
+import { photoAttrs } from "@arena/ui-web/src/photo";
 import { PageHead, Panel, QueryState } from "../shared";
 import { useMerchantUi } from "../ui";
 import sh from "../shared.module.css";
@@ -75,7 +76,7 @@ export function Arenas() {
 }
 
 function Thumb({ a }: { a: OwnerArena }) {
-  return a.photo ? <img className={s.thumb} src={a.photo.url} alt="" width={44} height={44} loading="lazy" /> : <span className={cx(s.thumb, s.thumbEmpty)} aria-hidden="true"><Icon name="pitch" size={20} /></span>;
+  return a.photo ? <img className={s.thumb} {...photoAttrs(a.photo.url, "44px")} alt="" width={44} height={44} loading="lazy" /> : <span className={cx(s.thumb, s.thumbEmpty)} aria-hidden="true"><Icon name="pitch" size={20} /></span>;
 }
 
 function Fill({ value }: { value: number }) {
@@ -96,12 +97,11 @@ function ArenaTable({ rows, onToggle, onOpen }: { rows: OwnerArena[]; onToggle: 
           <Thumb a={a} />
           <span className={s.nameText}>
             <span className="t-body-strong">{a.name}</span>
-            <span className={cx("t-caption", sh.secondary)}>{[a.venueName, a.indoor ? W.arenaForm.indoor : W.arenaForm.outdoor].filter(Boolean).join(" · ")}</span>
+            <span className={cx("t-caption", sh.secondary)}>{[a.area, a.indoor ? W.arenaEdit.indoor : W.arenaEdit.outdoor].filter(Boolean).join(" · ")}</span>
           </span>
         </span>
       ),
     },
-    { key: "area", label: W.arenas.cols.area, render: (a) => a.area, sort: (a, b) => a.area.localeCompare(b.area) },
     { key: "status", label: W.arenas.cols.status, render: (a) => <StatusBadge status={STATUS[a.listingStatus]} pulse={false}>{W.arenas.status[a.listingStatus]}</StatusBadge> },
     {
       key: "verified", label: W.arenas.cols.verified,
@@ -116,7 +116,7 @@ function ArenaTable({ rows, onToggle, onOpen }: { rows: OwnerArena[]; onToggle: 
         </span>
       ),
     },
-    { key: "fill", label: `${W.arenas.cols.fill} ${W.arenas.fillWeek}`, render: (a) => <Fill value={a.fillRate} />, sort: (a, b) => a.fillRate - b.fillRate, width: "200px" },
+    { key: "fill", label: `${W.arenas.cols.fill} ${W.arenas.fillWeek}`, render: (a) => <Fill value={a.fillRate} />, sort: (a, b) => a.fillRate - b.fillRate, width: "168px" },
   ];
   return (
     <DataTable
@@ -142,14 +142,14 @@ function ArenaCardRow({ a, onToggle, onOpen }: { a: OwnerArena; onToggle: (liste
   return (
     <li className={s.card}>
       <button type="button" className={s.cardPhotoButton} onClick={onOpen} aria-label={`${W.common.edit} ${a.name}`}>
-        {a.photo ? <img className={s.cardPhoto} src={a.photo.url} alt={a.photo.alt} loading="lazy" /> : <span className={cx(s.cardPhoto, s.thumbEmpty)}><Icon name="pitch" size={32} /></span>}
+        {a.photo ? <img className={s.cardPhoto} {...photoAttrs(a.photo.url, "(min-width: 1024px) 33vw, 100vw")} width={960} height={720} alt={a.photo.alt} loading="lazy" decoding="async" /> : <span className={cx(s.cardPhoto, s.thumbEmpty)}><Icon name="pitch" size={32} /></span>}
       </button>
       <div className={s.cardBody}>
         <div className={s.cardTitle}>
           <span className="t-title-m">{a.name}</span>
           <StatusBadge status={STATUS[a.listingStatus]} pulse={false}>{W.arenas.status[a.listingStatus]}</StatusBadge>
         </div>
-        <span className={cx("t-body", sh.secondary)}>{a.area} · {a.indoor ? W.arenaForm.indoor : W.arenaForm.outdoor} · {a.verified ? W.arenas.verifiedYes : W.arenas.verifiedNo}</span>
+        <span className={cx("t-body", sh.secondary)}>{a.area} · {a.indoor ? W.arenaEdit.indoor : W.arenaEdit.outdoor} · {a.verified ? W.arenas.verifiedYes : W.arenas.verifiedNo}</span>
         <div className={s.cardFoot}>
           <Fill value={a.fillRate} />
           <span className={s.inline}>

@@ -3,13 +3,13 @@ import { useEffect, useRef } from "react";
 import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, {  } from "react-native-reanimated";
 import { ApiError, type Booking } from "@arena/api";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { arenaName, clock } from "@arena/format";
 import { shareFor } from "@arena/mocks";
-import { Button, EmptyState, Icon, MatchdayTicket, Press, Rise, Row, Skeleton, T, buzz, c, dur, ease, radius, space, stack } from "@arena/ui-native";
+import { Button, buzz, c, dur, ease, EmptyState, fadeIn, Icon, MatchdayTicket, Press, radius, Rise, Row, Skeleton, space, stack, T } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { BarScreen } from "./BottomBar";
@@ -63,7 +63,7 @@ export function Confirmed({ id }: { id: string }) {
             </View>
 
             {team && (
-              <Animated.View entering={FadeIn.delay(dur.enter).duration(dur.change)} style={{ flexDirection: "row", alignItems: "center", gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: c.surface.base }}>
+              <Animated.View entering={fadeIn(dur.change).delay(dur.enter)} style={{ flexDirection: "row", alignItems: "center", gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: c.surface.base }}>
                 <Icon name="team" size={20} color={c.text.secondary} />
                 <View style={{ flex: 1, gap: stack.pair }}>
                   <T v="caption" tone="secondary">{en.ticket.team}</T>
@@ -72,7 +72,7 @@ export function Confirmed({ id }: { id: string }) {
               </Animated.View>
             )}
 
-            <Animated.View entering={FadeIn.delay(dur.enter).duration(dur.change)} style={{ gap: stack.group }}>
+            <Animated.View entering={fadeIn(dur.change).delay(dur.enter)} style={{ gap: stack.group }}>
               <Row style={{ justifyContent: "space-around" }}>
                 {actions.map((x) => (
                   <Press key={x.label} onPress={x.go} accessibilityLabel={x.a11y ?? x.label} style={{ alignItems: "center", gap: stack.item, width: 96 }}>

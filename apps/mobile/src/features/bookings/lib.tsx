@@ -109,9 +109,9 @@ export function GroupRow({ label, value, icon, onPress, trailing, tone = "primar
     <Press onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : "none"} accessibilityLabel={value ? `${label}, ${value}` : label}
       style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] }}>
       {icon && <Icon name={icon} size={20} color={c.text.secondary} />}
-      {/* The label keeps its width; a long value shortens instead of pushing the label onto two lines. */}
+      {/* The label keeps its width; a long value wraps to a second line, never an ellipsis (money must read in full at 1.3×). */}
       <T v="body" tone={tone} style={value ? { flexShrink: 0 } : { flex: 1 }}>{label}</T>
-      {value && <T v="body" tone="secondary" numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{value}</T>}
+      {value && <T v="body" tone="secondary" style={{ flex: 1, textAlign: "right" }}>{value}</T>}
       {trailing}
       {chev && <Icon name="chevron" size={20} color={c.text.tertiary} />}
     </Press>

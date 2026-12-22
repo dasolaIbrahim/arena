@@ -4,8 +4,8 @@
 // LinearTransition carries the height; preview and body cross-fade. First used by the calendar on merchant Today.
 import { useEffect, type ReactNode } from "react";
 import { View } from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { c, dur, ease, radius, space, stack } from "./theme";
+import Animated, { FadeIn, LinearTransition, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { c, dur, ease, fadeOut, radius, space, stack } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 
 const settle = LinearTransition.duration(dur.change).easing(ease);
@@ -38,11 +38,11 @@ export function Fold({ title, line, open, onToggle, preview, children, hint }: {
           <Animated.View style={chevron}><Icon name="down" size={20} color={c.text.secondary} /></Animated.View>
         </Row>
         {!open && preview ? (
-          <Animated.View entering={FadeIn.duration(dur.change).easing(ease)} exiting={FadeOut.duration(dur.feedback)}>{preview}</Animated.View>
+          <Animated.View entering={FadeIn.duration(dur.change).easing(ease)} exiting={fadeOut(dur.feedback)}>{preview}</Animated.View>
         ) : null}
       </Press>
       {open ? (
-        <Animated.View entering={FadeIn.duration(dur.change).easing(ease)} exiting={FadeOut.duration(dur.feedback)} style={{ paddingHorizontal: space[2], paddingBottom: space[5], gap: space[4] }}>
+        <Animated.View entering={FadeIn.duration(dur.change).easing(ease)} exiting={fadeOut(dur.feedback)} style={{ paddingHorizontal: space[2], paddingBottom: space[5], gap: space[4] }}>
           {children}
         </Animated.View>
       ) : null}

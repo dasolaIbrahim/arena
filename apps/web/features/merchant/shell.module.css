@@ -96,7 +96,7 @@
 .search:hover { background: var(--color-surface-raised); }
 .search:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
 .searchText { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kbd { padding: var(--space-0_5) var(--space-2); border-radius: var(--radius-xs); background: var(--color-surface-selected); color: var(--color-text-secondary); font-family: inherit; }
+.kbd { padding: var(--space-0_5) var(--space-2); border-radius: var(--radius-xs); background: var(--color-surface-selected); color: var(--color-text-primary); font-family: inherit; }
 .ownerName { color: var(--color-text-primary); white-space: nowrap; }
 .themeRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); width: 100%; }
 
@@ -106,9 +106,13 @@
 
 .toastHost { position: fixed; left: 50%; bottom: var(--space-6); z-index: var(--z-toast); width: min(520px, calc(100vw - 2 * var(--space-6))); transform: translateX(-50%); }
 
+.toastHost.toastClosing > * { animation: toastOut var(--duration-feedback) var(--easing-brand) forwards; pointer-events: none; }
+@keyframes toastOut { to { opacity: 0; transform: translateY(var(--space-4)); } }
+
 @media (prefers-reduced-motion: reduce) {
   .item, .item::before, .chev, .search, .skip { transition: none; }
   .page { animation: none; }
+  .toastHost.toastClosing > * { animation: none; }
 }
 
 /* ── At 1024 and below: the sidebar collapses to icons ── */

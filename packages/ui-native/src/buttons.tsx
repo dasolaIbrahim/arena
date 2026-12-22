@@ -83,7 +83,7 @@ export function Button({ variant = "primary", size = "l", icon, price, loading, 
 export function IconButton({ icon, label, tone = "base", selected, onPress, color }: { icon: IconName; label: string; tone?: "base" | "plain" | "glass"; selected?: boolean; onPress?: () => void; color?: string }) {
   const bg = tone === "base" ? c.surface.raised : tone === "glass" ? g.frostedSolid : "transparent";
   return (
-    <Press onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: !!selected }}
+    <Press onPress={onPress} accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }}
       style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: bg }}>
       <Icon name={icon} size={20} color={color ?? c.text.primary} />
     </Press>

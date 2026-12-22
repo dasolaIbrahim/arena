@@ -1,0 +1,14 @@
+.page { display: grid; gap: var(--layout-stack-group); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.select { min-width: 160px; }
+.tableBlock { display: grid; gap: var(--space-3); }
+.nowrap { white-space: nowrap; }
+
+/* The drawer */
+.detail { display: grid; gap: var(--layout-stack-block); }
+.detailHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.side { display: grid; gap: var(--space-3); }
+.h3 { margin: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--type-label-weight); color: var(--color-text-secondary); }
+.hookRow { display: grid; gap: var(--space-1); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

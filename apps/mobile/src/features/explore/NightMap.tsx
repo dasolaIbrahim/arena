@@ -126,7 +126,7 @@ export function NightMap({ markers, you, selected, liveOnly, loading, onSelect, 
       {loading && [0.3, 0.55, 0.7, 0.42, 0.62].map((f, i) => (
         <Skeleton key={i} width={12} height={12} radius={6} style={{ position: "absolute", left: f * width, top: 260 + ((i * 97) % 300) }} />
       ))}
-      <View pointerEvents="none" accessibilityLabel={en.core.explore.you} style={{ position: "absolute", left: you.x - 12, top: you.y - 12, width: 24, height: 24, borderRadius: 12, backgroundColor: c.surface.selected, alignItems: "center", justifyContent: "center" }}>
+      <View accessibilityRole="image" pointerEvents="none" accessibilityLabel={en.core.explore.you} style={{ position: "absolute", left: you.x - 12, top: you.y - 12, width: 24, height: 24, borderRadius: 12, backgroundColor: c.surface.selected, alignItems: "center", justifyContent: "center" }}>
         <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.text.primary }} />
       </View>
       {markers.map((m) => (

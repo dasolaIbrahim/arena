@@ -32,7 +32,7 @@ export function StrikeScreen({ bookingId }: { bookingId: string }) {
 /** Two slots, one per strike; the ones given are amber. */
 function StrikePills({ count }: { count: number }) {
   return (
-    <Row style={{ gap: space[2] }} accessibilityLabel={en.strike.title(count)}>
+    <Row accessibilityRole="image" style={{ gap: space[2] }} accessibilityLabel={en.strike.title(count)}>
       {[1, 2].map((n) => <View key={n} style={{ flex: 1, height: 8, borderRadius: radius.pill, backgroundColor: n <= count ? c.feedback.warning : c.surface.raised }} />)}
     </Row>
   );

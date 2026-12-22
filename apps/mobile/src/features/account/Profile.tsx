@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName } from "@arena/format";
 import { ARENAS, ME, MY_REVIEWS, OWNER, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
-import { Avatar, Chip, Press, Row, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Avatar, Chip, Press, Row, SelectFill, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -30,8 +30,16 @@ const APPEARANCES: Appearance[] = ["dark", "light", "system"];
 export function ProfileScreen() {
   useScenarioParam();
   const router = useRouter();
-  const app = useApp();
-  const local = useAccountLocal();
+  const session = useApp((s) => s.session);
+  const setSession = useApp((s) => s.setSession);
+  const setMode = useApp((s) => s.setMode);
+  const merchantArenaId = useApp((s) => s.merchantArenaId);
+  const resetWalkthrough = useApp((s) => s.resetWalkthrough);
+  const appearance = useAccountLocal((s) => s.appearance);
+  const setAppearance = useAccountLocal((s) => s.setAppearance);
+  const alerts = useAccountLocal((s) => s.alerts);
+  const setAlert = useAccountLocal((s) => s.setAlert);
+  const savedCount = useAccountLocal((s) => s.saved.length);
   const dataSaver = useFeedLocal((s) => s.dataSaver);
   const setDataSaver = useFeedLocal((s) => s.setDataSaver);
   const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me() });
@@ -41,14 +49,14 @@ export function ProfileScreen() {
   // name, the week's rings and streak, the cabinet and the player card.
   const progress = useProgress();
   const [scoreOpen, setScoreOpen] = useState(false);
-  const prefs = me.data?.prefs ?? app.session?.user.prefs;
+  const prefs = me.data?.prefs ?? session?.user.prefs;
   const sports = prefs?.sports.length ? PREF_SPORTS.filter((s) => prefs.sports.includes(s)) : PLAYER_SPORTS;
   const editPrefs = () => router.push(href("/preferences?edit=1"));
   const favourite = ARENAS.find((a) => a.id === PLAYER_STATS.favouriteArenaId);
   const joinedLocal = useTournamentsLocal((s) => s.joined);
   const record = playerRecord(user.name, joinedLocal);
-  const logOut = () => { app.setSession(null); queryClient.clear(); router.replace("/home"); };
-  const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? OWNER.id); router.replace(href("/today?switched=1")); };
+  const logOut = () => { setSession(null); queryClient.clear(); router.replace("/home"); };
+  const toMerchant = () => { setMode("merchant", merchantArenaId ?? OWNER.id); router.replace(href("/today?switched=1")); };
   let i = 0;
   return (
     <Screen bottom="none">
@@ -100,9 +108,9 @@ export function ProfileScreen() {
           <Group>
             <View style={{ padding: space[5], gap: stack.item }}>
               <Row style={{ gap: space[3] }}>
-                {APPEARANCES.map((a) => <AppearanceTile key={a} a={a} selected={local.appearance === a} onPress={() => local.setAppearance(a)} />)}
+                {APPEARANCES.map((a) => <AppearanceTile key={a} a={a} selected={appearance === a} onPress={() => setAppearance(a)} />)}
               </Row>
-              {local.appearance !== "dark" && <T v="caption" tone="secondary">{en.account.lightLater}</T>}
+              {appearance !== "dark" && <T v="caption" tone="secondary">{en.account.lightLater}</T>}
             </View>
             <SwitchRow value={dataSaver} onChange={setDataSaver} label={en.account.dataSaver} />
           </Group>
@@ -112,7 +120,7 @@ export function ProfileScreen() {
           <SectionLabel>{en.account.alerts}</SectionLabel>
           <Group>
             {(Object.keys(en.account.alertTypes) as AlertType[]).map((k) => (
-              <SwitchRow key={k} value={local.alerts[k]} onChange={(v) => local.setAlert(k, v)} label={en.account.alertTypes[k]} />
+              <SwitchRow key={k} value={alerts[k]} onChange={(v) => setAlert(k, v)} label={en.account.alertTypes[k]} />
             ))}
           </Group>
         </Settle>
@@ -121,21 +129,21 @@ export function ProfileScreen() {
           <Group>
             <GroupRow label={en.account.paymentHistory} value={en.menu.paymentsValue} onPress={() => setSheet("payments")} />
             <GroupRow label={en.account.reviews} value={String(MY_REVIEWS.length)} onPress={() => setSheet("reviews")} />
-            <GroupRow label={en.account.saved} value={String(local.saved.length)} onPress={() => router.push(href("/saved"))} />
+            <GroupRow label={en.account.saved} value={String(savedCount)} onPress={() => router.push(href("/saved"))} />
           </Group>
         </Settle>
 
         <Settle i={i++}>
           <Group>
             <GroupRow label={en.account.help} onPress={() => setSheet("help")} />
-            <GroupRow label={en.core.menu.howItWorks} onPress={() => { app.resetWalkthrough(); router.push("/walkthrough"); }} />
+            <GroupRow label={en.core.menu.howItWorks} onPress={() => { resetWalkthrough(); router.push("/walkthrough"); }} />
             <GroupRow label={en.account.terms} onPress={() => setSheet("terms")} />
           </Group>
         </Settle>
 
         <Settle i={i++}>
           <Group>
-            {app.merchantArenaId
+            {merchantArenaId
               ? <GroupRow label={en.core.menu.switchMerchant} onPress={toMerchant} />
               : <GroupRow label={en.account.ownVenue} onPress={() => router.push(href("/become-a-merchant"))} />}
           </Group>
@@ -161,7 +169,8 @@ function AppearanceTile({ a, selected, onPress }: { a: Appearance; selected: boo
   const right = a === "light" ? light : half ? light : dark;
   return (
     <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={en.account.appearances[a]}
-      style={{ flex: 1, alignItems: "center", gap: space[2], padding: space[2], borderRadius: radius.md, backgroundColor: selected ? c.surface.selected : "transparent" }}>
+      style={{ flex: 1, alignItems: "center", gap: space[2], padding: space[2], borderRadius: radius.md, overflow: "hidden" }}>
+      <SelectFill on={selected} />
       <View style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: radius.xs, overflow: "hidden", flexDirection: "row" }}>
         {[left, right].map((side, i) => (
           <View key={i} style={{ flex: 1, backgroundColor: side.bg, padding: space[2], justifyContent: "flex-end" }}>
@@ -171,7 +180,7 @@ function AppearanceTile({ a, selected, onPress }: { a: Appearance; selected: boo
         <View style={{ position: "absolute", top: space[2], left: space[2], width: 6, height: 6, borderRadius: 3, backgroundColor: c.status.live.dot }} />
       </View>
       <T v="caption" tone={selected ? "primary" : "secondary"} numberOfLines={1}>{en.account.appearances[a]}</T>
-      {a === "dark" && <T v="caption" tone="secondary" style={{ marginTop: -space[1] }}>{en.account.appearanceDefault}</T>}
+      {a === "dark" && <T v="caption" tone={selected ? "primary" : "secondary"} style={{ marginTop: -space[1] }}>{en.account.appearanceDefault}</T>}
     </Press>
   );
 }

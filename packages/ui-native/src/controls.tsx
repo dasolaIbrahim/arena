@@ -3,17 +3,24 @@ import { View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 import type { IconName } from "@arena/icons";
-import { c, dur, ease, radius, space } from "./theme";
+import { c, dur, ease, imageFade, radius, space } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 import { buzz } from "./now";
 import { RollingNumber } from "./numbers";
+
+/** Cross-fades a ground in: an opacity layer over the base tone, so a selection never snaps (docs/05: colour changes cross-fade). */
+export function SelectFill({ on, color = c.surface.selected }: { on: boolean; color?: string }) {
+  const look = useAnimatedStyle(() => ({ opacity: withTiming(on ? 1 : 0, { duration: dur.feedback, easing: ease }) }), [on]);
+  return <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color }, look]} />;
+}
 
 /** A filter or choice chip. Selection is the quiet raised tone, never green and never an outline. */
 export function Chip({ selected, icon, count, onPress, children }: { selected?: boolean; icon?: IconName; count?: number; onPress?: () => void; children: ReactNode }) {
   return (
     <Press onPress={() => { buzz("light"); onPress?.(); }} accessibilityRole="button" accessibilityState={{ selected: !!selected }}
       style={{ minHeight: 44, paddingHorizontal: space[4], borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: space[2],
-        backgroundColor: selected ? c.surface.selected : c.surface.base }}>
+        overflow: "hidden", backgroundColor: c.surface.base }}>
+      <SelectFill on={!!selected} />
       {icon && <Icon name={icon} size={16} color={selected ? c.text.primary : c.text.secondary} />}
       <T v="label" tone={selected ? "primary" : "secondary"}>{children}</T>
       {count !== undefined && <T v="label" tone="tertiary">{count}</T>}
@@ -50,8 +57,8 @@ const initials = (name: string) => name.split(/\s+/).filter((p) => /^[\p{L}\p{N}
 
 export function Avatar({ name, src, size = 40 }: { name: string; src?: string; size?: number }) {
   return (
-    <View accessibilityLabel={name} style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
-      {src ? <Image source={src} style={{ width: size, height: size }} contentFit="cover" transition={dur.change} /> : <T v="label" tone="secondary">{initials(name)}</T>}
+    <View accessibilityRole="image" accessibilityLabel={name} style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
+      {src ? <Image source={src} alt="" accessible={false} style={{ width: size, height: size }} contentFit="cover" transition={imageFade()} /> : <T v="label" tone="secondary">{initials(name)}</T>}
     </View>
   );
 }
@@ -77,7 +84,7 @@ export function AvatarStack({ people, total, more }: { people: ReadonlyArray<{ n
 /** Stars in half steps. With onChange it becomes an input (tap a star). */
 export function RatingStars({ value, onChange, label, size = 16 }: { value: number; onChange?: (v: number) => void; label: string; size?: 16 | 20 | 24 }) {
   return (
-    <Row style={{ gap: onChange ? 0 : space[0.5] }} accessibilityLabel={label}>
+    <Row accessibilityRole="summary" style={{ gap: onChange ? 0 : space[0.5] }} accessibilityLabel={label}>
       {[1, 2, 3, 4, 5].map((n) => {
         const on = value >= n - 0.25;
         const star = <Icon name={on ? "star" : "starOutline"} size={size} color={on ? c.text.primary : c.text.tertiary} />;
@@ -96,7 +103,7 @@ export function ProgressSteps({ total, current, label }: { total: number; curren
     <View style={{ gap: space[2] }} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: total, now: current }} accessibilityLabel={label}>
       <Row style={{ gap: space[1] }}>
         {Array.from({ length: total }, (_, i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < current ? c.text.primary : c.surface.raised }} />
+          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: c.surface.raised }}><SelectFill on={i < current} color={c.text.primary} /></View>
         ))}
       </Row>
       <T v="caption" tone="secondary">{label}</T>
@@ -126,7 +133,7 @@ export function Stepper({ value, onChange, min = 0, max = 99, label, lessLabel, 
   return (
     <Row style={{ gap: size === "l" ? space[4] : space[3] }}>
       {button("minus", -1, value <= min, lessLabel)}
-      <View accessibilityLiveRegion="polite" accessibilityLabel={`${label}, ${value}`} style={{ minWidth: size === "l" ? 56 : 32, alignItems: "center" }}>
+      <View accessibilityRole="summary" accessibilityLiveRegion="polite" accessibilityLabel={`${label}, ${value}`} style={{ minWidth: size === "l" ? 56 : 32, alignItems: "center" }}>
         <RollingNumber value={String(value)} v={size === "l" ? "scoreL" : "titleM"} />
       </View>
       {button("plus", 1, value >= max, moreLabel)}

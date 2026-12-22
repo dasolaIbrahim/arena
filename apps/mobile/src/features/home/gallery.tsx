@@ -10,14 +10,15 @@ import type { Arena } from "@arena/api";
 import { en, statusLine } from "@arena/copy";
 import { arenaName, km, naira, rating } from "@arena/format";
 import { STATUS_LABEL, StatusSymbol } from "@arena/brand/native";
-import { Glass, Icon, Press, Row, Skeleton, T, c, dur, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
+import { c, Glass, gutter, Icon, imageFade, photoUri, Press, radius, Row, Skeleton, space, stack, T, useScreenPx } from "@arena/ui-native";
 
 type Photo = { url: string; alt?: string; thumbhash?: string };
 const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
 function Picture({ photo }: { photo?: Photo }) {
+  const px = useScreenPx(0.7);
   if (!photo) return null;
-  return <Image source={photoUri(photo.url)} accessibilityLabel={photo.alt} style={FILL} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />;
+  return <Image source={photoUri(photo.url, px)} accessibilityLabel={photo.alt} style={FILL} contentFit="cover" transition={imageFade()} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />;
 }
 
 /** The width a shelf's content gets (the screen less its gutters), measured once it lays out. */
@@ -30,6 +31,9 @@ export const tallWidth = (w: number) => Math.round(w * 0.7);
 /** The branded poster cards: wider than the photo cards, so their pills and headlines have room. */
 export const posterWidth = (w: number) => Math.round(w * 0.76);
 export const squareWidth = (w: number) => Math.round((w - space[3]) * 0.47);
+
+/** A module-level separator: an inline one is a new component on every render. */
+const ShelfGap = () => <View style={{ width: space[3] }} />;
 
 /** A shelf's title, sentence case, with a chevron when it leads somewhere (Apple's "Recently Played ›"). */
 export function ShelfTitle({ title, onMore }: { title: string; onMore?: () => void }) {
@@ -53,7 +57,7 @@ export function Shelf<I>({ data, keyOf, itemWidth, render, onEndReached, footer 
       data={data as I[]}
       keyExtractor={keyOf}
       renderItem={({ item }) => <View style={{ width: itemWidth }}>{render(item)}</View>}
-      ItemSeparatorComponent={() => <View style={{ width: space[3] }} />}
+      ItemSeparatorComponent={ShelfGap}
       ListFooterComponent={footer ? <View style={{ paddingLeft: space[3] }}>{footer}</View> : undefined}
       snapToInterval={itemWidth + space[3]}
       decelerationRate="fast"

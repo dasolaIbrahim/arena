@@ -6,6 +6,7 @@ import { en, statusLine } from "@arena/copy";
 export { statusLine };
 import { arenaName, km, naira, rating } from "@arena/format";
 import { cx } from "./cx";
+import { photoAttrs } from "./photo";
 import { Icon } from "./Icon";
 import { Button, IconButton } from "./Button";
 import { Skeleton } from "./controls";
@@ -49,7 +50,7 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen, priority }: { arena
     <article className={s.card} aria-label={name}>
       <div className={s.frame}>
         {a.photo ? (
-          <img className={s.img} src={a.photo.url} alt={a.photo.alt} loading={priority ? "eager" : "lazy"} decoding="async" />
+          <img className={s.img} {...photoAttrs(a.photo.url, "(min-width: 1024px) 33vw, 100vw")} width={960} height={720} alt={a.photo.alt} loading={priority ? "eager" : "lazy"} decoding="async" />
         ) : (
           <NoPhoto />
         )}
@@ -104,7 +105,7 @@ export function ArenaRow({ arena: a, onOpen, trailing }: { arena: Arena; onOpen?
   return (
     <button type="button" className={s.row} onClick={onOpen}>
       <span className={s.thumb}>
-        {a.photo ? <img src={a.photo.url} alt="" loading="lazy" /> : <Icon name="pitch" size={24} />}
+        {a.photo ? <img {...photoAttrs(a.photo.url, "56px")} width={56} height={56} alt="" loading="lazy" /> : <Icon name="pitch" size={24} />}
       </span>
       <span className={s.rowText}>
         <span className={cx("t-body-strong", s.ellipsis)}>{arenaName(a)}</span>
@@ -139,7 +140,7 @@ export function MapPeekCard({ arena: a, nextFree, onBook, onOpen }: { arena: Are
   return (
     <div className={s.peek}>
       <button type="button" className={s.peekMain} onClick={onOpen}>
-        <span className={s.thumb}>{a.photo ? <img src={a.photo.url} alt="" /> : <Icon name="pitch" size={24} />}</span>
+        <span className={s.thumb}>{a.photo ? <img {...photoAttrs(a.photo.url, "56px")} width={56} height={56} alt="" loading="lazy" /> : <Icon name="pitch" size={24} />}</span>
         <span className={s.rowText}>
           <span className={cx("t-body-strong", s.ellipsis)}>{arenaName(a)}</span>
           <StatusBadge status={a.status}>{statusLine(a)}</StatusBadge>

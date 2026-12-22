@@ -5,7 +5,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_ICON } from "@arena/icons";
-import { c, dur, ease, g, glass, radius, space } from "./theme";
+import { c, dur, ease, g, glass, radius, space, spring } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 import { IconButton } from "./buttons";
 import { buzz } from "./now";
@@ -102,7 +102,6 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
   const insets = useSafeAreaInsets();
   const y = useSharedValue(height);
   const [mounted, setMounted] = useState(open);
-  const spring = (v: number) => ({ velocity: v, mass: 1, stiffness: 484, damping: 44, reduceMotion: ReduceMotion.System }) // critically damped: damping = 2·√(k·m), ω = 22;
 
   useEffect(() => {
     if (open) {
@@ -136,7 +135,7 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.scrim }, scrim]}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={closeLabel} />
         </Animated.View>
-        <Animated.View accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, ...(full ? { top: insets.top + space[3] } : { maxHeight: height * 0.9 }), backgroundColor: c.surface.base, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }, sheet]}>
+        <Animated.View accessibilityViewIsModal accessibilityLabel={title} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, ...(full ? { top: insets.top + space[3] } : { maxHeight: height * 0.9 }), backgroundColor: c.surface.base, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }, sheet]}>
           <GestureDetector gesture={pan}>
             <View style={{ paddingTop: space[2], paddingHorizontal: space[6], paddingBottom: space[2] }}>
               <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: c.line.strong, marginBottom: space[3] }} />

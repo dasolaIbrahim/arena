@@ -6,6 +6,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { Banner, Button, EmptyState, Glass, Icon, Skeleton, cx } from "@arena/ui-web";
+import { useExit } from "@arena/ui-web/src/exit";
 import { errorCode } from "./data";
 import s from "./shared.module.css";
 
@@ -66,12 +67,13 @@ export function QueryState<T>({ q, skeleton, isEmpty, empty, children }: {
   }
   const stale = q.isError && errorCode(q.error) === "offline";
   const failed = q.isError && !stale;
+  // The data arrives on the house entrance (fade and an 8 px rise) instead of replacing the skeleton in one frame.
   return (
-    <>
+    <div className={s.enter}>
       {stale && <Banner tone="offline">{W.states.offlineStale}</Banner>}
       {failed && <Banner tone="warning" action={W.states.retry} onAction={() => void q.refetch()}>{W.states.errorTitle}</Banner>}
       {isEmpty?.(q.data) && empty ? empty : children(q.data)}
-    </>
+    </div>
   );
 }
 
@@ -103,8 +105,9 @@ export function ComingSoon({ page }: { page: keyof Omit<typeof W.later, "title">
 export interface MenuItem { id: string; label: ReactNode; icon?: IconName; on?: boolean; href?: string; run?: () => void; keepOpen?: boolean }
 
 /** A popover list under its button (glass, as docs/04 §9 allows for menus). Click outside or Escape closes it. */
-export function Menu({ button, items, label, align = "start", className }: { button: (open: boolean) => ReactNode; items: MenuItem[]; label: string; align?: "start" | "end"; className?: string }) {
+export function Menu({ button, items, label, align = "start", className, named }: { button: (open: boolean) => ReactNode; items: MenuItem[]; label: string; align?: "start" | "end"; className?: string; /** The button shows words: they name it (WCAG 2.5.3 Label in Name), and `label` rides along as its title. Icon-only buttons leave this off and are named by `label`. */ named?: boolean }) {
   const [open, setOpen] = useState(false);
+  const { mounted, closing } = useExit(open);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
   useEffect(() => {
@@ -117,11 +120,11 @@ export function Menu({ button, items, label, align = "start", className }: { but
   }, [open]);
   return (
     <div ref={root} className={cx(s.menuRoot, className)}>
-      <button type="button" className={s.menuButton} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className={s.menuButton} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={named ? undefined : label} title={named ? label : undefined} onClick={() => setOpen((o) => !o)}>
         {button(open)}
       </button>
-      {open && (
-        <Glass variant="card" className={cx(s.menu, align === "end" && s.menuEnd)} role="menu" id={id} aria-label={label}>
+      {mounted && (
+        <Glass variant="card" className={cx(s.menu, align === "end" && s.menuEnd, closing && s.closing)} role="menu" id={id} aria-label={label}>
           {items.map((it) =>
             it.href ? (
               <a key={it.id} role="menuitem" className={s.menuItem} href={it.href} target={it.href.startsWith("http") ? "_blank" : undefined} rel={it.href.startsWith("http") ? "noreferrer" : undefined} onClick={() => setOpen(false)}>

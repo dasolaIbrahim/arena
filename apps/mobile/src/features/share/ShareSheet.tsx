@@ -64,7 +64,7 @@ function ShareSheet({ item, open, onClose }: { item: ShareItem; open: boolean; o
       </Rise>
       <View style={{ gap: stack.pair }}>
         <T v="body">{item.text}</T>
-        <T v="caption" tone="tertiary" numberOfLines={1} accessibilityLabel={S.linkA11y(item.url)}>{shortUrl(item.url)}</T>
+        <T accessibilityRole="text" v="caption" tone="tertiary" numberOfLines={1} accessibilityLabel={S.linkA11y(item.url)}>{shortUrl(item.url)}</T>
       </View>
       {!item.built && <T v="caption" tone="secondary">{S.noImage}</T>}
       {offline && <Banner tone="offline">{S.offline}</Banner>}
