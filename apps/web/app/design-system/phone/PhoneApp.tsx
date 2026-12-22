@@ -9,6 +9,7 @@ const ITEMS = [
   { id: "status", label: "Status" }, { id: "empty", label: "Empty states" }, { id: "arenas", label: "Arenas" }, { id: "sponsored", label: "Sponsored" },
   { id: "booking", label: "Booking" }, { id: "tickets", label: "Tickets" }, { id: "chrome", label: "Chrome" },
   { id: "notifications", label: "Notifications" }, { id: "owner", label: "Owner" }, { id: "community", label: "Tournaments" },
+  { id: "game", label: "Progress" },
 ] as const;
 
 /** The phone runs once; the tabs tell it which section to show (postMessage), so switching never reloads it. */
@@ -47,8 +48,7 @@ export function PhoneApp({ base }: { base: string }) {
             <h2 id="how" className="t-title-m">How to use it</h2>
             <ol className={`t-body ${s.steps}`}>
               <li>Pick a group in the bar above; the phone shows it in every state.</li>
-              <li>Tap, type and drag: buttons press, sheets drag and settle, the OTP field checks the code.</li>
-              <li>Open <strong>Scenarios</strong> at the top right of the phone to switch on offline, slow network, errors or empty results.</li>
+              <li>Tap, type and drag: buttons press, sheets drag and settle, fields check what you type.</li>
               <li>On a phone, open it full screen for the real feel.</li>
             </ol>
             <p className="t-body">
