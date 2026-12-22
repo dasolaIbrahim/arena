@@ -92,6 +92,25 @@
   outline-offset: 4px;
 }
 
+.blank {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  animation: rise var(--duration-reveal) var(--easing-brand) both;
+}
+.pitch {
+  width: 64%;
+  fill: none;
+  stroke: var(--color-line-divider);
+  stroke-width: 1.5;
+}
+.pitchSpot {
+  fill: var(--color-line-divider);
+  stroke: none;
+}
+
 /* The screen, shown as the device it runs on: a phone standing in the middle, or a browser window leaning off the edge. */
 .stage {
   position: relative;
@@ -223,6 +242,9 @@
     line-height: var(--type-display-l-line);
     letter-spacing: var(--type-display-l-tracking);
   }
+  .blank {
+    display: none;
+  }
   .doors {
     grid-template-columns: minmax(0, 1fr);
     max-width: 440px;
@@ -232,7 +254,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero,
-  .item {
+  .item,
+  .blank {
     animation: none;
   }
   .door,

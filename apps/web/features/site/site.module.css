@@ -1,0 +1,664 @@
+/* The public website (PW3). Black canvas, one column of calm sections, 1200 wide at most. Display type only as big as
+   its job: 56 for the hero and the close, 40 for the two audience sections, 24 on phones. */
+
+.page {
+  position: relative;
+  overflow-x: clip;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--color-text-secondary);
+}
+
+/* ---- Header: over the top of the hero, it scrolls away with the page ---- */
+.top {
+  position: absolute;
+  z-index: var(--z-sticky);
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: calc(var(--layout-web-max-content) + 2 * var(--layout-screen-gutter));
+  height: var(--space-20);
+  margin: 0 auto;
+  padding: 0 var(--layout-screen-gutter);
+}
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  border-radius: var(--radius-xs);
+}
+.topNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.navLink:hover {
+  color: var(--color-text-primary);
+}
+.getApp {
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-12);
+  margin-left: var(--space-2);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-go-bg);
+  color: var(--color-action-go-fg);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  transition: transform var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand);
+}
+.getApp:active {
+  transform: scale(var(--press-scale));
+  background: var(--color-action-go-pressed);
+}
+.home:focus-visible,
+.navLink:focus-visible,
+.getApp:focus-visible,
+.step:focus-visible,
+.store:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: 3px;
+}
+
+/* ---- Hero: a tall track; inside it the copy and the stage stay pinned while the scroll runs the story ---- */
+.heroTrack {
+  position: relative;
+  height: calc(100svh * 5);
+}
+.heroPin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+.heroInner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: calc(var(--layout-web-max-content) + 2 * var(--layout-screen-gutter));
+  margin: 0 auto;
+  padding: 0 var(--layout-screen-gutter);
+}
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-block);
+}
+.heroStage {
+  height: min(calc(100svh - 2 * var(--space-20) - 2 * var(--space-4)), 720px);
+  aspect-ratio: 3 / 4;
+}
+
+.frames {
+  display: grid;
+}
+.frame {
+  grid-area: 1 / 1;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-item);
+}
+.headline {
+  margin: 0;
+  font-family: var(--type-display-xl-family);
+  font-size: var(--type-display-xl-size);
+  line-height: var(--type-display-xl-line);
+  font-weight: var(--type-display-xl-weight);
+  letter-spacing: var(--type-display-xl-tracking);
+  text-transform: var(--type-display-xl-case);
+  text-wrap: balance;
+}
+.headLine {
+  display: block;
+}
+.live {
+  color: var(--color-status-live-fg);
+}
+/* Each word rises from a clipped baseline, 40 ms apart; leaving, it drops and fades. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    transform var(--duration-feedback) var(--easing-brand),
+    opacity var(--duration-feedback) var(--easing-brand);
+}
+.frame[data-on="true"] .word {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-enter);
+  transition-delay: calc(var(--i) * var(--duration-feedback) / 4 + var(--duration-feedback));
+}
+.body {
+  margin: 0;
+  max-width: 32ch;
+  text-wrap: balance;
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  color: var(--color-text-secondary);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    transform var(--duration-feedback) var(--easing-brand),
+    opacity var(--duration-feedback) var(--easing-brand);
+}
+.frame[data-on="true"] .body {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-change);
+  transition-delay: calc(var(--duration-feedback) * 2);
+}
+
+/* Four bars, Find · Book · Play · Share: each fills as its scene plays; a click jumps there. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 400px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-target-min);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-change) var(--easing-brand);
+}
+.step[data-on],
+.step:hover {
+  color: var(--color-text-primary);
+}
+.bar {
+  position: relative;
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+}
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-primary);
+  transform-origin: 0 50%;
+}
+
+/* Reduced motion: still frames, one after another. */
+.stills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: calc(var(--layout-web-max-content) + 2 * var(--layout-screen-gutter));
+  margin: 0 auto;
+  padding: calc(var(--space-20) + var(--space-8)) var(--layout-screen-gutter) 0;
+}
+.still {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-16);
+}
+.still .heroStage {
+  height: min(80svh, 640px);
+}
+
+/* ---- Sections ---- */
+.section {
+  max-width: calc(var(--layout-web-max-content) + 2 * var(--layout-screen-gutter));
+  margin: 0 auto;
+  padding: calc(var(--space-20) + var(--space-8)) var(--layout-screen-gutter) 0;
+  scroll-margin-top: var(--space-4);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: var(--space-16);
+}
+.flip {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  max-width: 520px;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-item);
+}
+.title {
+  margin: 0;
+  font-family: var(--type-display-l-family);
+  font-size: var(--type-display-l-size);
+  line-height: var(--type-display-l-line);
+  font-weight: var(--type-display-l-weight);
+  letter-spacing: var(--type-display-l-tracking);
+  text-transform: var(--type-display-l-case);
+  text-wrap: balance;
+}
+.titleBig {
+  font-size: var(--type-display-xl-size);
+  line-height: var(--type-display-xl-line);
+  letter-spacing: var(--type-display-xl-tracking);
+}
+.lede {
+  margin: 0;
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+}
+.feature + .feature {
+  border-top: var(--border-hairline) solid var(--color-line-divider);
+}
+.featureIcon {
+  margin-top: 1px;
+  color: var(--color-text-secondary);
+}
+.featureText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-pair);
+}
+
+/* Players: the photo, whole and upright, with the live arena's card on it. */
+.photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-image-poster);
+  background: var(--color-surface-base);
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.photoPill {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-5);
+}
+.photoCard {
+  position: absolute;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-pair);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+/* Owners: today on Night, as the owner's phone shows it. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-block);
+  overflow: hidden;
+  padding: var(--space-8);
+  border-radius: var(--radius-image-poster);
+  background: var(--color-surface-panel);
+  color: var(--color-text-on-panel);
+}
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-pair);
+}
+.onPanelMuted {
+  color: var(--color-text-on-panel-muted);
+}
+.panelRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+}
+.panelRow + .panelRow {
+  border-top: var(--border-hairline) solid var(--color-line-chalk);
+}
+.panelTime {
+  flex: none;
+  width: var(--space-16);
+  font-variant-numeric: tabular-nums;
+}
+.panelWho {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0_5);
+  min-width: 0;
+}
+.panelLive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-status-live-fg);
+}
+
+/* The close: a whole pitch in the quiet line tone behind the live count, the headline and the stores. */
+.poster {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-20) var(--space-8);
+  border-radius: var(--radius-image-poster);
+  background: var(--color-surface-base);
+}
+.posterLines {
+  position: absolute;
+  inset: var(--space-8);
+  width: calc(100% - 2 * var(--space-8));
+  height: calc(100% - 2 * var(--space-8));
+  fill: none;
+  stroke: var(--color-line-chalk);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.spot {
+  fill: var(--color-line-chalk);
+  stroke: none;
+}
+.posterBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--layout-stack-block);
+  text-align: center;
+}
+.posterBody .lede {
+  margin: 0 auto;
+}
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 168px;
+  height: calc(var(--space-12) + var(--space-2));
+  white-space: nowrap;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.store:active {
+  transform: scale(var(--press-scale));
+}
+
+/* ---- Footer ---- */
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6) var(--space-8);
+  max-width: calc(var(--layout-web-max-content) + 2 * var(--layout-screen-gutter));
+  margin: 0 auto;
+  padding: var(--space-20) var(--layout-screen-gutter) var(--space-12);
+}
+.footBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.footBrand p {
+  margin: 0;
+}
+.footNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-right: calc(-1 * var(--space-3));
+}
+.footer > :last-child {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* ---- Phones and small tablets ---- */
+@media (max-width: 900px) {
+  .top {
+    height: var(--space-16);
+  }
+  .navLink {
+    display: none;
+  }
+  .footNav .navLink {
+    display: inline-flex;
+  }
+  .getApp {
+    height: var(--layout-tap-target-min);
+    padding: 0 var(--space-4);
+  }
+
+  /* The stage on top (the bars over its top edge, as on the phone), the copy under it. */
+  .heroInner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: var(--space-5);
+    padding: var(--space-16) var(--layout-screen-gutter) var(--space-4);
+  }
+  .heroStage {
+    order: -1;
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: var(--radius-lg);
+  }
+  .heroCopy {
+    gap: 0;
+  }
+  .headline {
+    font-size: var(--type-display-m-size);
+    line-height: var(--type-display-m-line);
+    letter-spacing: var(--type-display-m-tracking);
+  }
+  .body {
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+  .steps {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-16);
+    left: calc(var(--layout-screen-gutter) + var(--space-4));
+    right: calc(var(--layout-screen-gutter) + var(--space-4));
+    max-width: none;
+    gap: var(--space-1_5);
+  }
+  .step {
+    justify-content: flex-start;
+    padding: var(--space-3) 0 0;
+  }
+  .step > span:last-child {
+    display: none;
+  }
+
+  .stills {
+    padding-top: calc(var(--space-16) + var(--space-4));
+    gap: var(--space-12);
+  }
+  .still {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-6);
+  }
+  .still .heroStage {
+    flex: none;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .section {
+    padding-top: var(--space-20);
+  }
+  .split,
+  .flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+  .flip > .panel {
+    order: -1;
+  }
+  .text {
+    max-width: none;
+  }
+  .title,
+  .titleBig {
+    font-size: var(--type-display-m-size);
+    line-height: var(--type-display-m-line);
+    letter-spacing: var(--type-display-m-tracking);
+  }
+  .lede {
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+  .photo {
+    border-radius: var(--radius-image-panel);
+  }
+  .panel {
+    padding: var(--space-6);
+    border-radius: var(--radius-image-panel);
+  }
+  .poster {
+    padding: var(--space-16) var(--space-6);
+    border-radius: var(--radius-image-panel);
+  }
+  .posterLines {
+    inset: var(--space-4);
+    width: calc(100% - 2 * var(--space-4));
+    height: calc(100% - 2 * var(--space-4));
+  }
+  .store {
+    min-width: 0;
+    flex: 1;
+    padding: 0 var(--space-4);
+  }
+  .stores {
+    width: 100%;
+  }
+  .stores li {
+    display: flex;
+    flex: 1;
+  }
+  .footer {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--space-16);
+  }
+  .footBrand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .footNav {
+    margin: 0 0 0 calc(-1 * var(--space-3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .body {
+    transition: none;
+  }
+  .getApp,
+  .store,
+  .navLink,
+  .step {
+    transition: none;
+  }
+}

@@ -1152,14 +1152,81 @@ export const en = {
     welcomeLabel: "Welcome to ARENA",
   },
 
+  // The public website (PW3, docs/screens/admin_and_public.md), at /website/ in the prototype (owner, 22 Dec 2026, 12:46:
+  // "website"). The hero is the walkthrough, scroll-linked, so its scene lines are `walkthrough` and `pillars`.
+  site: {
+    title: "ARENA · The home of local sport in Lagos",
+    description: "Find, book, play and share. Local sport near you, for players and arena owners in Lagos.",
+    home: "ARENA website",
+    nav: { players: "For players", owners: "For arena owners", getApp: "Get the app" },
+    hero: {
+      steps: "How ARENA works",
+      stepTo: (name: string) => `Show ${name}`,
+      title: "ARENA, the home of local sport in Lagos",
+      // The brand line (brand review, 22 Dec 2026): find, book, play and share, in that order, no full stop on its own.
+      welcomeLine: "Find, book, play and share",
+    },
+    players: {
+      title: "Play tonight, near you",
+      line: "For players who want a game tonight, not next week.",
+      photo: "A player running with the ball on a floodlit pitch at night",
+      card: { meta: (area: string, away: string, price: string) => `${area} · ${away} · ${price}/hr` },
+      find: { title: "Find", line: "Every court near you, the live ones lit." },
+      book: { title: "Book", line: "Two taps. The price you see is what you pay." },
+      play: { title: "Play", line: "Check in and go live, from 5-a-side to a tournament." },
+      share: { title: "Share", line: "Post the score, then bring your team next time." },
+    },
+    owners: {
+      title: "Fill your arena every night",
+      line: "For arena owners who want full hours and clear money.",
+      panel: {
+        taken: "Taken today",
+        bookings: (n: number) => `${n} bookings`,
+        source: { online: "On ARENA", offline: "By phone", walk_in: "Walk-in", payment_link: "Payment link" } satisfies Record<BookingSource, string>,
+      },
+      fill: { title: "Fill your arenas", line: "Players near you see your free hours live." },
+      phone: { title: "Phone bookings", line: "Add a call or a walk-in in seconds." },
+      links: { title: "Payment links", line: "Send a link on WhatsApp. They pay with Paystack." },
+      payouts: { title: "Payouts", line: "Every naira tracked, paid to your bank." },
+    },
+    getApp: {
+      title: "Tap the green dot",
+      line: "Get the app and find a game near you.",
+      appStore: "App Store",
+      googlePlay: "Google Play",
+    },
+    footer: { line: "Find, book, play and share", nav: "More on this page", rights: "© 2026 ARENA · Lagos" },
+  },
+
+  // The page before launch (owner, 22 Dec 2026, 12:46: "coming soon page"): the Live Pin, one headline, a phone waitlist.
+  comingSoon: {
+    title: "ARENA · Coming soon",
+    description: "ARENA kicks off in Lagos soon. Leave your number and we'll text you the day it opens.",
+    headline: "ARENA kicks off in Lagos soon",
+    line: "Find, book, play and share. We'll text you the day we open.",
+    phoneLabel: "Phone number",
+    placeholder: "803 123 4567",
+    helper: "One text on launch day. Nothing else.",
+    error: "Check the number. It should have 11 digits.",
+    join: "Join the waitlist",
+    joined: { title: "You're on the list", line: (phone: string) => `We'll text ${phone} the day ARENA opens.` },
+    already: { title: "You're already on the list", line: (phone: string) => `We'll text ${phone} the day ARENA opens.` },
+    change: "Use another number",
+    stores: "App Store · Google Play",
+    soon: "Coming soon",
+    website: "See what ARENA does",
+  },
+
   // The hub at the root of arena-design-system.netlify.app (owner, 22 Dec 2026, 11:52): one card per audience, each opens in a new tab.
   hub: {
     title: "Pick your side",
-    line: "Three prototypes. Each opens in a new tab.",
+    line: "Each opens in a new tab.",
     newTab: "opens in a new tab",
     players: { who: "Players", what: "Phone app", line: "Find a pitch, book a slot, follow tournaments." },
     ownerPhone: { who: "Arena owners", what: "Phone app", line: "Today's bookings, check-ins and payouts." },
     ownerWeb: { who: "Arena owners", what: "Web dashboard", line: "Arenas, calendar, tournaments and reports." },
+    website: { who: "The public site", what: "Website", line: "What ARENA is, for players and arena owners." },
+    comingSoon: { who: "Coming soon", what: "Website", line: "The page before launch, with a waitlist." },
     designSystem: "Floodlight design system",
   },
 
