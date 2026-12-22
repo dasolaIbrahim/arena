@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Platform, TextInput, View, type TextInputProps, type TextStyle } from "react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { c, radius, space, type } from "./theme";
@@ -10,14 +10,18 @@ import { buzz } from "./now";
 // React Native types outlineStyle without "none", which React Native Web passes through to CSS.
 const NO_WEB_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown as TextStyle) : null;
 
+/** The surface a field sits on. A sheet is already on the base tone, so its fields step up to raised to stay visible (found 22 Dec 2026). */
+export const FieldGround = createContext<"canvas" | "base">("canvas");
+
 export function Input({ label, prefix, helper, error, editable = true, ...rest }: { label: string; prefix?: string; helper?: string; error?: string } & TextInputProps) {
   const [focus, setFocus] = useState(false);
+  const ground = useContext(FieldGround);
   const note = error ?? helper;
   const ring = error ? c.feedback.error : c.line.focus;
   return (
     <View style={{ gap: space[2] }}>
       <T v="label" tone={editable ? "secondary" : "disabled"}>{label}</T>
-      <Row style={{ height: 56, gap: space[2], borderRadius: radius.md, backgroundColor: editable ? c.surface.base : c.surface.sunken,
+      <Row style={{ height: 56, gap: space[2], borderRadius: radius.md, backgroundColor: !editable ? c.surface.sunken : ground === "base" ? c.surface.raised : c.surface.base,
         borderWidth: 2, borderColor: focus || error ? ring : "transparent", paddingHorizontal: space[4] - 2 }}>
         {prefix && <T v="body" tone="secondary">{prefix}</T>}
         <TextInput

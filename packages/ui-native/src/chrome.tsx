@@ -9,6 +9,7 @@ import { c, dur, ease, g, glass, radius, space } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 import { IconButton } from "./buttons";
 import { buzz } from "./now";
+import { FieldGround } from "./forms";
 
 export type GlassVariant = "bar" | "control" | "card" | "toast" | "sheetHeader";
 const SHAPE: Record<GlassVariant, ViewStyle> = {
@@ -88,7 +89,13 @@ export const PhoneFrame = createContext<{ width: number; height: number } | null
  * A sheet from the bottom. Drag the header down to dismiss: a critically damped spring that carries the release
  * velocity (owner: "best gestures possible"). Tap the scrim to close.
  */
-export function BottomSheet({ open, onClose, title, children, footer, closeLabel = "Close" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string }) {
+export function BottomSheet({ open, onClose, title, children, footer, closeLabel = "Close", full, actions }: {
+  open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string;
+  /** Up to the status bar, the children filling it edge to edge (they scroll themselves): the expanded bracket. */
+  full?: boolean;
+  /** Icon buttons beside Close (Share on the expanded bracket). */
+  actions?: ReactNode;
+}) {
   const frame = useContext(PhoneFrame);
   const win = useWindowDimensions();
   const height = frame?.height ?? win.height;
@@ -129,18 +136,21 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.scrim }, scrim]}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={closeLabel} />
         </Animated.View>
-        <Animated.View accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: height * 0.9, backgroundColor: c.surface.base, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }, sheet]}>
+        <Animated.View accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, ...(full ? { top: insets.top + space[3] } : { maxHeight: height * 0.9 }), backgroundColor: c.surface.base, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }, sheet]}>
           <GestureDetector gesture={pan}>
             <View style={{ paddingTop: space[2], paddingHorizontal: space[6], paddingBottom: space[2] }}>
               <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: c.line.strong, marginBottom: space[3] }} />
-              <Row style={{ justifyContent: "space-between" }}>
-                <T v="titleM" accessibilityRole="header">{title}</T>
+              <Row style={{ gap: space[1] }}>
+                <T v="titleM" accessibilityRole="header" style={{ flex: 1 }}>{title}</T>
+                {actions}
                 <IconButton icon="close" label={closeLabel} tone="plain" onPress={onClose} />
               </Row>
             </View>
           </GestureDetector>
-          <View style={{ paddingHorizontal: space[6], gap: space[6] }}>{children}</View>
-          {footer && <View style={{ paddingHorizontal: space[6], paddingTop: space[6] }}>{footer}</View>}
+          <FieldGround.Provider value="base">
+            <View style={full ? { flex: 1 } : { paddingHorizontal: space[6], gap: space[6] }}>{children}</View>
+            {footer && <View style={{ paddingHorizontal: space[6], paddingTop: space[6] }}>{footer}</View>}
+          </FieldGround.Provider>
         </Animated.View>
         </View>
       </GestureHandlerRootView>

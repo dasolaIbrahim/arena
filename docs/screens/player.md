@@ -273,3 +273,24 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
 ### P27 Become a merchant
 - A hero (dark green, pin): "Fill your arenas." Three benefit rows (Get booked online · Track every booking, even phone bookings · Get paid with Paystack).
 - What you need: NIN, an ID photo, venue details. **Start** → M02.
+
+### P28 Start a tournament (owner, 22 Dec 2026, 12:56: "general users can create and manage their own mini tournaments.. usecases includes coleagues in a workplace, group of friends, schools or colleges etc")
+- **Entry:** a quiet "Start one" pill (secondary, plus icon) beside the TOURNAMENTS headline. Nothing else on the tab moves.
+- Full screen, four steps, one at a time: Back (top left), the step bar ("Step 2 of 4 · Sport and format"), one headline, the step, and **Continue** (primary) in the bottom bar. A disabled Continue says what's missing underneath.
+  1. **WHO'S PLAYING:** chips Workplace · Friends · School · College · Other; Tournament name (placeholder by group: "Office 5s League", "Hall Cup"); the group's name, optional (the label follows the chip: Company, School, College, Group name).
+  2. **PICK THE GAME:** sport chips; League ("Everyone plays everyone") or Knockout ("Lose and you're out"); teams with a stepper, 3 to 16, and its shape under it ("15 games · 5 matchdays"; knockout "5 games · 2 byes in round one").
+  3. **WHERE AND WHEN:** up to four arenas for the sport (photo, name, area, price an hour) or **Decide later** as its own row; the first game (day chips, next two weeks); kick-off (time chips); the line "Every Friday · 7 pm" (one matchday or round a week).
+  4. **WHO CAN JOIN:** Invite only ("Only people with your link", the default) or Open to players nearby; Entry fee: Free (default) or Per team, with the amount ("Teams pay through ARENA when they join", demo only). Continue reads **Create tournament**.
+- **Created:** INVITE YOUR PEOPLE, the tournament in one group (name, who, format, when and where), the invite link (`arena.ng/t/…`) with **Copy link** and **Share on WhatsApp**, and **Add teams** (primary) which opens P29.
+- **States:** arenas loading (row skeletons), no arena for the sport ("Decide later" stays), offline or create failed (a warning banner with Try again; the draft stays).
+- Data: `POST /tournaments` (TODO(api)); until then the demo store in `features/tournaments/own.ts`, kept in localStorage.
+
+### P29 Run your tournament
+- The organiser's view of `/tournaments/[id]`: the status, the name, "You run this · Workplace · Brightwave", a share icon (Invite) top right. Players who don't run it get P19 for it ("Run by Ife Thomas · College"), with **Join** from an invite link; without the link an invite-only one says "Invite only. Ask the organiser for the link."
+- **Before it starts:** the invite link card; Teams ("Teams · 4 of 6"), each row opens Rename, then **Add a team** (name, captain optional; a name already in use is refused); the facts (format, when, arena, entry fee, joining); "Cancel tournament" in red at the foot. **Start tournament** (primary) needs 3 teams ("Add at least 3 teams to start") and asks first: "Start with 5 teams?" · "We'll make the fixtures now. Teams are locked after this."
+- **Fixtures:** a league is a round robin (circle method), one matchday a week, the games an hour apart on the one pitch; a knockout is single elimination with the byes to the first teams in, so round two is full.
+- **On:** Next up (the current matchday or round, each game with **Add score**); Table · Fixtures · Results (Bracket in place of Table for a knockout) using StandingsTable, Bracket and FixtureRow; **Enter score** (primary) opens the next game's score sheet: two steppers, and for a level knockout "Level. Who goes through?". Saving updates the table at once; a result can be corrected from Results. League rows open Rename. "End tournament" and "Cancel tournament" (red, each with a confirm sheet). The last game played finishes it and crowns the winner.
+- **Finished:** the trophy and the winner, the table or bracket, results. **Cancelled:** a banner ("You cancelled this tournament").
+- "Your tournaments" lists the ones you run ("You run this · 9 of 15 games played") and opens this view.
+- **States:** loading skeleton, not found and error (retry), offline (banner over the cached tournament; actions fail with the offline message), no teams yet, fixtures not made yet.
+- Data: `PATCH /tournaments/:id`, `POST /tournaments/:id/teams`, `PATCH /tournaments/:id/teams/:name`, `POST /tournaments/:id/start`, `POST /tournaments/:id/matches/:mid/score`, `POST /tournaments/:id/join` (TODO(api)), all through TanStack Query so every screen updates.

@@ -8,7 +8,11 @@ import { at } from "./showcase";
 export type TournamentStatus = "open" | "few" | "full" | "closed" | "ongoing" | "finished" | "cancelled";
 export type TournamentFormat = "knockout" | "league" | "3x3";
 export interface TournamentTeam { name: string; captain: string }
-export interface TournamentMatch { id: string; a: { name: string; score?: number }; b: { name: string; score?: number }; live?: boolean; winner?: "a" | "b"; minute?: number; at?: string }
+export interface TournamentMatch {
+  id: string; a: { name: string; score?: number }; b: { name: string; score?: number }; live?: boolean; winner?: "a" | "b"; minute?: number; at?: string;
+  /** Knockout: where the winner goes next (P29). A side fed by a match with no winner yet is still to be decided. */
+  next?: { id: string; side: "a" | "b" };
+}
 export interface TournamentRound { name: string; matches: TournamentMatch[] }
 /** One result from a team's point of view, newest last. */
 export type TournamentForm = "W" | "D" | "L";
@@ -38,7 +42,22 @@ export interface Tournament {
   winner?: string;
   /** The player's team, when they've joined. */
   joinedAs?: string;
+  // Player-run tournaments (P28 and P29; owner, 22 Dec 2026, 12:56: "general users can create and manage their own mini
+  // tournaments"). All optional: an arena's tournament leaves them out. `arenaId` is "" while the organiser decides later.
+  /** Who runs it: an arena (the default) or a player, for their own people. */
+  organiserKind?: "arena" | "player";
+  /** The organiser's player id, when a player runs it. */
+  organiserId?: string;
+  /** Who's playing, for a player-run tournament. */
+  group?: { kind: TournamentGroupKind; name?: string };
+  /** Invite only (the default for a player-run one) or open to players nearby. */
+  privacy?: "invite" | "open";
+  /** The invite link's code: arena.ng/t/<code>. */
+  inviteCode?: string;
+  /** The usual kick-off, "19:00", on the first game's weekday, every week. */
+  kickoff?: string;
 }
+export type TournamentGroupKind = "workplace" | "friends" | "school" | "college" | "other";
 
 const on = (n: number, hhmm: string) => at(lagosDay(n), hhmm);
 const team = (name: string, captain: string): TournamentTeam => ({ name, captain });

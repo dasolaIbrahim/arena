@@ -22,6 +22,7 @@ import { Section, Spec } from "./kit/parts";
 import { EmptyStatesKit } from "./kit/EmptyStates";
 import { NotificationsKit } from "./kit/Notifications";
 import { SponsoredKit } from "./kit/Sponsored";
+import { OrganiseKit } from "./kit/Organise";
 
 const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, at, slotsFor } = showcase;
 const NOW_MS = NOW.getTime();
@@ -352,6 +353,8 @@ function Community() {
         <T v="body" style={{ flex: 1 }}>{en.tournaments.stats.form}</T>
         <FormDots form={FORM} label={FORM.map((f) => en.tournaments.stats.formWord[f]).join(", ")} />
       </Row>
+      {/* Tournaments players run (P28, P29) and the bracket full screen. */}
+      <OrganiseKit />
       <FeedPost user={{ name: "Kemi Bello" }} arena="Pitch A · Legends Court" time="2 h" media={{ kind: "video", url: "", alt: "Last-minute winner at Legends Court", poster: "/tiles/night-stride.jpg" }} caption="Last kick of the game. Yaba Ballers take it 4-3." likes={48} onShare={() => {}} />
     </Section>
   );

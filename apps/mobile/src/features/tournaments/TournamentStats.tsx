@@ -43,7 +43,7 @@ function Stats({ t }: { t: Tournament }) {
     <Screen bottom="none">
       <TopBar onBack="router" />
       {segs.length === 0 ? (
-        <EmptyState title={t.name} body={en.tournaments.stats.notYet} />
+        <EmptyState art="bracket" title={t.name} body={en.tournaments.stats.notYet} />
       ) : (
         <View style={{ gap: stack.block, marginTop: space[3] }}>
           <Settle i={0} style={{ gap: stack.pair }}>
@@ -64,7 +64,7 @@ function Stats({ t }: { t: Tournament }) {
                     {metrics.map((m) => <Chip key={m} selected={m === metric} onPress={() => setMetric(m)}>{metricLabel(m)}</Chip>)}
                   </ScrollView>
                 )}
-                {rows.length ? <PlayerList rows={rows} you={ME.name} valueLabel={metricLabel(metric)} onTeam={setOpen} /> : <T v="body" tone="secondary">{en.tournaments.stats.notYet}</T>}
+                {rows.length ? <PlayerList rows={rows} you={ME.name} valueLabel={metricLabel(metric)} onTeam={setOpen} /> : <EmptyState art="bracket" title={en.tournaments.stats.notYet} />}
               </>
             )}
             {seg === "teams" && <TeamList teams={teams} yourTeam={team} onOpen={setOpen} />}

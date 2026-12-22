@@ -3,27 +3,43 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
+import { ApiError } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, naira } from "@arena/format";
 import { ME, type Tournament } from "@arena/mocks";
 import type { Status } from "@arena/brand/native";
-import { AvatarStack, Banner, BottomSheet, Bracket, Button, Icon, Input, LiveScore, Press, Row, SpotsMeter, StandingsTable, StatusBadge, T, buzz, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
+import { AvatarStack, Banner, BottomSheet, Bracket, Button, EmptyState, Icon, Input, LiveScore, Press, Row, SpotsMeter, StandingsTable, StatusBadge, T, buzz, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, Shell, href, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, datesLine, formatLine, getTournament, joinedAs, liveMatch, spotsLabel, useTournamentsLocal } from "./data";
 import { hasStats, scoreWord, topScorers } from "./stats";
+import { ExpandHead, ExpandedBracket } from "./Expand";
+import { feeLabel, groupLine, isMine, isPlayerRun, joinOwn, useTournamentAction } from "./organise";
+import { RunTournament } from "./RunTournament";
 
 /** The eyebrow is a status, so it is the brand's symbol plus the word, never tinted text alone (QA 22 Dec 2026). */
 const EYEBROW: Record<Tournament["status"], Status> = { open: "available", few: "available", full: "full", closed: "full", ongoing: "live", finished: "closed", cancelled: "closed" };
 
 export function TournamentDetailScreen({ id }: { id: string }) {
   useScenarioParam();
+  const router = useRouter();
   const q = useQuery({ queryKey: ["tournament", id], queryFn: () => getTournament(id) });
+  // A failed load keeps the back button. A tournament that's gone (an old invite link, one deleted) points to the list.
+  if (q.data === undefined && q.isError) {
+    const gone = q.error instanceof ApiError && q.error.code === "not_found";
+    return (
+      <Screen bottom="none">
+        <TopBar onBack="router" />
+        {gone ? <EmptyState art="bracket" title={en.errors.not_found} action={en.tournaments.browse} onAction={() => router.replace(href("/tournaments"))} /> : <Async q={q} skeleton={null}>{() => null}</Async>}
+      </Screen>
+    );
+  }
   return (
     <Async q={q} skeleton={<Screen bottom="none"><TopBar onBack="router" /><RowsSkeleton rows={3} height={120} /></Screen>}>
-      {(t) => <Detail t={t} />}
+      {/* The organiser of a player-run tournament gets the running view (P29); everyone else the detail. */}
+      {(t) => (isMine(t) ? <RunTournament t={t} /> : <Detail t={t} />)}
     </Async>
   );
 }
@@ -39,6 +55,13 @@ function Detail({ t }: { t: Tournament }) {
   const [teamName, setTeamName] = useState(ME.teams[0]?.name ?? "");
   const [captain, setCaptain] = useState(ME.name);
   const [joining, setJoining] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  // A player-run tournament (P29, seen by someone who doesn't run it): invite only unless the link brought you here.
+  const own = isPlayerRun(t);
+  const { invite } = useLocalSearchParams<{ invite?: string }>();
+  const gated = own && t.privacy !== "open" && !team && invite !== t.inviteCode;
+  const joinOwnTeam = useTournamentAction(joinOwn, () => { setSheet(false); buzz("success"); });
+  const feeWord = t.feeKobo ? naira(t.feeKobo) : en.tournaments.run.free;
   const joinable = (t.status === "open" || t.status === "few") && !team;
   const live = liveMatch(t);
   const scorers = topScorers(t, 3);
@@ -47,11 +70,14 @@ function Detail({ t }: { t: Tournament }) {
   // "You're registered" belongs to a tournament that is still to play or playing, never a finished one (QA 22 Dec 2026).
   const upcoming = t.status !== "finished" && t.status !== "cancelled";
   const join = () => {
+    if (own) { joinOwnTeam.mutate([t.id, { name: teamName.trim(), captain: captain.trim() }]); return; }
     setJoining(true);
     setTimeout(() => { local.join(t.id, teamName); setJoining(false); setSheet(false); buzz("success"); }, 800);
   };
-  const bar = joinable ? (
-    <BottomBar><Button variant="go" onPress={() => need(() => setSheet(true))}>{en.tournaments.joinFor(naira(t.feeKobo))}</Button></BottomBar>
+  const bar = joinable && gated ? (
+    <BottomBar><Button variant="secondary" disabled reason={en.tournaments.run.inviteOnly}>{en.tournaments.joinFor(feeWord)}</Button></BottomBar>
+  ) : joinable ? (
+    <BottomBar><Button variant="go" onPress={() => need(() => setSheet(true))}>{en.tournaments.joinFor(feeWord)}</Button></BottomBar>
   ) : t.status === "full" && !team ? (
     <BottomBar>
       {local.notify[t.id] ? <Button variant="secondary" disabled reason={en.tournaments.notifying}>{en.tournaments.notify}</Button> : <Button variant="secondary" onPress={() => { local.setNotify(t.id); buzz("light"); }}>{en.tournaments.notify}</Button>}
@@ -67,14 +93,17 @@ function Detail({ t }: { t: Tournament }) {
       <TopBar onBack="router" />
       <View style={{ gap: stack.section, marginTop: space[3] }}>
         <Settle i={0} style={{ gap: stack.group }}>
-          <View style={{ aspectRatio: 16 / 10, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
-            {arena?.photo && <Image source={photoUri(arena.photo.url)} accessibilityLabel={arena.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} />}
-          </View>
+          {/* A player-run one with no arena yet has no photo to show, so the name leads. */}
+          {(arena || !own) && (
+            <View style={{ aspectRatio: 16 / 10, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
+              {arena?.photo && <Image source={photoUri(arena.photo.url)} accessibilityLabel={arena.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} />}
+            </View>
+          )}
           <View style={{ gap: stack.pair }}>
             <StatusBadge status={EYEBROW[t.status]} pulse={t.status === "ongoing"}>{statusText}</StatusBadge>
             <T v="titleL">{t.name}</T>
             <Row style={{ gap: space[1] }}>
-              <T v="body" tone="secondary">{t.organiser.name}</T>
+              <T v="body" tone="secondary" style={{ flexShrink: 1 }}>{own ? [en.tournaments.run.runBy(t.organiser.name), groupLine(t)].filter(Boolean).join(" · ") : t.organiser.name}</T>
               {t.organiser.verified && <Icon name="verified" size={16} color={c.text.secondary} />}
             </Row>
           </View>
@@ -92,9 +121,9 @@ function Detail({ t }: { t: Tournament }) {
           <Group>
             <GroupRow label={en.tournaments.format} value={formatLine(t)} />
             <GroupRow label={en.tournaments.dates} value={datesLine(t)} />
-            <GroupRow label={en.tournaments.fee} value={en.tournaments.perTeam(naira(t.feeKobo))} />
+            <GroupRow label={en.tournaments.fee} value={feeLabel(t)} />
             {t.prizeKobo ? <GroupRow label={en.tournaments.prize} value={naira(t.prizeKobo)} /> : null}
-            {arena && <GroupRow label={en.tournaments.venue} value={arenaName(arena)} onPress={() => router.push(href(`/arena/${arena.id}`))} />}
+            {arena ? <GroupRow label={en.tournaments.venue} value={arenaName(arena)} onPress={() => router.push(href(`/arena/${arena.id}`))} /> : own ? <GroupRow label={en.tournaments.venue} value={en.tournaments.run.tbd} /> : null}
           </Group>
         </Settle>
 
@@ -123,7 +152,7 @@ function Detail({ t }: { t: Tournament }) {
 
         {t.rounds && t.format !== "league" && (
           <Settle i={4} style={{ gap: stack.item }}>
-            <SectionLabel>{en.tournaments.tabs.bracket}</SectionLabel>
+            <ExpandHead label={en.tournaments.tabs.bracket} onExpand={() => setExpanded(true)} />
             <Bracket rounds={t.rounds} yourTeam={team} label={en.tournaments.tabs.bracket} />
           </Settle>
         )}
@@ -154,11 +183,13 @@ function Detail({ t }: { t: Tournament }) {
       </View>
     </Screen>
     <BottomSheet open={sheet} onClose={() => setSheet(false)} title={t.name} closeLabel={en.menu.close}
-      footer={<Button variant="go" loading={joining} disabled={!teamName.trim()} onPress={join}>{en.tournaments.pay(naira(t.feeKobo))}</Button>}>
+      footer={<Button variant="go" loading={joining || joinOwnTeam.isPending} disabled={!teamName.trim()} onPress={join}>{t.feeKobo ? en.tournaments.pay(naira(t.feeKobo)) : en.tournaments.run.join}</Button>}>
       <Input label={en.tournaments.teamName} value={teamName} onChangeText={setTeamName} />
       <Input label={en.tournaments.captain} value={captain} onChangeText={setCaptain} helper={en.tournaments.playersHint} />
-      <T v="caption" tone="secondary">{en.tournaments.refundNote}</T>
+      {t.feeKobo ? <T v="caption" tone="secondary">{en.tournaments.refundNote}</T> : null}
+      {joinOwnTeam.isError && <Banner tone="warning">{joinOwnTeam.error instanceof ApiError ? en.errors[joinOwnTeam.error.code] : en.errors.server_error}</Banner>}
     </BottomSheet>
+    {t.rounds && t.format !== "league" && <ExpandedBracket t={t} open={expanded} onClose={() => setExpanded(false)} yourTeam={team} />}
     </Shell>
   );
 }

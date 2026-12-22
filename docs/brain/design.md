@@ -208,3 +208,20 @@ The current truth of the UI, updated every time a design decision is iterated or
 - "Sign up" (go, the one main button) → /sign-up.
 - "Continue as a guest" (ghost) → Home.
 - "I have an account" is gone from the welcome. Log in is linked from Sign up.
+
+## Mini tournaments, P28 and P29 (22 Dec 2026, owner 12:56; Expand from the 22 Dec meeting)
+- **Entry:** "Start one", a small secondary button beside the TOURNAMENTS headline.
+- **P28 Start one:** four steps, one per screen. Progress bars and "Step n of 4", then a capitals headline.
+  - Who's playing: Workplace · Friends · School · College · Other, the name, and an optional group name.
+  - Pick the game: sport chips, League or Knockout, and a Teams tile with a stepper (3 to 16). Under it, the format line and the shape, e.g. "Lose and you're out · 5 games · 2 byes in round one".
+  - Where and when: arena rows with photos, or Decide later. Then day chips, kick-off chips and "Every Friday · 6 pm".
+  - Who can join: Invite only (default) or Open to players nearby, and Free or Per team.
+  - Created: INVITE YOUR PEOPLE, the invite link card (Copy link, Share on WhatsApp), a summary group, and "Add teams".
+- **P29 Run it (the organiser's view of their tournament):** a status mark and the name, with "You run this · Workplace · Brightwave" under it.
+  - While open: the invite card and the teams group (tap to rename; "Add a team"). With no teams yet, it shows an empty state with the bracket art. "Start tournament" asks first, and needs 3 teams.
+  - Once it's on: Next up (this round's games, each with "Add score"), then Table or Bracket · Fixtures · Results.
+  - The score sheet has two big steppers. A level knockout asks who goes through.
+  - Then the details, with End and Cancel as red rows. Each asks first in a sheet; the second button there is "Keep it" (or "Not yet" for Start).
+- **Expand:** a ghost "Expand" above every bracket and results list (arena detail, Your tournaments, P29). It opens a full-height sheet: rounds as columns, both axes scroll, your team's games a step up, and Share beside Close.
+- **New parts (kit, Community, "Organise"):** Stepper, ChoiceRow, FixtureRow, InviteLink, BracketSheet. Fields in any sheet now sit on the raised tone.
+- **Shots:** `studio/shots/mini-tournaments-2026-12-22/` (01 to 56).

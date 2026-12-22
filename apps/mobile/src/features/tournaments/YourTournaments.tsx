@@ -1,6 +1,7 @@
 // "Your tournaments" on the Tournaments tab, as an accordion (owner, 22 Dec 2026: "more interesting arcodion layout").
 // Folded, it is one stacked card: the tournament that matters most right now at a glance (a live score, your place, or
-// when it starts), your form or the sport on the right. Opened, each of your tournaments is a row that opens it.
+// when it starts), your form or the sport on the right. Opened, each of your tournaments is a row that opens it. The ones
+// you run (P29) say "You run this" and open the organiser's view.
 import { View } from "react-native";
 import { FadeOut } from "react-native-reanimated";
 import { useRouter } from "expo-router";
@@ -11,10 +12,12 @@ import { SPORT_ICON } from "@arena/icons";
 import type { Tournament } from "@arena/mocks";
 import { FormDots, Icon, Press, Rise, Row, StackedCard, StackHeader, T, c, dur, radius, space, stack, type } from "@arena/ui-native";
 import { href } from "@/features/bookings/lib";
-import { myNextMatch } from "./data";
+import { liveMatch, myNextMatch } from "./data";
+import { isMine } from "./organise";
 import { teamStat } from "./stats";
 
 const G = en.tournaments.glance;
+const R = en.tournaments.run;
 const ORDER: Record<Tournament["status"], number> = { ongoing: 0, few: 1, open: 1, full: 1, closed: 1, finished: 2, cancelled: 3 };
 
 // A finished tournament has no brand status: a quiet trophy marks it (red stays for closed and destructive only).
@@ -24,8 +27,25 @@ function Mark({ status, size }: { status: Glance["status"]; size: 12 | 16 }) {
   return status === "done" ? <Icon name="tournaments" size={16} color={c.text.secondary} /> : <StatusSymbol status={status} size={size} pulse={status === "live"} />;
 }
 
-/** What one of your tournaments says at a glance, from your team's side. */
+/** One you run with no team of your own in it, or not started yet: the organiser's numbers. */
+function runGlance(t: Tournament): Glance {
+  const games = t.rounds?.flatMap((r) => r.matches) ?? [];
+  const played = games.filter((m) => m.winner).length;
+  if (t.status === "finished" || t.status === "cancelled") {
+    return { status: "done", line: t.name, big: "–", row: `${R.youRun} · ${t.winner ? R.wonBy(t.winner) : t.status === "cancelled" ? en.tournament.status.cancelled : en.tournament.status.finished}` };
+  }
+  if (t.status === "ongoing") return { status: "booked", line: t.name, big: `${played}/${games.length}`, aside: R.glanceGames, row: `${R.youRun} · ${R.gamesPlayed(played, games.length)}` };
+  return { status: "available", line: t.name, big: `${t.teams.length}/${t.teamsTotal}`, aside: R.glanceTeams, row: `${R.youRun} · ${R.teamsIn(t.teams.length, t.teamsTotal)}` };
+}
+
+/** What one of your tournaments says at a glance, from your team's side (or the organiser's, for one you run). */
 function glance(t: Tournament, team: string): Glance {
+  if (isMine(t) && (!team || t.status === "open" || t.status === "cancelled")) return runGlance(t);
+  if (isMine(t)) { const g = glanceAsTeam(t, team); return { ...g, row: `${R.youRun} · ${g.row}` }; }
+  return glanceAsTeam(t, team);
+}
+
+function glanceAsTeam(t: Tournament, team: string): Glance {
   const s = teamStat(t, team);
   const m = myNextMatch(t, team);
   const home = m?.a.name === team;
@@ -48,13 +68,14 @@ function glance(t: Tournament, team: string): Glance {
 
 export function YourTournaments({ mine, joined, open, onToggle }: { mine: readonly Tournament[]; joined: (t: Tournament) => string | undefined; open: boolean; onToggle: (open: boolean) => void }) {
   const router = useRouter();
-  const sorted = [...mine].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  // A game in play leads the stack, whoever runs the tournament.
+  const sorted = [...mine].sort((a, b) => ORDER[a.status] - ORDER[b.status] || Number(!!liveMatch(b)) - Number(!!liveMatch(a)));
   const lead = sorted[0];
   if (!lead) return null;
   const team = joined(lead) ?? "";
   const g = glance(lead, team);
   const form = teamStat(lead, team)?.form ?? [];
-  const go = (t: Tournament) => router.push(href(`/tournaments/mine?id=${t.id}`));
+  const go = (t: Tournament) => router.push(href(isMine(t) ? `/tournaments/${t.id}` : `/tournaments/mine?id=${t.id}`));
 
   if (!open) {
     return (
@@ -77,7 +98,7 @@ export function YourTournaments({ mine, joined, open, onToggle }: { mine: readon
                 <T v="scoreM">{g.big}</T>
                 {g.aside && <T v="caption" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>{g.aside}</T>}
               </Row>
-              {team ? <T v="caption" tone="tertiary" numberOfLines={1}>{G.team(team)}</T> : null}
+              {isMine(lead) ? <T v="caption" tone="tertiary" numberOfLines={1}>{team ? R.youRunTeam(team) : R.youRun}</T> : team ? <T v="caption" tone="tertiary" numberOfLines={1}>{G.team(team)}</T> : null}
             </View>
             {form.length >= 3 ? (
               <FormDots form={form.slice(-5)} label={form.map((f) => en.tournaments.stats.formWord[f]).join(", ")} size={10} />

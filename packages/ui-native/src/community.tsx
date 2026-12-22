@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
@@ -11,6 +11,8 @@ import { c, dur, ease, radius, space, stack } from "./theme";
 import { Divider, Icon, Press, Row, T } from "./primitives";
 import { Avatar, SegmentedControl } from "./controls";
 import { StatusBadge } from "./feedback";
+import { Button, IconButton } from "./buttons";
+import { BottomSheet } from "./chrome";
 import { photoUri } from "./arena";
 import { buzz } from "./now";
 
@@ -65,27 +67,34 @@ export function TournamentCard({ name, sport, dates, fee, taken, total, status, 
 export interface Match { id: string; a: { name: string; score?: number }; b: { name: string; score?: number }; live?: boolean; winner?: "a" | "b" }
 export interface Round { name: string; matches: ReadonlyArray<Match> }
 
-/** Rounds side by side; swipe across. Your team in full white, the winner's score bold, a live dot on games in play. */
-export function Bracket({ rounds, yourTeam, label }: { rounds: ReadonlyArray<Round>; yourTeam?: string; label: string }) {
+/**
+ * Rounds side by side; swipe across. Your team in full white and its games a step up in tone, the winner's score bold, a
+ * live dot on games in play. `tone="raised"` on a sheet; `inset` pads the first and last column from the screen edge;
+ * `draws` reads level scores as a draw (league matchdays as columns), so neither side goes quiet.
+ */
+export function Bracket({ rounds, yourTeam, label, tone = "base", inset = 0, draws }: { rounds: ReadonlyArray<Round>; yourTeam?: string; label: string; tone?: "base" | "raised"; inset?: number; draws?: boolean }) {
   const side = (m: Match, k: "a" | "b") => {
     const t = m[k];
-    const won = m.winner === k;
+    const level = !!draws && m.a.score !== undefined && m.a.score === m.b.score;
+    const won = m.winner === k && !level;
+    const lost = !!m.winner && !level && !won;
     return (
       <Row key={k} style={{ justifyContent: "space-between", gap: space[3], paddingVertical: space[3] }}>
-        <T v={t.name === yourTeam ? "bodyStrong" : "body"} tone={m.winner && !won ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1 }}>{t.name}</T>
-        <T v={won ? "bodyStrong" : "body"} tone={m.winner && !won ? "secondary" : "primary"} style={{ fontVariant: ["tabular-nums"] }}>{t.score ?? ""}</T>
+        <T v={t.name === yourTeam ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1 }}>{t.name}</T>
+        <T v={won ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} style={{ fontVariant: ["tabular-nums"] }}>{t.score ?? ""}</T>
       </Row>
     );
   };
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label} contentContainerStyle={{ gap: space[5] }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label} contentContainerStyle={{ gap: space[5], paddingHorizontal: inset }}>
       {rounds.map((r) => (
         <View key={r.name} style={{ width: 220, gap: space[4] }}>
           {/* The round's name sits on one line across the columns; the games spread out under it to meet the next round. */}
           <T v="label" tone="secondary">{r.name}</T>
           <View style={{ flex: 1, gap: space[4], justifyContent: "space-around" }}>
             {r.matches.map((m) => (
-              <View key={m.id} style={{ paddingHorizontal: space[4], paddingVertical: space[1], borderRadius: radius.md, backgroundColor: c.surface.base }}>
+              <View key={m.id} style={{ paddingHorizontal: space[4], paddingVertical: space[1], borderRadius: radius.md, backgroundColor: c.surface[tone] }}>
+                {yourTeam && (m.a.name === yourTeam || m.b.name === yourTeam) && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.md, backgroundColor: c.surface.selected }} />}
                 {m.live && <View style={{ position: "absolute", top: space[4], right: -space[1], width: 8, height: 8, borderRadius: 4, backgroundColor: c.status.live.dot }} />}
                 {side(m, "a")}
                 <Divider />
@@ -204,4 +213,81 @@ export function ModePill({ arena, onPress }: { arena: string; onPress?: () => vo
 
 export function ModeSwitch({ mode, onChange }: { mode: "player" | "merchant"; onChange: (m: "player" | "merchant") => void }) {
   return <SegmentedControl label={en.mode.label} value={mode} onChange={onChange} options={[{ value: "player", label: en.mode.player }, { value: "merchant", label: en.mode.merchant }]} />;
+}
+
+export interface FixtureSide { name: string; score?: number }
+
+/**
+ * One game in a list (P29, read the same way as the fixtures in Your tournaments): both teams with their scores, the
+ * loser quieter, your team in semibold, the time under them. `draw` keeps both sides full. With `action`, a quiet pill
+ * on the right ("Add score"); the whole row is the target.
+ */
+export function FixtureRow({ a, b, winner, draw, yourTeam, meta, action, onPress }: { a: FixtureSide; b: FixtureSide; winner?: "a" | "b"; draw?: boolean; yourTeam?: string; meta?: string; action?: string; onPress?: () => void }) {
+  const side = (s: FixtureSide, k: "a" | "b") => {
+    const lost = !!winner && !draw && winner !== k;
+    return (
+      <Row style={{ gap: space[3] }}>
+        <T v={s.name === yourTeam ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1 }}>{s.name}</T>
+        {s.score !== undefined && <T v={winner === k && !draw ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} style={{ fontVariant: ["tabular-nums"] }}>{s.score}</T>}
+      </Row>
+    );
+  };
+  const spoken = [a.score !== undefined ? `${a.name} ${a.score}` : a.name, b.score !== undefined ? `${b.name} ${b.score}` : b.name, meta].filter(Boolean).join(", ");
+  return (
+    <Press onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : "none"} accessibilityLabel={action ? `${spoken}. ${action}` : spoken}
+      style={{ minHeight: 64, flexDirection: "row", alignItems: "center", gap: space[4], paddingVertical: space[4], paddingHorizontal: space[5] }}>
+      <View style={{ flex: 1, gap: space[1] }}>
+        {side(a, "a")}
+        {side(b, "b")}
+        {meta ? <T v="caption" tone="secondary" style={{ marginTop: space[1] }}>{meta}</T> : null}
+      </View>
+      {action ? (
+        <View style={{ minHeight: 36, paddingHorizontal: space[4], borderRadius: radius.pill, backgroundColor: c.surface.raised, justifyContent: "center" }}>
+          <T v="label">{action}</T>
+        </View>
+      ) : null}
+    </Press>
+  );
+}
+
+/**
+ * The invite link (P28 created, P29 before the start and the Invite sheet): the address with Copy beside it, then
+ * Share on WhatsApp across the card. Copy turns into a tick and "Copied" for two seconds.
+ */
+export function InviteLink({ url, onCopy, onShare, bare }: { url: string; onCopy: () => void; onShare: () => void; /** In a sheet: no card of its own. */ bare?: boolean }) {
+  const R = en.tournaments.run;
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
+  return (
+    <View style={[{ gap: space[5] }, !bare && { padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base }]}>
+      <Row style={{ gap: space[4] }}>
+        <View style={{ flex: 1, gap: stack.pair }}>
+          <T v="label" tone="secondary">{R.inviteLink}</T>
+          <T v="bodyStrong" selectable numberOfLines={1}>{url}</T>
+        </View>
+        <Button variant="secondary" size="s" full={false} icon={copied ? "check" : undefined} onPress={() => { onCopy(); setCopied(true); buzz("success"); }}>{copied ? R.copied : R.copy}</Button>
+      </Row>
+      <Button variant="secondary" size="m" icon="share" onPress={onShare}>{R.whatsapp}</Button>
+    </View>
+  );
+}
+
+/**
+ * The bracket full screen (owner's team meeting, 22 Dec 2026: "an expandable, shareable bracket view wherever brackets
+ * and results appear"): rounds as columns that scroll both ways, your team's games a step up in tone. Swipe the header
+ * down or press Close; Share sits beside Close. A league passes its matchdays as the columns, with `draws`.
+ */
+export function BracketSheet({ open, onClose, title, rounds, yourTeam, draws, onShare }: { open: boolean; onClose: () => void; title: string; rounds: ReadonlyArray<Round>; yourTeam?: string; draws?: boolean; onShare?: () => void }) {
+  return (
+    <BottomSheet full open={open} onClose={onClose} title={title} closeLabel={en.menu.close}
+      actions={onShare ? <IconButton icon="share" label={en.tournaments.full.share} tone="plain" onPress={onShare} /> : undefined}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: space[3], paddingBottom: space[8] }} showsVerticalScrollIndicator={false}>
+        <Bracket rounds={rounds} yourTeam={yourTeam} label={title} tone="raised" inset={space[6]} draws={draws} />
+      </ScrollView>
+    </BottomSheet>
+  );
 }

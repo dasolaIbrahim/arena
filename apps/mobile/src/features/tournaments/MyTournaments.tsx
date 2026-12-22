@@ -12,6 +12,7 @@ import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, joinedAs, listTournaments, myNextMatch, useTournamentsLocal } from "./data";
 import { hasStats, myNumbers, scoreWord, teamStat } from "./stats";
+import { ExpandHead, ExpandedBracket } from "./Expand";
 
 type Tab = keyof typeof en.tournaments.tabs;
 const ORDER: Record<Tournament["status"], number> = { ongoing: 0, few: 1, open: 1, full: 1, closed: 1, finished: 2, cancelled: 3 };
@@ -89,6 +90,7 @@ function MyStats({ t, team }: { t: Tournament; team: string }) {
 
 function One({ t, team }: { t: Tournament; team: string }) {
   const [tab, setTab] = useState<Tab>(t.standings ? "standings" : "fixtures");
+  const [expanded, setExpanded] = useState(false);
   const arena = arenaOf(t);
   const next = useMemo(() => myNextMatch(t, team), [t, team]);
   const all = t.rounds?.flatMap((r) => r.matches) ?? [];
@@ -124,14 +126,22 @@ function One({ t, team }: { t: Tournament; team: string }) {
 
       <Settle i={2} style={{ gap: stack.group }}>
         <SegmentedControl label={en.tournaments.title} value={tab} onChange={setTab} options={tabs.map((k) => ({ value: k, label: en.tournaments.tabs[k] }))} />
-        {tab === "fixtures" && (fixtures.length ? <Group inset={space[5]}>{fixtures.map((m) => <MatchRow key={m.id} m={m} team={team} />)}</Group> : <T v="body" tone="secondary">{en.tournaments.noFixtures}</T>)}
-        {tab === "bracket" && t.rounds && <Bracket rounds={t.rounds} yourTeam={team} label={en.tournaments.tabs.bracket} />}
+        {tab === "fixtures" && (fixtures.length ? <Group inset={space[5]}>{fixtures.map((m) => <MatchRow key={m.id} m={m} team={team} />)}</Group> : <EmptyState art="bracket" title={en.tournaments.noFixtures} body={en.emptyStates.fixtures.body} />)}
+        {tab === "bracket" && t.rounds && (
+          <>
+            <ExpandHead onExpand={() => setExpanded(true)} />
+            <Bracket rounds={t.rounds} yourTeam={team} label={en.tournaments.tabs.bracket} />
+          </>
+        )}
         {tab === "standings" && t.standings && <StandingsTable rows={t.standings} yourTeam={team} label={en.tournaments.tabs.standings} />}
         {tab === "results" && (results.length ? (
-          <Group inset={space[5]}>
-            {results.map((m) => <MatchRow key={m.id} m={m} team={team} />)}
-          </Group>
-        ) : <T v="body" tone="secondary">{en.tournaments.noFixtures}</T>)}
+          <>
+            <ExpandHead onExpand={() => setExpanded(true)} />
+            <Group inset={space[5]}>
+              {results.map((m) => <MatchRow key={m.id} m={m} team={team} />)}
+            </Group>
+          </>
+        ) : <EmptyState art="bracket" title={en.tournaments.noResults.title} body={en.tournaments.noResults.body} />)}
         {tab === "stats" && <MyStats t={t} team={team} />}
         {t.winner && tab === "results" && (
           <>
@@ -143,6 +153,7 @@ function One({ t, team }: { t: Tournament; team: string }) {
           </>
         )}
       </Settle>
+      <ExpandedBracket t={t} open={expanded} onClose={() => setExpanded(false)} yourTeam={team} />
     </View>
   );
 }

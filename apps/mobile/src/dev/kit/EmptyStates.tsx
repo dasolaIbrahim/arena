@@ -26,7 +26,7 @@ const PLAYERS: Case[] = [
   { screen: "Your tournaments", art: "bracket", title: en.tournaments.none, body: en.tournaments.noneBody, action: en.tournaments.browse },
   { screen: "Tournament · fixtures", art: "bracket", title: en.tournaments.noFixtures, body: E.fixtures.body },
   { screen: "Tournament · stats", art: "bracket", title: en.tournaments.stats.notYet },
-  { screen: "Run your tournament · teams", art: "bracket", title: E.teams.title, body: E.teams.body, action: undefined /* "Add a team" lands with P29 (en.tournaments.run) */ },
+  { screen: "Run your tournament · teams", art: "bracket", title: E.teams.title, body: E.teams.body, action: en.tournaments.run.addTeam },
   { screen: "Live", art: "pitch", title: en.live.noPosts, body: en.live.noPostsBody, action: en.live.post },
   { screen: "Write a review", art: "pitch", title: E.review.title, body: en.live.notYet, action: en.actions.back },
   { screen: "Notifications", art: "court", title: E.caughtUp },

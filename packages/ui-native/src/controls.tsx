@@ -6,6 +6,7 @@ import type { IconName } from "@arena/icons";
 import { c, dur, ease, radius, space } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
 import { buzz } from "./now";
+import { RollingNumber } from "./numbers";
 
 /** A filter or choice chip. Selection is the quiet raised tone, never green and never an outline. */
 export function Chip({ selected, icon, count, onPress, children }: { selected?: boolean; icon?: IconName; count?: number; onPress?: () => void; children: ReactNode }) {
@@ -100,5 +101,56 @@ export function ProgressSteps({ total, current, label }: { total: number; curren
       </Row>
       <T v="caption" tone="secondary">{label}</T>
     </View>
+  );
+}
+
+/**
+ * A number nudged one at a time (P28 teams, P29 scores): minus, the number, plus. The number rolls when it changes; at
+ * either end that button dims and stops. `size="l"` sets the number at score size, for the score sheet.
+ */
+export function Stepper({ value, onChange, min = 0, max = 99, label, lessLabel, moreLabel, size = "m" }: {
+  value: number; onChange: (v: number) => void; min?: number; max?: number; label: string; lessLabel: string; moreLabel: string; size?: "m" | "l";
+}) {
+  const set = (v: number) => {
+    const n = Math.max(min, Math.min(max, v));
+    if (n === value) return;
+    buzz("light");
+    onChange(n);
+  };
+  const button = (icon: IconName, step: number, off: boolean, a11y: string) => (
+    <Press onPress={() => set(value + step)} disabled={off} accessibilityLabel={a11y} accessibilityState={{ disabled: off }}
+      style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.surface.raised }}>
+      <Icon name={icon} size={20} color={off ? c.text.disabled : c.text.primary} />
+    </Press>
+  );
+  return (
+    <Row style={{ gap: size === "l" ? space[4] : space[3] }}>
+      {button("minus", -1, value <= min, lessLabel)}
+      <View accessibilityLiveRegion="polite" accessibilityLabel={`${label}, ${value}`} style={{ minWidth: size === "l" ? 56 : 32, alignItems: "center" }}>
+        <RollingNumber value={String(value)} v={size === "l" ? "scoreL" : "titleM"} />
+      </View>
+      {button("plus", 1, value >= max, moreLabel)}
+    </Row>
+  );
+}
+
+/**
+ * One choice in a short list, as a tile (the arena chooser's rows, shared from P28 on): a name, one line, a tick when
+ * chosen. Chosen steps up to the selected tone and the tick fades in; never an outline. `leading` takes a photo thumb.
+ */
+export function ChoiceRow({ label, note, selected, onPress, leading }: { label: string; note?: string; selected: boolean; onPress: () => void; leading?: ReactNode }) {
+  const on = useAnimatedStyle(() => ({ opacity: withTiming(selected ? 1 : 0, { duration: dur.feedback, easing: ease }) }), [selected]);
+  return (
+    <Press onPress={() => { buzz("light"); onPress(); }} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={note ? `${label}, ${note}` : label}
+      style={{ minHeight: 64, paddingVertical: space[3], paddingLeft: leading ? space[3] : space[5], paddingRight: space[4], borderRadius: radius.md, overflow: "hidden",
+        flexDirection: "row", alignItems: "center", gap: space[4], backgroundColor: c.surface.base }}>
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.surface.selected }, on]} />
+      {leading}
+      <View style={{ flex: 1, gap: space[1] }}>
+        <T v="bodyStrong">{label}</T>
+        {note ? <T v="caption" tone="secondary">{note}</T> : null}
+      </View>
+      <Animated.View style={on}><Icon name="check" size={20} /></Animated.View>
+    </Press>
   );
 }

@@ -6,6 +6,7 @@ import { ApiError } from "@arena/api";
 import { en } from "@arena/copy";
 import { clockRange, day } from "@arena/format";
 import { ARENAS, TOURNAMENTS, is, type Tournament } from "@arena/mocks";
+import { ownList, ownOne } from "./own";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function net<T>(fn: () => T): Promise<T> {
@@ -15,9 +16,10 @@ export async function net<T>(fn: () => T): Promise<T> {
   return fn();
 }
 
-export const listTournaments = () => net(() => (is("empty_everything") ? [] : [...TOURNAMENTS]));
+// Player-run tournaments (P28, P29) come first, from the demo store in own.ts.
+export const listTournaments = () => net(() => (is("empty_everything") ? [] : [...ownList(), ...TOURNAMENTS]));
 export const getTournament = (id: string) => net(() => {
-  const t = TOURNAMENTS.find((x) => x.id === id);
+  const t = ownOne(id) ?? TOURNAMENTS.find((x) => x.id === id);
   if (!t) throw new ApiError("not_found");
   return t;
 });
