@@ -371,3 +371,8 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 - The gamification agent flagged that the monthly challenge card still drew a flat "DEC" disc beside the 3D awards. The render agent closed it with twelve month medals (`month_jan` to `month_dec`, cell size), served by `monthArt()`.
 - The render agent's call, open to the owner: the month medal is a **games award, not a seventh category**. The challenge is about playing games, so it takes the games hexagon in Pitch, with the month's letters cut in like the counts, in the chalk band the card already used. If the owner wants the challenge to be its own category, Black is the one brand colour left and it would need its own shape.
 
+
+## 22 Dec 2026, about 15:46: no gradients anywhere; the player card again
+- Owner: "remove gradient layout on the player card.. no gradient layout anywhere please" and "and still the player card now even looks uglier" (on the redone card of 14:33, seen with its graded green ground and the floodlight behind the player).
+- Rule, whole product: no gradient of any kind, on any surface, in any medium: no graded grounds, no glows, no fades of a photo into its ground, no scrims over photos, no fading masks on the web, no sheen. Depth comes from solid tone steps (the surfaces stepping up), from a hairline, from the photo itself. Text over a photo sits on a solid surface. Striped (hatched) fills for blocked slots stay: they are stripes, not a gradient.
+- The player card of 14:33 is rejected as well. Redone flat the same hour: see design.md, "The player card, flat".
