@@ -44,6 +44,7 @@ export const en = {
     nextGame: "Your next game",
     nearYou: "Near you",
     menu: "Menu",
+    openTournaments: "Tournaments",
     // The top of Home (owner, 19 Dec 2026: "add these to the homepage").
     greeting: (hour: number) => (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"),
     notifications: (unread: number) => (unread ? `Notifications, ${unread} new` : "Notifications"),
