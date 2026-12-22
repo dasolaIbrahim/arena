@@ -26,6 +26,7 @@ import { OrganiseKit } from "./kit/Organise";
 import { OwnerSetupKit } from "./kit/OwnerSetup";
 import { GameKit } from "./kit/Game";
 import { SignInKit } from "./kit/SignIn";
+import { ReferralKit } from "./kit/Referral";
 
 const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, at, slotsFor } = showcase;
 const NOW_MS = NOW.getTime();
@@ -369,7 +370,7 @@ const TABS = (Object.keys(TAB_ICON) as TabKey[]).map((k) => ({ key: k, label: en
 
 // On the design-system site the phone page sends the section to show ("?section=…" first, then postMessage), so the
 // phone switches with the page's sticky menu (owner, 19 Dec 2026). In the app itself every section shows.
-export const PHONE_SECTIONS = ["icons", "buttons", "inputs", "choices", "status", "empty", "arenas", "sponsored", "booking", "tickets", "chrome", "notifications", "owner", "community", "game", "signin"] as const;
+export const PHONE_SECTIONS = ["icons", "buttons", "inputs", "choices", "status", "empty", "arenas", "sponsored", "booking", "tickets", "chrome", "notifications", "owner", "community", "game", "signin", "referral"] as const;
 type PhoneSection = (typeof PHONE_SECTIONS)[number];
 const isSection = (v: unknown): v is PhoneSection => typeof v === "string" && (PHONE_SECTIONS as readonly string[]).includes(v);
 
@@ -414,6 +415,7 @@ export function KitchenSink() {
             sponsored: <SponsoredKit />, booking: <Booking />, tickets: <Tickets />, chrome: <Chrome onSheet={() => setSheet(true)} />,
             notifications: <NotificationsKit />, owner: <><Owner /><OwnerSetupKit /></>, community: <Community />, game: <GameKit />,
             signin: <SignInKit />,
+            referral: <ReferralKit />,
           };
           return only ? all[only] : PHONE_SECTIONS.map((k) => <Fragment key={k}>{all[k]}</Fragment>);
         })()}

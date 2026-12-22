@@ -25,6 +25,7 @@ export const NAV: NavGroup[] = [
       { key: "reviews", href: "/m/reviews", icon: "star" },
       { key: "feed", href: "/m/feed", icon: "live" },
       { key: "analytics", href: "/m/analytics", icon: "chart" },
+      { key: "referrals", href: "/m/referrals", icon: "team" },
     ],
   },
   {

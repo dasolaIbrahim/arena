@@ -67,7 +67,7 @@ export function BadgeSheet({ badge, onClose }: { badge?: Badge; onClose: () => v
   const sh = en.progress.sheet;
   const go = (action: ReturnType<typeof actionFor>) => {
     onClose();
-    if (action === "invite") void shareText(en.core.menu.inviteMessage);
+    if (action === "invite") router.push(href("/invite"));
     else if (action === "play") router.push("/explore");
     else if (action === "bookings") router.push("/bookings");
     else if (action === "tournaments") router.push(href("/tournaments"));

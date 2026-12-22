@@ -11,7 +11,7 @@ import { Avatar, Icon, IconButton, Press, Rise, Row, Rows, Switch, T, c, photoUr
 import { useApp } from "@/lib/store";
 import { Screen } from "@/features/shared/Screen";
 import { href } from "@/features/auth/session";
-import { shareText, useGoBack } from "@/features/shared/actions";
+import { useGoBack } from "@/features/shared/actions";
 import { prefsSummary } from "@/features/auth/prefs";
 import { AccountSheet, type AccountSheetName } from "@/features/account/sheets";
 import { useProgress } from "@/features/game/data";
@@ -55,7 +55,7 @@ export function Menu() {
     // Owner, 22 Dec 2026: "add the tournament as a icon on the main menu". It takes the place of the Tournaments row.
     { label: en.tournaments.title, icon: "tournaments", go: () => router.replace(href("/tournaments")) },
     { label: en.menu.quick.checkIn, icon: "scan", go: () => router.replace("/bookings") },
-    { label: en.menu.quick.invite, icon: "share", go: () => void shareText(en.core.menu.inviteMessage) },
+    { label: en.menu.quick.invite, icon: "share", go: () => router.push(href("/invite")) },
   ];
 
   const toMerchant = () => {

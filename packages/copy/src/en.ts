@@ -861,6 +861,7 @@ export const en = {
       verificationValue: { none: "Not started", approved: "Verified", rejected: "Needs a fix" },
       share: "Share your arena link",
       web: "Web dashboard",
+      referrals: "Refer an owner",
       tips: "Show the tips again",
       switchPlayer: "Switch to player mode",
     },
@@ -1729,6 +1730,61 @@ export const en = {
     history: { title: "Past games" },
   },
 
+  // Referrals (owner, 22 Dec 2026, 14:45: "add a referal screen to both interfaces"): players bring friends, owners bring
+  // owners. The rules are the studio's defaults until the owner confirms them (docs/brain/decisions.md). Money comes in
+  // formatted ("₦1,000"); dates as "21 Dec".
+  referral: {
+    yourCode: "Your code",
+    copied: "Copied",
+    codeA11y: (code: string) => `Your code, ${code.split("").join(" ")}. Copies it`,
+    share: "Share your invite",
+    figuresA11y: (parts: readonly string[]) => parts.join(", "),
+    gotCode: "Got a code?",
+    sheet: { title: "Got a code?", label: "Code", apply: "Apply" },
+    errors: {
+      empty: "Type the code first.",
+      unknown: "We can't find that code. Check it and try again.",
+      used: "That code has already been used.",
+    },
+    player: {
+      headline: "BRING YOUR PEOPLE",
+      line: (reward: string) => `${reward} off their first game. ${reward} for you when they play it.`,
+      figures: { invited: "Invited", played: "Played", earned: "Earned" },
+      list: "Your invites",
+      status: { waiting: "Waiting", joined: "Joined", played: "Played" },
+      emptyTitle: "No invites yet",
+      emptyBody: (reward: string) => `Your first ${reward} is one share away.`,
+      helper: (reward: string) => `${reward} off your first game`,
+      redeemed: (reward: string) => `${reward} off your first game`,
+      redeemedLine: "Comes off at checkout",
+      terms: "Credit comes off your next booking. One code per new player.",
+      rowA11y: (name: string, status: string, date: string) => `${name}, ${status}, ${date}`,
+      message: (code: string, reward: string) => `Come and play on ARENA. Use my code ${code} for ${reward} off your first game: arena.ng/i/${code}`,
+    },
+    owner: {
+      title: "Referrals",
+      headline: "BRING ANOTHER ARENA",
+      line: "They pay no ARENA fee for a month. You get a free month when their first booking lands.",
+      figures: { referred: "Referred", live: "Arenas live", freeDays: "Free days" },
+      list: "Owners you brought",
+      status: { signed_up: "Signed up", live: "Arena live", first_booking: "First booking" },
+      emptyTitle: "No owners yet",
+      emptyBody: "Know someone who runs a pitch? Send them your code.",
+      helper: "A month with no ARENA fee",
+      redeemed: "No ARENA fee for your first month",
+      terms: "Your free month starts when their first booking lands. One code per new owner.",
+      rowA11y: (name: string, arena: string, status: string) => `${name}, ${arena}, ${status}`,
+      moreValue: (referred: number, freeDays: number) => (freeDays ? `${freeDays} free days` : referred ? plural(referred, "owner", "owners") : ""),
+      message: (code: string) => `List your arena on ARENA with my code ${code} and pay no ARENA fee for your first month: arena.ng/owners/i/${code}`,
+      // The web dashboard (W17).
+      copy: "Copy code",
+      shareWeb: "Share invite",
+      codeCopied: "Code copied",
+      inviteCopied: "Invite copied. Paste it anywhere.",
+      cols: { owner: "Owner", arena: "Arena", status: "Status", since: "Since" },
+    },
+  },
+
   // The hub at the root of arena-design-system.netlify.app (owner, 22 Dec 2026, 11:52): one card per audience, each opens in a new tab.
   hub: {
     title: "Pick your side",
@@ -1760,6 +1816,7 @@ export const en = {
       blocked: "Blocked players",
       badge: "Verified badge",
       settings: "Settings",
+      referrals: "Referrals",
     },
     shell: {
       skip: "Skip to content",

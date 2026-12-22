@@ -1,0 +1,73 @@
+/* W17 Referrals: the code on Night at the left, the figures and the owners brought at the right; one column under 1024. */
+/* PageHead keeps its own 32 below it, so the page adds no gap of its own. */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); }
+.columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--layout-stack-block); align-items: start; }
+.left, .right { display: grid; gap: var(--layout-stack-group); min-width: 0; }
+.right { gap: var(--layout-stack-block); }
+
+/* The code panel: Night, chalk type, the one Signal button. Nothing outlined. */
+.codePanel { display: grid; gap: var(--layout-stack-block); padding: var(--space-8); border-radius: var(--radius-lg); background: var(--color-surface-panel); color: var(--color-text-on-panel); }
+.intro { display: grid; gap: var(--space-3); }
+.headline, .intro p { margin: 0; }
+.muted { color: var(--color-text-on-panel-muted); }
+/* The code is as large as the column allows: display 40 at most, smaller for a long code, never wrapping. */
+.codeBlock { display: grid; gap: var(--space-2); container-type: inline-size; }
+.code {
+  margin: 0;
+  white-space: nowrap;
+  letter-spacing: var(--space-1);
+  font-size: min(var(--type-display-l-size), calc((100cqi / var(--chars, 8) - var(--space-1)) / 0.78));
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* Figures: plain type, the number over its label. */
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.figure { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
+.figure dd, .figure dt { margin: 0; }
+
+.list { display: grid; gap: var(--layout-stack-item); }
+.status { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.row .pair { padding: 0; }
+.mark { flex: none; color: var(--color-status-live-fg); }
+.dot { flex: none; width: var(--space-2); height: var(--space-2); margin: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--color-status-live-dot); }
+.terms { margin: 0; color: var(--color-text-tertiary); max-width: 60ch; }
+
+.empty { display: grid; gap: var(--layout-stack-pair); justify-items: start; }
+.emptyLine { margin: 0; }
+
+/* A new owner's code: one quiet row that opens to a field and Apply. */
+.redeem { padding: 0; overflow: hidden; }
+.gotCode {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%;
+  min-height: var(--layout-row-min-height); padding: 0 var(--space-6); border: 0; background: transparent;
+  color: var(--color-text-primary); text-align: left; cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand);
+}
+.gotCode:hover { background: var(--color-surface-selected); }
+.gotCode:focus-visible { outline: var(--border-focus) solid var(--color-line-focus); outline-offset: calc(-1 * var(--border-focus)); }
+.chev { color: var(--color-text-tertiary); }
+.form { display: grid; gap: var(--space-4); justify-items: start; padding: var(--layout-card-padding); animation: rise var(--duration-change) var(--easing-brand) both; }
+.form > :first-child { width: 100%; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--space-1)); } }
+.redeemed { display: flex; align-items: center; gap: var(--space-3); }
+
+/* Under 600 the table becomes rows (same facts); one or the other is in the tree. */
+.narrow { display: none; list-style: none; margin: 0; padding: 0; }
+.pair { display: grid; gap: var(--space-0_5); padding: var(--space-3) 0; }
+.row { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4); }
+.rowFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.row + .row { box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
+
+@media (max-width: 1023px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  .codePanel { padding: var(--layout-card-padding); }
+  .wide { display: none; }
+  .narrow { display: grid; border-radius: var(--radius-lg); background: var(--color-surface-base); }
+  .actions > * { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form { animation: none; }
+  .gotCode { transition: none; }
+}

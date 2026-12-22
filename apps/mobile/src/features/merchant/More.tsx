@@ -13,6 +13,7 @@ import { href } from "@/features/auth/session";
 import { copyText, useMyArenas } from "./arenas";
 import { ownerName, useOwnerArenas, useVerification } from "./data";
 import { COACH_KEY, setFlag, useMerchantUi } from "./ui";
+import { useOwnerReferral } from "@/features/referral/data";
 
 /** Checked on the spot, so there is no pending (owner, 22 Dec 2026, 13:33): verified, needs a fix, or not started. */
 const VERIFY_STATUS = { none: undefined, approved: "booked", rejected: "closed" } as const;
@@ -39,6 +40,7 @@ export function More() {
   const v = useVerification();
   const arenas = useOwnerArenas();
   const mine = useMyArenas();
+  const referral = useOwnerReferral().data;
   const startWipe = useMerchantUi((s) => s.startWipe);
   const showToast = useMerchantUi((s) => s.showToast);
   const status = shown(v.data?.status);
@@ -54,6 +56,7 @@ export function More() {
           <MoreRow label={en.merchant.more.verification} value={status ? en.merchant.more.verificationValue[status] : undefined} onPress={() => router.push("/verification")}
             trailing={status && VERIFY_STATUS[status] ? <StatusBadge status={VERIFY_STATUS[status]!} size="dot">{en.merchant.more.verificationValue[status]}</StatusBadge> : undefined} />
           <MoreRow label={en.merchant.more.share} onPress={() => void share()} />
+          <MoreRow label={en.merchant.more.referrals} value={referral ? en.referral.owner.moreValue(referral.referred.length, referral.freeDays) || undefined : undefined} onPress={() => router.push(href("/referrals"))} />
           <MoreRow label={en.merchant.more.web} onPress={() => void Linking.openURL("https://arena.ng/owner")} />
         </Group>
         <Group>
