@@ -183,14 +183,19 @@ export function DayLanes({ arenas, blocks, from = 6, till = 23, now, hourHeight 
   );
 }
 
-const TRACK = 10;
-const NOW_OVER = 4;
+const TRACK = 20;
+const ROW_GAP = space[2];
+const NAME_W = 64;
+const NOW_DOT = 8;
 
 /**
  * DayRibbon: the whole day at a glance, for the folded calendar on merchant Today (owner, 22 Dec 2026, 13:14: "make
- * the calender a beautifully designed accordion"). A thin track per arena across the open hours, a Mint bar per booking
- * and a thinner one for a held hour, the hours gone dimmed, a Signal mark at now. One tone for every booking: status is
- * never colour alone, so it waits in DayLanes (opened by the fold around this), where each block has its symbol and word.
+ * the calender a beautifully designed accordion"; 13:39: "use a better layout for the clapsed state"). A small
+ * timeline, as in Apple Calendar: one row per arena with its name inline at the left, a track across the open hours,
+ * a Mint block per booking and a thin bar for a held hour, faint lines at noon and 6 pm labelled above, the hours gone
+ * dimmed, and one Signal now line with a dot at its head, down through the tracks and never through the names. One
+ * tone for every booking: status is never colour alone, so it waits in DayLanes (opened by the fold around this),
+ * where each block has its symbol and word.
  */
 export function DayRibbon({ arenas, blocks, from = 6, till = 23, now, label }: {
   arenas: ReadonlyArray<{ id: string; name: string }>;
@@ -206,36 +211,52 @@ export function DayRibbon({ arenas, blocks, from = 6, till = 23, now, label }: {
   const nowM = mins(new Date(t).toISOString());
   const showNow = nowM >= from * 60 && nowM <= till * 60;
   const named = arenas.length > 1;
-  const ticks = [from, 12, 18, till].filter((h, i, all) => h >= from && h <= till && all.indexOf(h) === i);
+  // Noon and the evening rush: two marks read the day without crowding a phone's width.
+  const marks = [12, 18].filter((h) => h > from && h < till);
+  const axis = type.caption.lineHeight ?? 20;
   return (
-    <View accessible accessibilityLabel={label} style={{ gap: space[3] }}>
-      <View style={{ gap: named ? space[3] : 0 }}>
-        {arenas.map((a) => (
-          <View key={a.id} style={{ gap: space[1.5] }}>
-            {named && <T v="caption" tone="secondary" numberOfLines={1}>{a.name}</T>}
-            <View style={{ height: TRACK }}>
-              <View style={{ flex: 1, borderRadius: radius.pill, backgroundColor: c.surface.sunken, overflow: "hidden" }}>
+    <View accessible accessibilityLabel={label}>
+      <Row style={{ alignItems: "flex-start", gap: named ? space[3] : 0 }}>
+        {named && (
+          <View style={{ width: NAME_W, paddingTop: axis + space[2], gap: ROW_GAP }}>
+            {arenas.map((a) => (
+              <View key={a.id} style={{ height: TRACK, justifyContent: "center" }}>
+                <T v="caption" tone="secondary" numberOfLines={1}>{a.name}</T>
+              </View>
+            ))}
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <View style={{ height: axis, marginBottom: space[2] }}>
+            {marks.map((h) => (
+              <T key={h} v="caption" tone="tertiary" style={{ position: "absolute", top: 0, left: `${at(h * 60)}%`, width: 56, marginLeft: -28, textAlign: "center", fontVariant: ["tabular-nums"] }}>{hour(`${h}:00`)}</T>
+            ))}
+          </View>
+          <View style={{ gap: ROW_GAP }}>
+            {arenas.map((a) => (
+              <View key={a.id} style={{ height: TRACK, borderRadius: radius.xs, backgroundColor: c.surface.sunken, overflow: "hidden" }}>
+                {marks.map((h) => <View key={h} style={{ position: "absolute", top: 0, bottom: 0, left: `${at(h * 60)}%`, width: 1, backgroundColor: c.line.divider }} />)}
                 {blocks.filter((b) => b.arenaId === a.id).map((b) => {
                   const s = at(mins(b.start));
                   const e = at(mins(b.end));
                   if (e <= s) return null;
                   const held = b.status === "blocked";
-                  return <View key={b.id} style={{ position: "absolute", top: held ? TRACK / 2 - 2 : 0, height: held ? 4 : TRACK, left: `${s}%`, width: `${e - s}%`, borderRadius: radius.pill, backgroundColor: held ? c.line.strong : c.status.booked.dot }} />;
+                  // A hairline either side, so back-to-back games read as games, not one bar.
+                  return <View key={b.id} style={{ position: "absolute", top: held ? TRACK / 2 - 2 : 0, height: held ? 4 : TRACK, left: `${s}%`, width: `${e - s}%`, borderLeftWidth: 1, borderRightWidth: 1, borderColor: c.surface.sunken, borderRadius: held ? 2 : radius.xs / 2, backgroundColor: held ? c.line.strong : c.status.booked.dot }} />;
                 })}
                 {/* The hours gone sink back, so the day reads as moving left to right. */}
                 {showNow && <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${at(nowM)}%`, backgroundColor: c.surface.sunken, opacity: 0.55 }} />}
               </View>
-              {showNow && <View style={{ position: "absolute", top: -NOW_OVER, bottom: -NOW_OVER, left: `${at(nowM)}%`, width: 2, marginLeft: -1, borderRadius: 1, backgroundColor: c.status.live.dot }} />}
-            </View>
+            ))}
           </View>
-        ))}
-      </View>
-      <View style={{ height: type.caption.lineHeight }}>
-        {ticks.map((h, i) => {
-          const edge = i === 0 ? { left: 0 } : i === ticks.length - 1 ? { right: 0 } : { left: `${at(h * 60)}%`, width: 56, marginLeft: -28 };
-          return <T key={h} v="caption" tone="tertiary" style={[{ position: "absolute", top: 0, textAlign: i === 0 ? "left" : i === ticks.length - 1 ? "right" : "center", fontVariant: ["tabular-nums"] }, edge]}>{hour(`${h}:00`)}</T>;
-        })}
-      </View>
+          {showNow && (
+            <View pointerEvents="none" style={{ position: "absolute", top: axis + space[2] - NOW_DOT, bottom: -space[1], left: `${at(nowM)}%`, width: NOW_DOT, marginLeft: -NOW_DOT / 2, alignItems: "center" }}>
+              <View style={{ width: NOW_DOT, height: NOW_DOT, borderRadius: NOW_DOT / 2, backgroundColor: c.status.live.dot }} />
+              <View style={{ flex: 1, width: 2, borderRadius: 1, backgroundColor: c.status.live.dot }} />
+            </View>
+          )}
+        </View>
+      </Row>
     </View>
   );
 }

@@ -240,3 +240,8 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **League, expanded:** every matchday top to bottom, one line a game (home right-aligned · score · away), 32 pt rows, so a six-team league's five matchdays fit one screen.
 - Tried and dropped: the faint pitch (halfway line and centre circle) behind the tree; its arcs crossed the elbows and read as stray lines.
 - Code: `packages/ui-native/src/bracket.tsx` (BracketTree, ResultsList), used by `Bracket` and `BracketSheet` in community.tsx; kit `apps/mobile/src/dev/kit/Bracket.tsx` (8 teams with a champion, 16 in sections, a league). Shots: `studio/shots/bracket-2026-12-22/`.
+
+## The folded calendar, second layout (22 Dec 2026, 13:39: "use a better layout for the clapsed state of the calender acordion")
+- **Was:** each pitch's name over a thin 10 pt strip, the hour ticks in a row far below, a now mark per strip. It wasted height and the strips floated away from their names and times.
+- **Now:** a small timeline, as in Apple Calendar's day view. One row per arena: the name inline at the left (64 pt, caption, secondary), a 20 pt track (sunken, 8 radius) across the open hours; Mint blocks per booking with a hairline between back-to-back games, a 4 pt bar for a held hour; faint lines at noon and 6 pm, labelled above the tracks; the hours gone dimmed; one Signal now line with an 8 pt dot at its head, down through every track and never through the names. One arena: the track alone, full width.
+- Code: `DayRibbon` in `packages/ui-native/src/lanes.tsx` (the Fold's preview on merchant Today; the kit's calendar shows it). Shots: `studio/shots/calendar-fold-2026-12-22/`.
