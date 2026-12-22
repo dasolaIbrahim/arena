@@ -194,7 +194,8 @@ export function Home() {
     );
     if (item === "live") return (
       <View style={{ gap: stack.item }}>
-        <ShelfTitle title={en.home.liveNow} onMore={() => router.push("/live")} />
+        {/* A chevron only where the shelf has a place that shows more of it (QA 22 Dec 2026): Near you → Explore, Tournaments → the tab. */}
+        <ShelfTitle title={en.home.liveNow} />
         <Shelf data={live} keyOf={(a) => a.id} itemWidth={tallWidth(shelfW)} render={(a) => <TallArenaCard arena={a} onOpen={() => openArena(a)} />} />
       </View>
     );
@@ -208,7 +209,7 @@ export function Home() {
     );
     if (item === "months" && months.data) return (
       <View style={{ gap: stack.item }}>
-        <ShelfTitle title={en.home.months} onMore={() => router.push("/bookings")} />
+        <ShelfTitle title={en.home.months} />
         <Shelf data={months.data} keyOf={(m) => m.month} itemWidth={tallWidth(shelfW)} render={(m) => <MonthCard m={m} index={months.data.indexOf(m)} onPress={() => router.push("/bookings")} />} />
       </View>
     );

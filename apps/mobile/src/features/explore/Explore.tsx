@@ -1,6 +1,6 @@
 // P06 map · P07 list · P08 filters. One screen, two views of the same search: the Night map with pins where the arenas
 // are, or the feed of cards. Glass only on what floats: the search field, the filter button, the peek card, the controls.
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { FlatList, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +12,7 @@ import { en } from "@arena/copy";
 import { SPORT_ICON } from "@arena/icons";
 import { clock } from "@arena/format";
 import { HERE, showcase } from "@arena/mocks";
-import { ArenaCard, ArenaCardSkeleton, ArenaRow, Banner, Chip, EmptyState, Glass, Icon, IconButton, MapPeekCard, Press, ROW_INSET, Rise, Row, Rows, T, Toast, buzz, c, dur, gutter, layout, radius, space, stack, type, useNow } from "@arena/ui-native";
+import { ArenaCard, ArenaCardSkeleton, ArenaRow, Banner, Chip, EmptyState, Glass, Icon, IconButton, MapPeekCard, PhoneFrame, Press, ROW_INSET, Rise, Row, Rows, T, Toast, buzz, c, dur, gutter, layout, radius, space, stack, type, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { useArenaFeed, useLiveArenas } from "@/lib/arenas";
 import { keys } from "@/lib/query";
@@ -91,7 +91,12 @@ function Peek({ marker, onOpen, onBook }: { marker: Marker; onOpen: (a: Arena) =
 export function Explore() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  // Pins are placed from the map's own box: on a wide browser the app sits in the 390 phone frame, not the window (QA 22 Dec 2026).
+  const win = useWindowDimensions();
+  const frame = useContext(PhoneFrame);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const width = box?.w ?? frame?.width ?? win.width;
+  const height = box?.h ?? frame?.height ?? win.height;
   const padBottom = useBottomPad("tabs");
   const onScroll = useHideTabBarOnScroll();
   const sc = useScenarios();
@@ -152,7 +157,7 @@ export function Explore() {
     <Screen scroll={false} gutters={false} top={false} style={{ paddingBottom: 0 }}>
       {view === "map" ? (
         <>
-          <NightMap markers={markers} you={you} selected={selected} liveOnly={!!filters.liveNow} loading={search.isPending} onSelect={(m) => { buzz("light"); setSelected(m.key); }} onClear={() => setSelected(undefined)} />
+          <NightMap onSize={(w, h) => setBox((b) => (b && b.w === w && b.h === h ? b : { w, h }))} markers={markers} you={you} selected={selected} liveOnly={!!filters.liveNow} loading={search.isPending} onSelect={(m) => { buzz("light"); setSelected(m.key); }} onClear={() => setSelected(undefined)} />
           <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: insets.top + space[3] }}>{chrome}</View>
           {!search.isPending && (items?.length === 0 || (code && !search.data)) && (
             <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: top + space[12], alignItems: "center" }}>

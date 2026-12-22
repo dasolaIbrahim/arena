@@ -134,7 +134,7 @@ export function ArenaDetail({ id }: { id: string }) {
               </View>
             )}
             {a && a.status === "live" && (
-              <Press onPress={() => router.push("/live")} style={{ position: "absolute", left: gutter, bottom: space[4] }}>
+              <Press onPress={() => router.push("/live")} style={{ position: "absolute", left: gutter, bottom: space[4] - (44 - 40) / 2, minHeight: 44, justifyContent: "center" }}>
                 <StatusBadge status="live" size="full" tone="inverse">{statusLine(a)}</StatusBadge>
               </Press>
             )}

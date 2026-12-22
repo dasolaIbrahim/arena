@@ -8,11 +8,15 @@ import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName, naira } from "@arena/format";
 import { ME, type Tournament } from "@arena/mocks";
-import { AvatarStack, Banner, BottomSheet, Bracket, Button, Icon, Input, LiveScore, Press, Row, SpotsMeter, StandingsTable, T, buzz, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
+import type { Status } from "@arena/brand/native";
+import { AvatarStack, Banner, BottomSheet, Bracket, Button, Icon, Input, LiveScore, Press, Row, SpotsMeter, StandingsTable, StatusBadge, T, buzz, c, dur, photoUri, radius, space, stack } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, Shell, href, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, datesLine, formatLine, getTournament, joinedAs, liveMatch, spotsLabel, useTournamentsLocal } from "./data";
 import { hasStats, scoreWord, topScorers } from "./stats";
+
+/** The eyebrow is a status, so it is the brand's symbol plus the word, never tinted text alone (QA 22 Dec 2026). */
+const EYEBROW: Record<Tournament["status"], Status> = { open: "available", few: "available", full: "full", closed: "full", ongoing: "live", finished: "closed", cancelled: "closed" };
 
 export function TournamentDetailScreen({ id }: { id: string }) {
   useScenarioParam();
@@ -39,8 +43,9 @@ function Detail({ t }: { t: Tournament }) {
   const live = liveMatch(t);
   const scorers = topScorers(t, 3);
   const scoreUnit = scoreWord(t.sport);
-  const statusTone = t.status === "ongoing" ? "live" : t.status === "few" ? "warning" : "secondary";
   const statusText = t.status === "cancelled" ? en.bookingStatus.cancelled : t.status === "closed" ? en.tournaments.closed : en.tournament.status[t.status];
+  // "You're registered" belongs to a tournament that is still to play or playing, never a finished one (QA 22 Dec 2026).
+  const upcoming = t.status !== "finished" && t.status !== "cancelled";
   const join = () => {
     setJoining(true);
     setTimeout(() => { local.join(t.id, teamName); setJoining(false); setSheet(false); buzz("success"); }, 800);
@@ -66,7 +71,7 @@ function Detail({ t }: { t: Tournament }) {
             {arena?.photo && <Image source={photoUri(arena.photo.url)} accessibilityLabel={arena.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} />}
           </View>
           <View style={{ gap: stack.pair }}>
-            <T v="label" tone={statusTone}>{statusText}</T>
+            <StatusBadge status={EYEBROW[t.status]} pulse={t.status === "ongoing"}>{statusText}</StatusBadge>
             <T v="titleL">{t.name}</T>
             <Row style={{ gap: space[1] }}>
               <T v="body" tone="secondary">{t.organiser.name}</T>
@@ -74,7 +79,7 @@ function Detail({ t }: { t: Tournament }) {
             </Row>
           </View>
           {t.status === "cancelled" && <Banner tone="warning">{en.tournaments.cancelledLine(naira(t.feeKobo))}</Banner>}
-          {team && t.status !== "cancelled" && <Banner tone="info">{en.tournaments.joinedLine(team)}</Banner>}
+          {team && upcoming && <Banner tone="info">{en.tournaments.joinedLine(team)}</Banner>}
         </Settle>
 
         {live && (

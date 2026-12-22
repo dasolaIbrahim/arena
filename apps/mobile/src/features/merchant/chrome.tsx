@@ -1,7 +1,7 @@
 // The Dugout (docs/screens/merchant_mobile.md): a solid dark-green header and tab bar in Chalk, the mode pill, and the
 // one toast. Content surfaces under it stay the Floodlight canvas; only the chrome is green. No glass here: the
 // merchant bar is solid, so the owner always knows which hat they're wearing.
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,19 +36,45 @@ export function DugoutHeader({ back, pill, title, right, children, style }: { ba
   );
 }
 
-/** The scaffold under a Dugout header: canvas, the 24 gutter, room for the solid tab bar or a bottom action bar. */
-export function DugoutScreen({ header, children, scroll = true, bottom = "tabs", footer, gutters = true }: { header: ReactNode; children: ReactNode; scroll?: boolean; bottom?: "tabs" | "bar" | "none"; footer?: ReactNode; gutters?: boolean }) {
+/**
+ * The scaffold under a Dugout header: canvas, the 24 gutter, room for the solid tab bar or a bottom action bar.
+ * The bar is measured, so the content always ends 24 above it whatever the bar holds (a reason line, the host's badge
+ * room). `reveal` scrolls a block of the content (y and height from its onLayout, in the content's coordinates) up
+ * above the bar whenever its `key` changes (QA 22 Dec 2026: the hour row sat under Add booking's bar).
+ */
+export function DugoutScreen({ header, children, scroll = true, bottom = "tabs", footer, gutters = true, reveal }: {
+  header: ReactNode; children: ReactNode; scroll?: boolean; bottom?: "tabs" | "bar" | "none"; footer?: ReactNode; gutters?: boolean;
+  reveal?: { key: string; y: number; height: number };
+}) {
   const insets = useSafeAreaInsets();
-  const padBottom = bottom === "tabs" ? space[8] : bottom === "bar" ? layout.bottomActionBarHeight + insets.bottom + space[6] : insets.bottom + space[6];
+  const [footH, setFootH] = useState(0);
+  const [viewH, setViewH] = useState(0);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const barPad = footer && footH ? footH + space[6] : layout.bottomActionBarHeight + insets.bottom + space[6];
+  const padBottom = bottom === "tabs" ? space[8] : bottom === "bar" ? barPad : insets.bottom + space[6];
   const pad = { paddingHorizontal: gutters ? gutter : 0, paddingTop: space[6], paddingBottom: padBottom };
+  const revealKey = reveal?.key;
+  const first = useRef(revealKey);
+  useEffect(() => {
+    if (!reveal || !viewH || revealKey === first.current) return;
+    first.current = undefined;
+    const bottomEdge = space[6] + reveal.y + reveal.height;
+    const visible = viewH - (footer ? footH : 0) - space[6];
+    if (bottomEdge - offset.current > visible) scroller.current?.scrollTo({ y: bottomEdge - visible, animated: true });
+    // Only when the key changes: a new day picked, not every layout pass.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealKey]);
   return (
     <View style={{ flex: 1, backgroundColor: c.surface.canvas }}>
       {header}
       {scroll ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={pad} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+        <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={pad} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+          onLayout={(e) => setViewH(e.nativeEvent.layout.height)} onScroll={(e) => { offset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32}>{children}</ScrollView>
       ) : <View style={[{ flex: 1 }, pad]}>{children}</View>}
       {footer && (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: gutter, paddingTop: space[4], paddingBottom: insets.bottom + space[4], backgroundColor: c.surface.canvas }}>{footer}</View>
+        <View onLayout={(e) => setFootH(Math.ceil(e.nativeEvent.layout.height))}
+          style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: gutter, paddingTop: space[4], paddingBottom: insets.bottom + space[4], backgroundColor: c.surface.canvas }}>{footer}</View>
       )}
     </View>
   );

@@ -47,7 +47,8 @@ export function Confirmed({ id }: { id: string }) {
   return (
     <BarScreen bar={bar}>
       <View style={{ marginTop: stack.group, gap: stack.block }}>
-        <T v="displayM" accessibilityRole="header">{en.core.confirmed.title}</T>
+        {/* The headline belongs to a booking we can show; an error stands alone (QA 22 Dec 2026). */}
+        {!(code && !b) && <T v="displayM" accessibilityRole="header">{en.core.confirmed.title}</T>}
         {code && !b ? (
           <EmptyState title={en.errors[code]} action={en.actions.retry} onAction={() => void booking.refetch()} />
         ) : !b ? (

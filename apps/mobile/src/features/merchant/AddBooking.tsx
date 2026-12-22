@@ -37,6 +37,8 @@ export function AddBooking() {
   const price = typedPrice ?? (slot ? naira(slot.price.amount).replace("₦", "") : "");
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState<OwnerBooking | null>(null);
+  // Where the hour picker sits in the form: a picked day scrolls its hour row up above the bar.
+  const [picker, setPicker] = useState({ y: 0, height: 0 });
   const save = useOwnerAction(addOfflineBooking, (b) => { buzz("success"); setSaved(b); });
   const ready = !!slot && name.trim().length > 1 && digits.replace(/\D/g, "").length >= 10 && kobo(price) > 0;
   const arena = arenas.find((a) => a.id === arenaId);
@@ -45,7 +47,7 @@ export function AddBooking() {
     save.mutate([{ arenaId, start: slot.start, end: slot.end, name, phone: `+234${digits.replace(/\D/g, "").replace(/^0/, "")}`, priceKobo: kobo(price), note }]);
   };
   return (
-    <DugoutScreen header={<DugoutHeader back title={en.merchant.addBooking.title} />} bottom="bar"
+    <DugoutScreen header={<DugoutHeader back title={en.merchant.addBooking.title} />} bottom="bar" reveal={{ key: date, ...picker }}
       footer={<Button variant="primary" loading={save.isPending} disabled={!ready} reason={!slot ? en.merchant.addBooking.pickTime : undefined} onPress={submit}>{en.merchant.addBooking.save}</Button>}>
       <View style={{ gap: stack.block }}>
         <T v="body" tone="secondary">{en.merchant.addBooking.subtitle}</T>
@@ -57,7 +59,9 @@ export function AddBooking() {
             </Row>
           </View>
         )}
-        <SlotPicker days={showcase.DAYS} date={date} today={showcase.TODAY} onDate={setDate} duration={duration} onDuration={setDuration} slots={slots.data ?? []} selected={slot} onSelect={setSlot} now={now} />
+        <View onLayout={(e) => setPicker({ y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height })}>
+          <SlotPicker days={showcase.DAYS} date={date} today={showcase.TODAY} onDate={setDate} duration={duration} onDuration={setDuration} slots={slots.data ?? []} selected={slot} onSelect={setSlot} now={now} />
+        </View>
         <View style={{ gap: space[5] }}>
           <Input label={en.merchant.addBooking.customer} value={name} onChangeText={setName} autoCapitalize="words" textContentType="name" />
           <Input label={en.merchant.addBooking.phone} prefix="+234" value={digits} onChangeText={(t) => setDigits(t.replace(/\D/g, "").slice(0, 11))} keyboardType="phone-pad" textContentType="telephoneNumber" />

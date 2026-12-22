@@ -1,8 +1,8 @@
 // The night map (tile C, after poster 02): a Black ground (owner, 19 Dec 2026: "yes black"), quiet grey streets, no tiles and no labels. One pin per
 // venue, where it is relative to you; venues that would sit on top of each other merge into one cluster pill. Live pins
 // pulse; the rest fade when Live now is on.
-import { useMemo } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { MARK_BOX } from "@arena/brand";
@@ -89,20 +89,22 @@ function PinMarker({ m, selected, dim, onPress }: { m: Marker; selected: boolean
   const status = m.live ? "live" : lead.status;
   const size = status === "live" || selected ? 48 : 36;
   const w = (size * MARK_BOX.w) / MARK_BOX.h;
+  // The press box is at least 44 × 44 (QA 22 Dec 2026: 31 × 36 pins); the pin sits at its foot so the tip stays on the spot.
+  const boxW = Math.max(44, w), boxH = Math.max(44, size);
   const fade = useAnimatedStyle(() => ({ opacity: withTiming(dim ? 0.24 : 1, { duration: dur.change, easing: ease }), transform: [{ scale: withTiming(selected ? 1.15 : 1, { duration: dur.change, easing: ease }) }] }), [dim, selected]);
   const cluster = !m.venue && m.arenas.length > 1;
   const label = m.venue ? `${m.venue}, ${en.core.explore.venue(m.arenas.length)}` : `${arenaName(lead)}, ${statusLine(lead)}`;
   return (
     <Animated.View
       entering={FadeInDown.delay(Math.min(m.rank, 12) * 20).duration(dur.enter).easing(ease).withInitialValues({ opacity: 0, transform: [{ translateY: -space[2] }] }).reduceMotion(ReduceMotion.System)}
-      style={[{ position: "absolute", left: cluster ? m.x - 90 : m.x - w * TIP_X, top: cluster ? m.y - 22 : m.y - size }, fade]}
+      style={[{ position: "absolute", left: cluster ? m.x - 90 : m.x - (boxW - w) / 2 - w * TIP_X, top: cluster ? m.y - 22 : m.y - boxH }, fade]}
     >
       {cluster ? (
         <View style={{ alignItems: "center", width: 180 }}>
           <Cluster count={m.arenas.length} live={m.live} onExpand={onPress} />
         </View>
       ) : (
-        <Press onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected }} hitSlop={8} style={{ width: w, height: size }}>
+        <Press onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected }} hitSlop={8} style={{ width: boxW, height: boxH, alignItems: "center", justifyContent: "flex-end" }}>
           <MapPin sport={lead.sport} status={status} size={size} pulse={status === "live"} selected={selected} />
         </Press>
       )}
@@ -110,12 +112,15 @@ function PinMarker({ m, selected, dim, onPress }: { m: Marker; selected: boolean
   );
 }
 
-export function NightMap({ markers, you, selected, liveOnly, loading, onSelect, onClear }: {
+export function NightMap({ markers, you, selected, liveOnly, loading, onSelect, onClear, onSize }: {
   markers: Marker[]; you: { x: number; y: number }; selected?: string; liveOnly: boolean; loading: boolean; onSelect: (m: Marker) => void; onClear: () => void;
+  /** The map's own size: pins are placed from it, never from the window. */
+  onSize?: (width: number, height: number) => void;
 }) {
-  const { width } = useWindowDimensions();
+  const [width, setWidth] = useState(0);
+  const onLayout = (e: LayoutChangeEvent) => { const { width: w, height: h } = e.nativeEvent.layout; setWidth(w); onSize?.(w, h); };
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.canvas }]}>
+    <View onLayout={onLayout} style={[StyleSheet.absoluteFill, { backgroundColor: c.surface.canvas }]}>
       <Streets />
       <Pressable style={StyleSheet.absoluteFill} onPress={onClear} accessibilityLabel={en.menu.close} />
       {loading && [0.3, 0.55, 0.7, 0.42, 0.62].map((f, i) => (

@@ -181,7 +181,7 @@ export const en = {
     moderate: "Full refund up to 24 hours before, then 50%",
     strict: "50% back up to 48 hours before, no refund after",
     prepay: "Pay online before you play",
-    payAtVenue: "Pay at the venue",
+    payAtVenue: "Pay at the arena",
   } satisfies Record<CancellationPreset | "prepay" | "payAtVenue", string>,
 
   book: {
@@ -194,7 +194,7 @@ export const en = {
     slot: "Slot",
     serviceFee: "Service fee",
     pay: (amount: string) => `Pay ${amount}`,
-    bookPayAtVenue: "Book, pay at the venue",
+    bookPayAtVenue: "Book, pay at the arena",
     // Owner, 19 Dec 2026: "you can book a slot both as an individual and as a team".
     bookingFor: "Booking for",
     justMe: "Just me",
@@ -226,7 +226,7 @@ export const en = {
     code: "Code",
     payment: "Payment",
     paid: "Paid",
-    payAtVenue: "Pay at the venue",
+    payAtVenue: "Pay at the arena",
     checkIn: "Check in",
     checkInOpen: "Check-in is open",
     dispute: "Dispute",
@@ -547,7 +547,7 @@ export const en = {
     checkout: {
       paystack: "Pay with Paystack",
       paystackWays: "Card, bank transfer or USSD",
-      atVenue: (price: string) => `Pay ${price} at the venue`,
+      atVenue: (price: string) => `Pay ${price} at the arena`,
       strikeRule: "If you don't show up or check in, you get a strike. Two in 30 days means paying online for 60 days.",
       whatIfCancel: "What if I cancel?",
       cancelExample: (when: string, amount: string) => `Cancel before ${when} and you get back ${amount}, minus the Paystack fee.`,
@@ -713,7 +713,7 @@ export const en = {
     },
     addBooking: {
       title: "Add a booking",
-      subtitle: "Phone bookings and regulars. The hour is blocked straight away.",
+      subtitle: "For phone bookings and regulars",
       arena: "Pitch",
       customer: "Customer name",
       phone: "Phone",
@@ -729,6 +729,10 @@ export const en = {
     },
     payLink: {
       title: "Send payment link",
+      /** Opened with no booking (QA 22 Dec 2026: it waited forever). */
+      noBooking: "Pick a booking first",
+      noBookingBody: "Payment links go out from a booking on Today.",
+      toToday: "Go to Today",
       amount: "Amount",
       description: "What it's for",
       preview: "Your WhatsApp message",
@@ -749,6 +753,8 @@ export const en = {
       week: "This week",
       pending: "Pending payout",
       paidOut: "Paid out",
+      /** Under the week's figure (QA 22 Dec 2026: one number and a line, not four tiles). */
+      summary: (today: string, pending: string, paid: string) => `${today} today · ${pending} on its way · ${paid} paid out`,
       chart: "Takings, last 7 days",
       transactions: "Transactions",
       net: (amount: string) => `${amount} to you`,
@@ -785,7 +791,7 @@ export const en = {
       status: {
         none: { head: "Get verified", line: "Players trust verified arenas. It takes a few minutes." },
         pending: { head: "We're reviewing your details", line: "Usually within 1 working day" },
-        approved: { head: "You're verified", line: "Your arenas carry the Verified label" },
+        approved: { head: "You're verified", line: "Your details check out" },
         rejected: { head: "One thing needs a fix", line: "Fix it and send it again. We'll look the same day." },
       },
       reason: { id_unclear: "Your ID photo was unclear", nin_mismatch: "Your NIN didn't match the name you gave" },
@@ -860,6 +866,14 @@ export const en = {
   // ── The player after booking, social and account (P13–P27, 19 Dec 2026). Headlines are set in display caps by the type style.
   common: { errorTitle: "Something went wrong", offlineTitle: "You're offline", offlineBody: "Reconnect and try again." },
 
+  /** A link that leads nowhere (QA 22 Dec 2026: it landed on Expo's own "Unmatched Route" page). */
+  notFound: {
+    title: "We can't find that page",
+    body: "The link may be old or mistyped.",
+    home: "Go to Home",
+    today: "Go to Today",
+  },
+
   bookings: {
     title: "Your games",
     upcoming: "Upcoming",
@@ -881,7 +895,7 @@ export const en = {
   bookingDetail: {
     booked: "Booked",
     paid: (amount: string) => `Paid ${amount}`,
-    payAtVenue: (amount: string) => `${amount} at the venue`,
+    payAtVenue: (amount: string) => `${amount} at the arena`,
     checkInOpens: (at: string) => `Check-in opens ${at}`,
     kickOff: (at: string) => `Kick-off ${at}`,
     ends: (at: string) => `Ends ${at}`,
@@ -1104,7 +1118,7 @@ export const en = {
     help: "Help & support",
     terms: "Terms",
     logOut: "Log out",
-    ownVenue: "Own a venue? List it on ARENA",
+    ownVenue: "Own a pitch? List it on ARENA",
     savedEmpty: "Save arenas you like and they'll show up here.",
     removed: "Removed from saved",
     undo: "Undo",
@@ -1112,7 +1126,7 @@ export const en = {
     merchantLine: "List your pitch or court and take bookings while you sleep.",
     benefits: [["Get booked online", "Players near you find and book your slots."], ["Track every booking", "Phone bookings too, in one calendar."], ["Get paid with Paystack", "Card, transfer or USSD. Paid out weekly."]],
     youNeed: "What you need",
-    needs: ["Your NIN", "A photo of your ID", "Venue details and photos"],
+    needs: ["Your NIN", "A photo of your ID", "Arena details and photos"],
     start: "Start",
     signedOut: "Sign in to see your games",
   },

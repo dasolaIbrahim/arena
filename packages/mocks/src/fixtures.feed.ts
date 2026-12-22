@@ -34,7 +34,7 @@ export const FEED_POSTS: readonly FeedPostFixture[] = [
     caption: "Full house in Ikeja tonight. Christmas 5s has 2 spots left." },
   { id: "post_5", user: { name: "Tobi Adeyemi", avatarUrl: "/tiles/avatar.jpg" }, arenaId: "arena_28", at: on(-1, "19:45"), likes: 12,
     media: { kind: "photo", url: "/tiles/pitch-player.jpg", alt: "A player on the ball in a caged pitch", bytes: 590_000 },
-    caption: "The Cage, 9 pm. Walk in, pay at the venue." },
+    caption: "The Cage, 9 pm. Walk in, pay at the pitch." },
   { id: "post_6", user: { name: "Kola Martins" }, arenaId: "arena_06", at: on(-2, "21:40"), following: true, likes: 88,
     media: { kind: "photo", url: "/tiles/night-trophy.jpg", alt: "A team lifting a trophy under floodlights", bytes: 760_000 },
     caption: "Winter League done. Agege Rovers, champions." },
@@ -43,5 +43,5 @@ export const FEED_POSTS: readonly FeedPostFixture[] = [
     caption: "Pitch B after the rain. Still played." },
   { id: "post_8", user: { name: "Femi Adewale" }, arenaId: "arena_16", at: on(-3, "17:05"), likes: 9,
     media: { kind: "photo", url: "/tiles/day-touch.jpg", alt: "A player controlling the ball on an artificial pitch", bytes: 680_000 },
-    caption: "Ajah on a Sunday. Pay at the venue, ₦8,000 the hour." },
+    caption: "Ajah on a Sunday. Pay at the pitch, ₦8,000 an hour." },
 ];

@@ -345,7 +345,7 @@ export const useOwnerBooking = (id: string) => useQuery({ queryKey: mk.booking(i
 export const useEarnings = () => useQuery({ queryKey: mk.earnings, queryFn: earnings });
 export const useAlerts = () => useQuery({ queryKey: mk.alerts, queryFn: notifications });
 export const useVerification = () => useQuery({ queryKey: mk.verification, queryFn: verification });
-export const usePaymentLink = (bookingId: string, live: boolean) => useQuery({ queryKey: mk.link(bookingId), queryFn: () => paymentLink(bookingId), refetchInterval: live ? 2000 : false });
+export const usePaymentLink = (bookingId: string, live: boolean) => useQuery({ queryKey: mk.link(bookingId), queryFn: () => paymentLink(bookingId), enabled: !!bookingId, refetchInterval: live ? 2000 : false });
 
 /** One mutation shape for every owner action: run, then refresh everything merchant. */
 export function useOwnerAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, onDone?: (r: R, ...args: A) => void) {

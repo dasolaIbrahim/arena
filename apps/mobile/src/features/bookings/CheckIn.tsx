@@ -70,7 +70,14 @@ function Radar({ b }: { b: Booking }) {
 
   const name = b.arena.name;
   const radarState: RadarState = phase === "live" ? "live" : phase === "near" ? "near" : phase === "far" ? "far" : phase === "locating" ? "locating" : "off";
-  const caption = phase === "live" ? en.radar.liveNote(clockRange(b.start, b.end).split(" to ")[1] ?? "") : phase === "locating" ? en.radar.locating : phase === "near" ? en.radar.inRange : en.radar.from(name);
+  // "from Court 1" only ever sits under a distance (QA 22 Dec 2026: it showed alone before the first fix). Before check-in
+  // opens or after it closes the block under the radar says what to do, so the radar carries no line of its own.
+  const caption = phase === "live" ? en.radar.liveNote(clockRange(b.start, b.end).split(" to ")[1] ?? "")
+    : phase === "near" ? en.radar.inRange
+    : phase === "far" ? en.radar.from(name)
+    : phase === "locating" || phase === "weak" ? en.radar.locating
+    : phase === "denied" ? en.radar.locationOff
+    : "";
 
   return (
     <View style={{ flex: 1, gap: stack.block }}>

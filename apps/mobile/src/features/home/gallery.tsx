@@ -114,7 +114,7 @@ export function TallArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () =
 
 /**
  * Square card, the words below (Apple's "Recently Played"), in the quiet container every arena sits in (owner, 19 Dec
- * 07:57): the photo, the name, then distance and price.
+ * 07:57): the photo, the name, the distance, then the price on its own line.
  */
 export function SquareArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
   return (
@@ -125,11 +125,9 @@ export function SquareArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: ()
       </View>
       <View style={{ gap: space[1], paddingHorizontal: space[1], paddingBottom: space[1] }}>
         <T v="label" numberOfLines={1}>{arenaName(a)}</T>
-        <T v="caption" tone="secondary" numberOfLines={1}>
-          {a.distanceKm !== undefined ? `${km(a.distanceKm)} · ` : ""}
-          <T v="caption" tone="primary">{naira(a.priceFrom.amount)}</T>
-          {en.arena.perHour}
-        </T>
+        {/* The price has its own line and is never clamped (QA 22 Dec 2026); the distance sits above it. */}
+        {a.distanceKm !== undefined && <T v="caption" tone="secondary" numberOfLines={1}>{km(a.distanceKm)}</T>}
+        <T v="caption" tone="primary" style={{ fontVariant: ["tabular-nums"] }}>{naira(a.priceFrom.amount)}<T v="caption" tone="secondary">{en.arena.perHour}</T></T>
       </View>
     </Press>
   );
@@ -141,6 +139,7 @@ export function SquareSkeleton() {
       <View style={{ aspectRatio: 1 }}><Skeleton height="100%" radius={radius.md} /></View>
       <View style={{ gap: space[2], paddingHorizontal: space[1], paddingBottom: space[1] }}>
         <Skeleton height={14} width="80%" />
+        <Skeleton height={12} width="40%" />
         <Skeleton height={12} width="55%" />
       </View>
     </View>

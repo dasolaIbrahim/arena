@@ -147,7 +147,7 @@ function AppearanceTile({ a, selected, onPress }: { a: Appearance; selected: boo
         <View style={{ position: "absolute", top: space[2], left: space[2], width: 6, height: 6, borderRadius: 3, backgroundColor: c.status.live.dot }} />
       </View>
       <T v="caption" tone={selected ? "primary" : "secondary"} numberOfLines={1}>{en.account.appearances[a]}</T>
-      {a === "dark" && <T v="caption" tone="tertiary" style={{ marginTop: -space[1] }}>{en.account.appearanceDefault}</T>}
+      {a === "dark" && <T v="caption" tone="secondary" style={{ marginTop: -space[1] }}>{en.account.appearanceDefault}</T>}
     </Press>
   );
 }

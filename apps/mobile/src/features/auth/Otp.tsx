@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ApiError } from "@arena/api";
 import { en } from "@arena/copy";
 import { phone as fmtPhone } from "@arena/format";
+import { font } from "@arena/tokens";
 import { Button, Icon, OtpField, Press, Row, T, buzz, c, space } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/store";
@@ -68,7 +69,7 @@ export function Otp() {
         <Row style={{ gap: space[2], flexWrap: "wrap" }}>
           <T v="body" tone="secondary">{en.auth.codeSent(fmtPhone(phone))}</T>
           <T v="body" tone="secondary">·</T>
-          <Press onPress={() => router.back()} accessibilityRole="link" style={{ minHeight: 24, justifyContent: "center" }}>
+          <Press onPress={() => router.back()} accessibilityRole="link" style={{ minHeight: 44, marginVertical: (font.scale.body.line - 44) / 2, justifyContent: "center" }}>
             <T v="bodyStrong" tone="link">{en.core.auth.change}</T>
           </Press>
         </Row>

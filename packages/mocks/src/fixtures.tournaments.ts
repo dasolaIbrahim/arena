@@ -45,7 +45,7 @@ const team = (name: string, captain: string): TournamentTeam => ({ name, captain
 const m = (id: string, a: string, b: string, o: Partial<TournamentMatch> = {}): TournamentMatch => ({ id, a: { name: a }, b: { name: b }, ...o });
 const done = (id: string, a: string, sa: number, b: string, sb: number): TournamentMatch => ({ id, a: { name: a, score: sa }, b: { name: b, score: sb }, winner: sa >= sb ? "a" : "b" });
 
-const FIVES_RULES = ["5-a-side, rolling subs, squads of 8", "2 × 12 minutes, knockout from the first round", "Turn up 20 minutes before kick-off", "No studs, no slide tackles", "The referee's call stands"];
+const FIVES_RULES = ["5-a-side · rolling subs · squads of 8", "2 × 12 minutes · knockout from the first round", "Turn up 20 minutes before kick-off", "No studs · no slide tackles", "The referee's call stands"];
 
 export const TOURNAMENTS: readonly Tournament[] = [
   {
@@ -64,7 +64,7 @@ export const TOURNAMENTS: readonly Tournament[] = [
   {
     id: "t_2", name: "Yaba 3x3", sport: "basketball", arenaId: "arena_04", organiser: { name: "Yaba Sports Hub", verified: true },
     start: on(9, "10:00"), end: on(9, "16:00"), feeKobo: 2_000_000, prizeKobo: 10_000_000, format: "3x3", teamsTotal: 12, teamsTaken: 5, status: "open",
-    rules: ["3×3, first to 21 or 10 minutes", "Squads of 4", "Half-court, FIBA 3×3 rules", "Turn up 15 minutes before tip-off"],
+    rules: ["3×3 · first to 21 or 10 minutes", "Squads of 4", "Half-court · FIBA 3×3 rules", "Turn up 15 minutes before tip-off"],
     teams: [team("Herbert Macaulay Hoops", "Tunde Bello"), team("Sabo Ballers", "Ada Nwosu"), team("Tejuosho Trio", "Kola Martins"), team("Unilag Alumni", "Ife Thomas"), team("Alagomeji 3", "Dele Cole")],
   },
   {
@@ -87,7 +87,7 @@ export const TOURNAMENTS: readonly Tournament[] = [
   {
     id: "t_5", name: "Ikeja Winter League", sport: "football5", arenaId: "arena_06", organiser: { name: "Ikeja Turf", verified: true },
     start: on(-21, "18:00"), end: on(-2, "21:00"), feeKobo: 6_000_000, prizeKobo: 40_000_000, format: "league", teamsTotal: 8, teamsTaken: 8, status: "finished", winner: "Agege Rovers",
-    rules: ["5-a-side league, 7 matchdays", "3 points a win, 1 a draw", "Goal difference splits ties"], joinedAs: "Surulere Stars",
+    rules: ["5-a-side league · 7 matchdays", "3 points a win · 1 a draw", "Goal difference splits ties"], joinedAs: "Surulere Stars",
     teams: ["Agege Rovers", "Opebi United", "Surulere Stars", "Oregun Stars", "Alausa XI", "Ogba Boys", "Ojodu Lions", "Ikeja GRA"].map((n, i) => team(n, ["Kola", "Dapo", "Tobi", "Femi", "Ade", "Yemi", "Chidi", "Seun"][i]!)),
     standings: [
       { pos: 1, team: "Agege Rovers", p: 7, w: 6, d: 0, l: 1, gd: 14, pts: 18, gf: 24, ga: 10, form: ["W", "W", "L", "W", "W"] },
@@ -126,7 +126,7 @@ export const TOURNAMENTS: readonly Tournament[] = [
   {
     id: "t_7", name: "Akoka 3x3", sport: "basketball", arenaId: "arena_30", organiser: { name: "Akoka Courts", verified: false },
     start: on(5, "10:00"), end: on(5, "15:00"), feeKobo: 1_000_000, format: "3x3", teamsTotal: 8, teamsTaken: 6, status: "cancelled",
-    rules: ["3×3, first to 21", "Squads of 4"], joinedAs: "Office Ballers",
+    rules: ["3×3 · first to 21", "Squads of 4"], joinedAs: "Office Ballers",
     teams: [team("Office Ballers", "Tobi Adeyemi"), team("Akoka Alumni", "Ife Thomas"), team("Bariga Ballers", "Dele Cole"), team("Abule Oja", "Kola Martins"), team("Jibowu Three", "Ada Nwosu"), team("Yaba Tech", "Tunde Bello")],
   },
 ];

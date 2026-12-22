@@ -74,7 +74,8 @@ function build(): Arena[] {
         priceWeekend: kobo(r.priceWeekendNaira),
         bufferMinutes: 15,
         state: status === "live" ? "live" : status === "full" ? "booked" : status === "closed" ? "closed" : "available",
-        liveCount: n === 0 ? 8 : status === "live" ? 6 + (n % 5) : 0,
+        // Live arenas are n % 5 === 2, so "6 + n % 5" read 8 on every card (QA 22 Dec 2026); this spreads them 6 to 12.
+        liveCount: n === 0 ? 8 : status === "live" ? 6 + ((n * 3) % 7) : 0,
         openFrom: "06:00",
         openTill: "23:00",
         owner: { id: `owner_${vi + 1}`, name: v.venueName, verified: v.verified },

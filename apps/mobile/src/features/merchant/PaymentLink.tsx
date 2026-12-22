@@ -29,6 +29,14 @@ export function PaymentLink({ bookingId }: { bookingId: string }) {
   useEffect(() => { if (b && link.isFetched && !link.data && !create.isPending && !create.data) create.mutate([bookingId]); }, [b, link.isFetched, link.data, create, bookingId]);
 
   const header = <DugoutHeader back title={en.merchant.payLink.title} />;
+  // No booking in the link: nothing to load, so say what to do instead of waiting on a query that never runs.
+  if (!bookingId) {
+    return (
+      <DugoutScreen header={header} bottom="bar" footer={<Button onPress={() => router.replace("/today")}>{en.merchant.payLink.toToday}</Button>}>
+        <EmptyState title={en.merchant.payLink.noBooking} body={en.merchant.payLink.noBookingBody} />
+      </DugoutScreen>
+    );
+  }
   if (q.isPending) return <DugoutScreen header={header} bottom="none"><View style={{ gap: space[5] }} aria-hidden><Skeleton height={56} radius={radius.md} /><Skeleton height={56} radius={radius.md} /><Skeleton height={200} radius={radius.lg} /></View></DugoutScreen>;
   if (q.isError || !b) return <DugoutScreen header={header} bottom="none"><EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors } | null)?.code ?? "not_found"]} action={en.actions.retry} onAction={() => void q.refetch()} /></DugoutScreen>;
 

@@ -175,7 +175,7 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
             {Array.from({ length: SCENES }, (_, i) => <Bar key={i} i={i} progress={progress} />)}
           </Row>
           <Animated.View style={hideW} pointerEvents={welcome ? "none" : "auto"} aria-hidden={welcome}>
-            <Press onPress={skip} accessibilityLabel={en.walkthrough.skip} style={{ height: 36, minWidth: 44, paddingHorizontal: space[3], justifyContent: "center", alignItems: "center", borderRadius: radius.pill }}>
+            <Press onPress={skip} focusable={!welcome} accessibilityLabel={en.walkthrough.skip} style={{ height: 44, minWidth: 44, paddingHorizontal: space[3], justifyContent: "center", alignItems: "center", borderRadius: radius.pill }}>
               <T v="label">{en.walkthrough.skip}</T>
             </Press>
           </Animated.View>
@@ -196,14 +196,14 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
           <View style={{ gap: stack.item }}>
             <View style={{ height: 56 }}>
               <Animated.View style={[StyleSheet.absoluteFill, hideW]} pointerEvents={welcome ? "none" : "auto"} aria-hidden={welcome}>
-                <Button variant="secondary" onPress={next}>{en.walkthrough.next}</Button>
+                <Button variant="secondary" focusable={!welcome} onPress={next}>{en.walkthrough.next}</Button>
               </Animated.View>
               <Animated.View style={[StyleSheet.absoluteFill, showW]} pointerEvents={welcome ? "auto" : "none"} aria-hidden={!welcome}>
-                <Button variant="go" onPress={finish}>{en.walkthrough.continuePhone}</Button>
+                <Button variant="go" focusable={welcome} onPress={finish}>{en.walkthrough.continuePhone}</Button>
               </Animated.View>
             </View>
             <Animated.View style={showW} pointerEvents={welcome ? "auto" : "none"} aria-hidden={!welcome}>
-              <Button variant="ghost" size="m" onPress={logIn}>{en.walkthrough.haveAccount}</Button>
+              <Button variant="ghost" size="m" focusable={welcome} onPress={logIn}>{en.walkthrough.haveAccount}</Button>
             </Animated.View>
           </View>
         </Glass>

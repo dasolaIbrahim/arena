@@ -10,7 +10,7 @@ import { HEAD_PATH, PinMark, svgA11y } from "@arena/brand/native";
 import { palette } from "@arena/tokens";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
-import { Button, Icon, IconButton, Row, T, c, gutter, space, stack } from "@arena/ui-native";
+import { Button, Icon, IconButton, Row, T, c, gutter, space, stack, type } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
 import { BottomBar, Group, GroupRow, SectionLabel, Settle, Shell, href, useScenarioParam } from "@/features/bookings/lib";
 import { useGoBack } from "@/features/shared/actions";
@@ -41,10 +41,11 @@ export function BecomeMerchantScreen() {
         <Settle i={1} style={{ gap: stack.group }}>
           {en.account.benefits.map(([title, line], i) => (
             <Row key={title} style={{ gap: space[4], alignItems: "flex-start" }}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface.base, alignItems: "center", justifyContent: "center" }}>
-                <Icon name={BENEFIT_ICONS[i] ?? "check"} size={20} />
+              {/* The icon stands on its own beside the words, no tile (QA 22 Dec 2026), centred on the title's line. */}
+              <View style={{ height: type.bodyStrong.lineHeight, justifyContent: "center" }}>
+                <Icon name={BENEFIT_ICONS[i] ?? "check"} size={24} color={c.text.secondary} />
               </View>
-              <View style={{ flex: 1, gap: stack.pair, paddingTop: space[1] }}>
+              <View style={{ flex: 1, gap: stack.pair }}>
                 <T v="bodyStrong">{title}</T>
                 <T v="caption" tone="secondary">{line}</T>
               </View>

@@ -1,11 +1,11 @@
-// M09 Earnings: four figures that roll, seven days as bars, then every transaction with what ARENA kept and what the
-// owner gets. Payout details live on the web dashboard.
+// M09 Earnings: the week's takings as the one figure (it rolls), today, payout to come and paid out in one line under it,
+// seven days as bars, then every transaction with what ARENA kept and what the owner gets. Payout details live on the web dashboard.
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { en } from "@arena/copy";
 import { clock, day, naira } from "@arena/format";
 import { showcase, type Transaction } from "@arena/mocks";
-import { DayBars, EmptyState, Icon, KpiTile, Press, Row, Rows, Skeleton, T, c, radius, space, stack } from "@arena/ui-native";
+import { DayBars, EmptyState, Icon, Press, RollingNumber, Row, Rows, Skeleton, T, c, radius, space, stack, type } from "@arena/ui-native";
 import { DugoutHeader, DugoutScreen } from "./chrome";
 import { useEarnings } from "./data";
 
@@ -17,13 +17,17 @@ export function Earnings() {
   const header = <DugoutHeader pill title={en.merchant.earnings.title} />;
   const e = q.data;
   const empty = e && e.transactions.length === 0 && e.today.amount === 0;
+  const summary = e ? en.merchant.earnings.summary(naira(e.today.amount), naira(e.pendingPayout.amount), naira(e.paidOut.amount)) : "";
   return (
     <DugoutScreen header={header}>
       {q.isPending ? (
-        <View style={{ gap: space[3] }} aria-hidden>
-          <Row style={{ gap: space[3] }}><Skeleton height={96} radius={radius.md} style={{ flex: 1 }} /><Skeleton height={96} radius={radius.md} style={{ flex: 1 }} /></Row>
-          <Row style={{ gap: space[3] }}><Skeleton height={96} radius={radius.md} style={{ flex: 1 }} /><Skeleton height={96} radius={radius.md} style={{ flex: 1 }} /></Row>
-          <Skeleton height={160} radius={radius.md} style={{ marginTop: space[5] }} />
+        <View style={{ gap: stack.block }} aria-hidden>
+          <View style={{ gap: stack.pair }}>
+            <Skeleton width={88} height={20} />
+            <Skeleton width={200} height={40} />
+            <Skeleton width="80%" height={20} />
+          </View>
+          <Skeleton height={160} radius={radius.md} />
         </View>
       ) : q.isError || !e ? (
         <EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors } | null)?.code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} />
@@ -31,15 +35,11 @@ export function Earnings() {
         <EmptyState title={en.merchant.earnings.emptyTitle} body={en.merchant.earnings.emptyBody} />
       ) : (
         <View style={{ gap: stack.block }}>
-          <View style={{ gap: space[3] }}>
-            <Row style={{ gap: space[3] }}>
-              <KpiTile label={en.merchant.earnings.today} value={naira(e.today.amount)} />
-              <KpiTile label={en.merchant.earnings.week} value={naira(e.week.amount)} />
-            </Row>
-            <Row style={{ gap: space[3] }}>
-              <KpiTile label={en.merchant.earnings.pending} value={naira(e.pendingPayout.amount)} />
-              <KpiTile label={en.merchant.earnings.paidOut} value={naira(e.paidOut.amount)} />
-            </Row>
+          {/* One number leads (the week), the rest is one quiet line under it (QA 22 Dec 2026: no 2 × 2 tile grid). */}
+          <View accessible accessibilityLabel={`${en.merchant.earnings.week}, ${naira(e.week.amount)}. ${summary}`} style={{ gap: stack.pair }}>
+            <T v="label" tone="secondary">{en.merchant.earnings.week}</T>
+            <View style={{ height: type.scoreL.lineHeight }}><RollingNumber value={naira(e.week.amount)} v="scoreL" /></View>
+            <T v="body" tone="secondary">{summary}</T>
           </View>
 
           <View style={{ gap: space[4] }}>
