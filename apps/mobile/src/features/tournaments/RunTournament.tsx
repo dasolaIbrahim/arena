@@ -8,10 +8,11 @@ import { useRouter } from "expo-router";
 import { ApiError } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, clock, day, naira } from "@arena/format";
-import { readyToScore, type Tournament, type TournamentMatch } from "@arena/mocks";
+import { readyToScore, shareFor, type Tournament, type TournamentMatch } from "@arena/mocks";
 import { Banner, BottomSheet, Bracket, Button, Chip, EmptyState, FixtureRow, Icon, IconButton, Input, InviteLink, Rise, Row, SegmentedControl, StandingsTable, StatusBadge, Stepper, T, buzz, c, space, stack } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { useNote } from "@/features/shared/actions";
+import { SharePreview } from "@/features/share";
 import { BottomBar, Group, GroupRow, SectionLabel, Settle, Shell, href } from "@/features/bookings/lib";
 import { arenaOf, formatLine } from "./data";
 import { ExpandHead, ExpandedBracket } from "./Expand";
@@ -175,6 +176,8 @@ export function RunTournament({ t }: { t: Tournament }) {
       </Screen>
 
       <BottomSheet open={sheet?.kind === "invite"} onClose={close} title={R.invite} closeLabel={en.menu.close}>
+        {/* The card the link unfurls into, so the organiser sees what their friends will get. */}
+        <SharePreview item={shareFor.tournament(t)} />
         <InviteLink bare url={inviteUrl(t)} onCopy={() => void copyInvite(t)} onShare={() => shareOnWhatsApp(t)} />
       </BottomSheet>
       <TeamSheet t={t} open={sheet?.kind === "team"} from={sheet?.kind === "team" ? sheet.from : undefined} onClose={close} />

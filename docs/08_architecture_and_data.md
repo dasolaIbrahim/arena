@@ -33,6 +33,8 @@ If the backend repo already exists with `packages/shared` and its types: **impor
 ## Web stack
 - Next.js App Router, React Server Components for public pages, **Tailwind CSS v4** with tokens as CSS variables (`@theme`), **Radix** primitives restyled (no default shadcn look), `motion` for animation, **TanStack Table** + TanStack Query, `next/og` for OG images, MapLibre GL for maps, Recharts or visx for charts (follow the dataviz skill).
 
+- **Share cards (22 Dec 2026, every share carries its design):** not `next/og` templates. The cards are the phone app's own components (`ShareCard` in `packages/ui-native/src/share.tsx`), captured at build time from the never-linked `/share-card` route by `scripts/build-share-images.mjs` (Playwright, 2×) into `/s/<kind>/<id>/og.png` (1200 × 630) and `story.png` (1080 × 1920) beside each page's og and twitter tags (`apps/web/app/(public)/s/`). The phone shares through `shareThing` (`apps/mobile/src/features/share`), the desk through `openShare` and `ShareDialog`; contract in `packages/api/src/share.ts`, endpoints in HANDOFF §3.
+
 ## Domain types (prototype contract; align with the backend)
 ```ts
 type ID = string;

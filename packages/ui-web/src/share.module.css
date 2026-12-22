@@ -1,0 +1,38 @@
+/* The share dialog (owner, 22 Dec 2026, about 14:36: every share carries its design). One easing, no bounce. */
+.root { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--space-6); }
+.scrim { position: absolute; inset: 0; background: var(--color-surface-scrim); animation: fade var(--duration-change) var(--easing-brand); }
+.dialog {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-group);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  box-shadow: var(--elevation-3);
+  animation: rise var(--duration-change) var(--easing-brand);
+}
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0; }
+.card { position: relative; aspect-ratio: 1200 / 630; border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface-raised); }
+.cardLoading { animation: breathe var(--duration-reveal) var(--easing-brand) infinite alternate; }
+.image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--duration-change) var(--easing-brand); }
+.imageIn { opacity: 1; }
+.missing { position: absolute; inset: 0; display: grid; align-content: center; gap: var(--layout-stack-pair); padding: var(--space-6); color: var(--color-text-secondary); }
+.missing .t-label { color: var(--color-text-primary); }
+.words { display: grid; gap: var(--layout-stack-pair); }
+.url { color: var(--color-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { color: var(--color-text-secondary); }
+.done { color: var(--color-text-secondary); min-height: 0; }
+.done:empty { display: none; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.spacer { flex: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.98); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes breathe { from { opacity: 1; } to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .scrim, .cardLoading { animation: none; }
+  .image { transition: none; }
+}

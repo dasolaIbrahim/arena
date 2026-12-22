@@ -198,11 +198,13 @@ const TICKET_STATUS: Record<TicketState, Status | null> = { upcoming: "booked", 
 /**
  * The matchday ticket on Night. Arena, the time in scoreboard numerals, date, players, payment, a perforation with
  * two notches cut to the page colour, then the code. Check-in open lights the top strip and offers the one action.
+ * `share`: the ticket as a shared card shows it (owner, 22 Dec 2026, about 14:36): the date in full, no payment and
+ * no code (the stub says where instead), since the picture outlives "tonight" and goes to people outside the booking.
  */
-export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now, cut = c.surface.canvas }: { booking: Booking; state?: TicketState; onCheckIn?: () => void; onDispute?: () => void; now?: number; cut?: string }) {
+export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now, cut = c.surface.canvas, share }: { booking: Booking; state?: TicketState; onCheckIn?: () => void; onDispute?: () => void; now?: number; cut?: string; share?: boolean }) {
   const t = useNow(30_000, now);
   const st = state ?? ticketState(b, t);
-  const rel = (iso: string) => when(iso, new Date(t));
+  const rel = (iso: string) => (share ? day(iso) : when(iso, new Date(t)));
   const status = TICKET_STATUS[st];
   const label = st === "checkin" ? en.ticket.checkInOpen : st === "upcoming" ? en.bookingStatus.confirmed : en.bookingStatus[st === "live" ? "live" : st === "completed" ? "completed" : st === "cancelled" ? "cancelled" : "no_show"];
   const row = (k: string, v: string) => (
@@ -231,15 +233,15 @@ export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now, c
       <View>
         {row(en.ticket.date, rel(b.start) === day(b.start) ? day(b.start) : `${rel(b.start)} · ${day(b.start)}`)}
         {row(en.ticket.players, String(b.players))}
-        {row(en.ticket.payment, `${b.paid ? en.ticket.paid : en.ticket.payAtVenue} · ${naira(b.price.total.amount)}`)}
+        {!share && row(en.ticket.payment, `${b.paid ? en.ticket.paid : en.ticket.payAtVenue} · ${naira(b.price.total.amount)}`)}
       </View>
       <View style={{ marginHorizontal: -space[6], height: 0, borderTopWidth: 1, borderStyle: "dashed", borderColor: c.line.strong }} aria-hidden>
         <View style={{ position: "absolute", left: -10, top: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: cut }} />
         <View style={{ position: "absolute", right: -10, top: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: cut }} />
       </View>
       <View style={{ gap: space[1] }}>
-        <T v="caption" tone="onPanelMuted">{en.ticket.code}</T>
-        <T v="scoreM" tone="onPanel" numberOfLines={1} style={{ letterSpacing: 2 }}>{b.code}</T>
+        <T v="caption" tone="onPanelMuted">{share ? en.share.game.where : en.ticket.code}</T>
+        {share ? <T v="titleM" tone="onPanel" numberOfLines={1}>{b.arena.area}</T> : <T v="scoreM" tone="onPanel" numberOfLines={1} style={{ letterSpacing: 2 }}>{b.code}</T>}
       </View>
       {/* The ticket's one action gets its own full-width row at the bottom, in reach of the thumb. */}
       {st === "checkin" && onCheckIn && <Button variant="go" icon="scan" onPress={onCheckIn}>{en.ticket.checkIn}</Button>}

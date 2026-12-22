@@ -8,9 +8,11 @@ import { createPortal } from "react-dom";
 import { StatusSymbol } from "@arena/brand";
 import { en } from "@arena/copy";
 import { clock } from "@arena/format";
+import { shareUrl } from "@arena/api";
 import { Button, Chip, Icon, IconButton, cx } from "@arena/ui-web";
 import type { DeskMatch, DeskRound, DeskSide, DeskStanding, DeskStatus, Form, Score } from "../data-tournaments";
 import { useMerchantUi } from "../ui";
+import { openShare, tournamentShare } from "../share";
 import sh from "../shared.module.css";
 import s from "./tournamentParts.module.css";
 
@@ -35,14 +37,13 @@ export function DeskStatusBadge({ status }: { status: DeskStatus }) {
   );
 }
 
-// ── Sharing: the tournament's public page in the phone app, which lives on this site under /phone. Built on click,
-// never while rendering.
-const publicUrl = (id: string) => `${location.origin}/phone/tournaments/${id}`;
-/** Copies the public link and says so; where the clipboard is closed, the toast shows the link instead. */
+// ── Sharing: the tournament's share page, which unfurls into its card wherever it's pasted and opens the tournament in
+// the phone app (features/merchant/share.tsx). Built on click, never while rendering.
+/** Copies the share link and says so; where the clipboard is closed, the toast shows the link instead. */
 export function useCopyLink() {
   const ui = useMerchantUi();
   return async (id: string) => {
-    const url = publicUrl(id);
+    const url = shareUrl("tournament", id);
     try {
       await navigator.clipboard.writeText(url);
       ui.showToast(D.manage.linkCopied);
@@ -51,20 +52,9 @@ export function useCopyLink() {
     }
   };
 }
-/** Share: the system share sheet where the browser has one, otherwise the link is copied. */
-export function useShare(t: { id: string; name: string }) {
-  const copyLink = useCopyLink();
-  return async () => {
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: t.name, text: B.shareText(t.name), url: publicUrl(t.id) });
-        return;
-      } catch (e) {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-      }
-    }
-    await copyLink(t.id);
-  };
+/** Share: the share dialog with the card that will go (the invite, or the bracket and results). */
+export function useShare(t: { id: string; name: string }, kind: "tournament" | "results" = "tournament") {
+  return async () => openShare(tournamentShare(t, kind));
 }
 
 // ── Form: win = Signal dot, draw = grey dot, loss = ring, always with the spoken words (as the player app)

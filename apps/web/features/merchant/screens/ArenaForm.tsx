@@ -26,6 +26,7 @@ import {
 } from "../data-arenas";
 import { PageHead, Panel, QueryState, Select, liftClass } from "../shared";
 import { useMerchantNow, useMerchantUi } from "../ui";
+import { arenaShare, openShare } from "../share";
 import { Dialog, useLeaveGuard } from "./ArenaFormDialog";
 import { PinPicker } from "./ArenaFormMap";
 import { Photos } from "./ArenaFormPhotos";
@@ -823,12 +824,10 @@ function BackLink() {
 
 /** Published: live at once. One line, a look at it as players see it, its link to share, and the way to the next one. */
 function Sent({ values, link, onBack, onAnother }: { values: ArenaValues; link: string; onBack: () => void; onAnother: () => void }) {
-  const ui = useMerchantUi();
   const [viewing, setViewing] = useState(false);
-  const share = () => {
-    void navigator.clipboard?.writeText(link).catch(() => {});
-    ui.showToast(E.sent.shared);
-  };
+  // Share opens the dialog with the card that goes (features/merchant/share.tsx); the link shown is the one it sends.
+  const item = arenaShare({ slug: link.slice(link.lastIndexOf("/") + 1), name: values.name.trim(), area: values.area });
+  const share = () => openShare(item);
   return (
     <div className={s.page}>
       <BackLink />
@@ -838,7 +837,7 @@ function Sent({ values, link, onBack, onAnother }: { values: ArenaValues; link: 
           <div className={s.sentText}>
             <h1 className="t-title-l">{E.sent.title(values.name.trim())}</h1>
             <p className={cx("t-body", s.secondary)}>{E.sent.line}</p>
-            <p className={cx("t-body", s.secondary, s.sentLink)}>{link.replace(/^https:\/\//, "")}</p>
+            <p className={cx("t-body", s.secondary, s.sentLink)}>{item.url.replace(/^https:\/\//, "").replace(/\/$/, "")}</p>
           </div>
           <div className={s.sentActions}>
             <Button variant="go" size="m" onClick={() => setViewing(true)}>{E.sent.view}</Button>

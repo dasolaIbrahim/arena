@@ -13,13 +13,16 @@ import { PhoneFrame, c, motion, radius, setPhotoBase } from "@arena/ui-native";
 import { initScenarios } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 import { NoteHost } from "@/features/shared/actions";
+import { ShareHost } from "@/features/share";
 
 void SplashScreen.preventAutoHideAsync();
 // Web: `?scenario=offline,empty` in the address wins, then the set saved by the Scenarios sheet. Native starts with none.
 initScenarios();
 
-// Mock photos are app-relative ("/tiles/…"), served from apps/mobile/public. On a device they come from the dev server.
+// Mock photos are app-relative ("/tiles/…"), served from apps/mobile/public. On a device they come from the dev server;
+// on the built site from under the app's base path (/phone/cards/…): the site's own root has no cards or posters.
 if (Platform.OS !== "web" && Constants.expoConfig?.hostUri) setPhotoBase(`http://${Constants.expoConfig.hostUri}`);
+else if (Platform.OS === "web" && process.env.EXPO_BASE_URL) setPhotoBase(process.env.EXPO_BASE_URL);
 
 /** On a wide browser the app sits in a phone-sized frame, so the team sees it as it will ship. Narrow browsers and the design-system embed get the app edge to edge. */
 function PhoneOnWide({ children }: { children: ReactNode }) {
@@ -110,6 +113,7 @@ export default function RootLayout() {
               <Stack.Screen name="kitchen-sink" />
             </Stack>
             <NoteHost />
+            <ShareHost />
           </PhoneOnWide>
           </BadgeRoom>
         </QueryClientProvider>

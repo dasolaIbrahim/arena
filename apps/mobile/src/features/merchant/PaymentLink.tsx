@@ -1,15 +1,18 @@
 // M08 Send a payment link: the amount and what it's for, the WhatsApp message as the player will see it, then share.
-// Once it's out the row says "Link sent · Awaiting payment" and turns to "Paid" when the money lands.
+// Once it's out the row says "Link sent · Awaiting payment" and turns to "Paid" when the money lands. The link unfurls
+// into the payment card (docs/brain/design.md, Sharing), shown under the message as the player will see it.
 import { useEffect, useState } from "react";
-import { Linking, Platform, Share, View } from "react-native";
+import { Linking, Platform, View } from "react-native";
 import { useRouter } from "expo-router";
-import { PinMark, StatusSymbol } from "@arena/brand/native";
+import { StatusSymbol } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { clock, day, naira } from "@arena/format";
+import { shareFor } from "@arena/mocks";
 import { Button, EmptyState, Input, Rise, Row, Skeleton, T, buzz, c, radius, space, stack } from "@arena/ui-native";
 import { DugoutHeader, DugoutScreen } from "./chrome";
 import { createPaymentLink, ownerName, sharePaymentLink, useOwnerAction, useOwnerBooking, usePaymentLink } from "./data";
 import { useMerchantUi } from "./ui";
+import { SharePreview, shareThing } from "@/features/share";
 
 const kobo = (s: string) => Math.round(Number(s.replace(/[^\d.]/g, "")) * 100) || 0;
 
@@ -40,10 +43,14 @@ export function PaymentLink({ bookingId }: { bookingId: string }) {
   if (q.isPending) return <DugoutScreen header={header} bottom="none"><View style={{ gap: space[5] }} aria-hidden><Skeleton height={56} radius={radius.md} /><Skeleton height={56} radius={radius.md} /><Skeleton height={200} radius={radius.lg} /></View></DugoutScreen>;
   if (q.isError || !b) return <DugoutScreen header={header} bottom="none"><EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors } | null)?.code ?? "not_found"]} action={en.actions.retry} onAction={() => void q.refetch()} /></DugoutScreen>;
 
-  const url = link.data?.url ?? create.data?.url ?? "arena.ng/p/…";
   const first = b.player.name.split(" ")[0] ?? b.player.name;
   const total = kobo(amount) || b.price.slot.amount;
-  const message = en.merchant.payLink.message(first, naira(total), b.arena.name, ownerName, `${day(b.start)}, ${clock(b.start)}`, url);
+  // The link is the payment's public page, so it unfurls into its card (TODO(api): the link's own token, arena.ng/p/<token>).
+  // What the owner wrote it's for is the card's line.
+  const card = { ...shareFor.payment(b, total), ...(typedDesc?.trim() ? { line: typedDesc.trim() } : {}) };
+  const url = card.url;
+  const words = en.merchant.payLink.message(first, naira(total), b.arena.name, ownerName, `${day(b.start)}, ${clock(b.start)}`, "").trim();
+  const message = `${words} ${url}`;
   const paid = b.paid || link.data?.status === "paid";
   const digits = b.playerPhone.replace(/\D/g, "");
   const afterShare = () => { if (!shared) { setShared(true); sharePaymentLink(bookingId); } };
@@ -58,7 +65,7 @@ export function PaymentLink({ bookingId }: { bookingId: string }) {
     showToast(en.merchant.payLink.copied);
     afterShare();
   };
-  const other = async () => { try { await Share.share({ message }); } catch { /* dismissed or unsupported */ } afterShare(); };
+  const other = () => { shareThing({ ...card, text: words }); afterShare(); };
 
   return (
     <DugoutScreen header={header} bottom="bar"
@@ -73,14 +80,7 @@ export function PaymentLink({ bookingId }: { bookingId: string }) {
           <T v="label" tone="secondary">{en.merchant.payLink.preview}</T>
           <View style={{ padding: space[5], gap: space[4], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
             <T v="body">{message}</T>
-            <Row style={{ gap: space[4], padding: space[4], borderRadius: radius.md, backgroundColor: c.surface.raised }}>
-              <PinMark size={32} title={en.brand.name} />
-              <View style={{ flex: 1, gap: stack.pair }}>
-                <T v="bodyStrong">{en.merchant.payLink.cardTitle(naira(total))}</T>
-                <T v="caption" tone="secondary" numberOfLines={1}>{desc}</T>
-                <T v="caption" tone="tertiary" numberOfLines={1}>{url}</T>
-              </View>
-            </Row>
+            <SharePreview item={card} />
           </View>
         </View>
 
@@ -95,7 +95,7 @@ export function PaymentLink({ bookingId }: { bookingId: string }) {
         {!paid && (
           <Row style={{ gap: space[3] }}>
             <Button variant="secondary" size="m" style={{ flex: 1 }} onPress={() => void copy()}>{en.merchant.payLink.copy}</Button>
-            <Button variant="ghost" size="m" style={{ flex: 1 }} onPress={() => void other()}>{en.merchant.payLink.other}</Button>
+            <Button variant="ghost" size="m" style={{ flex: 1 }} onPress={other}>{en.merchant.payLink.other}</Button>
           </Row>
         )}
         <T v="caption" tone="secondary">{en.merchant.payLink.commission}</T>

@@ -18,3 +18,4 @@ export { bookingsOn, dayFrom, weekdayOf, weekOf, AVAILABILITY, POLICY_LOG, OWNER
 export { SPONSORED, type SponsoredListing, type SponsoredPlacement, type SponsoredAction } from "./fixtures.sponsored";
 export { ACCOLADE_ART, ACCOLADE_KINDS, BADGES, BADGE_GROUPS, NEW_PLAYER_PROGRESS, PLAYER_PROGRESS, POINTS, levelFor, type Accolade, type AccoladeKind, type BadgeDef, type BadgeGroup, type BadgeId, type BadgeState, type LevelTier, type MedalArt, type MedalGlyph, type MedalTier, type PlayerProgress, type WeekRing } from "./fixtures.game";
 export { NEW_OWNER_REFERRAL, NEW_PLAYER_REFERRAL, OWNER_REFERRAL, PLAYER_REFERRAL, REFERRAL_REWARD, referralCode, type Invite, type InviteStatus, type OwnerReferral, type OwnerReferralStatus, type PlayerReferral, type RedeemedCode, type ReferredOwner } from "./fixtures.referral";
+export { shareFallback, shareFor, shareIsBuilt, shareItem, shareItems, type InviteInput } from "./share";

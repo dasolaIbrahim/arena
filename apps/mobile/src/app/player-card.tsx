@@ -1,4 +1,4 @@
-import { PlayerCardScreen } from "@/features/game/PlayerCardScreen";
+import { PlayerCardScreen } from "@/features/playercard/PlayerCardScreen";
 
 export default function PlayerCard() {
   return <PlayerCardScreen />;

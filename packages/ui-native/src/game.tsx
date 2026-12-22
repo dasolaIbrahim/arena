@@ -396,61 +396,6 @@ function PinHeadPhoto({ uri, width, ground }: { uri: string; width: number; grou
   );
 }
 
-/**
- * The player card, after the FC card (owner: "soccer games"): on Night, a centre circle and halfway line behind. The
- * rating at 56 with the sport under it, the photo in the pin's head, the name in capitals, the level, then six numbers
- * in two columns. The lockup signs it at the foot. Made to be shared as a picture.
- */
-export function PlayerCard({ name, rating, sportIcon, sportLabel, photo, tierLine, stats, label, style }: {
-  name: string; rating: string; sportIcon: IconName; sportLabel: string; photo: string; tierLine: string; stats: ReadonlyArray<CardStat>; label: string; style?: StyleProp<ViewStyle>;
-}) {
-  const ground = c.surface.panel;
-  const left = stats.filter((_, i) => i % 2 === 0);
-  const right = stats.filter((_, i) => i % 2 === 1);
-  const column = (items: ReadonlyArray<CardStat>) => (
-    <View style={{ flex: 1, gap: space[3] }}>
-      {items.map((s) => (
-        <Row key={s.label} style={{ gap: space[2], alignItems: "baseline" }}>
-          <T v="scoreM" tone="onPanel" style={{ minWidth: 64, fontVariant: ["tabular-nums"] }}>{s.value}</T>
-          <T v="caption" tone="onPanelMuted" numberOfLines={1} style={{ flexShrink: 1 }}>{s.label}</T>
-        </Row>
-      ))}
-    </View>
-  );
-  return (
-    <View accessible accessibilityLabel={label} style={[{ borderRadius: radius.xl, borderCurve: "continuous", backgroundColor: ground, overflow: "hidden", padding: space[6], gap: space[6] }, style]}>
-      {/* Court lines: the centre circle round the photo, the halfway line through it. */}
-      <Svg pointerEvents="none" width="100%" height={320} viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", top: -40, left: 0, right: 0 }} {...svgA11y()}>
-        <Circle cx={210} cy={150} r={96} stroke={c.line.strong} strokeOpacity={0.5} strokeWidth={1.5} fill="none" />
-        <Line x1={0} y1={150} x2={320} y2={150} stroke={c.line.strong} strokeOpacity={0.5} strokeWidth={1.5} />
-      </Svg>
-      <Row style={{ alignItems: "flex-start", justifyContent: "space-between" }}>
-        <View style={{ paddingTop: space[1] }}>
-          <T v="scoreXL" tone="onPanel">{rating}</T>
-          {/* The halfway line runs between the rating and the position, as an FC card divides them. */}
-          <View style={{ marginTop: space[8], gap: space[2] }}>
-            <T v="label" tone="onPanel">{sportLabel}</T>
-            <Icon name={sportIcon} size={24} color={c.text.onPanelMuted} />
-          </View>
-        </View>
-        <PinHeadPhoto uri={photo} width={148} ground={ground} />
-      </Row>
-      <View style={{ alignItems: "center", gap: stack.pair }}>
-        <T v="displayM" tone="onPanel" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.84} style={{ textAlign: "center" }}>{name}</T>
-        <T v="caption" tone="onPanelMuted" style={{ textAlign: "center" }}>{tierLine}</T>
-      </View>
-      <View style={{ height: 1, backgroundColor: c.line.strong }} />
-      <Row style={{ alignItems: "flex-start", gap: space[4] }}>
-        {column(left)}
-        {column(right)}
-      </Row>
-      <View style={{ alignItems: "center", paddingTop: space[1] }}>
-        <Logo size={16} />
-      </View>
-    </View>
-  );
-}
-
 // ── The unlock moment ─────────────────────────────────────────────────────────────────────────────────────────────
 const STAGE = 300;
 const HERO = 168;

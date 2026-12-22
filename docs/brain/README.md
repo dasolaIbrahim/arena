@@ -32,6 +32,7 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Screenshots of any studio page (Playwright) | `scripts/shoot.mjs` |
 | Brand colour shares inside each phone frame (the Signal 3-5 % check) | `scripts/palette-share.mjs` |
 | The 3D awards: renderer, images, shots (rebuild: `pnpm --filter @arena/brand medals`) | `packages/brand/scripts/medals/`, `apps/mobile/assets/medals/`, `studio/shots/awards-2026-12-22/`; design.md "The awards in 3D" |
+| Sharing: the cards, the sheet, the dialog, the pages behind links (rebuild the images: `node scripts/build-share-images.mjs`, run by the site build) | `packages/ui-native/src/share.tsx`, `apps/mobile/src/features/share/`, `packages/ui-web/src/share.tsx`, `apps/web/app/(public)/s/`, `studio/shots/share-2026-12-22/`; design.md "Sharing" |
 | Code (from Phase 0 scaffold) | `apps/mobile` (Expo), `apps/web` (Next.js), `packages/*` |
 
 ## Outside this folder

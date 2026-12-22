@@ -1,27 +1,18 @@
 // The expandable, shareable bracket (owner's team meeting, 22 Dec 2026: "add an expandable, shareable bracket view
 // wherever brackets and results appear"): a section head with Expand over a bracket or a results list, and the
-// full-screen sheet with Share. A league's matchdays become the columns. No image export: no screenshot package is
-// installed, and none is added for this.
-import { Platform, View } from "react-native";
+// full-screen sheet with Share. A league's matchdays become the columns. Share sends the results as their designed card
+// (the bracket, or the table under its champions) through the share sheet (features/share).
+import { View } from "react-native";
 import { en } from "@arena/copy";
-import type { Tournament } from "@arena/mocks";
+import { shareFor, type Tournament } from "@arena/mocks";
 import { BracketSheet, Button, Row, space } from "@arena/ui-native";
 import { SectionLabel } from "@/features/bookings/lib";
-import { shareText } from "@/features/shared/actions";
+import { shareThing } from "@/features/share";
 
 const F = en.tournaments.full;
 
-/** The round the results have reached: the latest with a game played, else the first. */
-const currentRound = (t: Tournament) => [...(t.rounds ?? [])].reverse().find((r) => r.matches.some((m) => m.winner))?.name ?? t.rounds?.[0]?.name;
-
-/** The tournament on the public site: the phone app lives under /phone. */
-export function resultsUrl(t: Tournament) {
-  const origin = Platform.OS === "web" && typeof location !== "undefined" ? location.origin : "https://arena-design-system.netlify.app";
-  return `${origin}/phone/tournaments/${t.id}`;
-}
-
-/** The share sheet (a browser without one copies the text and says so). */
-export const shareResults = (t: Tournament) => shareText(`${F.line(t.name, currentRound(t))}\n${resultsUrl(t)}`);
+/** The results go out as their card: the bracket, or the table under its champions. */
+export const shareResults = (t: Tournament) => shareThing(shareFor.results(t));
 
 /** A section's label with Expand across from it. */
 export function ExpandHead({ label, onExpand }: { label?: string; onExpand: () => void }) {

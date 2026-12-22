@@ -13,7 +13,7 @@ import { PinMark, svgA11y } from "@arena/brand/native";
 import { en, statusLine } from "@arena/copy";
 import { AMENITY_ICON } from "@arena/icons";
 import { arenaName, clock, day, km, naira, rating as fmtRating, time } from "@arena/format";
-import { showcase } from "@arena/mocks";
+import { shareFor, showcase } from "@arena/mocks";
 import { palette } from "@arena/tokens";
 import { ArenaRow, Avatar, Banner, BottomSheet, Button, CourtLines, EmptyState, Glass, Icon, IconButton, PolicyBadge, Press, ROW_INSET, RatingStars, Row, Rows, Skeleton, SlotChip, StatusBadge, T, Toast, c, dur, ease, gutter, radius, space, stack, photoUri, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
@@ -25,7 +25,8 @@ import { useRequireSession } from "@/features/auth/session";
 import { BottomBar } from "@/features/book/BottomBar";
 import { ownerContact, reviews } from "./data";
 import { useRefetchOnScenario } from "@/features/home/refetch";
-import { shareText, useGoBack } from "@/features/shared/actions";
+import { useGoBack } from "@/features/shared/actions";
+import { shareThing } from "@/features/share";
 import { ReviewList } from "@/features/account/sheets";
 
 const BAR_H = 56;
@@ -293,7 +294,7 @@ export function ArenaDetail({ id }: { id: string }) {
           <Glass variant="control"><IconButton icon="back" label={en.actions.back} tone="plain" onPress={goBack} /></Glass>
           <Animated.View style={[{ flex: 1 }, bar]}><T v="titleM" numberOfLines={1}>{a ? arenaName(a) : ""}</T></Animated.View>
           <Glass variant="control"><IconButton icon="heart" label={saved ? en.arena.saved : en.arena.save} tone="plain" selected={saved} color={saved ? c.status.live.fg : c.text.primary} onPress={() => { setSaved((s) => !s); if (!saved) setToast(en.arena.saved); }} /></Glass>
-          <Glass variant="control"><IconButton icon="share" label={en.actions.share} tone="plain" onPress={() => a && void shareText(en.core.share.arena(arenaName(a), a.slug))} /></Glass>
+          <Glass variant="control"><IconButton icon="share" label={en.actions.share} tone="plain" onPress={() => a && shareThing(shareFor.arena(a))} /></Glass>
         </Row>
       </View>
 

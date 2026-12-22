@@ -11,9 +11,10 @@ import { ApiError, type Sport } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, day, perHour, time, weekday } from "@arena/format";
 import { SPORT_ICON } from "@arena/icons";
-import { ARENAS, ME, byesFor, is, lagosDay, leagueGames, leagueMatchdays, showcase, type Tournament, type TournamentGroupKind } from "@arena/mocks";
+import { ARENAS, ME, byesFor, is, lagosDay, leagueGames, leagueMatchdays, shareFor, showcase, type Tournament, type TournamentGroupKind } from "@arena/mocks";
 import { Banner, Button, Chip, ChoiceRow, Icon, Input, InviteLink, ProgressSteps, Rise, Row, SegmentedControl, Stepper, T, buzz, c, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
+import { SharePreview } from "@/features/share";
 import { BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Shell, href, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, formatLine, net } from "./data";
 import { copyInvite, createTournament, everyLine, feeLabel, groupLine, inviteUrl, shareOnWhatsApp, useTournamentAction } from "./organise";
@@ -203,7 +204,11 @@ function Created({ t, onAdd, onClose }: { t: Tournament; onAdd: () => void; onCl
         <TopBar onBack={onClose} />
         <Rise style={{ gap: stack.block, marginTop: space[3] }}>
           <T v="displayM" accessibilityRole="header">{C.createdHead}</T>
-          <InviteLink url={inviteUrl(t)} onCopy={() => void copyInvite(t)} onShare={() => shareOnWhatsApp(t)} />
+          <View style={{ gap: stack.item }}>
+            {/* The card the link unfurls into: what the friends will see. */}
+            <SharePreview item={shareFor.tournament(t)} />
+            <InviteLink url={inviteUrl(t)} onCopy={() => void copyInvite(t)} onShare={() => shareOnWhatsApp(t)} />
+          </View>
           <Group>
             <View style={{ padding: space[5], gap: stack.pair }}>
               <T v="titleM">{t.name}</T>

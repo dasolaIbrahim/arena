@@ -8,11 +8,15 @@
 //                     owners at /phone/today, the Kitchen Sink at /phone/kitchen-sink; with the splash and preloads
 //                     of scripts/app-shell.mjs
 //   /m/               the arena owner's web dashboard
+//   /s/<kind>/<id>/   a shared thing's page (owner, 22 Dec 2026, about 14:36: everything shared goes out as its designed
+//                     card): its og.png (1200 × 630, the link preview) and story.png (1080 × 1920) drawn by
+//                     scripts/build-share-images.mjs from the phone app's /share-card route; /s/<kind>/ is the kind's
+//                     own page and card, where links the build never drew land
 // Prototype routes that aren't for the team (/admin, /studio) are left out of the site.
 // Usage: node scripts/build-design-site.mjs [--web-only]   then   node scripts/deploy-netlify.mjs --dir apps/web/out …
 //   --web-only  keeps the last phone export (apps/mobile/dist) when only the web app changed; the phone build is the slow part.
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { finishAppShell } from "./app-shell.mjs";
@@ -42,10 +46,35 @@ else {
 // Keep the hub, the design system, the phone app and the web dashboard.
 for (const p of ["admin", "studio", "kitchen-sink"]) rmSync(join(out, p), { recursive: true, force: true });
 cpSync(join(mobile, "dist"), join(out, "phone"), { recursive: true });
+// Renders that ship only @2x and @3x (the medals): the web bundle asks for the plain file name, which the export never
+// writes, so the picture fell through to the app shell. Give each one its @2x under the plain name.
+const plain = (function fill(dir) {
+  let n = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) { n += fill(p); continue; }
+    const m = e.name.match(/^(.+)@2x(\.[a-z0-9]+)$/i);
+    if (m && !existsSync(join(dir, m[1] + m[2]))) { copyFileSync(p, join(dir, m[1] + m[2])); n += 1; }
+  }
+  return n;
+})(join(out, "phone", "assets"));
+if (plain) console.log(`  /phone assets: ${plain} @2x-only pictures given their plain name`);
+// The share cards, drawn by the phone app itself so they are the app's own components.
+run("node scripts/build-share-images.mjs --out apps/web/out", root);
 
 writeFileSync(
   join(out, "_redirects"),
-  ["/kitchen-sink    /design-system/web/   301!", "/kitchen-sink/*  /design-system/web/   301!", "/phone/*         /phone/index.html     200", ""].join("\n"),
+  [
+    "/kitchen-sink    /design-system/web/   301!",
+    "/kitchen-sink/*  /design-system/web/   301!",
+    "/phone/*         /phone/index.html     200",
+    // A shared link the build never drew (made after it) shows its kind's page and card. Not forced: drawn ones win.
+    "/s/:kind/:id/og.png     /s/:kind/og.png     200",
+    "/s/:kind/:id/story.png  /s/:kind/story.png  200",
+    "/s/:kind/:id/*          /s/:kind/           200",
+    "/s/:kind/:id            /s/:kind/           200",
+    "",
+  ].join("\n"),
 );
 // Public link, but not for search engines. The phone app's bundles, chunks and fonts carry a content hash in their
 // names, so a returning visitor's browser keeps them without asking again.
@@ -54,7 +83,7 @@ writeFileSync(
   ["/*", "  X-Robots-Tag: noindex, nofollow", "/phone/_expo/static/*", "  Cache-Control: public, max-age=31536000, immutable", "/phone/assets/*", "  Cache-Control: public, max-age=31536000, immutable", ""].join("\n"),
 );
 
-for (const p of ["index.html", "hub/players.jpg", "m/index.html", "design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "brand-book/index.html", "brand-book/video/arena_launch_film.mp4", "phone/index.html"]) {
+for (const p of ["index.html", "hub/players.jpg", "m/index.html", "design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "brand-book/index.html", "brand-book/video/arena_launch_film.mp4", "phone/index.html", "s/arena/index.html", "s/arena/og.png", "s/arena/arena_01/index.html", "s/arena/arena_01/og.png", "s/arena/arena_01/story.png", "s/invite/TOBI284/index.html", "s/invite/TOBI284/og.png"]) {
   if (!existsSync(join(out, p))) throw new Error(`missing ${p}`);
 }
 console.log(`\nDesign-system site ready in ${out}`);

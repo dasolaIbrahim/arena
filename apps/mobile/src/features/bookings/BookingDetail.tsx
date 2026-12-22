@@ -7,22 +7,23 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ticketState, type Booking } from "@arena/api";
 import { en } from "@arena/copy";
-import { arenaName, clock, day, naira, when } from "@arena/format";
-import { CARD_LAST4, OWNER_CONTACT } from "@arena/mocks";
+import { arenaName, clock, day, naira } from "@arena/format";
+import { CARD_LAST4, OWNER_CONTACT, shareFor } from "@arena/mocks";
 import { Banner, BookingTimeline, Button, IconButton, MatchdayTicket, PriceBreakdown, Row, T, c, radius, space, stack, type TimelineStep } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, QuickAction, SectionLabel, TicketSkeleton, href, Settle, useRequireSession, useScenarioNow, useScenarioParam } from "./lib";
 import { getBooking } from "./data";
-import { shareText } from "@/features/shared/actions";
+import { shareThing } from "@/features/share";
 
 export function BookingDetailScreen({ id }: { id: string }) {
   useScenarioParam();
   const q = useQuery({ queryKey: keys.booking(id), queryFn: () => getBooking(id) });
   // The mock (and the backend) say when a booking changes under you: an owner cancelling, a payment landing.
   useEffect(() => api().realtime.subscribe("arenas", (e) => { if (e.type === "booking.changed" && e.bookingId === id) void queryClient.invalidateQueries({ queryKey: keys.booking(id) }); }), [id]);
-  const share = (b: Booking) => void shareText(`${en.core.confirmed.share(arenaName(b.arena), `${when(b.start)} ${clock(b.start)}`)}${b.code}`);
+  // The ticket goes out as its card (docs/brain/design.md, Sharing): no booking code on anything public.
+  const share = (b: Booking) => shareThing(shareFor.game(b));
   return (
     <Screen bottom="none">
       <TopBar onBack="router" right={q.data ? <IconButton icon="share" label={en.actions.share} tone="plain" onPress={() => share(q.data)} /> : undefined} />
@@ -91,7 +92,7 @@ function Detail({ b }: { b: Booking }) {
             <QuickAction icon="location" label={en.actions.directions} onPress={directions} />
             <QuickAction icon="phone" label={en.core.arena.call} onPress={() => void Linking.openURL(`tel:${OWNER_CONTACT.phone}`)} />
             <QuickAction icon="chat" label={en.core.arena.whatsapp} onPress={() => void Linking.openURL(`https://wa.me/${OWNER_CONTACT.whatsapp}`)} />
-            <QuickAction icon="share" label={en.actions.share} onPress={() => void shareText(`${en.core.confirmed.share(name, `${when(b.start)} ${clock(b.start)}`)}${b.code}`)} />
+            <QuickAction icon="share" label={en.actions.share} onPress={() => shareThing(shareFor.game(b))} />
           </Row>
         </Settle>
       )}

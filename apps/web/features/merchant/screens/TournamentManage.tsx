@@ -194,7 +194,7 @@ function Teams({ t, readOnly }: { t: DeskDetail; readOnly: boolean }) {
 // ── Fixtures and results: scores in place; a league's table sits beside them and recomputes on save
 function Fixtures({ t, readOnly }: { t: DeskDetail; readOnly: boolean }) {
   const toast = useToastFor();
-  const share = useShare(t);
+  const share = useShare(t, "results");
   const [full, setFull] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [flash, setFlash] = useState<{ teams: string[]; n: number } | undefined>();
@@ -290,7 +290,7 @@ function BracketTab({ t, readOnly }: { t: DeskDetail; readOnly: boolean }) {
     });
   });
   const shuffle = useOwnerAction(shuffleDraw, (r, id) => toast(r, M.bracket.shuffled, undoAction(setDraw, id, r.value.before)));
-  const share = useShare(t);
+  const share = useShare(t, "results");
   const [full, setFull] = useState(false);
   return (
     <div className={s.stack}>

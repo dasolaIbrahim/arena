@@ -1,0 +1,7 @@
+/* Sharing on Floodlight: each kind's link preview on the canvas, as the chat apps show it. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-8) var(--space-6); }
+.card { margin: 0; display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+.image, .words { width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: var(--radius-md); background: var(--color-surface-base); }
+.words { display: grid; align-content: end; gap: var(--space-2); padding: var(--space-6); box-sizing: border-box; color: var(--color-text-primary); }
+.cap { color: var(--color-text-secondary); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); }

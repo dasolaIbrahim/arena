@@ -7,13 +7,14 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { ApiError, type Booking } from "@arena/api";
 import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
-import { arenaName, clock, when } from "@arena/format";
+import { arenaName, clock } from "@arena/format";
+import { shareFor } from "@arena/mocks";
 import { Button, EmptyState, Icon, MatchdayTicket, Press, Rise, Row, Skeleton, T, buzz, c, dur, ease, radius, space, stack } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { BarScreen } from "./BottomBar";
 import { Confetti } from "./Confetti";
-import { shareText } from "@/features/shared/actions";
+import { shareThing } from "@/features/share";
 
 const gcal = (d: string) => d.replace(/[-:]|\.\d{3}/g, "");
 
@@ -27,8 +28,7 @@ export function Confirmed({ id }: { id: string }) {
   const code = booking.error instanceof ApiError ? booking.error.code : booking.error ? "server_error" : undefined;
 
   const team = b?.bookedFor.kind === "team" ? b.bookedFor.team : undefined;
-  const whenLine = b ? `${when(b.start)}, ${clock(b.start)}` : "";
-  const share = () => b && void shareText(team ? en.core.confirmed.shareTeam(team.name, arenaName(b.arena), whenLine) : en.core.confirmed.share(arenaName(b.arena), whenLine));
+  const share = () => b && shareThing(shareFor.game(b));
   const directions = () => arena.data && void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${arena.data.location.lat},${arena.data.location.lng}`);
   const calendar = () => b && void Linking.openURL(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(en.core.confirmed.calendarTitle(arenaName(b.arena)))}&dates=${gcal(b.start)}/${gcal(b.end)}&location=${encodeURIComponent(arena.data?.address ?? b.arena.area)}`);
 

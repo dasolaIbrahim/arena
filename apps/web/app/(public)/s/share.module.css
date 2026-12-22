@@ -1,0 +1,76 @@
+/* A shared link's landing: the Black canvas, the card as the link preview drew it (its own lockup leads the page),
+   what it is in one line, and the one way in. On a phone the action sits in the bottom third; on a wide screen the
+   column centres and the action follows the words. */
+
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) var(--layout-screen-gutter) var(--space-10);
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+}
+
+.column {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-group);
+}
+
+.card {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  animation: rise var(--duration-reveal) var(--easing-brand) both;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-pair);
+  animation: rise var(--duration-reveal) var(--easing-brand) 80ms both;
+}
+.title { margin: 0; text-wrap: balance; }
+.line { margin: 0; color: var(--color-text-secondary); text-wrap: pretty; }
+
+.action {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--space-12) + var(--space-2));
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-go-bg);
+  color: var(--color-action-go-fg);
+  text-decoration: none;
+  animation: rise var(--duration-reveal) var(--easing-brand) 160ms both;
+  transition: transform var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand);
+}
+.action:active { transform: scale(var(--press-scale)); background: var(--color-action-go-pressed); }
+.action:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 3px; }
+
+.from { margin: 0; text-align: center; color: var(--color-text-tertiary); }
+
+@media (min-width: 720px) {
+  .page { align-items: center; }
+  .action { margin-top: 0; align-self: flex-start; }
+  .from { text-align: left; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--space-3)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .words, .action { animation: none; }
+  .action { transition: none; }
+}

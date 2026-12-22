@@ -1730,6 +1730,53 @@ export const en = {
     history: { title: "Past games" },
   },
 
+  // The player card, redone (owner, 22 Dec 2026, about 14:33: "this player card layout is too ugly and boring"): the
+  // matchday poster you carry. The front is the photo, the rating, the name and three numbers; the back has all six,
+  // the form, the best awards, the favourite arena and the best streak. en.progress.card keeps the title, the stat
+  // names, the share and the front's label.
+  playerCard: {
+    /** The tier word on a new player's card. */
+    new: "New",
+    meta: (area: string, year: number) => `${area} · Since ${year}`,
+    metaA11y: (area: string, year: number) => `${area}, playing since ${year}`,
+    invite: "Play your first game to set your rating",
+    /** A number with nothing in it yet. */
+    empty: "–",
+    /** Goals are points in basketball and volleyball. */
+    points: "Points",
+    level: (n: number) => `Level ${n}`,
+    flip: { hint: "Tap to flip", toBack: "Show the back", toFront: "Show the front" },
+    form: {
+      title: "Form",
+      words: { W: "Win", D: "Draw", L: "Loss" },
+      none: "No results yet",
+      a11y: (words: string) => `Form, newest last: ${words}`,
+    },
+    awards: { title: "Best awards", none: "Your first badge comes with your first game", a11y: (names: string) => `Best awards: ${names}` },
+    favourite: "Favourite arena",
+    streak: "Best streak",
+    weeks: (n: number) => (n === 1 ? "1 week" : `${n} weeks`),
+    noneYet: "None yet",
+    ratingLine: "Rated on your last 90 days",
+    offline: (time: string) => `Offline · Updated ${time}`,
+    /** Each number as it's spoken: "23 games", "96% on time". */
+    spoken: {
+      games: (n: number) => (n === 1 ? "1 game" : `${n} games`),
+      hours: (n: number) => (n === 1 ? "1 hour" : `${n} hours`),
+      onTime: (n: number) => `${n}% on time`,
+      arenas: (n: number) => (n === 1 ? "1 arena" : `${n} arenas`),
+      goals: (n: number) => (n === 1 ? "1 goal" : `${n} goals`),
+      points: (n: number) => (n === 1 ? "1 point" : `${n} points`),
+      assists: (n: number) => (n === 1 ? "1 assist" : `${n} assists`),
+      none: "No games yet",
+    },
+    a11y: {
+      front: (card: string, meta: string, stats: string) => `${card}. ${meta}. ${stats}`,
+      back: (parts: readonly string[]) => `Back of the player card. ${parts.join(". ")}`,
+      pair: (label: string, value: string) => `${label}: ${value}`,
+    },
+  },
+
   // Referrals (owner, 22 Dec 2026, 14:45: "add a referal screen to both interfaces"): players bring friends, owners bring
   // owners. The rules are the studio's defaults until the owner confirms them (docs/brain/decisions.md). Money comes in
   // formatted ("₦1,000"); dates as "21 Dec".
@@ -1782,6 +1829,160 @@ export const en = {
       codeCopied: "Code copied",
       inviteCopied: "Invite copied. Paste it anywhere.",
       cols: { owner: "Owner", arena: "Arena", status: "Status", since: "Since" },
+    },
+  },
+
+  // Every share carries its design (owner, 22 Dec 2026, about 14:36: "whenever user, merchants etc share anything from
+  // arena to anywhere else, whatever is sent should show in the way its been designed (ie the card visuals, etc)").
+  // The share sheet (phone) and dialog (web), the public page behind every link, and the words on each card. Card
+  // headlines are capitals, six words at most, no full stop; the line under one is the link preview's description too.
+  share: {
+    sheet: {
+      title: "Share",
+      share: "Share",
+      copy: "Copy link",
+      save: "Save image",
+      close: "Close",
+      preparing: "Getting the card ready",
+      shared: "Shared with its card",
+      copied: "Link copied. Paste it anywhere.",
+      saved: "Card saved",
+      failed: "Couldn't share that. Copy the link instead.",
+      offline: "You're offline. Copy the link and send it later.",
+      noImage: "Just made, so the link shows an ARENA card for now. Yours follows soon.",
+      cardA11y: (alt: string) => `The card they'll see: ${alt}`,
+      linkA11y: (url: string) => `Link, ${url}`,
+    },
+    /** The public page behind a link. */
+    page: {
+      open: "Open in ARENA",
+      sharedFrom: "Shared from ARENA",
+      fallbackTitle: "Shared from ARENA",
+    },
+    arena: {
+      headlineLive: (area: string) => `IT'S ON IN ${area.toUpperCase()}`,
+      headline: (area: string) => `BOOK A SLOT IN ${area.toUpperCase()}`,
+      line: (sport: string, open: string, price: string) => `${sport} · ${open} · from ${price}/hr`,
+      title: (name: string, area: string) => `${name}, ${area}`,
+      text: (name: string, area: string) => `Play at ${name}, ${area}. Book a slot on ARENA:`,
+      action: "Book on ARENA",
+      alt: (name: string, status: string) => `${name}, ${status}`,
+    },
+    game: {
+      headline: (weekday: string, time: string) => `PULL UP ${weekday.toUpperCase()} AT ${time.toUpperCase()}`,
+      headlineTeam: (weekday: string, time: string) => `WE'RE ON ${weekday.toUpperCase()} AT ${time.toUpperCase()}`,
+      line: (arena: string, date: string, times: string) => `${arena} · ${date} · ${times}`,
+      title: (arena: string, date: string, time: string) => `${arena}, ${date} at ${time}`,
+      text: (arena: string, when: string) => `I've booked ${arena}, ${when}. Pull up!`,
+      textTeam: (team: string, arena: string, when: string) => `${team}, we're on: ${arena}, ${when}.`,
+      action: "Open in ARENA",
+      alt: (arena: string, date: string, time: string) => `Matchday ticket: ${arena}, ${date} at ${time}`,
+      /** The ticket's stub on a shared card, in place of the code. */
+      where: "Where",
+    },
+    team: {
+      headline: (team: string) => `JOIN ${team.toUpperCase()}`,
+      line: (players: string, captain: string) => `${players} · captain ${captain}`,
+      title: (team: string) => `Join ${team} on ARENA`,
+      text: (team: string) => `Join ${team} on ARENA:`,
+      action: "Open in ARENA",
+      alt: (team: string, players: string) => `${team}, ${players}`,
+      players: (n: number) => (n === 1 ? "1 player" : `${n} players`),
+      captain: "Captain",
+      record: (w: number, d: number, l: number) => `Won ${w} · drawn ${d} · lost ${l}`,
+    },
+    tournament: {
+      headline: (name: string) => `JOIN ${name.toUpperCase()}`,
+      headlineLong: "ADD YOUR TEAM",
+      headlineFull: "FOLLOW IT ON ARENA",
+      headlineOff: "THIS ONE IS OFF",
+      line: (dates: string, fee: string) => `${dates} · ${fee}`,
+      title: (name: string, dates: string) => `${name}, ${dates}`,
+      action: "Join the tournament",
+      alt: (name: string, status: string) => `${name}, ${status}`,
+      how: "How to join",
+      steps: {
+        open: "Open the link",
+        team: "Add your team and its captain",
+        pay: (fee: string) => `Pay ${fee} to lock your spot`,
+        free: "No entry fee",
+        code: "Invite code",
+      },
+    },
+    results: {
+      champions: (team: string) => `${team.toUpperCase()} ARE CHAMPIONS`,
+      championsLong: "WE HAVE CHAMPIONS",
+      table: (n: number) => `THE TABLE AFTER MATCHDAY ${n}`,
+      road: "THE ROAD TO THE FINAL",
+      title: (name: string) => `${name}, results`,
+      action: "See it in ARENA",
+      alt: (name: string, stage: string) => `${name} results, ${stage}`,
+      standings: "Standings",
+    },
+    award: {
+      line: (who: string, date?: string) => (date ? `Earned by ${who} · ${date}` : `Earned by ${who}`),
+      title: (name: string, who: string) => `${name}, earned by ${who}`,
+      text: (name: string) => `I just earned ${name} on ARENA.`,
+      action: "Open in ARENA",
+      alt: (name: string, who: string) => `${name} award, earned by ${who}`,
+    },
+    player: {
+      headlinePitch: "SEE YOU ON THE PITCH",
+      headlineCourt: "SEE YOU ON THE COURT",
+      line: (tierLine: string, rating: number) => `${tierLine} · Rating ${rating}`,
+      title: (name: string, rating: number) => `${name}, ${rating} on ARENA`,
+      text: (name: string, rating: number) => `${name}, ${rating} on ARENA.`,
+      action: "Open in ARENA",
+    },
+    payment: {
+      headline: "YOUR SLOT IS WAITING",
+      line: (amount: string, arena: string, when: string) => `Pay ${amount} for ${arena}, ${when}`,
+      title: (amount: string, arena: string) => `Pay ${amount}, ${arena}`,
+      text: (amount: string, arena: string, when: string) => `Pay ${amount} for ${arena}, ${when}. It's safe with Paystack:`,
+      action: "Pay with Paystack",
+      alt: (amount: string, arena: string, when: string) => `Payment link: ${amount} for ${arena}, ${when}`,
+      amount: "To pay",
+      time: "Time",
+      paystack: "Paid safely with Paystack",
+    },
+    // The referral invite (owner, 22 Dec 2026: "add a referal screen to both interfaces"): the code is the hero.
+    invite: {
+      playerReward: "₦1,000 off your first game",
+      ownerReward: "No ARENA fee for your first month",
+      from: (name: string) => `${name}'s invite`,
+      headline: "COME PLAY ON ARENA",
+      headlineOwner: "GET BOOKED ON ARENA",
+      line: (reward: string, name: string) => `${reward} with ${name}'s code`,
+      use: "Use the code when you sign up",
+      title: (name: string) => `${name} invited you to ARENA`,
+      titleOwner: (name: string) => `${name} invited you to list your arena`,
+      /** The page says what the code gives: "Tobi's code gives you ₦1,000 off your first game." */
+      gives: (name: string, reward: string) => `${name}'s code gives you ${reward.charAt(0).toLowerCase()}${reward.slice(1)}.`,
+      text: (code: string, reward: string) => `Come and play on ARENA. My code ${code} gets you ${reward.charAt(0).toLowerCase()}${reward.slice(1)}:`,
+      textOwner: (code: string, reward: string) => `List your arena on ARENA. My code ${code} gets you ${reward.charAt(0).toLowerCase()}${reward.slice(1)}:`,
+      action: "Join ARENA",
+      actionOwner: "List your arena",
+      alt: (name: string, code: string, reward: string) => `${name}'s invite, code ${code}: ${reward}`,
+    },
+    post: {
+      headline: (area: string) => `GAME ON IN ${area.toUpperCase()}`,
+      title: (name: string, arena: string) => `${name} at ${arena}`,
+      action: "Open in ARENA",
+      alt: (name: string, arena: string, media: string) => `${name} at ${arena}: ${media}`,
+    },
+    /** The kind's own card, which a link shows until a just-made item's card is built. */
+    fallback: {
+      arena: "BOOK A SLOT NEAR YOU",
+      game: "PULL UP AND PLAY",
+      team: "YOUR TEAM IS ON ARENA",
+      tournament: "ADD YOUR TEAM",
+      results: "SEE WHO TAKES IT",
+      award: "EARNED ON ARENA",
+      player: "SEE YOU ON THE PITCH",
+      payment: "YOUR SLOT IS WAITING",
+      invite: "COME PLAY ON ARENA",
+      post: "GAME ON NEAR YOU",
+      alt: (headline: string) => `ARENA card: ${headline.charAt(0)}${headline.slice(1).toLowerCase()}`,
     },
   },
 

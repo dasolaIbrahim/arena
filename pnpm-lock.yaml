@@ -264,6 +264,12 @@ importers:
       '@arena/api':
         specifier: workspace:*
         version: link:../api
+      '@arena/copy':
+        specifier: workspace:*
+        version: link:../copy
+      '@arena/format':
+        specifier: workspace:*
+        version: link:../format
 
   packages/tokens: {}
 

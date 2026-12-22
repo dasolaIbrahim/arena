@@ -9,7 +9,7 @@ const ITEMS = [
   { id: "status", label: "Status" }, { id: "empty", label: "Empty states" }, { id: "arenas", label: "Arenas" }, { id: "sponsored", label: "Sponsored" },
   { id: "booking", label: "Booking" }, { id: "tickets", label: "Tickets" }, { id: "chrome", label: "Chrome" },
   { id: "notifications", label: "Notifications" }, { id: "owner", label: "Owner" }, { id: "community", label: "Tournaments" },
-  { id: "game", label: "Progress" }, { id: "signin", label: "Sign-in" }, { id: "referral", label: "Referrals" },
+  { id: "game", label: "Progress" }, { id: "signin", label: "Sign-in" }, { id: "referral", label: "Referrals" }, { id: "playercard", label: "Player card" }, { id: "share", label: "Sharing" },
 ] as const;
 
 /** The phone runs once; the tabs tell it which section to show (postMessage), so switching never reloads it. */

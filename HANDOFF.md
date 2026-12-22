@@ -102,6 +102,24 @@ The player's invite screen (`/invite`), the owner's Referrals screen on the phon
 | `merchant.referral()` | `GET /merchant/referral` | `OwnerReferral { code, freeDays, referred: ReferredOwner[], canRedeem, redeemed?: { code, freeDays } }`, `ReferredOwner { id, name, arena, status: "signed_up"\|"live"\|"first_booking", at }` |
 | `merchant.redeemReferral(code)` | `POST /merchant/referral/redeem` `{code}` | `OwnerReferral` (same errors) |
 
+### Sharing (22 Dec, `packages/api/src/share.ts`, `packages/mocks/src/share.ts`)
+
+Owner, 22 Dec 2026, about 14:36: "whenever user, merchants etc share anything from arena to anywhere else, whatever is sent should show in the way its been designed (ie the card visuals, etc)". Everything that leaves ARENA is a link to a public page whose preview is the thing's designed card, and, where a picture can go, the card itself. The contract types are in `packages/api/src/share.ts` (`ShareKind`, `ShareItem`, `ShareCardData`, `SHARE_SIZES`, `sharePath`); the prototype words items in `packages/mocks/src/share.ts` and draws the cards at build time (`scripts/build-share-images.mjs`). The server takes both over:
+
+| Call | Request | Response |
+|---|---|---|
+| the page | `GET /s/:kind/:id` (kinds: `arena`, `game`, `team`, `tournament`, `results`, `award`, `player`, `payment`, `invite`, `post`) | HTML with `og:title`, `og:description`, `og:image` (the og card, 1200 × 630), `og:url`, `twitter:card=summary_large_image`, `twitter:image`; the body is the card, one line and one action into the app (`apps/web/app/(public)/s/SharePage.tsx` is the reference) |
+| the link preview | `GET /s/:kind/:id/og.png` | PNG 1200 × 630, under 300 KB (WhatsApp drops larger previews); cache for an hour, purge when the thing changes |
+| the story | `GET /s/:kind/:id/story.png` | PNG 1080 × 1920: what Share sends where the app or browser can send a picture, and Save image |
+| the wording | `share.item(kind, id)` → `GET /share/:kind/:id` | `ShareItem { kind, id, url, headline, line, title, text, alt, action { label, path }, pill?, ground, built, card: ShareCardData }` |
+
+Rules the server keeps:
+- **Ids are the server's.** A payment link's id is a random token (`arena.ng/p/<token>` can serve the same page); never a booking id or code. The demo uses booking ids (`ob_05`) and, for a demo booking made today, the arena and hour (`legends-court-pitch-a-1900`).
+- **Nothing private on a public card or page:** no booking code, no phone number, no player's name on a payment; a shared ticket says where (the area), not who. A card never shows the sharer's distance.
+- **Render on request, from the same components.** The prototype captures the phone app's own components on the `/share-card` route (never linked) at 2×; the server can do the same with a headless browser over that route, or render server-side. The cards are not hand-drawn templates.
+- **Unknown ids fall back** to the kind's own card and page (`/s/:kind/`), the way `_redirects` does on the demo site, so a link made after the build still unfurls into an ARENA card.
+- `invite` takes `{ role: "player" | "owner", name, code, reward }`; its page body says what the code gives (`en.share.invite.gives`).
+
 ## 4. Scenarios (how every state is reachable)
 
 `packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, prepay required, hold expiring, payment failed, offline, slow network, server error, empty, owner pending…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.

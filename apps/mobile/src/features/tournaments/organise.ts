@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { naira, time, weekday } from "@arena/format";
 import { ApiError, type Sport } from "@arena/api";
-import { ME, planEnd, renameInRun, scoreRun, startRun, type Tournament, type TournamentGroupKind, type TournamentTeam } from "@arena/mocks";
+import { ME, planEnd, renameInRun, scoreRun, shareFor, startRun, type Tournament, type TournamentGroupKind, type TournamentTeam } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 import { net } from "./data";
 import { LABELS, ownOne, ownPut } from "./own";
@@ -92,14 +92,17 @@ export const isPlayerRun = (t: Tournament) => t.organiserKind === "player";
 /** Shown in the public sections: every arena's tournament, and a player's only when it's open to players nearby. */
 export const listed = (t: Tournament) => !isPlayerRun(t) || (t.privacy === "open" && t.status !== "cancelled");
 
-export const inviteUrl = (t: Tournament) => `arena.ng/t/${t.inviteCode ?? t.id}`;
-export const inviteMessage = (t: Tournament) => en.tournaments.run.inviteMessage(t.name, `https://${inviteUrl(t)}`);
+/** The invite's public page: wherever it's pasted it unfurls into the tournament's card, with how to join (features/share). */
+export const inviteLink = (t: Tournament) => shareFor.tournament(t).url;
+/** The same link to show: no https://, no closing slash. */
+export const inviteUrl = (t: Tournament) => inviteLink(t).replace(/^https?:\/\//, "").replace(/\/$/, "");
+export const inviteMessage = (t: Tournament) => en.tournaments.run.inviteMessage(t.name, inviteLink(t));
 export const shareOnWhatsApp = (t: Tournament) => {
   const text = encodeURIComponent(inviteMessage(t));
   void Linking.openURL(Platform.OS === "web" ? `https://wa.me/?text=${text}` : `whatsapp://send?text=${text}`).catch(() => {});
 };
 export async function copyInvite(t: Tournament) {
-  try { await (globalThis as { navigator?: { clipboard?: { writeText(x: string): Promise<void> } } }).navigator?.clipboard?.writeText(`https://${inviteUrl(t)}`); } catch { /* nothing to copy to */ }
+  try { await (globalThis as { navigator?: { clipboard?: { writeText(x: string): Promise<void> } } }).navigator?.clipboard?.writeText(inviteLink(t)); } catch { /* nothing to copy to */ }
 }
 
 /** "Free" or "₦2,000 per team". */

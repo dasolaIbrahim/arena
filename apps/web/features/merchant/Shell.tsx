@@ -18,6 +18,7 @@ import { TODAY, applyArenaEvent, invalidateMerchant, ownerId, useDay, useOwner }
 import { NAV, isActive } from "./nav";
 import { Menu } from "./shared";
 import { MerchantUiProvider, useMerchantUi } from "./ui";
+import { DeskShareHost } from "./share";
 import s from "./shell.module.css";
 
 const W = en.merchantWeb;
@@ -52,6 +53,7 @@ function Frame({ children }: { children: ReactNode }) {
         <ScenarioPanel />
         {children}
         <ToastHost />
+        <DeskShareHost />
       </>
     );
   }
@@ -69,6 +71,7 @@ function Frame({ children }: { children: ReactNode }) {
       </div>
       <Palette />
       <ToastHost />
+      <DeskShareHost />
     </div>
   );
 }

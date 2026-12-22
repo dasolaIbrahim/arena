@@ -1,12 +1,12 @@
 // Progress for players (owner, 22 Dec 2026, 13:58: "Add intresting Gamification to the general users interface,
 // badges, accolades, payer score (like snap score) etc"): the score chip and level bar, the week's rings and the streak,
 // medals in every tier and state, the medal drawings, badge cells, accolade rows, the month's challenge, Home's nudge,
-// the player card and the unlock moment. Studio tooling: spec labels are spec words; the parts speak the product's copy.
+// the unlock moment; the player card has its own kit page. Studio tooling: spec labels are spec words; the parts speak the product's copy.
 import { useState } from "react";
 import { View } from "react-native";
 import { en } from "@arena/copy";
 import { ACCOLADE_ART, NEW_PLAYER_PROGRESS, PLAYER_PROGRESS, levelFor } from "@arena/mocks";
-import { AccoladeRow, BadgeCell, Button, ChallengeCard, GAME_GLYPHS, GameGlyph, LevelBar, MEDAL_CELL, Medal, MedalPanel, MedalStack, NudgeCard, PlayerCard, RING_TONES, RingKey, Rings, Rows, ScoreChip, StreakDots, T, UnlockMoment, c, photoUri, radius, space, stack, type MedalTier } from "@arena/ui-native";
+import { AccoladeRow, BadgeCell, Button, ChallengeCard, GAME_GLYPHS, GameGlyph, LevelBar, MEDAL_CELL, Medal, MedalPanel, MedalStack, NudgeCard, RING_TONES, RingKey, Rings, Rows, ScoreChip, StreakDots, T, UnlockMoment, c, radius, space, stack, type MedalTier } from "@arena/ui-native";
 import { MenuScoreLine, TrophyShelf, WeekCard } from "@/features/game/parts";
 import { ScoreSheet } from "@/features/game/sheets";
 import { levelWords, pts } from "@/features/game/data";
@@ -31,7 +31,7 @@ export function GameKit() {
   const lv = levelWords(PLAYER_PROGRESS.score);
   const card = PLAYER_PROGRESS.card;
   return (
-    <Section title="Progress" note="Score · level · rings · medals · card · unlock">
+    <Section title="Progress" note="Score · level · rings · medals · unlock">
       <Spec label="Score chip · opens how points work · the Menu's line">
         <ScoreChip value={pts(PLAYER_PROGRESS.score)} onPress={() => setScore(true)} label={P.score.a11y(pts(PLAYER_PROGRESS.score), lv.level)} />
         <MenuScoreLine progress={PLAYER_PROGRESS} />
@@ -118,15 +118,6 @@ export function GameKit() {
           { key: "b", tier: "chalk", art: { glyph: "podium" }, image: medalArt("five_arenas", true, "stack") },
           { key: "c", tier: "night", art: { glyph: "bracket" }, image: medalArt("team_player", true, "stack") },
         ]} />
-      </Spec>
-      <Spec label="Player card · on Night · the rating is the last 90 days">
-        <PlayerCard name="Tobi Adeyemi" rating={String(card.rating)} sportIcon="pitch" sportLabel={en.sport[card.sport]} photo={photoUri("/tiles/avatar.jpg")}
-          tierLine={P.card.tierLine(lv.level, lv.tierName)} label=""
-          stats={[
-            { value: String(card.games), label: P.card.stats.games }, { value: String(card.arenas), label: P.card.stats.arenas },
-            { value: String(card.hours), label: P.card.stats.hours }, { value: String(card.goals), label: P.card.stats.goals },
-            { value: P.card.pct(card.onTimePct), label: P.card.stats.onTime }, { value: String(card.assists), label: P.card.stats.assists },
-          ]} />
       </Spec>
       <Spec label="Unlock · court lines draw on, the award turns in once (rotateY, 400 ms), then the words · reduce motion: one fade">
         <Button variant="secondary" size="m" full={false} onPress={() => setUnlock(true)}>Play the unlock</Button>

@@ -10,13 +10,13 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName, clock, when } from "@arena/format";
-import type { FeedPostFixture } from "@arena/mocks";
+import { shareFallback, shareFor, type FeedPostFixture } from "@arena/mocks";
 import { StatusSymbol } from "@arena/brand/native";
 import { BottomSheet, Button, Chip, EmptyState, FeedPost, Icon, IconButton, Press, Row, T, Toast, buzz, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
 import { Screen, useBottomPad } from "@/features/shared/Screen";
 import { Async, Headline, RowsSkeleton, Settle, href, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, listFeed, megabytes, startUpload, useFeedLocal, type FeedFilter, type LocalPost } from "./data";
-import { shareText } from "@/features/shared/actions";
+import { shareThing } from "@/features/share";
 
 export function LiveFeedScreen() {
   useScenarioParam();
@@ -88,7 +88,7 @@ function Post({ p, playing, dataSaver, liked, onLike, onPlay, onReport }: { p: F
     <GestureDetector gesture={tap}>
       <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
         <FeedPost user={p.user} arena={arena ? arenaName(arena) : ""} time={`${when(p.at)} · ${clock(p.at)}`} media={p.media} caption={p.caption} likes={p.likes + (liked ? 1 : 0)}
-          onShare={() => void shareText(`${p.caption} arena.ng/p/${p.id}`)} onPlay={onPlay} />
+          onShare={() => shareThing(shareFor.post(p) ?? shareFallback("post"))} onPlay={onPlay} />
         <View style={{ position: "absolute", top: -2, right: -space[3] }}>
           <IconButton icon="more" label={en.live.more} tone="plain" onPress={onReport} />
         </View>

@@ -16,3 +16,4 @@ export { ArenaLanes, LaneSwatch, ModePill, ModeSwitch, KpiTile, DataTable, type 
 export { WeekGrid, type GridBlock, type GridKind } from "./scheduler";
 export { TournamentCard, Bracket, StandingsTable, FeedPost, type TournamentStatus, type Match, type Round, type StandingRow, type FeedMedia } from "./community";
 export { useNow, buzz } from "./now";
+export { ShareDialog, shareImageSrc } from "./share";
