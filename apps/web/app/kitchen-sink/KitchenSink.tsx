@@ -14,6 +14,7 @@ import { Feedback } from "./Feedback";
 import { Icons } from "./Icons";
 import { Live } from "./Live";
 import { Owner } from "./Owner";
+import { PushKit } from "./Push";
 import { ReferralKit } from "./Referral";
 import { SignIn } from "./SignIn";
 import s from "./ks.module.css";
@@ -23,7 +24,7 @@ import { KS_SECTIONS as NAV } from "./sections";
 const SECTIONS: Record<(typeof NAV)[number][0], () => ReactNode> = {
   icons: () => <Icons />, buttons: () => <Buttons />, hold: () => <Holds />, inputs: () => <Inputs />, signin: () => <SignIn />, choices: () => <Choices />,
   status: () => <Feedback />, arenas: () => <Arenas />, booking: () => <Bookings />, chrome: () => <Chrome />, owner: () => <Owner />,
-  community: () => <Community />, referral: () => <ReferralKit />, admin: () => <AdminKit />, live: () => <Live />,
+  community: () => <Community />, referral: () => <ReferralKit />, admin: () => <AdminKit />, push: () => <PushKit />, live: () => <Live />,
 };
 export type KsSection = keyof typeof SECTIONS;
 

@@ -92,26 +92,6 @@
   outline: 2px solid var(--color-line-focus);
   outline-offset: 4px;
 }
-/* The empty card (owner, 22 Dec 19:13: "an empty card for the website"): the same shape, nothing to open, no lift. */
-.door[data-empty] {
-  cursor: default;
-}
-.door[data-empty]:hover {
-  transform: none;
-}
-.door[data-empty]:hover .barLive {
-  transform: scaleX(0.3333);
-}
-.emptyLines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--color-line-divider);
-  stroke-width: 1.5;
-}
-
 /* The screen, shown as the device it runs on: a phone standing in the middle, or a browser window leaning off the edge. */
 .stage {
   position: relative;

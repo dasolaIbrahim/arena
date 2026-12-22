@@ -1987,10 +1987,42 @@ export const en = {
     ownerPhone: { who: "Arena owners", what: "Phone app", line: "From sign-up to your first arena, then Today." },
     ownerWeb: { who: "Arena owners", what: "Web dashboard", line: "From sign-up to your first arena, then the dashboard." },
     admin: { who: "ARENA team", what: "Admin portal", line: "Moderation, disputes, payments, people and reports." },
-    // The public site is off (owner, 22 Dec 13:42); its card stays as an empty one (owner, about 19:13: "an empty card for the website").
-    website: { who: "The public site", what: "Website", line: "Coming later." },
     comingSoon: { who: "Coming soon", what: "Website", line: "The page before launch, with a waitlist." },
+    // The last card (owner, 23 Dec 2026: "add the push notification prototype to the last card").
+    push: { who: "Players and owners", what: "Push notifications", line: "Every alert as it lands on the phone." },
     designSystem: "Floodlight design system",
+  },
+
+  // The push notification prototype at /push (owner, 23 Dec 2026): each alert as it lands on a lock screen. The notification words are
+  // the team's own (en.push, en.notify, en.merchant.alerts); this block holds the page's chrome and the alerts nobody had yet.
+  // Player rows are the five types Profile switches (en.account.alertTypes, offers off by default); owner rows follow the Alerts screen.
+  pushPage: {
+    title: "Every alert, on the phone",
+    line: "Send one and watch it land. Tap it to open the app.",
+    back: "All prototypes",
+    newTab: "opens in a new tab",
+    send: "Send",
+    sendAlert: (name: string) => `Send the ${name} alert`,
+    clear: "Clear",
+    offByDefault: "Off by default",
+    lock: { label: "Phone lock screen", time: "6:50", now: "now", empty: "Nothing yet. Send an alert." },
+    players: {
+      title: "Players",
+      note: "One alert per event. Nothing from 10 pm to 7 am, unless your game is within the hour. Offers only if you switch them on.",
+      lines: { bookings: "Your booking is confirmed", checkIn: "Check-in opens, 15 minutes before", live: "A game goes live near you", tournaments: "A result or your next fixture", offers: "A deal at an arena near you" },
+      actions: { bookings: "View ticket", checkIn: "Check in", live: "Book", tournaments: "See fixture", offers: "Book" },
+      offer: { title: (sport: string, area: string, off: string) => `${sport} at ${area} · ${off} off`, body: "Weekday mornings this month" },
+    },
+    owners: {
+      title: "Arena owners",
+      note: "One alert per event. Nothing from 10 pm to 7 am, unless a game starts within the hour.",
+      labels: { newBooking: "New booking", cancellation: "Cancellation", payout: "Payout", checkIn: "Players checked in", review: "New review" },
+      lines: { newBooking: "A player books a pitch", cancellation: "A player cancels, with the exact refund", payout: "Payouts land every Monday", checkIn: "A team arrives for its game", review: "A player rates your arena" },
+      actions: { newBooking: "View booking", checkIn: "View booking", payout: "See earnings" },
+      cancelled: (refund: string, arena: string, when: string) => `${refund} refunded · ${arena} · ${when}`,
+      payout: (amount: string) => `${amount} is on its way`,
+      checkedIn: { title: (n: number) => `${plural(n, "player", "players")} checked in`, body: (arena: string, at: string) => `${arena} · ${at}` },
+    },
   },
 
   // The owner's web dashboard, the Dugout on a laptop (Phase 8, W01–W16). Same voice as the phone: short, plain, warm.
