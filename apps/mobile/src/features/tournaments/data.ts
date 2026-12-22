@@ -42,7 +42,7 @@ export const datesLine = (t: Tournament) => (sameDay(t) ? `${day(t.start)} · ${
 export const formatLine = (t: Tournament) =>
   t.format === "league" ? en.tournaments.league(t.teamsTotal) : t.format === "3x3" ? en.tournaments.threeByThree(t.teamsTotal) : en.tournaments.knockout(t.teamsTotal);
 /** The card's five labels; a closed or cancelled tournament reads as full or finished on the card, the detail says which. */
-export const cardStatus = (t: Tournament): keyof typeof en.tournament.status => (t.status === "closed" ? "full" : t.status === "cancelled" ? "finished" : t.status);
+export const cardStatus = (t: Tournament): keyof typeof en.tournament.status => (t.status === "closed" ? "full" : t.status);
 export const spotsLabel = (t: Tournament) => en.tournament.spotsLeft(Math.max(0, t.teamsTotal - t.teamsTaken), t.teamsTotal);
 /** The match your team plays next (or is playing now). */
 export const myNextMatch = (t: Tournament, team?: string) =>

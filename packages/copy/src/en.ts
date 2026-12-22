@@ -279,9 +279,9 @@ export const en = {
 
   tournament: {
     spotsLeft: (left: number, total: number) => `${left} of ${total} spots left`,
-    status: { open: "Registration open", few: "Few spots", full: "Full", ongoing: "Ongoing", finished: "Finished" },
+    status: { open: "Registration open", few: "Few spots", full: "Full", ongoing: "Ongoing", finished: "Finished", cancelled: "Cancelled" },
     /** The one badge at the top of a card: short, since the card's section already says the rest. */
-    badge: { open: "Open", few: "Few spots", full: "Full", ongoing: "Live", finished: "Finished" },
+    badge: { open: "Open", few: "Few spots", full: "Full", ongoing: "Live", finished: "Finished", cancelled: "Cancelled" },
     standings: { pos: "Pos", team: "Team", p: "P", w: "W", d: "D", l: "L", gd: "GD", pts: "Pts" },
     you: "Your team",
   },
@@ -970,7 +970,7 @@ export const en = {
     dates: "Dates",
     fee: "Entry fee",
     prize: "Prize",
-    venue: "Venue",
+    venue: "Arena",
     organiser: "Organiser",
     rules: "Rules",
     downloadRules: "Download rules",
@@ -978,7 +978,7 @@ export const en = {
     more: (n: number) => `+${n}`,
     joinFor: (fee: string) => `Join · ${fee}`,
     joined: "You're in",
-    joinedLine: (team: string) => `${team} is registered. See you on the day.`,
+    joinedLine: (team: string) => `You're in as ${team}. See you on the day.`,
     notify: "Tell me if a spot opens",
     notifying: "We'll tell you if a spot opens",
     closed: "Registration closed",

@@ -311,6 +311,8 @@ function Community() {
     <Section title="Tournaments and feed" note="Your team on the quiet tone">
       <TournamentCard name="Surulere 5s Cup" sport="football5" dates="Sat 10 Jan to Sun 11 Jan" fee="₦25,000 a team" taken={10} total={16} status="open" photo={{ uri: photoUri("/tiles/pitch-lights.jpg"), alt: "A floodlit pitch" }} onOpen={() => {}} />
       <TournamentCard name="Yaba Hoops Night" sport="basketball" dates="Fri 16 Jan" fee="₦15,000 a team" taken={7} total={8} status="few" photo={{ uri: photoUri("/tiles/hoops-night.jpg"), alt: "A court at night" }} onOpen={() => {}} />
+      {/* Cancelled: the Closed symbol with "Cancelled", and no spots line (QA 22 Dec 2026). */}
+      <TournamentCard name="Lekki Padel Open" sport="padel" dates="Sat 3 Jan" fee="₦20,000 a pair" taken={6} total={12} status="cancelled" photo={{ uri: photoUri("/tiles/padel-aerial.jpg"), alt: "Padel courts from above" }} onOpen={() => {}} />
       <Spec label="Stacked card · a folded group, and its header when opened">
         <StackedCard onOpen={() => {}} label="Your tournaments, 4">
           <T v="label" tone="secondary">{en.tournaments.mine}</T>

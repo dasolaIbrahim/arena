@@ -17,7 +17,7 @@ import { buzz } from "./now";
 export type TournamentStatus = keyof typeof en.tournament.status;
 
 // A card's one badge: the brand status that matches, with the tournament's own short word.
-const BADGE: Record<TournamentStatus, Status> = { open: "available", few: "available", full: "full", ongoing: "live", finished: "closed" };
+const BADGE: Record<TournamentStatus, Status> = { open: "available", few: "available", full: "full", ongoing: "live", finished: "closed", cancelled: "closed" };
 
 /**
  * A tournament in a list, top to bottom (owner, 22 Dec 2026): the sport icon, the name and one badge; the arena's photo,
@@ -26,9 +26,11 @@ const BADGE: Record<TournamentStatus, Status> = { open: "available", few: "avail
 export function TournamentCard({ name, sport, dates, fee, taken, total, status, photo, onOpen }: { name: string; sport: Sport; dates: string; fee: string; taken: number; total: number; status: TournamentStatus; photo?: { uri: string; alt?: string; thumbhash?: string }; onOpen?: () => void }) {
   const few = status === "few";
   const spots = en.tournament.spotsLeft(total - taken, total);
+  // Spots only matter while a tournament can still take teams (QA 22 Dec 2026).
+  const over = status === "finished" || status === "cancelled";
   const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.min(1, taken / total), { duration: dur.enter, easing: ease }) }] }), [taken, total]);
   return (
-    <Press onPress={onOpen} disabled={!onOpen} accessibilityRole="button" accessibilityLabel={[name, en.tournament.badge[status], dates, fee, spots].join(", ")} style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, overflow: "hidden" }}>
+    <Press onPress={onOpen} disabled={!onOpen} accessibilityRole="button" accessibilityLabel={[name, en.tournament.badge[status], dates, fee, over ? null : spots].filter(Boolean).join(", ")} style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, overflow: "hidden" }}>
       {/* The badge sits under the name, so a long name keeps the width and never cuts off. */}
       <Row style={{ gap: space[4], alignItems: "flex-start", paddingHorizontal: space[5], paddingTop: space[5], paddingBottom: space[4] }}>
         <View style={{ width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
@@ -47,12 +49,14 @@ export function TournamentCard({ name, sport, dates, fee, taken, total, status, 
           <T v="body" tone="secondary">{dates}</T>
           <T v="bodyStrong">{fee}</T>
         </View>
-        <View style={{ gap: space[3] }}>
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: c.surface.raised, overflow: "hidden" }}>
-            <Animated.View style={[{ height: 4, width: "100%", backgroundColor: few ? c.feedback.warning : c.text.primary, transformOrigin: "left" }, fill]} />
+        {!over && (
+          <View style={{ gap: space[3] }}>
+            <View style={{ height: 4, borderRadius: 2, backgroundColor: c.surface.raised, overflow: "hidden" }}>
+              <Animated.View style={[{ height: 4, width: "100%", backgroundColor: few ? c.feedback.warning : c.text.primary, transformOrigin: "left" }, fill]} />
+            </View>
+            <T v="caption" tone={few ? "warning" : "secondary"}>{spots}</T>
           </View>
-          <T v="caption" tone={few ? "warning" : "secondary"}>{spots}</T>
-        </View>
+        )}
       </View>
     </Press>
   );
@@ -187,10 +191,13 @@ export function FeedPost({ user, arena, time, media, caption, likes, onShare, on
 /** Merchant mode's pill in the header: which arena you're running; tap to switch. */
 export function ModePill({ arena, onPress }: { arena: string; onPress?: () => void }) {
   return (
+    // A 44 touch box around the 36 pill, without moving the header (QA 22 Dec 2026).
     <Press onPress={onPress} accessibilityLabel={`${en.mode.pill(arena)}. ${en.mode.switchArena}`}
-      style={{ height: 36, paddingLeft: space[4], paddingRight: space[3], borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: space[2], backgroundColor: c.surface.selected, alignSelf: "flex-start" }}>
-      <T v="label" style={{ color: c.merchant.chromeText }}>{en.mode.pill(arena)}</T>
-      <Icon name="down" size={16} color={c.merchant.chromeText} />
+      style={{ height: 44, marginVertical: -4, justifyContent: "center", alignSelf: "flex-start" }}>
+      <View style={{ height: 36, paddingLeft: space[4], paddingRight: space[3], borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: space[2], backgroundColor: c.surface.selected }}>
+        <T v="label" style={{ color: c.merchant.chromeText }}>{en.mode.pill(arena)}</T>
+        <Icon name="down" size={16} color={c.merchant.chromeText} />
+      </View>
     </Press>
   );
 }
