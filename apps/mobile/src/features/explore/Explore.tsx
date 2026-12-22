@@ -23,6 +23,7 @@ import { EMPTY, SPORTS, activeCount, apply, toggleIn, type Filters } from "./fil
 import { FiltersSheet } from "./FiltersSheet";
 import { NightMap, useMarkers, type Marker } from "./NightMap";
 import { useRefetchOnScenario } from "@/features/home/refetch";
+import { SponsoredSlot, isSponsored, itemKey, sponsoredArena, sponsoredFor, withSponsored } from "@/features/sponsored/Sponsored";
 
 type View2 = "map" | "list";
 type Sort = "distance" | "now" | "price" | "rating";
@@ -122,6 +123,11 @@ export function Explore() {
   const all = search.data?.items;
   const items = useMemo(() => (all ? apply(all, filters) : undefined), [all, filters]);
   const listed = useMemo(() => (feed.items ? apply(feed.items, filters) : undefined), [feed.items, filters]);
+  // One paid card in the list, third, only when it fits the filters and there's no search (docs/screens/sponsored.md).
+  const rows = useMemo(() => withSponsored(listed ?? [], q ? undefined : sponsoredFor("explore.list", (l) => {
+    const a = sponsoredArena(l);
+    return !a || apply([a], filters).length > 0;
+  }), 2), [listed, q, filters]);
   const feedCode = feed.error instanceof ApiError ? feed.error.code : feed.error ? "server_error" : undefined;
   const count = activeCount(filters);
   const code = search.error instanceof ApiError ? search.error.code : search.error ? "server_error" : undefined;
@@ -195,11 +201,12 @@ export function Explore() {
         <>
           <FlatList
             style={{ flex: 1 }}
-            data={listed ?? []}
-            keyExtractor={(a) => a.id}
+            data={rows}
+            keyExtractor={itemKey}
             renderItem={({ item }) => (
               <View style={{ paddingHorizontal: gutter }}>
-                <ArenaCard arena={item} saved={saved.has(item.id)} onSave={() => save(item)} onOpen={() => open(item)} />
+                {isSponsored(item) ? <SponsoredSlot listing={item.listing} shape="card" />
+                  : <ArenaCard arena={item} saved={saved.has(item.id)} onSave={() => save(item)} onOpen={() => open(item)} />}
               </View>
             )}
             ItemSeparatorComponent={() => <View style={{ height: stack.group }} />}

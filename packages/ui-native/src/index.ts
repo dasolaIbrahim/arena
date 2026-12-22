@@ -21,3 +21,4 @@ export * from "./checkin";
 export * from "./social";
 export * from "./rise";
 export * from "./photo";
+export * from "./sponsored";

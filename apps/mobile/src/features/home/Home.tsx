@@ -27,6 +27,7 @@ import { FeatureArenaCard, Shelf, ShelfSkeleton, ShelfTitle, SquareArenaCard, Sq
 import { MonthCard } from "./months";
 import { madeForYou } from "./posters";
 import { useRefetchOnScenario } from "./refetch";
+import { SponsoredSlot, isSponsored, itemKey, sponsoredFor, withSponsored } from "@/features/sponsored/Sponsored";
 
 const NEAR_KM = 5;
 const DAY = 864e5;
@@ -84,6 +85,8 @@ export function Home() {
 
   // The gallery's own picks from every arena near you (the sport, if one is picked, narrows them too).
   const near = useMemo(() => (nearby.data?.items ?? []).filter((a) => !sport || a.sport === sport), [nearby.data, sport]);
+  // One paid card in the "Near you" shelf, second, never first (team meeting, 20 Dec 2026; docs/screens/sponsored.md).
+  const nearShelf = useMemo(() => withSponsored(feed.items ?? [], sponsoredFor("home.near", (l) => !sport || l.sport === sport), 1), [feed.items, sport]);
   const live = useMemo(() => near.filter((a) => a.status === "live").slice(0, 10), [near]);
   const feature = useMemo(() => [...near].filter((a) => a.photo && a.status !== "closed")
     .sort((a, b) => b.rating.avg - a.rating.avg || b.rating.count - a.rating.count)[0], [near]);
@@ -203,7 +206,8 @@ export function Home() {
       <View style={{ gap: stack.item }}>
         <ShelfTitle title={en.core.home.near(area)} onMore={() => router.push("/explore")} />
         {/* Endless: the next page loads as you swipe toward the end (owner, 19 Dec 07:57). */}
-        <Shelf data={feed.items ?? []} keyOf={(a) => a.id} itemWidth={squareWidth(shelfW)} render={(a) => <SquareArenaCard arena={a} onOpen={() => openArena(a)} />}
+        <Shelf data={nearShelf} keyOf={itemKey} itemWidth={squareWidth(shelfW)}
+          render={(a) => (isSponsored(a) ? <SponsoredSlot listing={a.listing} shape="square" /> : <SquareArenaCard arena={a} onOpen={() => openArena(a)} />)}
           onEndReached={feed.more} footer={feed.isFetchingNextPage ? <View style={{ width: squareWidth(shelfW) }}><SquareSkeleton /></View> : null} />
       </View>
     );
