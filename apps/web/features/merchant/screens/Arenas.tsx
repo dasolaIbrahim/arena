@@ -47,10 +47,10 @@ export function Arenas() {
             <Button variant="go" size="m" icon="plus" onClick={add}>{W.arenas.add}</Button>
           </PageHead>
           {view === "table" ? (
-            <ArenaTable rows={rows} onToggle={(ids, listed) => toggle.mutate([ids, listed])} onOpen={() => router.push("/m/arenas/new")} />
+            <ArenaTable rows={rows} onToggle={(ids, listed) => toggle.mutate([ids, listed])} onOpen={(a) => router.push(`/m/arenas/${a.id}`)} />
           ) : (
             <ul className={s.cards}>
-              {rows.map((a) => <ArenaCardRow key={a.id} a={a} onToggle={(listed) => toggle.mutate([[a.id], listed])} onOpen={() => router.push("/m/arenas/new")} />)}
+              {rows.map((a) => <ArenaCardRow key={a.id} a={a} onToggle={(listed) => toggle.mutate([[a.id], listed])} onOpen={() => router.push(`/m/arenas/${a.id}`)} />)}
             </ul>
           )}
         </div>

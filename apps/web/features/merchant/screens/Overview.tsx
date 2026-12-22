@@ -180,7 +180,7 @@ function TournamentRow({ t, onOpen }: { t: OwnerTournament; onOpen: () => void }
 function Setup({ name }: { name: string }) {
   const steps: Array<{ key: keyof typeof W.overview.setup.steps; href: string }> = [
     { key: "arena", href: "/m/arenas/new" },
-    { key: "pricing", href: "/m/arenas/new" },
+    { key: "pricing", href: "/m/arenas/new?step=price" },
     { key: "availability", href: "/m/availability" },
     { key: "policies", href: "/m/policies" },
     { key: "verify", href: "/m/badge" },

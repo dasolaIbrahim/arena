@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/features/merchant/shared";
+import { Suspense } from "react";
+import { ArenaForm, FormSkeleton } from "@/features/merchant/screens/ArenaForm";
 
-// Batch 5b. The nav item stays; this panel says what the screen will hold.
-export const metadata: Metadata = { title: "Add or edit arena" };
+// W03 Add arena (with W04's price and rules folded in, docs/14). `?from=<arena>` starts with that venue's details;
+// useSearchParams needs the Suspense boundary for the static export.
+export const metadata: Metadata = { title: "New arena" };
 
-export default function ArenaFormPage() {
-  return <ComingSoon page="arenaForm" />;
+export default function NewArenaPage() {
+  return (
+    <Suspense fallback={<FormSkeleton />}>
+      <ArenaForm />
+    </Suspense>
+  );
 }
