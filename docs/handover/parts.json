@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "sub": "The ARENA front-end prototype: what was built, how it is put together, and how to take it on.",
+    "from": "ARENA Studio · Prodoktiv",
+    "fromLine": "designed and built the prototype",
+    "dateLine": "handover date",
+    "site": "arena-design-system.netlify.app",
+    "siteLine": "the live prototypes"
+  },
+  "parts": [
+    {
+      "title": "How the project is put together",
+      "kicker": "Part 1",
+      "file": "docs/handover/breakdown.md"
+    },
+    {
+      "title": "Put the project on your GitHub and clone it",
+      "kicker": "Part 2",
+      "file": "docs/handover/github.md"
+    },
+    {
+      "title": "Open it in Claude Code and work from the project's memory",
+      "kicker": "Part 3",
+      "file": "docs/handover/claude-code.md"
+    },
+    {
+      "title": "Plug the real APIs into the prototype",
+      "kicker": "Part 4",
+      "file": "docs/handover/apis.md"
+    },
+    {
+      "title": "The contract and every endpoint",
+      "kicker": "Part 5",
+      "file": "HANDOFF.md",
+      "shift": 1,
+      "lead": "HANDOFF.md from the repository, in full: the reference behind Part 4."
+    },
+    {
+      "title": "Build the next product the same way",
+      "kicker": "Part 6",
+      "file": "docs/handover/method.md"
+    },
+    {
+      "title": "The master prompt",
+      "kicker": "Appendix A",
+      "file": "docs/handover/master-prompt-original.md",
+      "shift": 1,
+      "lead": "You don't need this to work on ARENA: the prototype in your hands is what it produced. It is here as the template for starting the next product from scratch, at studio level and without the AI-made look. This is the original, as pasted into Claude Code on 18 December 2026; the copy in the repository carries three amendments from the owner's decisions that day (the arena as the bookable unit, the final fonts, the final brand)."
+    },
+    {
+      "title": "The ARENA Studio kit",
+      "kicker": "Appendix B",
+      "file": "docs/handover/kit.md",
+      "lead": "The folder the master prompt was pasted into. Copy its shape for the next product: the same files, filled with the new product's brief, brand and references."
+    }
+  ]
+}
