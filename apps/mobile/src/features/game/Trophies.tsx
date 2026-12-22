@@ -14,7 +14,7 @@ import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, Headline, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { SectionHead } from "@/features/home/parts";
 import { badgesOf, daysLeft, groupOf, monthMark, useGameLocal, useProgress, type Badge } from "./data";
-import { medalArt } from "./medal-art";
+import { medalArt, monthArt } from "./medal-art";
 import { BadgeTile } from "./parts";
 import { BadgeSheet, UnlockHost } from "./sheets";
 
@@ -63,7 +63,7 @@ export function TrophiesScreen() {
                   <Headline style={{ marginBottom: 0 }}>{cab.headline}</Headline>
                   <T v="body" tone="secondary">{earned ? cab.earned(earned, badges.length) : cab.start}</T>
                 </View>
-                <ChallengeCard month={monthMark(ch.month)} title={cab.challenge(monthName(ch.month))} goal={cab.challengeGoal(ch.goal)}
+                <ChallengeCard month={monthMark(ch.month)} image={monthArt(ch.month, chDone)} title={cab.challenge(monthName(ch.month))} goal={cab.challengeGoal(ch.goal)}
                   count={cab.of(Math.min(ch.progress, ch.goal), ch.goal)} left={chDone ? cab.challengeDone : cab.daysLeft(left)} progress={Math.min(1, ch.progress / ch.goal)} done={chDone}
                   label={`${cab.challenge(monthName(ch.month))}. ${cab.challengeGoal(ch.goal)}. ${cab.of(Math.min(ch.progress, ch.goal), ch.goal)}. ${chDone ? cab.challengeDone : cab.daysLeft(left)}`} />
               </Settle>

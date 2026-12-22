@@ -10,7 +10,7 @@ import { AccoladeRow, BadgeCell, Button, ChallengeCard, GAME_GLYPHS, GameGlyph, 
 import { MenuScoreLine, TrophyShelf, WeekCard } from "@/features/game/parts";
 import { ScoreSheet } from "@/features/game/sheets";
 import { levelWords, pts } from "@/features/game/data";
-import { medalArt } from "@/features/game/medal-art";
+import { medalArt, monthArt } from "@/features/game/medal-art";
 import { Section, Spec } from "./parts";
 
 const P = en.progress;
@@ -105,8 +105,8 @@ export function GameKit() {
         </View>
       </Spec>
       <Spec label="The month's challenge · in progress · done">
-        <ChallengeCard month="DEC" title={P.cabinet.challenge("December")} goal={P.cabinet.challengeGoal(8)} count={P.cabinet.of(4, 8)} left={P.cabinet.daysLeft(9)} progress={0.5} label="" />
-        <ChallengeCard month="NOV" title={P.cabinet.challenge("November")} goal={P.cabinet.challengeGoal(6)} count={P.cabinet.of(6, 6)} left={P.cabinet.challengeDone} progress={1} done label="" />
+        <ChallengeCard month="DEC" image={monthArt("2026-12", false)} title={P.cabinet.challenge("December")} goal={P.cabinet.challengeGoal(8)} count={P.cabinet.of(4, 8)} left={P.cabinet.daysLeft(9)} progress={0.5} label="" />
+        <ChallengeCard month="NOV" image={monthArt("2026-11", true)} title={P.cabinet.challenge("November")} goal={P.cabinet.challengeGoal(6)} count={P.cabinet.of(6, 6)} left={P.cabinet.challengeDone} progress={1} done label="" />
       </Spec>
       <Spec label="Home's one nudge · the next badge">
         <NudgeCard medal={<Medal tier="chalk" art={{ text: "25" }} image={medalArt("games_25", false, "stack")} earned={false} progress={23 / 25} size={56} ground={c.surface.base} />}

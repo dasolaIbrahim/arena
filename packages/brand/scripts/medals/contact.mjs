@@ -15,7 +15,9 @@ mkdirSync(TMP, { recursive: true });
 const A = ROOT + "/apps/mobile/assets/medals";
 const F = ROOT + "/node_modules/@expo-google-fonts/sora";
 const url = (p) => "file://" + encodeURI(p);
-const cat = catalog();
+const all = catalog();
+const cat = all.filter((m) => !m.sizes); // the awards rendered at every size
+const months = all.filter((m) => m.id.startsWith("month_")); // the month's challenge medals, cell size only
 const FAM = [
   ["games", "Games", "Hexagon · Pitch", "Surprise: the centre circle and the zeros are cut right through"],
   ["habits", "Habits", "Capsule · Mint", "Surprise: the line runs past its own frame"],
@@ -32,13 +34,16 @@ h1{font-weight:800;font-size:40px;letter-spacing:.01em}.sub{color:#8A918D;font-s
 .q{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}.q p{font-size:14px;color:#AEB5AF;line-height:1.5}.q b{color:#F3F1EA;font-weight:600}
 .row{margin-top:40px}.lab{display:flex;gap:14px;align-items:baseline}.lab b{font-weight:600;font-size:20px}.lab span{color:#8A918D;font-size:14px}.lab i{font-style:normal;color:#6EEDA6;font-size:14px;margin-left:auto}
 .tiles{display:flex;gap:6px;margin-top:12px;align-items:flex-end}.t{width:128px;text-align:center}.t img{width:128px;height:128px;display:block}.t em{font-style:normal;font-size:11px;color:#858F89;display:block;margin-top:2px}
-.sep{width:28px}.small{margin-top:44px}.small .tiles img{width:44px;height:44px}.small .tiles{gap:14px;flex-wrap:wrap}`;
+.sep{width:28px}.mo .tiles{gap:6px}.mo .tiles img{width:88px;height:88px}.small{margin-top:44px}.small .tiles img{width:44px;height:44px}.small .tiles{gap:14px;flex-wrap:wrap}`;
 const tile = (m, state, size = "hero") => `<div class="t"><img src="${url(`${A}/${m.id}-${size}-${state}@2x.png`)}"><em>${m.id.replace(/_/g, " ")}${state === "locked" ? " · locked" : ""}</em></div>`;
 const rows = FAM.map(([f, name, shape, surprise]) => {
   const ms = cat.filter((m) => m.family === f);
   return `<div class="row"><div class="lab"><b>${name}</b><span>${shape} · band steps by tier, the top tier reeded</span><i>${surprise}</i></div>
   <div class="tiles">${ms.map((m) => tile(m, "earned")).join("")}<div class="sep"></div>${ms.map((m) => tile(m, "locked")).join("")}</div></div>`;
 }).join("");
+const monthRow = `<div class="row mo"><div class="lab"><b>The month's challenge</b><span>the games hexagon with the month cut in · chalk band · one letter size for all twelve · at the 72 pt card size</span></div>
+  <div class="tiles">${months.map((m) => `<img src="${url(`${A}/${m.id}-cell-earned@2x.png`)}">`).join("")}</div>
+  <div class="tiles">${months.map((m) => `<img src="${url(`${A}/${m.id}-cell-locked@2x.png`)}">`).join("")}</div></div>`;
 const small = `<div class="small"><div class="lab"><b>At 44 pt</b><span>every award as the MedalStack shows it, earned then locked</span></div>
   <div class="tiles">${cat.map((m) => `<img src="${url(`${A}/${m.id}-stack-earned@3x.png`)}">`).join("")}</div>
   <div class="tiles">${cat.map((m) => `<img src="${url(`${A}/${m.id}-stack-locked@3x.png`)}">`).join("")}</div></div>`;
@@ -51,8 +56,8 @@ const quotes = [
   ["15:35", "award: visual rules... focal point, supporting element, element of surprise, balance heierchy etc, and finishing touches · the surprise doest always have to come from the brand itself"],
 ];
 const html = `<!doctype html><meta charset="utf-8"><style>${css}</style><h1>ARENA AWARDS</h1>
-<div class="sub">22 Dec 2026 · 23 awards, each earned and locked · solid 3D, a floodlit matte cast · the owner's lines that shaped them</div>
-<div class="q">${quotes.map(([t, q]) => `<p><b>${t}</b> “${q}”</p>`).join("")}</div>${rows}${small}`;
+<div class="sub">22 Dec 2026 · ${cat.length} awards and ${months.length} month medals, each earned and locked · solid 3D, a floodlit matte cast · the owner's lines that shaped them</div>
+<div class="q">${quotes.map(([t, q]) => `<p><b>${t}</b> “${q}”</p>`).join("")}</div>${rows}${monthRow}${small}`;
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1480, height: 1000 } });
 writeFileSync(TMP + "/contact.html", html);

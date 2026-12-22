@@ -366,3 +366,8 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 22 Dec 2026, about 15:25: the awards rendered
 - Built to the owner's lines from 14:13 to 15:35 (above): all 23 awards, earned and locked, at three sizes, in `apps/mobile/assets/medals/`, served by `medalArt()`. Details in design.md, "The awards in 3D"; shots in `studio/shots/awards-2026-12-22/`.
 - The render agent's calls, open to the owner: the capsule's icon takes 62% of its narrow face so it weighs as much as the others · the floodlight's surprise is its beam running out of the lamp · the pitch's corner arcs are left out (they merge at the brand stroke) · "25" has no closed counter, so it has no cut-through · the reeding is coarser at the small sizes so it never shimmers.
+
+## 22 Dec 2026, 15:41: the month's challenge medal
+- The gamification agent flagged that the monthly challenge card still drew a flat "DEC" disc beside the 3D awards. The render agent closed it with twelve month medals (`month_jan` to `month_dec`, cell size), served by `monthArt()`.
+- The render agent's call, open to the owner: the month medal is a **games award, not a seventh category**. The challenge is about playing games, so it takes the games hexagon in Pitch, with the month's letters cut in like the counts, in the chalk band the card already used. If the owner wants the challenge to be its own category, Black is the one brand colour left and it would need its own shape.
+

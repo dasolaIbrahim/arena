@@ -106,18 +106,25 @@ export const ACCOLADE_TIER = "signal";
  *  row defeat the cabinet"). Set NUMERALS to false to give them the family's drawing (NUMBER_GLYPH) instead. */
 export const NUMERALS = true;
 export const NUMBER_GLYPH = "pitch";
+/** The month's challenge medal (ChallengeCard at 72 pt: "play 8 games before the month ends") is a games award: the
+ *  games hexagon with the month's three letters cut in like the counts, in the card's chalk band (22 Dec 2026, closing
+ *  the flat "DEC" disc the gamification agent flagged). All twelve share one letter size, the widest sets it, and
+ *  nothing is cut through. Cell size only: the card is the one place it shows. */
+export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTH = { family: "games", tier: "chalk", sizes: ["cell"], numberFit: MONTHS, cut: false };
 
 export function catalog() {
   const rows = [
     ...BADGES.map((b) => ({ id: b.id, family: b.group, tier: b.tier, art: b.art })),
     ...ACCOLADES.map((k) => ({ id: k, family: "accolades", tier: ACCOLADE_TIER, art: { glyph: ACCOLADE_ART[k] } })),
   ];
-  return rows.map((r) => {
+  const awards = rows.map((r) => {
     const base = { id: r.id, family: r.family, tier: r.tier };
     if ("number" in r.art && NUMERALS) return { ...base, number: String(r.art.number) };
     const glyph = "glyph" in r.art ? r.art.glyph : NUMBER_GLYPH;
     return { ...base, glyph, parts: glyphParts(glyph) };
   });
+  return [...awards, ...MONTHS.map((mo) => ({ id: `month_${mo.toLowerCase()}`, ...MONTH, number: mo }))];
 }
 
 /** The medal colours from tokens/tokens.json (`medal`), references resolved. */

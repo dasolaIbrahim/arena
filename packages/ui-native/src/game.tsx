@@ -310,14 +310,16 @@ export function StreakDots({ weeks, label, size = 10 }: { weeks: ReadonlyArray<b
 }
 
 // ── Cards ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** The month's challenge, as Apple's monthly challenge: the month's medal with its arc, the goal, and the bar. */
-export function ChallengeCard({ month, title, goal, count, left, progress, done, label }: {
+/** The month's challenge: the month's medal (the rendered one when the app has it), the goal, and the bar. */
+export function ChallengeCard({ month, title, goal, count, left, progress, done, label, image }: {
   month: string; title: string; goal: string; count: string; left: string; progress: number; done?: boolean; label: string;
+  /** The month's rendered medal (monthArt in the app); the drawn month mark stands in without it. */
+  image?: ImageSourcePropType;
 }) {
   return (
     <View accessible accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: space[5], padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
       {/* The month's own medal, earned when it's done; the bar alone says how far along. */}
-      <Medal tier="chalk" art={{ text: month }} earned={done} size={72} ground={c.surface.base} />
+      <Medal tier="chalk" art={{ text: month }} image={image} earned={done} size={72} ground={c.surface.base} />
       <View style={{ flex: 1, gap: space[3] }}>
         <View style={{ gap: space[0.5] }}>
           <T v="bodyStrong" numberOfLines={1}>{title}</T>

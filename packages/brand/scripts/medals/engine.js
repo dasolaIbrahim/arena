@@ -22,6 +22,8 @@
   var RING_GAP = 0.03, RING_W = 0.0065, RING_H = 0.0045, DOME = 0.012, DOME_R = 1.5, GRAIN = 0.00022, REED = 0.0065;
   var GAP = 0.011, RD = 0.016, IP = 0.007, IP_PROUD = 0.02, IB = 0.009, CUT_W = 0.004, OPTIC = 0.025, RIM_AO = 0.08;
   var FACE_IN = BAND_IN + LIP, RING_D = FACE_IN + RING_GAP;
+  /* a word on the face (the month's three letters) may run a little wider than a count: it is the whole drawing */
+  var WORD_W = 0.62;
   /* the rim's height by distance in from the outline: the side, the chamfer, the band's top, the rounded inner lip */
   function rim(d) {
     if (d < WALL) return (T - CH) * d / WALL;
@@ -110,12 +112,20 @@
   /* ── A count milestone's number in Sora ExtraBold (the brand display face), filled outlines, centred and fitted; the
         last figure's counter (a 0's middle) is returned too: it is cut right through, like the pitch's centre circle. ─ */
   var FONT = null;
-  function numeral(text, c, bw, bh) {
-    var f = FONT, track = -0.02 * f.upem, pen = 0, polys = [], last = null;
-    for (var i = 0; i < text.length; i++) { var g = S.glyphLines(f, text[i]), x0 = pen, mine = g.lines.map(function (l) { return l.map(function (p) { return [p[0] + x0, p[1]]; }); }); polys = polys.concat(mine); last = mine; pen += g.adv + track; }
-    var b = bounds(polys), k = Math.min(bw / (b[2] - b[0]), bh / (b[3] - b[1])), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  function numeral(text, c, bw, bh, fit, cut) {
+    var f = FONT, track = -0.02 * f.upem;
+    var set = function (t) {
+      var pen = 0, polys = [], last = null;
+      for (var i = 0; i < t.length; i++) { var g = S.glyphLines(f, t[i]), x0 = pen, mine = g.lines.map(function (l) { return l.map(function (p) { return [p[0] + x0, p[1]]; }); }); polys = polys.concat(mine); last = mine; pen += g.adv + track; }
+      return { polys: polys, last: last };
+    };
+    var w = set(text), polys = w.polys, last = w.last, b = bounds(polys), W = b[2] - b[0], H = b[3] - b[1], cy = (b[1] + b[3]) / 2;
+    /* a set of words that must share one size (the months): the widest sets it, and every word sits on the cap box
+       of a flat H, so a round letter's overshoot or a J's tail never moves a word off the line its neighbours keep */
+    if (fit) { var hb = bounds(set('H').polys); H = hb[3] - hb[1]; cy = (hb[1] + hb[3]) / 2; fit.forEach(function (t) { var q = bounds(set(t).polys); W = Math.max(W, q[2] - q[0]); }); }
+    var k = Math.min(bw / W, bh / H), cx = (b[0] + b[2]) / 2;
     var map = function (l) { return l.map(function (p) { return [c[0] + (p[0] - cx) * k, c[1] + (p[1] - cy) * k]; }); }, counter = null;
-    if (last.length >= 2) { var area = last.map(function (l) { var q = bounds([l]); return (q[2] - q[0]) * (q[3] - q[1]); }); counter = map(last[area.indexOf(Math.min.apply(null, area))]); }
+    if (cut !== false && last.length >= 2) { var area = last.map(function (l) { var q = bounds([l]); return (q[2] - q[0]) * (q[3] - q[1]); }); counter = map(last[area.indexOf(Math.min.apply(null, area))]); }
     return { polys: polys.map(map), counter: counter };
   }
 
@@ -132,7 +142,7 @@
     var cov = function (d) { return clamp(d / s + 0.5, 0, 1); };
     var fw = D.extent.w - 2 * FACE_IN, fh = D.extent.h - 2 * FACE_IN, c = [D.pole[0], D.pole[1] + OPTIC], G, holes, hw;
     if (spec.number) {
-      var nm = numeral(spec.number, c, 0.56 * fw, 0.42 * fh);
+      var nm = numeral(spec.number, c, (spec.numberFit ? WORD_W : 0.56) * fw, 0.42 * fh, spec.numberFit, spec.cut);
       hw = 0; G = [{ reach: null, proud: false, polish: false, clean: S.cleanOutline(nm.polys) }]; holes = nm.counter ? [{ polys: [nm.counter], inset: 0 }] : [];
     } else { var ik = D.iconK || 0.48, gp = glyphPlace(spec.parts, c, ik * fw, 0.48 * fh, spec.stroke); G = gp.groups; holes = gp.holes; hw = gp.hw; }
     var reach = hw + GAP + CUT_W + 3 * s;

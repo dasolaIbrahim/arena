@@ -66,10 +66,10 @@ mkdirSync(out, { recursive: true });
 const t0 = Date.now();
 let n = 0;
 for (const m of medals) {
-  for (const size of sizes) {
+  for (const size of sizes.filter((sz) => !m.sizes || m.sizes.includes(sz))) {
     const z = SIZES[size], S = px ? px * 2 : z.pt * 3 * 2;
     for (const state of states) {
-      const spec = { family: m.family, parts: m.parts, number: m.number, earned: state === "earned", N: z.N, S, stroke: z.stroke, reed: reeded(m) ? z.reed : 0, colours: paint(m, palette) };
+      const spec = { family: m.family, parts: m.parts, number: m.number, numberFit: m.numberFit, cut: m.cut, earned: state === "earned", N: z.N, S, stroke: z.stroke, reed: reeded(m) ? z.reed : 0, colours: paint(m, palette) };
       const r = await page.evaluate((s) => window.renderMedal(s), spec);
       const png = Buffer.from(r.png.split(",")[1], "base64");
       const base = `${m.id}-${size}-${state}${tier ? `-${tier}` : ""}`;
@@ -99,7 +99,7 @@ if (!test && !only?.length && sizes.length === 3 && states.length === 2) {
   const rel = relative(dirname(ART_TS), ASSETS).split("\\").join("/");
   const rows = catalog().map((m) => {
     const req = (size, state) => `require("${rel}/${m.id}-${size}-${state}.png")`;
-    const sz = Object.keys(SIZES).map((size) => `    ${size}: { earned: ${req(size, "earned")}, locked: ${req(size, "locked")} },`).join("\n");
+    const sz = Object.keys(SIZES).filter((size) => !m.sizes || m.sizes.includes(size)).map((size) => `    ${size}: { earned: ${req(size, "earned")}, locked: ${req(size, "locked")} },`).join("\n");
     return `  ${m.id}: {\n${sz}\n  },`;
   });
   const src = readFileSync(ART_TS, "utf8"), head = "const ART: Partial<Record<MedalArtId, Sizes>> = {";

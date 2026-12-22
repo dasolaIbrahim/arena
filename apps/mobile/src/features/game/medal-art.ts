@@ -11,11 +11,14 @@ import type { AccoladeKind, BadgeId } from "@arena/mocks";
 
 /** Where a medal shows: the cabinet's cells (88), stacks and small cards (44 to 56), the sheet and the unlock (136 to 176). */
 export type MedalArtSize = "cell" | "stack" | "hero";
-/** A badge id, or an accolade kind (MVP, top scorer, clean sheets, champions). */
-export type MedalArtId = BadgeId | AccoladeKind;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as const;
+/** The month's challenge medal: the games hexagon with the month's three letters, rendered at the cell size only. */
+export type MonthArtId = `month_${(typeof MONTHS)[number]}`;
+/** A badge id, an accolade kind (MVP, top scorer, clean sheets, champions), or a month's challenge medal. */
+export type MedalArtId = BadgeId | AccoladeKind | MonthArtId;
 
 type Pair = { earned: ImageSourcePropType; locked: ImageSourcePropType };
-type Sizes = Record<MedalArtSize, Pair>;
+type Sizes = Partial<Record<MedalArtSize, Pair>>;
 
 const ART: Partial<Record<MedalArtId, Sizes>> = {
   first_game: {
@@ -133,10 +136,52 @@ const ART: Partial<Record<MedalArtId, Sizes>> = {
     cell: { earned: require("../../../assets/medals/champions-cell-earned.png"), locked: require("../../../assets/medals/champions-cell-locked.png") },
     stack: { earned: require("../../../assets/medals/champions-stack-earned.png"), locked: require("../../../assets/medals/champions-stack-locked.png") },
   },
+  month_jan: {
+    cell: { earned: require("../../../assets/medals/month_jan-cell-earned.png"), locked: require("../../../assets/medals/month_jan-cell-locked.png") },
+  },
+  month_feb: {
+    cell: { earned: require("../../../assets/medals/month_feb-cell-earned.png"), locked: require("../../../assets/medals/month_feb-cell-locked.png") },
+  },
+  month_mar: {
+    cell: { earned: require("../../../assets/medals/month_mar-cell-earned.png"), locked: require("../../../assets/medals/month_mar-cell-locked.png") },
+  },
+  month_apr: {
+    cell: { earned: require("../../../assets/medals/month_apr-cell-earned.png"), locked: require("../../../assets/medals/month_apr-cell-locked.png") },
+  },
+  month_may: {
+    cell: { earned: require("../../../assets/medals/month_may-cell-earned.png"), locked: require("../../../assets/medals/month_may-cell-locked.png") },
+  },
+  month_jun: {
+    cell: { earned: require("../../../assets/medals/month_jun-cell-earned.png"), locked: require("../../../assets/medals/month_jun-cell-locked.png") },
+  },
+  month_jul: {
+    cell: { earned: require("../../../assets/medals/month_jul-cell-earned.png"), locked: require("../../../assets/medals/month_jul-cell-locked.png") },
+  },
+  month_aug: {
+    cell: { earned: require("../../../assets/medals/month_aug-cell-earned.png"), locked: require("../../../assets/medals/month_aug-cell-locked.png") },
+  },
+  month_sep: {
+    cell: { earned: require("../../../assets/medals/month_sep-cell-earned.png"), locked: require("../../../assets/medals/month_sep-cell-locked.png") },
+  },
+  month_oct: {
+    cell: { earned: require("../../../assets/medals/month_oct-cell-earned.png"), locked: require("../../../assets/medals/month_oct-cell-locked.png") },
+  },
+  month_nov: {
+    cell: { earned: require("../../../assets/medals/month_nov-cell-earned.png"), locked: require("../../../assets/medals/month_nov-cell-locked.png") },
+  },
+  month_dec: {
+    cell: { earned: require("../../../assets/medals/month_dec-cell-earned.png"), locked: require("../../../assets/medals/month_dec-cell-locked.png") },
+  },
 };
 
 /** The rendered award for a badge id or an accolade kind, earned or locked, at a size; undefined if it isn't rendered. */
 export function medalArt(id: MedalArtId | string, earned: boolean, size: MedalArtSize): ImageSourcePropType | undefined {
   const art = ART[id as MedalArtId]?.[size];
   return art ? (earned ? art.earned : art.locked) : undefined;
+}
+
+/** The month's challenge medal for a "2026-12" month, earned once the challenge is done (ChallengeCard shows it at 72). */
+export function monthArt(ym: string, earned: boolean): ImageSourcePropType | undefined {
+  const m = MONTHS[Number(ym.slice(5, 7)) - 1];
+  return m ? medalArt(`month_${m}`, earned, "cell") : undefined;
 }
