@@ -299,3 +299,19 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 - About 13:50, two posters: WNBA Playoffs '24 and the Davis Cup Final 8, Bologna 2025, with "tournament bracket reference for arena tournaments".
 - Approved direction: the bracket is a tree read left to right, an elbow joining each pair to the game its winners meet in, each round's name stepping down with its column, the trophy under the final. The expanded view fits the phone's width: no sideways scroll. A league's expanded view is every matchday's results, one line a game.
 - 13:42, also: "remove the \"Scenerio\" badges from all UI" (done) and "delete the public site for now" (asked: the website page only; done, the hub is two rows of two).
+
+## 22 Dec 2026, 14:10 to 14:21: every account uses a password; Apple, Google and the social networks
+- 14:10: "sign up flows for both users should have different options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP".
+- About 14:21: "continue, social media (fb, x, IG, Tiktok)".
+- Approved: players and owners, on the phone and the web, get the same ways in. A phone number with a password is the primary action. Apple and Google follow as full-width buttons. Then one row of round buttons: Facebook, X, Instagram, TikTok. No codes anywhere: a forgotten password is reset by a texted link.
+- **This replaces the Phase 0 decision "Player accounts are phone + OTP only… No password"** (the 18 Dec table above) and the 19 Dec log-in "same phone and code".
+- Assumptions to confirm: people who sign in with Apple, Google or a social network use that company's password and don't make a separate ARENA one. Instagram's own sign-in API serves business and creator accounts since Meta closed its personal-account API (Dec 2024), so the backend team should confirm Instagram before launch.
+- The marks are each company's own (Simple Icons, CC0, for the four social ones), in one colour except Google's G.
+
+## 22 Dec 2026, about 14:13 to 14:18: the awards are solid 3D objects
+- About 14:13, with three Apple Fitness award screenshots (`references/badges-2026-12-22/`): "badges reference... blend whatever badges has been designed with this".
+- About 14:15: "the badges / award should be 3d solid award rendered... use the 3d renderer i used in redington hospital website in prodoktiv previews".
+- About 14:16: "i want the award to be solid awrd not meshes".
+- About 14:18: "if the tool cant work.. look for skills on github, or engines on github or hugging face to do the job and render high quality awards 3d".
+- Approved direction: solid, polished awards rendered to images. A silver rim, an enamel face whose colour comes from a playing surface (pitch green, clay, hardcourt blue, parquet amber, pool aqua; never purple, pink or red), a metal numeral, ARENA's lit dot and three court lines. One shape per family. Locked badges are the same object as a dim, unpainted cast. Rendered with the Reddington engine's studio lighting (no slice lines, no glass, nothing mesh-like). If that can't reach the quality: three.js PBR, then Blender Cycles if it's already installed, then GitHub and Hugging Face, open licences only.
+
