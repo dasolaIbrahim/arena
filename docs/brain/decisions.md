@@ -304,7 +304,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 - 14:10: "sign up flows for both users should have different options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP".
 - About 14:21: "continue, social media (fb, x, IG, Tiktok)".
 - Approved: players and owners, on the phone and the web, get the same ways in. A phone number with a password is the primary action. Apple and Google follow as full-width buttons. Then one row of round buttons: Facebook, X, Instagram, TikTok. No codes anywhere: a forgotten password is reset by a texted link.
-- **This replaces the Phase 0 decision "Player accounts are phone + OTP only… No password"** (the 18 Dec table above) and the 19 Dec log-in "same phone and code".
+- **This replaces the Phase 0 decision "Player accounts are phone + OTP only… No password"** (the Phase 0 gate answers, 18 Dec, above) and the 19 Dec log-in "same phone and code".
 - Assumptions to confirm: people who sign in with Apple, Google or a social network use that company's password and don't make a separate ARENA one. Instagram's own sign-in API serves business and creator accounts since Meta closed its personal-account API (Dec 2024), so the backend team should confirm Instagram before launch.
 - The marks are each company's own (Simple Icons, CC0, for the four social ones), in one colour except Google's G.
 
