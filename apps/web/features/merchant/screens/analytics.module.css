@@ -1,0 +1,130 @@
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--layout-stack-block); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tertiary { color: var(--color-text-tertiary); }
+
+/* One filter row above everything it scopes (dataviz). */
+.filters { display: flex; align-items: center; gap: var(--space-4); max-width: 420px; margin-top: calc(-1 * var(--space-4)); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); transition: opacity var(--duration-change) var(--easing-brand); }
+.stale { opacity: 0.56; }
+.row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--space-4); align-items: stretch; }
+.row3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-bottom: var(--layout-card-padding); }
+.panelPad { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--space-4); align-content: start; }
+.panelHead { display: grid; gap: var(--space-1); padding: var(--space-4) var(--layout-card-padding) 0; }
+.headRight { display: flex; align-items: center; gap: var(--space-4); }
+.callout { white-space: nowrap; }
+.note { margin: 0; margin-top: calc(-1 * var(--space-2)); }
+
+/* Heatmap. One hue, four classes from the palette's green ramp (darkest = emptiest), a 2 px surface gap between cells. */
+.heatScroll { overflow-x: auto; padding: 0 var(--layout-card-padding); }
+.heatWrap { position: relative; min-width: 620px; }
+.grid { display: grid; gap: var(--space-0_5); outline: none; }
+.group { display: grid; gap: var(--space-0_5); }
+.group + .group { margin-top: var(--space-4); }
+.groupName { padding: 0 0 var(--space-2); color: var(--color-text-primary); }
+.gridRow { display: grid; grid-template-columns: var(--space-12) repeat(17, minmax(0, 1fr)); gap: var(--space-0_5); align-items: center; }
+.corner { display: block; }
+.hourHead { color: var(--color-text-tertiary); white-space: nowrap; padding-bottom: var(--space-2); overflow: visible; }
+.dayHead { color: var(--color-text-secondary); }
+.cell {
+  height: var(--space-5);
+  border-radius: calc(var(--radius-xs) / 2);
+  cursor: default;
+  outline: none;
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.bin0 { background: var(--palette-green-800); }
+.bin1 { background: var(--palette-green-700); }
+.bin2 { background: var(--palette-green-600); }
+.bin3 { background: var(--palette-green-500); }
+.closed { position: relative; background: var(--color-surface-sunken); }
+.closed::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--space-1_5); height: var(--border-strong); background: var(--color-text-disabled); transform: translate(-50%, -50%); }
+.cellOn, .cell:hover { box-shadow: inset 0 0 0 var(--border-focus) var(--color-text-primary); }
+.cell:focus-visible { box-shadow: inset 0 0 0 var(--border-focus) var(--color-line-focus); }
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-0_5);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  box-shadow: var(--elevation-3);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: tipIn var(--duration-feedback) var(--easing-brand);
+}
+.tipBelow { transform: translate(-50%, 0); }
+@keyframes tipIn { from { opacity: 0; } }
+
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-2) var(--layout-card-padding) 0; }
+.ramp { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.rampStep { display: inline-flex; align-items: center; gap: var(--space-2); }
+.swatch { display: inline-block; width: var(--space-5); height: var(--space-3); border-radius: calc(var(--radius-xs) / 2); }
+
+/* Tables (the chart twins) */
+.tableScroll { overflow-x: auto; padding: 0 var(--layout-card-padding); }
+.panelPad .tableScroll { padding: 0; }
+.tableTall { max-height: 288px; overflow-y: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: var(--space-2) var(--space-3); text-align: left; white-space: nowrap; }
+.table thead th { position: sticky; top: 0; background: var(--color-surface-base); color: var(--color-text-secondary); }
+.table tbody tr + tr { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.table .num { text-align: right; }
+
+/* Line charts */
+.figure { display: grid; gap: var(--layout-stack-pair); }
+.up { color: var(--color-status-booked-fg); }
+.chart { position: relative; width: 100%; outline: none; border-radius: var(--radius-sm); touch-action: pan-y; }
+.chart:focus-visible { box-shadow: 0 0 0 var(--border-focus) var(--color-line-focus); }
+.svg { display: block; overflow: visible; }
+.gridLine { stroke: var(--color-line-divider); stroke-width: 1; shape-rendering: crispEdges; }
+.tickY, .tickX { fill: var(--color-text-tertiary); font-family: var(--font-text), system-ui, sans-serif; font-size: var(--type-caption-size); font-variant-numeric: tabular-nums; }
+.line { fill: none; stroke: var(--palette-mint); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.lineQuiet { fill: none; stroke: var(--color-text-secondary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.area { fill: color-mix(in oklab, var(--palette-mint) 8%, transparent); }
+.lineQuiet + .dot, .dot { fill: var(--palette-mint); stroke: var(--color-surface-base); stroke-width: 2; }
+.cross { stroke: var(--color-line-strong); stroke-width: 1; }
+.spark { display: grid; gap: var(--space-2); }
+.noShow .area { fill: transparent; }
+.tipLine { margin: 0; display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.inlineLink { display: inline-flex; align-items: center; min-height: var(--layout-tap-target-min); padding: 0 var(--space-1); border: 0; background: transparent; color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inlineLink:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+
+/* Booking sources: ranked bars, one hue, 12 px thick, square at the baseline, rounded at the data end. */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.barRow { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr); align-items: center; gap: var(--space-4); min-height: var(--layout-tap-target-min); border-radius: var(--radius-sm); outline: none; }
+.barRow:focus-visible { box-shadow: 0 0 0 var(--border-focus) var(--color-line-focus); }
+.barName { display: inline-flex; align-items: center; gap: var(--space-3); }
+.barTrack { position: relative; display: flex; align-items: center; gap: var(--space-3); }
+.bar { height: var(--space-3); min-width: var(--space-1); border-radius: 0 calc(var(--radius-xs) / 2) calc(var(--radius-xs) / 2) 0; background: var(--palette-mint); transform-origin: left center; animation: grow var(--duration-enter) var(--easing-brand) both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.barValue { color: var(--color-text-primary); }
+.barTip { position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); background: var(--color-surface-raised); color: var(--color-text-primary); white-space: nowrap; }
+
+.players { list-style: none; margin: 0; padding: 0; display: grid; }
+.player { display: grid; grid-template-columns: var(--space-6) auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--layout-row-min-height); }
+.player + .player { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.rank { color: var(--color-text-tertiary); }
+.playerText { display: grid; gap: var(--space-0_5); min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .body, .cell { transition: none; }
+  .tip, .bar { animation: none; }
+}
+@media (max-width: 1100px) {
+  .row2, .row3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  /* The shared page head keeps its action beside the title; on a phone the action drops below it. */
+  .page > header, .panelPad > :first-child, .panelHead > :first-child { flex-wrap: wrap; }
+  .player { grid-template-columns: var(--space-6) minmax(0, 1fr) auto; }
+  .player > :nth-child(2) { display: none; }
+  .filters { overflow-x: auto; scrollbar-width: none; }
+  .headRight { flex-wrap: wrap; }
+  .callout { white-space: normal; }
+  .barRow { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+}

@@ -1,0 +1,68 @@
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--layout-stack-block); }
+.tertiary { color: var(--color-text-tertiary); margin: 0; }
+.primaryText { color: var(--color-text-primary); }
+
+/* The status hero: the pin, the state, one headline in display caps, one line, the one action. */
+.hero { display: grid; gap: var(--layout-stack-block); padding: var(--space-8); }
+.heroTop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-8); }
+.pin { flex: none; }
+.heroText { display: grid; gap: var(--layout-stack-item); justify-items: start; min-width: 0; }
+.headline { margin: 0; }
+.line { margin: 0; max-width: 52ch; }
+.heroAction { align-self: center; }
+
+.state { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+.state_active { color: var(--color-status-booked-fg); }
+.state_rejected { color: var(--color-feedback-warning); }
+
+.reason { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-raised); }
+.reasonIcon { color: var(--color-feedback-warning); flex: none; }
+
+.offerPrice { display: grid; gap: var(--layout-stack-pair); padding-top: var(--space-6); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+
+/* Validity: the badge's year as one quiet line that drains; it fills in on arrival (transform only). */
+.validity { display: grid; gap: var(--space-3); }
+.meter { position: relative; height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-surface-raised); overflow: hidden; }
+.meterFill { position: absolute; inset: 0; border-radius: inherit; background: var(--color-status-booked-dot); transform-origin: left center; animation: fillIn var(--duration-enter) var(--easing-brand) both; }
+@keyframes fillIn { from { transform: scaleX(0); } }
+.meterLabels { display: flex; justify-content: space-between; gap: var(--space-4); }
+
+.autoRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); padding-top: var(--space-6); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.autoText { display: grid; gap: var(--layout-stack-pair); min-width: 0; }
+
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.listPanel { display: grid; gap: var(--space-3); align-content: start; }
+.perks, .payments, .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.perk { display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-12); }
+.perkIcon { flex: none; color: var(--color-status-booked-fg); }
+.perkOff { color: var(--color-text-secondary); }
+.perkOff .perkIcon { color: var(--color-text-tertiary); }
+.payment { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--layout-row-min-height); padding: var(--space-3) 0; }
+.payment + .payment { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.paymentText { display: grid; gap: var(--space-1); min-width: 0; }
+.step { display: flex; align-items: center; gap: var(--space-4); min-height: var(--space-12); }
+.stepNo { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); flex: none; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); }
+.none { margin: 0; }
+
+/* Checkout drawer */
+.checkout { display: grid; gap: var(--layout-stack-group); }
+.summary { display: grid; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-raised); }
+.sumRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); }
+.sumText { display: grid; gap: var(--space-1); }
+.sumTotal { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-4); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.payFoot { display: grid; gap: var(--space-3); justify-items: center; width: 100%; }
+.fail { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--color-feedback-error); }
+
+@media (prefers-reduced-motion: reduce) {
+  .meterFill { animation: none; }
+}
+@media (max-width: 1023px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .heroTop { grid-template-columns: auto minmax(0, 1fr); }
+  .heroAction { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .hero { padding: var(--layout-card-padding); }
+  .heroTop { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .autoRow { align-items: flex-start; }
+}

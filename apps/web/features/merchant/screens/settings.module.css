@@ -1,0 +1,152 @@
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--layout-stack-block); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.flush { margin: 0; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
+.actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-3); }
+.formFoot { display: flex; justify-content: flex-end; padding-top: var(--space-2); }
+.pairTop { align-items: start; }
+.sendRow { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-3); }
+.why { margin: calc(-1 * var(--space-2)) 0 0; text-align: right; text-wrap: balance; }
+
+/* Tabs: a quiet row; the chosen tab steps up one tone. No underline bar, no outlines. */
+.tabs { display: flex; gap: var(--space-1); padding: var(--space-1); margin-top: calc(-1 * var(--space-4)); border-radius: var(--radius-pill); background: var(--color-surface-base); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none;
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--duration-change) var(--easing-brand), color var(--duration-change) var(--easing-brand);
+}
+.tab:hover { color: var(--color-text-primary); }
+.tab:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+.tabOn { background: var(--color-surface-raised); color: var(--color-text-primary); }
+.tabPanel { animation: panelIn var(--duration-change) var(--easing-brand); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(var(--space-1)); } }
+
+/* A tab: the lead (what it is) beside the thing itself, so supporting text never crowds the form. */
+.layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
+.lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--layout-stack-item); position: sticky; top: var(--space-6); }
+.leadLine { margin: 0; }
+.leadAction { justify-self: start; margin-top: var(--space-2); }
+.leadExtra { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); justify-items: start; margin-top: var(--space-2); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; max-width: 760px; }
+
+/* Rows: contacts and devices */
+.rows { list-style: none; margin: 0; padding: var(--space-2) var(--layout-card-padding); display: grid; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); min-height: calc(var(--layout-row-min-height) + var(--space-4)); }
+.row + .row { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.rowText { display: grid; gap: var(--space-1); min-width: 0; }
+.rowText > * { overflow-wrap: anywhere; }
+.rowActions { display: flex; gap: var(--space-1); }
+.phoneRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); }
+.devices { list-style: none; margin: 0; padding: 0; display: grid; }
+.device { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--layout-row-min-height); padding: var(--space-3) 0; }
+.device + .device { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.here { color: var(--color-status-booked-fg); }
+
+/* Fields this file draws itself (text input and textarea in the kit's shape) */
+.field { display: grid; gap: var(--space-2); }
+.textInput, .textarea {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  outline: none;
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.textInput { height: calc(var(--space-12) + var(--space-2)); padding: 0 var(--space-4); }
+.textarea { padding: var(--space-3) var(--space-4); resize: vertical; min-height: calc(var(--space-12) + var(--space-2)); }
+.textInput::placeholder, .textarea::placeholder { color: var(--color-text-tertiary); }
+.textInput:focus-visible, .textarea:focus-visible { box-shadow: 0 0 0 2px var(--color-line-focus); }
+
+/* CSV upload */
+.fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  text-align: center;
+  transition: background-color var(--duration-change) var(--easing-brand), box-shadow var(--duration-change) var(--easing-brand);
+}
+.dropOver { background: var(--color-surface-raised); box-shadow: inset 0 0 0 var(--border-focus) var(--color-line-focus); }
+.dropIcon { color: var(--color-text-secondary); }
+.progress { position: relative; display: block; height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-surface-raised); overflow: hidden; }
+.progressRun { position: absolute; inset: 0; width: 40%; border-radius: inherit; background: var(--color-text-secondary); animation: run var(--duration-reveal) var(--easing-brand) infinite; }
+@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.bad { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--color-feedback-error); }
+.resultHead { display: grid; gap: var(--space-2); }
+.counts { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+.okLine, .warnLine { display: inline-flex; align-items: center; gap: var(--space-2); }
+.okLine { color: var(--color-status-booked-fg); }
+.warnLine { color: var(--color-feedback-warning); }
+.errors { list-style: none; margin: 0; padding: var(--space-2) var(--space-4); display: grid; border-radius: var(--radius-md); background: var(--color-surface-raised); }
+.errorRow { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding: var(--space-2) 0; }
+.errorRow + .errorRow { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.rowNo { color: var(--color-text-secondary); }
+.previewScroll { overflow-x: auto; }
+.preview { width: 100%; min-width: 520px; border-collapse: collapse; }
+.preview td { white-space: nowrap; }
+.preview th, .preview td { padding: var(--space-2) var(--space-3) var(--space-2) 0; text-align: left; vertical-align: top; }
+.preview tbody tr { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.cellStack { display: grid; }
+
+/* Email: composer beside a live preview */
+.emailGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.previewCard { display: grid; gap: var(--space-3); padding: var(--layout-card-padding); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
+.testButton { justify-self: start; margin-top: var(--space-2); }
+.mail { display: grid; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-md); background: var(--color-surface-base); }
+.mailBody { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mailFoot { padding-top: var(--space-3); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.ghostText { color: var(--color-text-tertiary); }
+
+/* Chat with ARENA */
+.chat { display: grid; overflow: hidden; }
+.thread { display: grid; align-content: start; gap: var(--space-3); max-height: 460px; min-height: 280px; overflow-y: auto; padding: var(--layout-card-padding); }
+.threadEmpty { margin: 0; align-self: center; text-align: center; }
+.thread:has(> .threadEmpty) { align-content: center; }
+.dayMark { justify-self: center; padding-top: var(--space-2); color: var(--color-text-tertiary); }
+.bubbleRow { display: flex; animation: panelIn var(--duration-change) var(--easing-brand); }
+.mine { justify-content: flex-end; }
+.bubble { display: grid; gap: var(--space-1); max-width: min(72%, 480px); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
+.bubbleYou { background: var(--color-surface-raised); border-bottom-right-radius: var(--radius-xs); }
+.bubbleArena { background: var(--color-surface-panel); color: var(--color-text-on-panel); border-bottom-left-radius: var(--radius-xs); }
+.who { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-secondary); }
+.bubbleArena .who { color: var(--color-text-on-panel-muted); }
+.typing { display: inline-flex; align-items: center; gap: var(--space-2); }
+.typingDots { display: inline-flex; gap: var(--space-1); }
+.typingDots i { width: var(--space-1_5); height: var(--space-1_5); border-radius: var(--radius-pill); background: var(--color-text-secondary); animation: dot var(--duration-reveal) var(--easing-brand) infinite; }
+.typingDots i:nth-child(2) { animation-delay: var(--duration-feedback); }
+.typingDots i:nth-child(3) { animation-delay: calc(var(--duration-feedback) * 2); }
+@keyframes dot { 50% { opacity: 0.3; transform: translateY(calc(-1 * var(--space-0_5))); } }
+.composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-3); padding: var(--space-4) var(--layout-card-padding) var(--layout-card-padding); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.composer label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab, .drop, .textInput, .textarea { transition: none; }
+  .tabPanel, .bubbleRow, .progressRun, .typingDots i { animation: none; }
+}
+@media (max-width: 1100px) {
+  .emailGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .lead { position: static; }
+}
+@media (max-width: 600px) {
+  .main .pairTop, .main form { grid-template-columns: minmax(0, 1fr); }
+  .main form div, .main input { min-width: 0; }
+  .stack > :first-child { flex-wrap: wrap; }
+  .row { grid-template-columns: auto minmax(0, 1fr); }
+  .rowActions { grid-column: 2; }
+  .composer { grid-template-columns: minmax(0, 1fr); }
+}
