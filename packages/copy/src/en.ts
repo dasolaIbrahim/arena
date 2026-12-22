@@ -829,7 +829,6 @@ export const en = {
       web: "Web dashboard",
       tips: "Show the tips again",
       switchPlayer: "Switch to player mode",
-      studio: "Studio",
     },
     verify: {
       title: "Verification",
