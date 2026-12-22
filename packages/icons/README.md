@@ -41,9 +41,10 @@ One set serves both apps. Each icon is stored as path data in `src/index.ts`. Th
 
 ## Sign-in marks (`src/providers.ts`)
 
-- Apple, Google and Facebook, for the account options (owner, 22 Dec 2026: every sign-up offers phone, Google, Apple and a social account, all with passwords, no codes).
-- They are other companies' marks, so they keep their own colours and shapes: Apple in one colour (the button's text colour), Google's four-colour G, Facebook's blue disc with the white f. The one-colour and grid rules above don't apply to them.
-- Use each only on the button that signs in with that company, at 20 px, beside "Continue with …". Never recolour, outline, box or redraw them, and never use them as decoration.
+- The ways in besides a phone number and password (owner, 22 Dec 2026: no codes; "social media (fb, x, IG, Tiktok)"): Apple and Google as full-width buttons (`MAIN_PROVIDERS`), then Facebook, X, Instagram and TikTok as one row of round buttons (`SOCIAL_PROVIDERS`).
+- They are other companies' marks, so they keep their own shapes: Apple in one colour (the button's text colour), Google's four-colour G (Google asks for it), and the four social marks in one colour (Chalk on our dark buttons), which their brand rules allow. The paths for Facebook, X, Instagram and TikTok come from Simple Icons 16.41.0 (CC0-1.0). The one-colour and grid rules above don't apply to them.
+- Use each only on the button that signs in with that company: 20 px beside "Continue with …" on a full-width button, 24 px alone on a round one (with "Continue with …" as its accessible name). Never recolour, outline, box or redraw them, and never use them as decoration.
+- Before a store build, check each company's current button rules.
 
 ## Adding an icon
 

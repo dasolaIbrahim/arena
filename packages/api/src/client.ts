@@ -51,8 +51,10 @@ export class ApiError extends Error {
   }
 }
 
-/** The companies you can sign up or log in with, beside a phone number and password (owner, 22 Dec 2026, 14:10). */
-export type AuthProvider = "apple" | "google" | "facebook";
+/** The companies you can sign up or log in with, beside a phone number and password (owner, 22 Dec 2026, 14:10 and about
+ * 14:21: "social media (fb, x, IG, Tiktok)"). Instagram's own sign-in serves business and creator accounts; the backend
+ * team should confirm what it accepts before launch. */
+export type AuthProvider = "apple" | "google" | "facebook" | "x" | "instagram" | "tiktok";
 
 /** Who to book for: the player alone, or one of their teams (by id, from `auth.me().teams`). */
 export type BookFor = { kind: "me" } | { kind: "team"; teamId: string };

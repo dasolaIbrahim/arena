@@ -367,7 +367,16 @@ export const en = {
   // A phone number with a password, or Apple, Google or Facebook (their own password). Never a code.
   signIn: {
     phone: "Continue with phone number",
-    withProvider: { apple: "Continue with Apple", google: "Continue with Google", facebook: "Continue with Facebook" },
+    withProvider: {
+      apple: "Continue with Apple",
+      google: "Continue with Google",
+      facebook: "Continue with Facebook",
+      x: "Continue with X",
+      instagram: "Continue with Instagram",
+      tiktok: "Continue with TikTok",
+    },
+    /** Read out for the row of round social buttons (Facebook, X, Instagram, TikTok). */
+    social: "Social accounts",
     connecting: "Connecting…",
     or: "or",
     number: "Phone number",
