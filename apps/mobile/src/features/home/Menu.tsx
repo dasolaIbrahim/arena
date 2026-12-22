@@ -1,5 +1,5 @@
 // The Menu (owner, 18 Dec 21:00): opened from the four dots on Home, closed from the same corner. You first, as your own
-// photo; four quick actions; the rest of the app in grouped rows; the Dark mode switch; a last quiet Studio group.
+// photo; four quick actions; the rest of the app in grouped rows; the Dark mode switch; a last quiet Studio group (How it works; the Scenarios row came off, owner 22 Dec 13:42).
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -9,7 +9,6 @@ import type { IconName } from "@arena/icons";
 import { ME, OWNER } from "@arena/mocks";
 import { Avatar, Icon, IconButton, Press, Rise, Row, Rows, Switch, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
-import { ScenarioSheet, useScenarios } from "@/dev/ScenarioSheet";
 import { Screen } from "@/features/shared/Screen";
 import { href } from "@/features/auth/session";
 import { shareText, useGoBack } from "@/features/shared/actions";
@@ -43,10 +42,8 @@ function Group({ children, title }: { children: ReactNode; title?: string }) {
 export function Menu() {
   const router = useRouter();
   const session = useApp((s) => s.session);
-  const [scenarios, setScenarios] = useState(false);
   const [sheet, setSheet] = useState<AccountSheetName | null>(null);
   const close = useGoBack();
-  const on = useScenarios();
   const user = session?.user;
 
   const quick: readonly { label: string; icon: IconName; go: () => void }[] = [
@@ -112,13 +109,11 @@ export function Menu() {
             {session && <MenuRow label={en.core.menu.switchMerchant} onPress={toMerchant} />}
           </Group>
           <Group title={en.core.menu.studio}>
-            <MenuRow label={en.core.menu.scenarios} value={on.size ? String(on.size) : undefined} onPress={() => setScenarios(true)} />
             <MenuRow label={en.core.menu.howItWorks} onPress={() => { useApp.getState().resetWalkthrough(); router.replace("/walkthrough"); }} />
           </Group>
         </View>
       </Rise>
 
-      <ScenarioSheet open={scenarios} onClose={() => setScenarios(false)} />
       <AccountSheet which={sheet} onClose={() => setSheet(null)} user={user ?? ME} />
     </Screen>
   );

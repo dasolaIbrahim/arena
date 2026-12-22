@@ -435,7 +435,6 @@ export const en = {
       lightLater: "Light comes later",
       switchMerchant: "Switch to merchant mode",
       studio: "Studio",
-      scenarios: "Scenarios",
       howItWorks: "How ARENA works",
       inviteMessage: "Come play. Find a game near you on ARENA: arena.ng",
     },

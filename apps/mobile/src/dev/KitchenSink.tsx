@@ -17,7 +17,6 @@ import {
   gutter, photoUri, radius, space, stack, useNow, type LaneBlock,
 } from "@arena/ui-native";
 import { Image } from "expo-image";
-import { ScenarioSheet, ScenarioToggle } from "./ScenarioSheet";
 import { Section, Spec } from "./kit/parts";
 import { EmptyStatesKit } from "./kit/EmptyStates";
 import { NotificationsKit } from "./kit/Notifications";
@@ -394,16 +393,12 @@ export function KitchenSink() {
   useEffect(() => {
     scroller.current?.scrollTo({ y: 0, animated: false });
   }, [only]);
-  const [scen, setScen] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [tab, setTab] = useState<TabKey>("home");
   return (
     <View style={{ flex: 1, backgroundColor: c.surface.canvas }}>
       <ScrollView ref={scroller} contentContainerStyle={{ paddingTop: insets.top + space[5], paddingHorizontal: gutter, paddingBottom: insets.bottom + 160 }}>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Logo size={24} />
-          <ScenarioToggle onPress={() => setScen(true)} />
-        </Row>
+        <Logo size={24} />
         {!only && <View style={{ gap: space[3], paddingTop: space[12] }}>
           <T v="displayM" accessibilityRole="header">KITCHEN SINK</T>
           <T v="body" tone="secondary">Every part of ARENA, in its states.</T>
@@ -423,7 +418,6 @@ export function KitchenSink() {
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Your booking" footer={<Button variant="go" price={naira(PRICE.total.amount)} onPress={() => setSheet(false)}>Pay</Button>}>
         <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} paymentMode={A.live.paymentMode} />
       </BottomSheet>
-      <ScenarioSheet open={scen} onClose={() => setScen(false)} />
     </View>
   );
 }
