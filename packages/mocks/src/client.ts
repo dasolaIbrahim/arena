@@ -84,13 +84,13 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
       // Demo rules (owner, 22 Dec 2026, 14:10: passwords, no codes): any password of 8 or more characters makes an
       // account, and any password logs in. The failures stay reachable through the password_wrong, account_exists and
       // provider_cancelled scenarios. Apple, Google and Facebook return the sample player's name, ready to confirm.
-      signUp: (_phone, password) =>
+      signUp: (_id, password) =>
         net(() => {
           if (password.length < 8) throw new ApiError("password_weak");
           if (is("account_exists")) throw new ApiError("account_exists");
           return { token: "mock-token", user: { ...ME, name: "", standing, prefs } };
         }),
-      logIn: (_phone, password) =>
+      logIn: (_id, password) =>
         net(() => {
           if (is("password_wrong") || !password) throw new ApiError("password_wrong");
           return { token: "mock-token", user: { ...ME, standing, prefs } };

@@ -380,6 +380,13 @@ export const en = {
     connecting: "Connecting…",
     or: "or",
     number: "Phone number",
+    // One field takes a phone number or an email; a small switch inside it picks which (owner, 22 Dec 2026, about 14:54:
+    // "user should be able to switch between the phone or to email within the input").
+    modePhone: "Phone",
+    modeEmail: "Email",
+    email: "Email",
+    emailInvalid: "That doesn't look like an email.",
+    noAccount: { phone: "No account uses this number yet. Sign up instead.", email: "No account uses this email yet. Sign up instead." },
     password: "Password",
     newPassword: "Create a password",
     rule: "At least 8 characters",
@@ -389,8 +396,11 @@ export const en = {
     reset: {
       title: "Reset your password",
       line: "We'll text you a link to set a new one.",
+      lineEmail: "We'll email you a link to set a new one.",
       send: "Text me a link",
+      sendEmail: "Email me a link",
       sent: (masked: string) => `We've texted a link to ${masked}.`,
+      sentEmail: (masked: string) => `We've emailed a link to ${masked}.`,
       open: "Open the link",
       newTitle: "Set a new password",
       save: "Save and log in",
@@ -2210,9 +2220,9 @@ export const en = {
       },
       security: {
         title: "Sign-in",
-        phone: "Sign-in phone",
-        phoneNote: "You log in with this number and your password.",
-        change: "Change number",
+        phone: "Phone or email",
+        phoneNote: "You log in with your phone or email and your password.",
+        change: "Change phone or email",
         password: "Password",
         changePassword: "Change password",
         passwordTitle: "Change password",
@@ -2228,12 +2238,13 @@ export const en = {
         signedOut: (name: string) => `Signed out of ${name}`,
         signedOutAll: (n: number) => `Signed out of ${plural(n, "device", "devices")}`,
         onlyThis: "Only this device is signed in.",
-        newNumber: "New number",
+        newNumber: "New phone number",
+        newEmail: "New email",
         yourPassword: "Your password",
         needPassword: "Enter your password",
-        saveNumber: "Save number",
-        changed: (phone: string) => `You now log in with ${phone}`,
-        changeTitle: "Change sign-in number",
+        saveNumber: "Save",
+        changed: (id: string) => `You now log in with ${id}`,
+        changeTitle: "Change phone or email",
       },
       csv: {
         title: "CSV upload",
@@ -2527,7 +2538,9 @@ export const en = {
       account: {
         title: "Create your owner account",
         create: "Create account",
-        phoneBad: "Use your 11-digit number, like 0803 123 4567",
+        phoneBad: "Use a mobile number, like 803 123 4567",
+        /** en.errors.account_exists says "number"; this is its email twin. */
+        emailExists: "This email already has an account. Log in instead.",
         /** Read after the password rule once it's met ("At least 8 characters, met"). */
         ruleMet: "met",
         have: "Already on ARENA?",
@@ -2537,11 +2550,13 @@ export const en = {
         title: "Log in",
         line: "Use the way you signed up.",
         needPassword: "Enter your password",
+        /** en.errors.password_wrong says "number"; this is its email twin. */
+        wrongForEmail: "That password doesn't match this email.",
         newHere: "New to ARENA?",
         create: "Create your owner account",
         welcome: (name: string) => `Welcome back, ${name}`,
       },
-      /** Forgot password: a texted link, never a code (en.signIn.reset has the shared words). */
+      /** Forgot password: a texted or emailed link, never a code (en.signIn.reset has the shared words). */
       reset: {
         newLabel: "New password",
         back: "Back to log in",

@@ -2,9 +2,9 @@
 // The owner start on the web, /m/start (owner, 22 Dec 2026: "the merchant onboarding flow for both mobile and web is no
 // where to be found"). A focused full window, no dashboard chrome: the lockup, then on a laptop the intro and a sticky
 // rail of five steps beside the open step (Account · Business · NIN · ID photo · Review); under 900 px one line and a
-// thin bar. Account is Apple, Google, a social account (Facebook, X, Instagram, TikTok) or a phone number and a
-// password, never a code (owner, 22 Dec 2026, 14:10 and 14:21; account.tsx); "Log in" takes a returning owner to the
-// dashboard, and "Forgot password?" texts a link. Each change after sign-in saves itself; a saved sign-up comes back where
+// thin bar. Account is Google, Apple, a social account (Facebook, X, Instagram, TikTok), or a phone number or email and a
+// password, never a code (owner, 22 Dec 2026, 14:10, 14:21 and about 14:54; account.tsx); "Log in" takes a returning
+// owner to the dashboard, and "Forgot password?" texts or emails a link. Each change after sign-in saves itself; a saved sign-up comes back where
 // it stopped. The NIN is checked with
 // NIMC on the spot and the ID photo as it uploads, so finishing means verified at once (owner, 22 Dec 2026, 13:33:
 // nothing waits for review): the status hero says so and the setup list offers the first arena (the six-step form at
@@ -19,7 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Logo } from "@arena/brand";
 import { en } from "@arena/copy";
 import { clock } from "@arena/format";
-import { Banner, Button, EmptyState, Icon, Skeleton, cx } from "@arena/ui-web";
+import { Banner, Button, EmptyState, Icon, Skeleton, blankPhoneOrEmail, cx, type PhoneOrEmail } from "@arena/ui-web";
 import { errorCode } from "../data";
 import {
   ID_MAX_BYTES, ID_TYPES, START_STEPS, blankStart, checkNin, clearStart, emailOk, finishStart, loadStart, localPhone, ownerName, phoneOk,
@@ -108,8 +108,8 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     return { ...initial, step: open === "account" ? "business" : open };
   });
   const [mode, setMode] = useState<"create" | "login">(loginFirst && !restored ? "login" : "create");
-  // The number is shared by sign up and log in, so it carries over between them.
-  const [phoneIn, setPhoneIn] = useState("");
+  // The phone number or email is shared by sign up and log in, so it carries over between them.
+  const [who, setWho] = useState<PhoneOrEmail>(() => blankPhoneOrEmail());
   const [loginStart, setLoginStart] = useState<"title" | "password" | null>(null);
   const [touched, setTouched] = useState<ReadonlySet<BusinessField>>(new Set());
   const [tried, setTried] = useState<ReadonlySet<StartStep>>(new Set());
@@ -158,8 +158,9 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening the step
   }, [key]);
 
-  // ── Account: a company, or the number and a password (account.tsx). A new owner goes on to the business step, with
-  // the sign-up number as the one players call (a company sign-up types it there); a returning owner goes to the dashboard.
+  // ── Account: a company, or the number or email and a password (account.tsx). A new owner goes on to the business step,
+  // with the sign-up number as the one players call and the sign-up email as the business's (a company sign-up types them
+  // there); a returning owner goes to the dashboard.
   const arrive = (a: Arrival) => {
     if (!a.isNew) {
       ui.showToast(a.reset ? D.reset.saved : D.login.welcome(firstName(ownerName())));
@@ -168,8 +169,8 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     }
     const base = blankStart();
     const next: StartState = {
-      ...base, phone: a.phone, provider: a.provider, signedInAt: new Date().toISOString(), step: "business", reached: 1,
-      business: { ...base.business, phone: a.phone ? showPhone(a.phone) : "" },
+      ...base, phone: a.phone, email: a.email, provider: a.provider, signedInAt: new Date().toISOString(), step: "business", reached: 1,
+      business: { ...base.business, phone: a.phone ? showPhone(a.phone) : "", email: a.email },
     };
     setSavedAt(saveStart(next));
     setSt(next);
@@ -275,7 +276,7 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     return (
       <Frame>
         <div className={s.solo}>
-          <LogIn phoneIn={phoneIn} onPhone={setPhoneIn} start={loginStart} onArrive={arrive} onCreate={toCreate} />
+          <LogIn who={who} onWho={setWho} start={loginStart} onArrive={arrive} onCreate={toCreate} />
         </div>
       </Frame>
     );
@@ -316,7 +317,7 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
             </div>
           )}
           {key === "account" ? (
-            <SignUp phoneIn={phoneIn} onPhone={setPhoneIn} titleRef={titleRef} panelRef={panelRef} onArrive={arrive} onLogIn={toLogIn} />
+            <SignUp who={who} onWho={setWho} titleRef={titleRef} panelRef={panelRef} onArrive={arrive} onLogIn={toLogIn} />
           ) : (
             <form ref={panelRef} className={s.panel} noValidate aria-labelledby="os-title" onSubmit={(e) => { e.preventDefault(); next(); }}>
               <div className={s.head}>

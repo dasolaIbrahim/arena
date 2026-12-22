@@ -55,6 +55,9 @@ export class ApiError extends Error {
  * 14:21: "social media (fb, x, IG, Tiktok)"). Instagram's own sign-in serves business and creator accounts; the backend
  * team should confirm what it accepts before launch. */
 export type AuthProvider = "apple" | "google" | "facebook" | "x" | "instagram" | "tiktok";
+/** Who is signing up, logging in or resetting: a phone number or an email address (owner, 22 Dec 2026, about 14:54:
+ * "user should be able to switch between the phone or to email within the input"). Exactly one of the two is set. */
+export type SignInId = { phone: string; email?: undefined } | { email: string; phone?: undefined };
 
 /** Who to book for: the player alone, or one of their teams (by id, from `auth.me().teams`). */
 export type BookFor = { kind: "me" } | { kind: "team"; teamId: string };
@@ -64,12 +67,12 @@ export interface ApiClient {
     // Every account uses a password, never a code (owner, 22 Dec 2026, 14:10: "phone, gmail, appleid, social link.. and
     // all uses passeword .. no OTP"). Players and owners alike.
     /** A new account from a Nigerian number (+234…) and a password of at least 8 characters. */
-    signUp(phone: string, password: string): Promise<Session>;
-    logIn(phone: string, password: string): Promise<Session>;
+    signUp(id: SignInId, password: string): Promise<Session>;
+    logIn(id: SignInId, password: string): Promise<Session>;
     /** Sign up or log in with Apple, Google or Facebook. `idToken` is what the company's own sign-in sheet returns; `isNew` says which it was. */
     withProvider(provider: AuthProvider, idToken: string): Promise<Session & { isNew: boolean }>;
     /** Texts a link to set a new password (a link, never a code). */
-    requestPasswordReset(phone: string): Promise<void>;
+    requestPasswordReset(id: SignInId): Promise<void>;
     /** Sets the new password from the link's token and signs in. */
     resetPassword(token: string, password: string): Promise<Session>;
     /** @deprecated Codes are gone (22 Dec 2026, 14:10). Removed once the phone and web stop calling it. */

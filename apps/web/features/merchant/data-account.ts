@@ -12,7 +12,7 @@
 //   GET    /merchant/settings                                settings(): business, contacts, sign-in, devices, email audience, support thread
 //   PUT    /merchant/business                                saveBusiness(b)
 //   POST   /merchant/contacts  (PUT /:id, DELETE /:id)       saveContact(c) · removeContact(id) · restoreContact(c, at)
-//   PUT    /merchant/sign-in/phone  {phone, password}        changePhone(phone, password)   (the password confirms it; no code)
+//   PUT    /merchant/sign-in  {phone | email, password}      changeSignIn(id, password)     (the password confirms it; no code)
 //   PUT    /auth/password  {current, next}                   changePassword(current, next)
 //   DELETE /merchant/sessions/:id  (DELETE /merchant/sessions?others=1)   signOutDevice(id) · signOutOthers()
 //   POST   /merchant/imports/check  (multipart CSV)          checkCsv(name, text):   rows ready and row errors; nothing is saved
@@ -23,13 +23,15 @@
 // session. Nothing waits for ARENA's review (owner, 22 Dec 2026, 13:33). Dev only: `?badge=expired` opens the badge
 // screen on a badge that ran out 12 days ago.
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, type BookingSource, type Money } from "@arena/api";
+import { ApiError, type BookingSource, type Money, type SignInId } from "@arena/api";
 import {
   ANALYTICS, BADGE, OWNER_ARENAS, OWNER_TOURNAMENTS, SETTINGS, bookingsOn, dayFrom, is, showcase,
   type Contact, type SupportMessage,
 } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
+import type { PhoneOrEmail } from "@arena/ui-web";
 import { addOfflineBooking, availability } from "./data";
+import { emailOk } from "./data-start";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Latency and the network scenarios, as data.ts does them. Writes land offline, marked `queued`; payments never do. */
@@ -58,7 +60,8 @@ const acct = {
   bought: null as BadgeTerm | null,
   business: { ...SETTINGS.business },
   contacts: SETTINGS.contacts.map((c) => ({ ...c })) as Contact[],
-  phone: SETTINGS.security.phone,
+  /** How the owner logs in: a phone number (E.164) or an email, with the password. */
+  signIn: { phone: SETTINGS.security.phone } as SignInId,
   devices: SETTINGS.security.devices.map((d) => ({ ...d })),
   lastEmail: { at: SETTINGS.marketing.lastSentAt, subject: "Christmas week: evening slots open" } as { at: string; subject: string } | null,
   support: SETTINGS.support.map((m) => ({ ...m })) as Array<SupportMessage & { queued?: boolean }>,
@@ -239,7 +242,8 @@ export interface Device { id: string; name: string; lastSeen: string; current: b
 export interface SettingsView {
   business: Business;
   contacts: Contact[];
-  phone: string;
+  /** How the owner logs in: { phone: "+234…" } or { email }. */
+  signIn: SignInId;
   devices: Device[];
   csvColumns: string[];
   marketing: { audience: number; lastSent: { at: string; subject: string } | null; nextAt: string | null; testTo: string };
@@ -255,7 +259,7 @@ export async function settings(): Promise<SettingsView> {
     return {
       business: empty() ? { name: "", legalName: "", rcNumber: "", address: "" } : { ...acct.business },
       contacts: (empty() ? acct.contacts.filter((c) => c.role === "owner") : acct.contacts).map((c) => ({ ...c })),
-      phone: acct.phone,
+      signIn: { ...acct.signIn },
       devices: acct.devices.map((d) => ({ ...d })),
       csvColumns: [...SETTINGS.csv.columns],
       marketing: { audience: empty() ? 0 : SETTINGS.marketing.audience, lastSent: last ? { ...last } : null, nextAt: next, testTo: owner?.email ?? "" },
@@ -308,16 +312,18 @@ export function toE164(raw: string): string | null {
   return null;
 }
 /**
- * A new sign-in number, confirmed with the owner's password (owner, 22 Dec 2026, 14:10: passwords, no codes). Demo: any
- * password works; `password_wrong` makes it wrong. It never queues offline: it fails and says so.
+ * A new sign-in phone number or email, confirmed with the owner's password (owner, 22 Dec 2026, 14:10: passwords, no
+ * codes; about 14:54: a phone or an email). Demo: any password works; `password_wrong` makes it wrong. It never queues
+ * offline: it fails and says so.
  */
-export async function changePhone(phone: string, password: string) {
+export async function changeSignIn(v: PhoneOrEmail, password: string): Promise<SignInId> {
   return net(() => {
-    const e = toE164(phone);
-    if (!e) throw new ApiError("server_error");
+    const e = v.mode === "phone" ? toE164(v.phone) : null;
+    const id: SignInId | null = v.mode === "phone" ? (e ? { phone: e } : null) : emailOk(v.email) ? { email: v.email.trim().toLowerCase() } : null;
+    if (!id) throw new ApiError("server_error");
     if (is("password_wrong") || !password) throw new ApiError("password_wrong");
-    acct.phone = e;
-    return e;
+    acct.signIn = id;
+    return id;
   });
 }
 /** A new password: the current one, then 8 or more characters. Demo: any current password works unless `password_wrong`. */

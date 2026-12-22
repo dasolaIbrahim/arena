@@ -1,12 +1,13 @@
 "use client";
-// The owner start's parts (/m/start, 22 Dec 2026), for Floodlight's web components page: the ways in (Apple, Google, the
-// social row, the quiet "or", the number and a password; owner 14:10 and 14:21, no codes), the steps rail and its
+// The owner start's parts (/m/start, 22 Dec 2026), for Floodlight's web components page: the ways in (Google, Apple, the
+// social row, the quiet "or", the phone number or email and a password; owner 14:10, 14:21 and about 14:54, no codes), the steps rail and its
 // compact bar, the step markers, the ID photo drop zone in each state, the NIMC check, and the finish (the pin with its
 // status, and the setup list that Overview shows too). The parts live in features/merchant/start (parts.tsx,
 // account.tsx). Nothing here waits for review (owner, 22 Dec 2026, 13:33): a step is done, now, to do, or needs a fix
 // from an instant check.
+import { useState } from "react";
 import { en } from "@arena/copy";
-import { Input, OrDivider, PasswordField, cx } from "@arena/ui-web";
+import { OrDivider, PasswordField, PhoneOrEmailField, cx, type PhoneOrEmail } from "@arena/ui-web";
 import type { SetupRow } from "@/features/merchant/data-start";
 import { liftClass } from "@/features/merchant/shared";
 import { LogInInstead, WaysIn } from "@/features/merchant/start/account";
@@ -37,6 +38,11 @@ const ROWS: SetupRow[] = [
   { key: "arena", state: "next", title: S.arena, line: S.lines.arenaTodo, href: "#start" },
 ];
 const noop = () => {};
+/** The phone or email field with its own value, so the figure can be typed in and switched. */
+function Who({ initial, error }: { initial: PhoneOrEmail; error?: string }) {
+  const [v, setV] = useState(initial);
+  return <PhoneOrEmailField value={v} onChange={setV} error={error} />;
+}
 const WAYS: [string, Parameters<typeof WaysIn>[0]][] = [
   ["Ready", { connecting: null, onPick: noop }],
   ["Google's sheet is open · the others wait", { connecting: "google", onPick: noop }],
@@ -48,7 +54,7 @@ export function OwnerStart() {
   return (
     <Section id="start" title="Owner start" note="Ways in, business, NIN, ID photo, review, then the setup list · /m/start">
       <div className={ks.specs}>
-        <Spec label="Ways in · Apple and Google · the social row · each state" wide>
+        <Spec label="Ways in · Google and Apple · the social row · each state" wide>
           <div className={s.grid}>
             {WAYS.map(([label, props]) => (
               <figure key={label} className={s.case}>
@@ -58,13 +64,13 @@ export function OwnerStart() {
             ))}
           </div>
         </Spec>
-        <Spec label="Account · the quiet or, the number and a new password · the rule met · the number already has an account" wide>
-          <div className={s.grid}>
+        <Spec label="Account · the quiet or, the phone number or email and a new password · the rule met · already has an account" wide>
+          <div className={cx(s.grid, s.gridAuth)}>
             <figure className={s.case}>
               <div className={s.panel}>
                 <div className={cx(liftClass, s.auth)}>
                   <OrDivider />
-                  <Input label={en.signIn.number} defaultValue="0803 123 4567" inputMode="tel" />
+                  <Who initial={{ mode: "phone", phone: "803 123 4567", email: "" }} />
                   <PasswordField label={en.signIn.newPassword} isNew rule={en.signIn.rule} ruleMet ruleMetLabel={D.account.ruleMet} defaultValue="Legends7pm" />
                 </div>
               </div>
@@ -74,12 +80,12 @@ export function OwnerStart() {
               <div className={s.panel}>
                 <div className={cx(liftClass, s.auth)}>
                   <div className={s.group}>
-                    <Input label={en.signIn.number} defaultValue="0803 123 4567" inputMode="tel" error={en.errors.account_exists} />
+                    <Who initial={{ mode: "email", phone: "", email: "seyi@legendscourt.ng" }} error={D.account.emailExists} />
                     <LogInInstead onLogIn={noop} />
                   </div>
                 </div>
               </div>
-              <figcaption className={`t-caption ${s.cap}`}>The number has an account · Log in, the number carried over</figcaption>
+              <figcaption className={`t-caption ${s.cap}`}>The email has an account · Log in, the email carried over</figcaption>
             </figure>
             <figure className={s.case}>
               <div className={s.panel}>

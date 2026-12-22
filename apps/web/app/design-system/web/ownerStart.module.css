@@ -4,6 +4,8 @@
 .markers { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); }
 .marker { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-text-secondary); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-6); width: 100%; }
+/* The account figures at the start's own column width, so the field keeps its desk look (+234, the whole email). */
+.gridAuth { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 .case { margin: 0; display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
 .panel { display: grid; align-content: start; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface-base); min-width: 0; }
 .cap { color: var(--color-text-secondary); }

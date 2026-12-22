@@ -1,7 +1,7 @@
 // The owner start on the web (/m/start, 22 Dec 2026): an account, then the business, the NIN (checked with NIMC on the
 // spot), an ID photo (checked as it uploads), review and finish; then the dashboard's setup list (Overview) tells the
-// truth about what's done. The account is Apple, Google, a social account (Facebook, X, Instagram, TikTok) or a phone
-// number with a password, never a code (owner, 22 Dec 2026, 14:10 and 14:21). KYC is NIN only. Nothing waits for
+// truth about what's done. The account is Google, Apple, a social account (Facebook, X, Instagram, TikTok), or a phone
+// number or an email with a password, never a code (owner, 22 Dec 2026, 14:10, 14:21 and about 14:54). KYC is NIN only. Nothing waits for
 // ARENA's review (owner, 22 Dec 2026, 13:33: "arena owners doesnt need initiator and authorizer"): finishing means
 // verified at once, and "needs a fix" only ever comes from an instant check, fixed there and then.
 // The ways in are on the ApiClient already (packages/api: POST /auth/signup, /auth/login, /auth/{provider},
@@ -16,15 +16,16 @@
 //   PATCH  /merchant/onboarding  {setupHidden}              dismissSetup() · restoreSetup()
 // Until then it lives in localStorage under `arena.m.start.v1`, with the mock client's latency and network scenarios.
 // Mock rules: any password of 8 or more characters makes an account and any password logs in (the password_wrong,
-// account_exists and provider_cancelled scenarios make each fail); Apple, Google and the social accounts take about
+// account_exists and provider_cancelled scenarios make each fail); Google, Apple and the social accounts take about
 // 0.8 s for the company's sheet and count as new unless returning_user is on; a NIN ending in 0 doesn't match; the first ID photo of a visit is "too blurry"; finishing never queues offline (it fails and says so). A draft
 // saved on this device opens offline too, so ?scenario=offline or server_error on a saved draft shows each step's own
 // failure (NIMC, the upload, finishing); with no draft they show the page's offline and error states.
 import { useMemo, useSyncExternalStore } from "react";
-import { ApiError, type AuthProvider } from "@arena/api";
+import { ApiError, type AuthProvider, type SignInId } from "@arena/api";
 import { en } from "@arena/copy";
 import { phone as phoneText } from "@arena/format";
 import { SETTINGS, is, onScenarios, scenarios } from "@arena/mocks";
+import type { PhoneOrEmail } from "@arena/ui-web";
 import { api } from "@/lib/api";
 import { uploadPhoto, useLocalArenas } from "./data-arenas";
 import { readLocal, thumbOf, useLocalRaw, writeLocal } from "./local-store";
@@ -39,9 +40,11 @@ export interface StartBusiness { name: string; type: string; phone: string; emai
 export interface StartPhoto { name: string; thumb: string | null }
 export interface StartState {
   v: 1;
-  /** The sign-in number, 11 digits from 0; empty when the owner came in with a company. */
+  /** The sign-in number, 11 digits from 0; empty when the owner came in with an email or a company. */
   phone: string;
-  /** Apple, Google or a social account, when the owner came in that way; null for the phone number and a password. */
+  /** The sign-in email; empty when the owner came in with a number or a company. */
+  email: string;
+  /** Google, Apple or a social account, when the owner came in that way; null for a phone number or email and a password. */
   provider: AuthProvider | null;
   /** When the account was made; nothing is saved before it. */
   signedInAt: string | null;
@@ -61,7 +64,7 @@ export interface StartState {
 }
 
 export const blankStart = (): StartState => ({
-  v: 1, phone: "", provider: null, signedInAt: null, step: "account", reached: 0,
+  v: 1, phone: "", email: "", provider: null, signedInAt: null, step: "account", reached: 0,
   business: { name: "", type: "", phone: "", email: "", address: "" },
   nin: "", ninName: null, photo: null, savedAt: null, verifiedAt: null, setupHiddenAt: null,
 });
@@ -77,6 +80,15 @@ export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.tri
 export const showPhone = (p: string) => phoneText(p);
 /** "0803 ••• 4567": where the reset link went, without the whole number. */
 export const maskPhone = (p: string) => `${p.slice(0, 4)} ••• ${p.slice(-4)}`;
+/** "t•••@gmail.com": the same for an email. */
+export function maskEmail(e: string): string {
+  const [user = "", domain = ""] = e.trim().split("@");
+  return `${user.slice(0, 1)}•••@${domain}`;
+}
+/** The phone-or-email field, checked: a Nigerian mobile number (0803…, 803… after +234, or +234…), or an email. */
+export const idOk = (v: PhoneOrEmail) => (v.mode === "phone" ? phoneOk(localPhone(v.phone)) : emailOk(v.email));
+/** Where a reset link went, masked for the mode. */
+export const maskId = (v: PhoneOrEmail) => (v.mode === "phone" ? maskPhone(localPhone(v.phone)) : maskEmail(v.email));
 
 // ── The store
 const read = (): StartState | null => {
@@ -123,14 +135,17 @@ export async function loadStart(fresh = false): Promise<StartState | null> {
   return net(() => read());
 }
 
-// ── Ways in: a phone number and a password, or a company (owner, 22 Dec 2026). Never a code.
+// ── Ways in: a phone number or an email with a password, or a company (owner, 22 Dec 2026). Never a code.
 const e164 = (phone: string) => `+234${phone.slice(1)}`;
-/** A new owner account on the number, with a password of 8 or more characters. */
-export const signUpWithPhone = (phone: string, password: string) => api().auth.signUp(e164(phone), password);
-/** A returning owner: the number and the password. */
-export const logInWithPhone = (phone: string, password: string) => api().auth.logIn(e164(phone), password);
+/** What the API takes from the field: { phone: "+234…" } or { email }. */
+export const signInId = (v: PhoneOrEmail): SignInId =>
+  v.mode === "phone" ? { phone: e164(localPhone(v.phone)) } : { email: v.email.trim().toLowerCase() };
+/** A new owner account on the number or the email, with a password of 8 or more characters. */
+export const signUpWith = (v: PhoneOrEmail, password: string) => api().auth.signUp(signInId(v), password);
+/** A returning owner: the number or the email, and the password. */
+export const logInWith = (v: PhoneOrEmail, password: string) => api().auth.logIn(signInId(v), password);
 /**
- * Apple, Google, Facebook, X, Instagram or TikTok. The company's own sheet opens first (about 0.8 s on the demo, the
+ * Google, Apple, Facebook, X, Instagram or TikTok. The company's own sheet opens first (about 0.8 s on the demo, the
  * button says "Connecting…"), then ARENA checks its token: `isNew` says whether this is a new owner.
  */
 export async function providerSignIn(provider: AuthProvider): Promise<{ isNew: boolean }> {
@@ -144,8 +159,8 @@ export async function providerSignIn(provider: AuthProvider): Promise<{ isNew: b
     throw e;
   }
 }
-/** Forgot password: a link texted to the number, never a code. */
-export const requestReset = (phone: string) => api().auth.requestPasswordReset(e164(phone));
+/** Forgot password: a link texted to the number or emailed, never a code. */
+export const requestReset = (v: PhoneOrEmail) => api().auth.requestPasswordReset(signInId(v));
 /** The link's page: a new password, then the owner is logged in. The demo's "Open the link" stands in for the text. */
 export const setNewPassword = (password: string) => api().auth.resetPassword("demo-link", password);
 
@@ -216,7 +231,9 @@ export function useSetup(): SetupView {
     const companies = en.merchantWeb.ownerStartDesk.companies;
     const way = fromStart && start.provider
       ? d.lines.accountWith(companies[start.provider])
-      : d.lines.account(showPhone(fromStart ? start.phone : localPhone(SETTINGS.contacts[0]?.phone ?? "")));
+      : fromStart && start.email
+        ? d.lines.account(start.email)
+        : d.lines.account(showPhone(fromStart ? start.phone : localPhone(SETTINGS.contacts[0]?.phone ?? "")));
     const verified = fromStart ? !!start.verifiedAt : !is("merchant_unverified");
     const first = arenas[arenas.length - 1];
     const rows: SetupRow[] = [

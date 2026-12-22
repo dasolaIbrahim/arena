@@ -1,19 +1,22 @@
 "use client";
 // W16 Settings & support: six tabs (business · contacts · sign-in · CSV upload · email players · chat with ARENA), one
 // shown at a time, the choice in the URL hash (/m/settings#support) so a link opens the right one. Owners log in with
-// their number and a password, or Apple, Google or a social account (owner, 22 Dec 2026, 14:10: "all uses passeword ..
-// no OTP"): the sign-in tab changes the number (confirmed with the password) or the password, and lists the devices.
+// their phone number or email and a password, or Google, Apple or a social account (owner, 22 Dec 2026, 14:10: "all uses
+// passeword .. no OTP"; about 14:54: phone or email in one field): the sign-in tab changes the phone or email (confirmed
+// with the password) or the password, and lists the devices.
 // The CSV, email and support tabs live in SettingsParts.tsx.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Contact, ContactRole } from "@arena/mocks";
 import { en } from "@arena/copy";
 import { clock, phone as phoneFmt, when } from "@arena/format";
-import { Avatar, Button, Input, PasswordField, SideDrawer, Skeleton, cx } from "@arena/ui-web";
+import type { SignInId } from "@arena/api";
+import { Avatar, Button, Input, PasswordField, PhoneOrEmailField, SideDrawer, Skeleton, blankPhoneOrEmail, cx, type PhoneOrEmail } from "@arena/ui-web";
 import { errorCode, undoAction, useOwnerAction } from "../data";
 import {
-  changePassword, changePhone, removeContact, restoreContact, saveBusiness, saveContact, signOutDevice, signOutOthers, toE164, useSettings,
+  changePassword, changeSignIn, removeContact, restoreContact, saveBusiness, saveContact, signOutDevice, signOutOthers, toE164, useSettings,
   type Business, type SettingsView,
 } from "../data-account";
+import { emailOk } from "../data-start";
 import { Form, PageHead, Panel, QueryState, SectionHead, Select, pairClass } from "../shared";
 import { useMerchantNow, useMerchantUi } from "../ui";
 import { CsvTab, EmailTab, SupportTab, TabLayout } from "./SettingsParts";
@@ -196,11 +199,11 @@ function ContactForm({ initial, ownerTaken, pending, onSave }: { initial: Draft;
   );
 }
 
-// ── Sign-in & security: the number and the password (no codes), and the devices
+// ── Sign-in & security: the phone number or email and the password (no codes), and the devices
 function SecurityTab({ d }: { d: SettingsView }) {
   const ui = useMerchantUi();
   const now = useMerchantNow();
-  const [changing, setChanging] = useState<"number" | "password" | null>(null);
+  const [changing, setChanging] = useState<"id" | "password" | null>(null);
   const closeChange = useCallback(() => setChanging(null), []);
   const out = useOwnerAction(signOutDevice, (name) => ui.showToast(S.security.signedOut(name)), () => ui.showToast(W.states.errorTitle, { tone: "error" }));
   const outAll = useOwnerAction(signOutOthers, (n) => ui.showToast(S.security.signedOutAll(n)), () => ui.showToast(W.states.errorTitle, { tone: "error" }));
@@ -210,8 +213,8 @@ function SecurityTab({ d }: { d: SettingsView }) {
       <Panel className={s.stack}>
         <SectionHead title={S.security.phone} as="h3" />
         <div className={s.phoneRow}>
-          <span className="t-score-m tnum">{phoneFmt(d.phone)}</span>
-          <Button variant="secondary" size="m" onClick={() => setChanging("number")}>{S.security.change}</Button>
+          <span className={cx("t-score-m tnum", s.signInId)}>{idText(d.signIn)}</span>
+          <Button variant="secondary" size="m" onClick={() => setChanging("id")}>{S.security.change}</Button>
         </div>
       </Panel>
       <Panel className={s.stack}>
@@ -238,26 +241,31 @@ function SecurityTab({ d }: { d: SettingsView }) {
         {others.length === 0 && <p className={cx("t-caption", sh.secondary, s.flush)}>{S.security.onlyThis}</p>}
       </Panel>
       <SideDrawer open={changing !== null} onClose={closeChange} title={changing === "password" ? S.security.passwordTitle : S.security.changeTitle} closeLabel={W.common.close}>
-        {changing === "number" && <ChangeNumber onDone={(p) => { ui.showToast(S.security.changed(phoneFmt(p))); setChanging(null); }} />}
+        {changing === "id" && <ChangeSignIn onDone={(id) => { ui.showToast(S.security.changed(idText(id))); setChanging(null); }} />}
         {changing === "password" && <ChangePassword onDone={() => { ui.showToast(S.security.passwordChanged); setChanging(null); }} />}
       </SideDrawer>
     </TabLayout>
   );
 }
 
-/** A new sign-in number, confirmed with the password (no code). A wrong password says so on the password. */
-function ChangeNumber({ onDone }: { onDone: (phone: string) => void }) {
-  const [num, setNum] = useState("");
+/** How the owner logs in, for reading: "0801 234 5678" or the email. */
+const idText = (id: SignInId) => (id.phone ? phoneFmt(id.phone) : id.email ?? "");
+
+/** A new sign-in phone number or email (one field, "Phone" · "Email" inside it), confirmed with the password (no code). A
+ * wrong password says so on the password. */
+function ChangeSignIn({ onDone }: { onDone: (id: SignInId) => void }) {
+  const [who, setWho] = useState<PhoneOrEmail>(() => blankPhoneOrEmail());
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState(false);
-  const save = useOwnerAction(changePhone, (p) => onDone(p));
-  const ok = !!toE164(num);
+  const save = useOwnerAction(changeSignIn, (id) => onDone(id));
+  const ok = who.mode === "phone" ? !!toE164(who.phone) : emailOk(who.email);
   const code = save.error ? errorCode(save.error) : null;
+  const idError = touched && !ok ? (who.mode === "phone" ? S.contacts.needPhone : en.signIn.emailInvalid) : undefined;
   const passwordError = touched && !password ? S.security.needPassword : code === "password_wrong" ? en.errors.password_wrong : undefined;
   return (
-    <Form onSubmit={() => { setTouched(true); if (ok && password) save.mutate([num, password]); }}>
-      <Input label={S.security.newNumber} value={num} inputMode="tel" autoComplete="tel" placeholder={S.contacts.phonePlaceholder}
-        onChange={(e) => { setNum(e.target.value); if (save.isError) save.reset(); }} error={touched && !ok ? S.contacts.needPhone : undefined} />
+    <Form onSubmit={() => { setTouched(true); if (ok && password) save.mutate([who, password]); }}>
+      <PhoneOrEmailField value={who} phoneLabel={S.security.newNumber} emailLabel={S.security.newEmail}
+        onChange={(v) => { setWho(v); if (save.isError) save.reset(); }} error={idError} />
       <PasswordField label={S.security.yourPassword} value={password} error={passwordError}
         onChange={(e) => { setPassword(e.target.value); if (save.isError) save.reset(); }} />
       {code && code !== "password_wrong" && <p className={cx("t-caption", s.formError)} role="alert">{en.errors[code]}</p>}

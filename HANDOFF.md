@@ -20,10 +20,10 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 
 | Client call | Proposed request | Response schema |
 |---|---|---|
-| `auth.signUp(phone, password)` | `POST /auth/signup` `{phone: "+234…", password}` | `Session`. A password is at least 8 characters (`password_weak` below that); a number that already has an account is `account_exists` |
-| `auth.logIn(phone, password)` | `POST /auth/login` `{phone, password}` | `Session`. A wrong pair is `password_wrong`; an unknown number may be `no_account` |
+| `auth.signUp(id, password)` | `POST /auth/signup` `{phone: "+234…", password}` or `{email, password}` | `Session`. `id` is a `SignInId`: exactly one of `phone` or `email` (owner, 22 Dec 2026, about 14:54: the one field switches between the two). A password is at least 8 characters (`password_weak` below that); a number or email that already has an account is `account_exists` |
+| `auth.logIn(id, password)` | `POST /auth/login` `{phone, password}` or `{email, password}` | `Session`. A wrong pair is `password_wrong`; an unknown number or email may be `no_account` |
 | `auth.withProvider(provider, idToken)` | `POST /auth/:provider` `{idToken}`, provider `apple` \| `google` \| `facebook` \| `x` \| `instagram` \| `tiktok` | `Session & {isNew}`: `isNew` sends a new player on to their name, location and preferences, and a new owner to the business step. `idToken` is what the company's own sign-in returns (an ID token from Apple and Google; an authorization code from Facebook, X, Instagram and TikTok, for the server to exchange). A sign-in the person closes is `provider_cancelled` |
-| `auth.requestPasswordReset(phone)` | `POST /auth/password/reset` `{phone}` | none. The server texts a link (never a code) that opens the app's Set a new password screen with a token |
+| `auth.requestPasswordReset(id)` | `POST /auth/password/reset` `{phone}` or `{email}` | none. The server texts the link to a phone number or emails it to an email address (never a code); the link opens the app's Set a new password screen with a token |
 | `auth.resetPassword(token, password)` | `POST /auth/password` `{token, password}` | `Session` (signed in) |
 | `auth.me()` | `GET /me` | `User` (its `standing` carries `strikesIn30Days`, `strikesClearOn`, the day the oldest strike drops off, for the strikes tile on Home, and `prepayRequiredUntil`) |
 | `auth.savePrefs(prefs)` | `PUT /me/prefs` `{sports: Sport[], times: ("mornings"\|"afternoons"\|"evenings"\|"weekends")[], style?: "solo"\|"team"\|"both"}` | `User` (with `prefs` set). The last sign-up step (P05) and Profile's "Your game" row send it; the step can be skipped, so `User.prefs` is optional and a user without it is asked once, after Location |
@@ -90,6 +90,17 @@ The web dashboard reads every owner screen through one adapter. Same style as th
 | `merchant.statement(id)` | `GET /merchant/payouts/:id/statement.csv` | CSV (date, reference, each line item, total) |
 | `merchant.tournaments()` | `GET /merchant/tournaments` | `OwnerTournament[]` |
 | `realtime.subscribe("merchant:<ownerId>")` | existing channel | add `booking.changed` for arrivals, payments, releases and new offline bookings, so the calendar updates across tabs |
+
+### Referrals (22 Dec, `apps/mobile/src/features/referral/data.ts`, `apps/web/features/merchant/data-referrals.ts`)
+
+The player's invite screen (`/invite`), the owner's Referrals screen on the phone (`/referrals`) and the web dashboard (`/m/referrals`) read these adapters. Rules: a friend's first paid game is ₦1,000 off, the player gets ₦1,000 credit when it is played; an owner's referral gets a month with no ARENA fee, and the owner a free month when the new arena's first booking lands. One code per new account.
+
+| Client call | Proposed request | Response schema |
+|---|---|---|
+| `referral.mine()` | `GET /me/referral` | `PlayerReferral { code, credit: Money, earned: Money, invites: Invite[], canRedeem, redeemed?: { code, value: Money } }`, `Invite { id, name, status: "waiting"\|"joined"\|"played", at }` |
+| `referral.redeem(code)` | `POST /me/referral/redeem` `{code}` | `PlayerReferral` (errors `unknown_code`, `code_used`; own code is `unknown_code`) |
+| `merchant.referral()` | `GET /merchant/referral` | `OwnerReferral { code, freeDays, referred: ReferredOwner[], canRedeem, redeemed?: { code, freeDays } }`, `ReferredOwner { id, name, arena, status: "signed_up"\|"live"\|"first_booking", at }` |
+| `merchant.redeemReferral(code)` | `POST /merchant/referral/redeem` `{code}` | `OwnerReferral` (same errors) |
 
 ## 4. Scenarios (how every state is reachable)
 

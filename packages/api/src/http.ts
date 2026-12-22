@@ -48,10 +48,10 @@ export function createHttpClient(opts: HttpOptions): ApiClient {
 
   return {
     auth: {
-      signUp: (phone, password) => call("POST", "/auth/signup", S.Session, { phone, password }),
-      logIn: (phone, password) => call("POST", "/auth/login", S.Session, { phone, password }),
+      signUp: (id, password) => call("POST", "/auth/signup", S.Session, { ...id, password }),
+      logIn: (id, password) => call("POST", "/auth/login", S.Session, { ...id, password }),
       withProvider: (provider, idToken) => call("POST", `/auth/${provider}`, S.Session.extend({ isNew: z.boolean() }), { idToken }),
-      requestPasswordReset: (phone) => call("POST", "/auth/password/reset", z.any(), { phone }).then(() => undefined),
+      requestPasswordReset: (id) => call("POST", "/auth/password/reset", z.any(), { ...id }).then(() => undefined),
       resetPassword: (token, password) => call("POST", "/auth/password", S.Session, { token, password }),
       sendOtp: (phone) => call("POST", "/auth/otp", z.any(), { phone }).then(() => undefined),
       verifyOtp: (phone, code) => call("POST", "/auth/otp/verify", S.Session, { phone, code }),

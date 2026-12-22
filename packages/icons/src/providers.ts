@@ -4,8 +4,10 @@
 // These are other companies' marks, drawn as their owners publish them, so the ARENA icon rules (one colour, 1.75 stroke,
 // the 24 grid) don't apply here. Show each one only on the button that signs in with that company. Never recolour,
 // outline, box or redraw them, and never use them as decoration.
-//   Apple and Google: full-width buttons at 20 px beside "Continue with …". Apple in one colour (the button's text colour,
-//     Chalk on our dark buttons); Google's four-colour "G" from its sign-in branding (Google asks for the colour G).
+//   Google and Apple: full-width buttons at 20 px beside "Continue with …", Google first (owner, 22 Dec 2026, about 14:54:
+//     "for signups, google before apple"). Google's four-colour "G" from its sign-in branding (Google asks for the colour
+//     G); Apple in one colour (the button's text colour, Chalk on our dark buttons). Apple's rules still hold in second
+//     place: its button is the same size as the others and on screen without scrolling.
 //   Facebook, X, Instagram and TikTok: one row of round buttons, each mark at 24 px in one colour (Chalk), which each
 //     company's brand rules allow (white on dark). Paths from Simple Icons 16.41.0 (CC0-1.0, simpleicons.org).
 // Before a store build, check each company's current button rules (Apple's Sign in with Apple guidelines, Google's sign-in
@@ -13,11 +15,11 @@
 
 export type Provider = "apple" | "google" | "facebook" | "x" | "instagram" | "tiktok";
 
-/** Full-width buttons, in this order, under the phone number option. */
-export const MAIN_PROVIDERS = ["apple", "google"] as const satisfies readonly Provider[];
+/** Full-width buttons, in this order, first on the chooser (then the social row, then the phone number). */
+export const MAIN_PROVIDERS = ["google", "apple"] as const satisfies readonly Provider[];
 /** The social row: round buttons, one mark each, in this order. */
 export const SOCIAL_PROVIDERS = ["facebook", "x", "instagram", "tiktok"] as const satisfies readonly Provider[];
-/** Every way in after the phone number, in screen order. */
+/** Every company's way in, in screen order (the phone number or email comes after them). */
 export const PROVIDERS: readonly Provider[] = [...MAIN_PROVIDERS, ...SOCIAL_PROVIDERS];
 
 export interface ProviderPart {

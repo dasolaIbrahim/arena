@@ -152,3 +152,5 @@
   .rowActions { grid-column: 2; }
   .composer { grid-template-columns: minmax(0, 1fr); }
 }
+/* The sign-in phone or email: a long email wraps rather than pushing the button off the row. */
+.signInId { min-width: 0; overflow-wrap: anywhere; }
