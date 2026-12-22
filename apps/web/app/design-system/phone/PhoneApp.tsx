@@ -6,8 +6,9 @@ import s from "../ds.module.css";
 // The phone Kitchen Sink's sections (apps/mobile/src/dev/KitchenSink.tsx, PHONE_SECTIONS), in its order.
 const ITEMS = [
   { id: "icons", label: "Icons" }, { id: "buttons", label: "Buttons" }, { id: "inputs", label: "Inputs" }, { id: "choices", label: "Choices" },
-  { id: "status", label: "Status" }, { id: "arenas", label: "Arenas" }, { id: "booking", label: "Booking" }, { id: "tickets", label: "Tickets" },
-  { id: "chrome", label: "Chrome" }, { id: "owner", label: "Owner" }, { id: "community", label: "Tournaments" },
+  { id: "status", label: "Status" }, { id: "empty", label: "Empty states" }, { id: "arenas", label: "Arenas" }, { id: "sponsored", label: "Sponsored" },
+  { id: "booking", label: "Booking" }, { id: "tickets", label: "Tickets" }, { id: "chrome", label: "Chrome" },
+  { id: "notifications", label: "Notifications" }, { id: "owner", label: "Owner" }, { id: "community", label: "Tournaments" },
 ] as const;
 
 /** The phone runs once; the tabs tell it which section to show (postMessage), so switching never reloads it. */

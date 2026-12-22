@@ -18,31 +18,14 @@ import {
 } from "@arena/ui-native";
 import { Image } from "expo-image";
 import { ScenarioSheet, ScenarioToggle } from "./ScenarioSheet";
+import { Section, Spec } from "./kit/parts";
+import { EmptyStatesKit } from "./kit/EmptyStates";
+import { NotificationsKit } from "./kit/Notifications";
+import { SponsoredKit } from "./kit/Sponsored";
 
 const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, slotsFor } = showcase;
 const NOW_MS = NOW.getTime();
 const AVATAR = photoUri("/tiles/avatar.jpg");
-
-function Section({ title, note, children }: { title: string; note: string; children: ReactNode }) {
-  return (
-    <View style={{ gap: stack.block, paddingTop: space[16] }}>
-      <View style={{ gap: stack.pair }}>
-        <T v="titleM" accessibilityRole="header">{title}</T>
-        <T v="caption" tone="secondary">{note}</T>
-      </View>
-      {children}
-    </View>
-  );
-}
-
-function Spec({ label, children, wrap }: { label: string; children: ReactNode; wrap?: boolean }) {
-  return (
-    <View style={{ gap: space[4] }}>
-      <T v="label" tone="tertiary">{label}</T>
-      <View style={wrap ? { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[3] } : { gap: stack.item }}>{children}</View>
-    </View>
-  );
-}
 
 const ICON_GROUPS: [string, IconName[]][] = [
   ["Navigation", ["home", "search", "map", "list", "filter", "tournaments", "live", "notifications", "profile", "bookings"]],
@@ -357,7 +340,7 @@ const TABS = (Object.keys(TAB_ICON) as TabKey[]).map((k) => ({ key: k, label: en
 
 // On the design-system site the phone page sends the section to show ("?section=…" first, then postMessage), so the
 // phone switches with the page's sticky menu (owner, 19 Dec 2026). In the app itself every section shows.
-export const PHONE_SECTIONS = ["icons", "buttons", "inputs", "choices", "status", "arenas", "booking", "tickets", "chrome", "owner", "community"] as const;
+export const PHONE_SECTIONS = ["icons", "buttons", "inputs", "choices", "status", "empty", "arenas", "sponsored", "booking", "tickets", "chrome", "notifications", "owner", "community"] as const;
 type PhoneSection = (typeof PHONE_SECTIONS)[number];
 const isSection = (v: unknown): v is PhoneSection => typeof v === "string" && (PHONE_SECTIONS as readonly string[]).includes(v);
 
@@ -402,8 +385,9 @@ export function KitchenSink() {
         </View>}
         {(() => {
           const all: Record<PhoneSection, ReactNode> = {
-            icons: <Icons />, buttons: <Buttons />, inputs: <Inputs />, choices: <Choices />, status: <Feedback />, arenas: <Arenas />,
-            booking: <Booking />, tickets: <Tickets />, chrome: <Chrome onSheet={() => setSheet(true)} />, owner: <Owner />, community: <Community />,
+            icons: <Icons />, buttons: <Buttons />, inputs: <Inputs />, choices: <Choices />, status: <Feedback />, empty: <EmptyStatesKit />, arenas: <Arenas />,
+            sponsored: <SponsoredKit />, booking: <Booking />, tickets: <Tickets />, chrome: <Chrome onSheet={() => setSheet(true)} />,
+            notifications: <NotificationsKit />, owner: <Owner />, community: <Community />,
           };
           return only ? all[only] : PHONE_SECTIONS.map((k) => <Fragment key={k}>{all[k]}</Fragment>);
         })()}

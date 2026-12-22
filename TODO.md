@@ -4,6 +4,18 @@ Every request from the owner goes here the moment it's given, in their words, wi
 
 ## Open
 
+- **"this flow should start from the very begining, fresh user, walkthrough screen then onboarding flow" (22 Dec 2026, 13:11, on the hub's Players card).** The Players card opens the app as a brand-new user: saved state cleared, the walkthrough, then sign-up. In progress.
+- **The team meeting notes (Google Doc shared 22 Dec 2026, about 13:10, no note; two meetings: the brand and design-system review, and "Arena App Design and Onboarding", Sun 20 Dec).** The owner's action items, in the notes' words:
+  - "tighten the spacing between the logo and wordmark" (Ope raised it; the lockup gap is 0.56 C from the dot to the A).
+  - "investigate whether Android notification designs can be customized and share what she finds".
+  - "customize the status designs to look consistent across operating systems and send them to Tyle".
+  - "put the icon-generation rules in GitHub" (the repo has no remote yet; the rules go into the repo, ready to push).
+  - "add more empty-state designs to the design system" (an empty state for every screen, in Floodlight).
+  - "update the onboarding options to 'sign up' and 'continue as a guest'".
+  - "define a reusable motion-video format for sponsored businesses" (sponsored venues clearly labelled).
+  - "add an expandable, shareable bracket view wherever brackets and results appear".
+  - "add tournament access to the main menu": already done (Menu icon 11:19, Tournaments tab 12:00).
+  - Also noted: the brand line is now "find, book, play, and share"; a 300 ms motion maximum is under discussion (ours is 150 · 250 · 400, unchanged until decided); Ope asked for more search filters; basic sign-up first, identity checks only where needed; more sign-in methods were proposed (phone + code stays until the owner decides).
 - **"also general users can create and manage their own mini tournaments.. usecases includes coleagues in a workplace, group of friends, schools or colleges etc" (22 Dec 2026, 12:58).** Players (not only arena owners) can create a small tournament of their own, invite their people and run it: fixtures, scores, the table. For a workplace, friends, a school or a college. 13:02: a builder is on it: P28 Start a tournament (four steps: who's playing · sport and format · where and when · joining, then an invite link) and P29 Run your tournament (teams, fixtures from a round robin or a knockout bracket, scores, the table, end or cancel). In progress.
 - **"add 2 more cards for website and coming soon page .. and one empty card to balance the layout" (22 Dec 2026, 12:46, with a shot of the hub).** The hub gets two more cards, the ARENA website and the coming-soon page, and one empty card so the grid is two even rows of three. 12:48, owner: "stick with the size of the current cards". Neither page exists yet (the landing page is spec PW3, never built; no coming-soon spec), so both get built first. In progress.
 - **"always update the design system as we add new components" (22 Dec 2026, about 12:06).** Standing rule: every new or changed component goes into Floodlight (the design-system site) the same day: its kitchen-sink section on the phone, its page on the site, then a rebuild and redeploy. Applies to the stats cards, the Needs you cards and the tournament card now being built.
