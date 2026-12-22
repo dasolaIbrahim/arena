@@ -7,7 +7,8 @@
 // bar. The public card as players see it sits under the rail while there is room, and in full on Review. A new arena
 // autosaves as a draft and is submitted for review (it becomes Pending); an edit opens every step at once and saves
 // with a toast and Undo. A guard against leaving with unsaved changes, and loading · error · offline · not found for an
-// edit. Data: ../data-arenas.ts (TODO(api) there).
+// edit. Published, a new arena is live at once (owner, 22 Dec 2026, 13:33: nothing an owner creates waits for review):
+// "<name> is live", a look at it as players see it and its link to share. Data: ../data-arenas.ts (TODO(api) there).
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -20,7 +21,7 @@ import { ArenaCardSkeleton, Button, Chip, EmptyState, Icon, Input, Rows, Segment
 import { errorCode, invalidateMerchant, setListed, undoAction, useAvailability, useOwner, useOwnerAction, useOwnerArenas, usePolicies, type ArenaListingStatus } from "../data";
 import {
   AMENITIES, BUFFERS, DESCRIPTION_MAX, LONGEST, NAME_MAX, PRICE_MIN, SHORTEST, SPORTS, SURFACES,
-  blankValues, centreOf, clearDraft, removeArena, restoreDraft, saveArena, saveDraft, savedDraft, submitArena, useArenaForEdit,
+  arenaLink, blankValues, centreOf, clearDraft, publishArena, removeArena, restoreDraft, saveArena, saveDraft, savedDraft, useArenaForEdit,
   useFutureBookings, venueTemplate, type ArenaValues, type DraftPhoto,
 } from "../data-arenas";
 import { PageHead, Panel, QueryState, Select, liftClass } from "../shared";
@@ -33,7 +34,7 @@ import s from "./arenaForm.module.css";
 const W = en.merchantWeb;
 const E = W.arenaEdit;
 const AUTOSAVE_MS = 1200;
-const LISTING: Record<ArenaListingStatus, "available" | "ask" | "closed"> = { active: "available", pending: "ask", suspended: "closed" };
+const LISTING: Record<ArenaListingStatus, "available" | "closed"> = { active: "available", suspended: "closed" };
 
 type Field = "name" | "description" | "address" | "area" | "photos" | "priceWeekday" | "priceWeekend";
 const STEPS = ["basics", "place", "photos", "price", "rules", "review"] as const;
@@ -79,9 +80,14 @@ function focusField(f: Field) {
   target.focus({ preventScroll: true });
 }
 
-/** `/m/arenas/new` without an id; `/m/arenas/[id]` with one. */
+/** `/m/arenas/new` without an id; `/m/arenas/[id]` with one. A new arena published from this browser edits at
+ * `/m/arenas/new?edit=<id>`: the static export only builds pages for the fixtures' ids (see the [id] route's TODO). */
 export function ArenaForm({ id }: { id?: string }) {
-  return id ? <EditArena id={id} /> : <NewArena />;
+  return id ? <EditArena id={id} /> : <NewOrPublished />;
+}
+function NewOrPublished() {
+  const edit = useSearchParams().get("edit");
+  return edit ? <EditArena id={edit} /> : <NewArena />;
 }
 
 // ── New: a saved draft comes back; `?from=<arena>` starts with that venue's details (docs/14).
@@ -134,6 +140,7 @@ function Body({ mode, id, initial, rating: stars, restored = false, copied = nul
   const [draft, setDraft] = useState<DraftState>(restored ? "saved" : "idle");
   const [offerUsed, setOfferUsed] = useState(false);
   const [sent, setSent] = useState<ArenaValues | null>(null);
+  const [link, setLink] = useState("");
   const [removing, setRemoving] = useState(false);
   // How far a new arena has got; a restored draft or a copied venue picks up at its first unfinished step.
   const [reached, setReached] = useState(() => {
@@ -185,8 +192,9 @@ function Body({ mode, id, initial, rating: stars, restored = false, copied = nul
 
   const fail = () => ui.showToast(E.saveFailed, { tone: "error" });
   const draftNow = useOwnerAction(saveDraft, (r, v) => { setSavedSnap(snap(v)); setDraft(r.queued ? "queued" : "saved"); ui.showToast(r.queued ? W.states.queued : E.draft.saved, { tone: r.queued ? "info" : "success" }); }, () => { setDraft("failed"); fail(); });
-  const submit = useOwnerAction(submitArena, (r, v) => {
+  const submit = useOwnerAction(publishArena, (r, v) => {
     setSent(v);
+    setLink(arenaLink(r.slug));
     if (r.queued) ui.showToast(W.states.queued, { tone: "info" });
     else ui.hideToast();
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -267,6 +275,7 @@ function Body({ mode, id, initial, rating: stars, restored = false, copied = nul
     return (
       <Sent
         values={sent}
+        link={link}
         onBack={() => router.push("/m/arenas")}
         onAnother={() => {
           // docs/14: another arena at this venue starts with its details; only the name, description and photos are new.
@@ -812,20 +821,32 @@ function BackLink() {
   return <Link href="/m/arenas" className={cx("t-label", s.back)}><Icon name="back" size={20} />{E.back}</Link>;
 }
 
-function Sent({ values, onBack, onAnother }: { values: ArenaValues; onBack: () => void; onAnother: () => void }) {
+/** Published: live at once. One line, a look at it as players see it, its link to share, and the way to the next one. */
+function Sent({ values, link, onBack, onAnother }: { values: ArenaValues; link: string; onBack: () => void; onAnother: () => void }) {
+  const ui = useMerchantUi();
+  const [viewing, setViewing] = useState(false);
+  const share = () => {
+    void navigator.clipboard?.writeText(link).catch(() => {});
+    ui.showToast(E.sent.shared);
+  };
   return (
     <div className={s.page}>
       <BackLink />
       <div className={s.columns}>
         <Panel className={s.sent}>
-          <StatusBadge status="ask" pulse={false}>{E.status.pending}</StatusBadge>
+          <StatusBadge status="available" pulse={false}>{E.status.active}</StatusBadge>
           <div className={s.sentText}>
-            <h1 className="t-title-l">{E.sent.title}</h1>
-            <p className={cx("t-body", s.secondary)}>{E.sent.line(values.name.trim())}</p>
+            <h1 className="t-title-l">{E.sent.title(values.name.trim())}</h1>
+            <p className={cx("t-body", s.secondary)}>{E.sent.line}</p>
+            <p className={cx("t-body", s.secondary, s.sentLink)}>{link.replace(/^https:\/\//, "")}</p>
           </div>
           <div className={s.sentActions}>
-            <Button variant="go" size="m" onClick={onBack}>{E.sent.back}</Button>
-            <Button variant="secondary" size="m" icon="plus" onClick={onAnother}>{E.sent.another}</Button>
+            <Button variant="go" size="m" onClick={() => setViewing(true)}>{E.sent.view}</Button>
+            <Button variant="secondary" size="m" icon="share" onClick={share}>{E.sent.share}</Button>
+          </div>
+          <div className={s.sentMore}>
+            <Button variant="ghost" size="s" icon="plus" onClick={onAnother}>{E.sent.another}</Button>
+            <Button variant="ghost" size="s" onClick={onBack}>{E.sent.back}</Button>
           </div>
         </Panel>
         <aside className={s.side} aria-label={E.preview}>
@@ -833,6 +854,9 @@ function Sent({ values, onBack, onAnother }: { values: ArenaValues; onBack: () =
           <PreviewCard values={values} />
         </aside>
       </div>
+      <Dialog open={viewing} title={E.preview} onClose={() => setViewing(false)} actions={<Button variant="secondary" size="m" onClick={() => setViewing(false)} data-autofocus>{E.sent.close}</Button>}>
+        <PreviewCard values={values} />
+      </Dialog>
     </div>
   );
 }

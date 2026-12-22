@@ -1,6 +1,6 @@
 "use client";
-// Pieces the three tournament screens share (W08, W09 and the list): the status as symbol + label, form dots, the league
-// table with form, a fixture row with inline score entry, the score editor, and the bracket. Built here, not in
+// Pieces the three tournament screens share (W08, W09 and the list): the status as symbol + label, sharing the public
+// page, form dots, the league table with form, a fixture row with inline score entry, the score editor, and the bracket. Built here, not in
 // @arena/ui-web, because that package is read-only in batch 5b; the web StandingsTable has no form column and the web
 // Bracket is not interactive. Candidates to promote after the batch.
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
@@ -10,6 +10,7 @@ import { en } from "@arena/copy";
 import { clock } from "@arena/format";
 import { Button, Chip, Icon, IconButton, cx } from "@arena/ui-web";
 import type { DeskMatch, DeskRound, DeskSide, DeskStanding, DeskStatus, Form, Score } from "../data-tournaments";
+import { useMerchantUi } from "../ui";
 import sh from "../shared.module.css";
 import s from "./tournamentParts.module.css";
 
@@ -19,11 +20,9 @@ const F = D.manage.fixtures;
 const B = D.manage.bracket;
 
 // ── Status: always a symbol and a word
-const SYMBOL: Record<Exclude<DeskStatus, "draft">, "live" | "available" | "ask" | "booked" | "closed"> = {
+const SYMBOL: Record<Exclude<DeskStatus, "draft">, "live" | "available" | "booked" | "closed"> = {
   live: "live",
   published: "available",
-  pending: "ask",
-  rejected: "closed",
   finished: "booked",
   cancelled: "closed",
 };
@@ -34,6 +33,38 @@ export function DeskStatusBadge({ status }: { status: DeskStatus }) {
       {W.tournament.status[status]}
     </span>
   );
+}
+
+// ── Sharing: the tournament's public page in the phone app, which lives on this site under /phone. Built on click,
+// never while rendering.
+const publicUrl = (id: string) => `${location.origin}/phone/tournaments/${id}`;
+/** Copies the public link and says so; where the clipboard is closed, the toast shows the link instead. */
+export function useCopyLink() {
+  const ui = useMerchantUi();
+  return async (id: string) => {
+    const url = publicUrl(id);
+    try {
+      await navigator.clipboard.writeText(url);
+      ui.showToast(D.manage.linkCopied);
+    } catch {
+      ui.showToast(url, { tone: "info" });
+    }
+  };
+}
+/** Share: the system share sheet where the browser has one, otherwise the link is copied. */
+export function useShare(t: { id: string; name: string }) {
+  const copyLink = useCopyLink();
+  return async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: t.name, text: B.shareText(t.name), url: publicUrl(t.id) });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    await copyLink(t.id);
+  };
 }
 
 // ── Form: win = Signal dot, draw = grey dot, loss = ring, always with the spoken words (as the player app)
@@ -191,22 +222,43 @@ export function FixtureRow({ match, editing, onEdit, onCancel, onSave, saving, r
   );
 }
 
-// ── The bracket: rounds as columns, each match in the middle of the two that feed it; a scorable match opens its score
+// ── The bracket: rounds as columns, each match in the middle of the two that feed it; a scorable match opens its score.
+// After the owner's posters (22 Dec 2026, about 13:50, "tournament bracket reference for arena tournaments"): each
+// round's name sits right above its column's first game, so the names step down with the tree, and the trophy stands
+// under the final with the champion, as on the phone (packages/ui-native/src/bracket.tsx).
 export function BracketView({ rounds, onOpen, compact, full, label }: { rounds: ReadonlyArray<DeskRound>; onOpen?: (m: DeskMatch) => void; compact?: boolean; full?: boolean; label: string }) {
+  const last = rounds[rounds.length - 1];
+  const final = !compact && last?.matches.length === 1 ? last.matches[0] : undefined;
   return (
     <div className={cx(s.bracketScroll, full && s.bracketScrollFull)} role="region" aria-label={label} tabIndex={full ? undefined : 0}>
-      <div className={cx(s.bracket, compact && s.bracketCompact)} style={{ "--rounds": rounds.length } as CSSProperties}>
-        {rounds.map((r) => <span key={`h_${r.key}`} className={cx("t-label", s.roundHead, sh.secondary)}>{roundTitle(r)}</span>)}
+      <div className={cx(s.bracket, compact && s.bracketCompact, final && rounds.length <= 2 && s.bracketCrowned)} style={{ "--rounds": rounds.length } as CSSProperties}>
         {rounds.map((r, ri) => (
           <div key={r.key} className={cx(s.round, ri < rounds.length - 1 && s.roundFeeds, ri > 0 && s.roundFed)}>
-            {r.matches.map((m) => (
+            {r.matches.map((m, mi) => (
               <div key={m.id} className={s.slot}>
-                <BracketMatch m={m} onOpen={onOpen && m.scorable ? () => onOpen(m) : undefined} compact={compact} />
+                <div className={s.game}>
+                  {mi === 0 && <span className={cx("t-label", s.roundHead, sh.secondary)}>{roundTitle(r)}</span>}
+                  <BracketMatch m={m} onOpen={onOpen && m.scorable ? () => onOpen(m) : undefined} compact={compact} />
+                  {m === final && <Champion m={m} />}
+                </div>
               </div>
             ))}
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Under the final: the trophy, "Champions", and the winner once there is one. */
+function Champion({ m }: { m: DeskMatch }) {
+  const won = m.state === "done" && m.winner ? sideName(m[m.winner]) : undefined;
+  const T = en.tournaments.full;
+  return (
+    <div className={s.champion} aria-label={`${T.champions}, ${won ?? T.toDecide}`}>
+      <Icon name="tournaments" size={24} className={won ? undefined : s.championWaiting} />
+      <span className={cx("t-caption", sh.secondary)}>{T.champions}</span>
+      {won ? <span className="t-body-strong">{won}</span> : <span className={cx("t-caption", s.placeholder)}>{T.toDecide}</span>}
     </div>
   );
 }
@@ -265,7 +317,6 @@ function BracketMatch({ m, onOpen, compact }: { m: DeskMatch; onOpen?: () => voi
     const won = m.state === "done" && m.winner === k;
     return (
       <span className={cx(s.bSide, lost && s.bLost)}>
-        {k === "a" && m.state === "live" && <StatusSymbol status="live" size={16} pulse />}
         <span className={cx(won ? "t-body-strong" : "t-body", s.bName, !x.name && s.placeholder)}>{x.name || x.label ? sideName(x) : "\u2014"}</span>
         {x.score !== undefined && <span className={cx(won ? "t-body-strong" : "t-body", s.bScore)}>{x.score}</span>}
       </span>
@@ -273,6 +324,13 @@ function BracketMatch({ m, onOpen, compact }: { m: DeskMatch; onOpen?: () => voi
   };
   const body: ReactNode = (
     <>
+      {/* Live is a notch in the card's top edge: the symbol and the word, never the colour alone (as on the phone). */}
+      {m.state === "live" && (
+        <span className={s.bNotch} aria-hidden>
+          <StatusSymbol status="live" size={12} pulse />
+          <span className="t-label">{en.tournament.badge.ongoing}</span>
+        </span>
+      )}
       {side("a")}
       {side("b")}
     </>

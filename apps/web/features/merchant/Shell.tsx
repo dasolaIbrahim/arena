@@ -43,6 +43,18 @@ function Frame({ children }: { children: ReactNode }) {
     const off = api().realtime.subscribe(`merchant:${ownerId}`, (e) => { applyArenaEvent(e); void invalidateMerchant(); });
     return () => { offScenarios(); off(); };
   }, []);
+  // The owner start (/m/start) is a focused full window: no sidebar, top bar or palette, only its own page, the toast
+  // and the scenario switcher. One shell for both keeps the query cache and the toast across the hand-over to /m.
+  // usePathname is known when the page is prerendered, so the static export's HTML is already bare (trailing slash or not).
+  if (isStart(path)) {
+    return (
+      <>
+        <ScenarioPanel />
+        {children}
+        <ToastHost />
+      </>
+    );
+  }
   return (
     <div className={s.shell}>
       {/* First in the tree so its effect reads `?scenario=` before any screen's first query fires (effects run in tree order). */}
@@ -60,6 +72,8 @@ function Frame({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+const isStart = (path: string) => path === "/m/start" || path.startsWith("/m/start/");
 
 function Sidebar({ path }: { path: string }) {
   return (

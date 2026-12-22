@@ -91,10 +91,16 @@
 /* The bracket: each round's column is as tall as the first, so every match sits midway between the two feeding it. */
 .bracketScroll { overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; border-radius: var(--radius-sm); }
 .bracketScroll:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
-.bracket { --gap: var(--space-8); display: grid; grid-template-columns: repeat(var(--rounds), minmax(220px, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gap); row-gap: var(--space-4); min-width: min-content; }
+/* Room above for the first round's name; each name sits on its column's first game, so the names step down. */
+.bracket { --gap: var(--space-8); display: grid; grid-template-columns: repeat(var(--rounds), minmax(220px, 1fr)); column-gap: var(--gap); min-width: min-content; padding-top: calc(var(--type-label-line) + var(--space-2)); }
+/* Room below the final for the trophy and the champion, where the final sits low (two rounds or fewer). */
+.bracketCrowned { padding-bottom: var(--space-16); }
 /* The preview in the stepper: narrower columns so a 16-team draw fits the form's width. */
 .bracketCompact { --gap: var(--space-6); grid-template-columns: repeat(var(--rounds), minmax(132px, 1fr)); }
-.roundHead { grid-row: 1; }
+.game { position: relative; }
+.roundHead { position: absolute; left: 0; bottom: calc(100% + var(--space-2)); white-space: nowrap; }
+.champion { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-5)); display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+.championWaiting { color: var(--color-text-tertiary); }
 .round { grid-row: 2; display: flex; flex-direction: column; }
 .slot { position: relative; flex: 1; display: flex; align-items: center; padding: var(--space-2) 0; }
 .slot > * { width: 100%; }
@@ -103,12 +109,14 @@
 .roundFeeds .slot:nth-child(even)::after { top: 0; border-top: 0; border-bottom: var(--border-hairline) solid var(--color-line-strong); }
 .roundFed .slot::before { content: ""; position: absolute; right: 100%; width: calc(var(--gap) / 2); top: 50%; border-top: var(--border-hairline) solid var(--color-line-strong); }
 
-.bMatch { display: grid; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text-primary); text-align: left; font: inherit; }
+.bMatch { position: relative; display: grid; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text-primary); text-align: left; font: inherit; }
 .bOpenable { cursor: pointer; transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand); }
 .bOpenable:hover { background: var(--color-surface-selected); }
 .bOpenable:active { transform: scale(var(--press-scale)); }
 .bOpenable:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
 .bLive { background: var(--color-surface-selected); }
+/* Cut in the canvas's tone, the bracket's ground in the page and in the full window alike. */
+.bNotch { position: absolute; top: calc(var(--type-label-line) / -2); right: var(--space-3); display: inline-flex; align-items: center; gap: var(--space-1); height: var(--type-label-line); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-surface-canvas); color: var(--color-status-live-fg); }
 .bSide { display: flex; align-items: center; gap: var(--space-2); min-height: var(--layout-tap-target-min); padding: 0 var(--space-4); }
 .bSide + .bSide { box-shadow: inset 0 1px 0 var(--color-line-divider); }
 .bCompact .bSide { min-height: var(--space-10); padding: 0 var(--space-3); }
@@ -126,6 +134,9 @@
 .fullBody:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
 .bracketScrollFull { overflow: visible; padding-bottom: 0; }
 .bracketScrollFull .bracket { grid-template-columns: repeat(var(--rounds), minmax(240px, 1fr)); }
+/* The full window is read, not scored: tighter games so a sixteen-team draw fits a laptop's height at a glance. */
+.bracketScrollFull .slot { padding: var(--space-1) 0; }
+.bracketScrollFull .bSide { min-height: var(--space-10); }
 @keyframes fullIn { from { opacity: 0; transform: scale(0.98); } }
 
 @media (prefers-reduced-motion: reduce) {

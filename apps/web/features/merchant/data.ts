@@ -107,7 +107,8 @@ export async function owner(): Promise<Owner> {
   }));
 }
 
-export type ArenaListingStatus = "active" | "pending" | "suspended";
+// No "pending": nothing an owner creates waits for ARENA's review (owner, 22 Dec 2026, 13:33). Suspended is ARENA's call.
+export type ArenaListingStatus = "active" | "suspended";
 export interface OwnerArena extends Arena { listed: boolean; listingStatus: ArenaListingStatus; fillRate: number }
 /** Open minutes in one week for an arena, from its weekly hours less its blocked hours. */
 function openMinutesPerWeek(arenaId: string): number {
@@ -125,11 +126,10 @@ export async function ownerArenas(): Promise<OwnerArena[]> {
   return net(() => {
     if (empty()) return [];
     const week = weekOf(TODAY);
-    const pending = is("merchant_unverified") || is("merchant_pending") || is("merchant_rejected");
     return OWNER_ARENAS.map((a) => ({
       ...structuredClone(a),
       listed: state.listed.get(a.id) ?? true,
-      listingStatus: a.state === "closed" ? "suspended" : pending ? "pending" : "active",
+      listingStatus: a.state === "closed" ? "suspended" : "active",
       fillRate: fillRate(a.id, week),
     }));
   });

@@ -1,10 +1,12 @@
 "use client";
 // W08 Create tournament: five steps (Basics → Format → Fee and prize → Bracket → Review), one at a time, with the steps
 // listed on the left. Back keeps what was entered; Next checks only the step in hand and says what to fix. Everything is
-// kept on this device as it is typed, so leaving the page and coming back picks up where the owner was. Verified owners
-// publish; unverified owners submit and ARENA reviews within a working day (docs/00 · Tournaments).
+// kept on this device as it is typed, so leaving the page and coming back picks up where the owner was. Publish puts it
+// live at once for every owner, with nothing sent to ARENA for review (owner, 22 Dec 2026, 13:33); the done state says
+// so and offers Share.
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { PinMark } from "@arena/brand";
 import { en } from "@arena/copy";
 import { clock, day, naira } from "@arena/format";
 import { Banner, Button, EmptyState, Icon, IconButton, Input, ProgressSteps, Skeleton, cx } from "@arena/ui-web";
@@ -15,7 +17,7 @@ import {
 } from "../data-tournaments";
 import { PageHead, Panel, QueryState, Select } from "../shared";
 import { useMerchantUi } from "../ui";
-import { BracketView } from "./TournamentParts";
+import { BracketView, DeskStatusBadge, useShare } from "./TournamentParts";
 import sh from "../shared.module.css";
 import s from "./tournamentNew.module.css";
 
@@ -47,7 +49,7 @@ export function TournamentNew() {
             <TournamentNewSkeleton />
           )
         ) : (
-          <Stepper key={sourceId ?? "new"} owner={o} initial={source.data?.draft} rejectReason={source.data?.status === "rejected" ? source.data.rejectReason : undefined} sourceId={sourceId} />
+          <Stepper key={sourceId ?? "new"} owner={o} initial={source.data} sourceId={sourceId} />
         )
       }
     </QueryState>
@@ -88,7 +90,7 @@ const okUpTo = (d: TournamentDraft) => {
   return i;
 };
 
-function Stepper({ owner, initial, rejectReason, sourceId }: { owner: Owner; initial?: TournamentDraft; rejectReason?: string; sourceId: string | null }) {
+function Stepper({ owner, initial, sourceId }: { owner: Owner; initial?: TournamentDraft; sourceId: string | null }) {
   const router = useRouter();
   const ui = useMerchantUi();
   // This device's copy wins: a new tournament picks up whatever was in progress, a saved draft only its own copy.
@@ -102,15 +104,16 @@ function Stepper({ owner, initial, rejectReason, sourceId }: { owner: Owner; ini
   const [errors, setErrors] = useState<Errors>({});
   const [restored, setRestored] = useState(!!boot);
   const [touched, setTouched] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  // The tournament just published: the page turns into its done state.
+  const [published, setPublished] = useState<string | null>(null);
   const [dir, setDir] = useState<1 | -1>(1);
   // The furthest step the owner has opened: a step ahead is only ticked once it has been seen.
   const [far, setFar] = useState(() => (boot ? Math.min(boot.step, STEPS.length - 1) : initial ? okUpTo(initial) : 0));
   const live = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    if (touched && !submitted) saveLocalDraft({ draft, step, id });
-  }, [draft, step, id, touched, submitted]);
+    if (touched && !published) saveLocalDraft({ draft, step, id });
+  }, [draft, step, id, touched, published]);
 
   const set = <K extends keyof TournamentDraft>(k: K, v: TournamentDraft[K]) => {
     setDraft((d) => ({ ...d, [k]: v }));
@@ -155,9 +158,14 @@ function Stepper({ owner, initial, rejectReason, sourceId }: { owner: Owner; ini
   const save = useOwnerAction(saveTournament, (r, _d, o) => {
     if (o.publish) {
       clearLocalDraft();
-      if (r.value.status === "pending") { setSubmitted(true); return; }
-      ui.showToast(r.queued ? W.states.queued : N.published(draft.name.trim()), { tone: r.queued ? "info" : "success" });
-      router.push(`/m/tournaments/${r.value.id}`);
+      // Offline it is kept here and sent later, so it isn't live yet: say so and open its page instead.
+      if (r.queued) {
+        ui.showToast(W.states.queued, { tone: "info" });
+        router.push(`/m/tournaments/${r.value.id}`);
+        return;
+      }
+      setPublished(r.value.id);
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } else {
       setId(r.value.id);
       ui.showToast(r.queued ? W.states.queued : N.draftSaved, { tone: r.queued ? "info" : "success" });
@@ -174,23 +182,15 @@ function Stepper({ owner, initial, rejectReason, sourceId }: { owner: Owner; ini
     if (sourceId) router.replace("/m/tournaments/new");
   };
 
-  if (submitted) {
-    return (
-      <div className={s.page}>
-        <PageHead title={draft.name.trim() || N.title} />
-        <Panel><EmptyState title={N.submittedTitle} body={N.submittedBody} action={N.seeAll} actionVariant="go" onAction={() => router.push("/m/tournaments")} /></Panel>
-      </div>
-    );
-  }
+  if (published) return <Published id={published} d={draft} owner={owner} />;
 
   const key = STEPS[step]!;
-  const title = rejectReason ? N.fixTitle : sourceId ? N.draftTitle : N.title;
+  const title = sourceId ? N.draftTitle : N.title;
   return (
     <div className={s.page}>
       <PageHead title={title} line={N.keptHere}>
         <Button variant="ghost" size="m" loading={save.isPending && save.variables?.[1].publish === false} onClick={() => save.mutate([draft, { publish: false, id }])}>{N.saveDraft}</Button>
       </PageHead>
-      {rejectReason && <Banner tone="warning">{D.manage.rejected(rejectReason)}</Banner>}
       {restored && <Banner tone="info" action={N.startOver} onAction={startOver} onDismiss={() => setRestored(false)} dismissLabel={W.common.close}>{N.restored}</Banner>}
 
       <div className={s.layout}>
@@ -229,7 +229,7 @@ function Stepper({ owner, initial, rejectReason, sourceId }: { owner: Owner; ini
           <div className={s.foot}>
             {step > 0 ? <Button variant="ghost" size="m" icon="back" onClick={() => go(step - 1)}>{N.back}</Button> : <span />}
             {key === "review" ? (
-              <Button variant="go" size="m" loading={save.isPending && save.variables?.[1].publish === true} onClick={() => save.mutate([draft, { publish: true, id }])}>{owner.verified ? N.publish : N.submit}</Button>
+              <Button variant="go" size="m" loading={save.isPending && save.variables?.[1].publish === true} onClick={() => save.mutate([draft, { publish: true, id }])}>{N.publish}</Button>
             ) : (
               <Button variant="go" size="m" onClick={next}>{N.next}</Button>
             )}
@@ -412,13 +412,42 @@ function BracketStep({ d }: { d: TournamentDraft }) {
   );
 }
 
-// ── Step 5: everything once, each part with its way back
-function Review({ d, owner, onEdit }: { d: TournamentDraft; owner: Owner; onEdit: (step: number) => void }) {
-  const router = useRouter();
-  const arena = owner.arenas.find((a) => a.id === d.arenaId);
+/** "Sat 9 Jan · 9 am to 6 pm" for a one-day tournament, "Sat 9 Jan to Sat 13 Feb" for a longer one. */
+function whenOf(d: TournamentDraft) {
   const start = `${d.startDate}T${d.startTime}:00+01:00`;
   const end = `${d.endDate}T${d.endTime}:00+01:00`;
-  const when = d.startDate === d.endDate ? `${day(start)} · ${clock(start)} to ${clock(end)}` : `${day(start)} to ${day(end)}`;
+  return d.startDate === d.endDate ? `${day(start)} · ${clock(start)} to ${clock(end)}` : `${day(start)} to ${day(end)}`;
+}
+
+// ── Done: it's live at once (no review by ARENA); Share is the next thing to do, its page the one after
+function Published({ id, d, owner }: { id: string; d: TournamentDraft; owner: Owner }) {
+  const router = useRouter();
+  const name = d.name.trim();
+  const share = useShare({ id, name });
+  const arena = owner.arenas.find((a) => a.id === d.arenaId);
+  return (
+    <div className={s.page}>
+      <PageHead title={name} line={D.line(D.formats[d.format], whenOf(d), arena?.name ?? "")} />
+      <Panel className={s.done}>
+        <PinMark size={88} status="available" title={W.tournament.status.published} className={s.donePin} />
+        <div className={s.doneText}>
+          <DeskStatusBadge status="published" />
+          <h2 className={cx("t-display-m", s.doneHead)}>{N.done.head}</h2>
+          <p className={cx("t-body", sh.secondary, s.doneLine)}>{N.done.line}</p>
+          <div className={s.doneActions}>
+            <Button variant="go" size="m" icon="share" onClick={() => void share()}>{N.done.share}</Button>
+            <Button variant="secondary" size="m" onClick={() => router.push(`/m/tournaments/${id}`)}>{N.done.manage}</Button>
+          </div>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+// ── Step 5: everything once, each part with its way back
+function Review({ d, owner, onEdit }: { d: TournamentDraft; owner: Owner; onEdit: (step: number) => void }) {
+  const arena = owner.arenas.find((a) => a.id === d.arenaId);
+  const when = whenOf(d);
   const rules = d.rules.split("\n").map((l) => l.trim()).filter(Boolean);
   const fee = toKobo(d.fee) ?? 0;
   const prize = toKobo(d.prize) ?? 0;
@@ -440,7 +469,6 @@ function Review({ d, owner, onEdit }: { d: TournamentDraft; owner: Owner; onEdit
         <ReviewRow label={N.prize} value={prize ? naira(prize) : N.noPrize} />
       </ReviewGroup>
       </div>
-      {!owner.verified && <Banner tone="pending" action={D.getVerified} onAction={() => router.push("/m/badge")}>{N.unverified}</Banner>}
     </div>
   );
 }

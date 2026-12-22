@@ -226,7 +226,8 @@ export const ANALYTICS: Analytics = {
 };
 
 // ── Tournaments as the organiser sees them (W08, W09)
-export type OwnerTournamentStatus = "draft" | "pending" | "published" | "rejected" | "live" | "finished" | "cancelled";
+// Every owner publishes at once, so nothing waits for ARENA (owner, 22 Dec 2026, 13:33).
+export type OwnerTournamentStatus = "draft" | "published" | "live" | "finished" | "cancelled";
 export interface OwnerTeam { id: string; name: string; captain: string; phone: string; paid: boolean; approved: boolean }
 export interface Announcement { id: string; at: string; text: string }
 export interface OwnerTournament extends Tournament {
@@ -235,7 +236,6 @@ export interface OwnerTournament extends Tournament {
   announcements: Announcement[];
   /** Teams registered, per day since registration opened. */
   registrations: number[];
-  rejectReason?: string;
 }
 const surulere5s = TOURNAMENTS.find((t) => t.id === "t_1")!;
 export const OWNER_TOURNAMENTS: OwnerTournament[] = [

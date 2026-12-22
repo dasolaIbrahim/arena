@@ -1,6 +1,8 @@
 "use client";
-// W01 Overview: the KPI row with sparklines, Today's lanes, the needs-you column, upcoming tournaments. A new merchant
-// (no arenas yet) sees the setup checklist instead.
+// W01 Overview: the KPI row with sparklines, Today's lanes, the needs-you column, upcoming tournaments. A new owner sees
+// the setup list instead, with real progress (../data-start.ts): an owner fresh from the start (/m/start) until every
+// step is done or they hide it, and an account with no arenas. Steps are done or to do; nothing waits for review (owner,
+// 22 Dec 2026, 13:33). The "Signed in, a few past games" scenario shows the full demo dashboard either way.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { en } from "@arena/copy";
@@ -9,7 +11,9 @@ import type { OwnerTournament } from "@arena/mocks";
 import { ArenaLanes, Button, Icon, KpiTile, Skeleton, cx } from "@arena/ui-web";
 import { TODAY, bookingState, confirmArrival, markPaid, releaseBooking, resendPaymentLink, undoAction, useDay, useNeedsYou, useOverview, useOwner, useOwnerAction, useOwnerTournaments, type Need } from "../data";
 import { firstHour, toLaneBookings } from "../lanes";
+import { dismissSetup, restoreSetup, useSetup } from "../data-start";
 import { PageHead, Panel, QueryState, SectionHead, pct, signed } from "../shared";
+import { SetupList } from "../start/parts";
 import { useMerchantNow, useMerchantUi } from "../ui";
 import sh from "../shared.module.css";
 import s from "./overview.module.css";
@@ -23,6 +27,7 @@ export function Overview() {
   const owner = useOwner();
   const today = useDay(TODAY);
   const ov = useOverview();
+  const setup = useSetup();
 
   const arenasAll = owner.data?.arenas ?? [];
   const arenas = ui.arenaId ? arenasAll.filter((a) => a.id === ui.arenaId) : arenasAll;
@@ -32,7 +37,7 @@ export function Overview() {
   const counted = states.filter((x) => x !== "cancelled").length;
 
   return (
-    <QueryState q={owner} skeleton={<OverviewSkeleton />} isEmpty={(o) => o.arenas.length === 0} empty={<Setup name={owner.data ? firstName(owner.data.name) : ""} />}>
+    <QueryState q={owner} skeleton={<OverviewSkeleton />} isEmpty={(o) => o.arenas.length === 0 || setup.on} empty={<Setup name={owner.data ? firstName(owner.data.name) : ""} />}>
       {(o) => (
         <div className={s.page}>
           <PageHead title={W.overview.evening(firstName(o.name))} line={today.data ? W.overview.line(arenas.length, counted, live) : <Skeleton width={280} height={20} />} />
@@ -176,34 +181,29 @@ function TournamentRow({ t, onOpen }: { t: OwnerTournament; onOpen: () => void }
   );
 }
 
-/** A new merchant: five steps to being found, each a link to its screen. */
+/** A new owner: three steps with real progress (the account, the ID check, the first arena); each step still to do is
+ * a link, and the first of them is the one main button. An owner fresh from the start can hide the list (with Undo). */
 function Setup({ name }: { name: string }) {
-  const steps: Array<{ key: keyof typeof W.overview.setup.steps; href: string }> = [
-    { key: "arena", href: "/m/arenas/new" },
-    { key: "pricing", href: "/m/arenas/new?step=price" },
-    { key: "availability", href: "/m/availability" },
-    { key: "policies", href: "/m/policies" },
-    { key: "verify", href: "/m/badge" },
-  ];
+  const ui = useMerchantUi();
+  const router = useRouter();
+  const setup = useSetup();
+  const S = W.ownerStartDesk.setup;
+  const next = setup.next;
+  const hide = () => { dismissSetup(); ui.showToast(S.hidden, { tone: "info", undo: restoreSetup }); };
   return (
     <div className={s.page}>
-      <PageHead title={W.overview.evening(name)} line={W.overview.setup.body} />
+      <PageHead title={W.overview.evening(name)} line={S.body} />
       <Panel className={s.setup}>
-        <SectionHead title={W.overview.setup.title}>
-          <span className={cx("t-label", sh.secondary)}>{W.overview.setup.progress(0, steps.length)}</span>
+        <SectionHead title={S.title}>
+          <span className={s.setupHead}>
+            <span className={cx("t-label", sh.secondary)}>{W.overview.setup.progress(setup.done, setup.rows.length)}</span>
+            {setup.canHide && <Button variant="ghost" size="s" onClick={hide}>{S.hide}</Button>}
+          </span>
         </SectionHead>
-        <ol className={s.steps}>
-          {steps.map((st, i) => (
-            <li key={st.key}>
-              <Link href={st.href} className={s.step}>
-                <span className={cx("t-label", s.stepNo)}>{i + 1}</span>
-                <span className="t-body">{W.overview.setup.steps[st.key]}</span>
-                <Icon name="chevron" size={20} className={sh.secondary} />
-              </Link>
-            </li>
-          ))}
-        </ol>
-        <Link href="/m/arenas/new" className={s.setupAction}><Button variant="go" size="m" icon="plus" tabIndex={-1}>{W.overview.setup.steps.arena}</Button></Link>
+        <SetupList rows={setup.rows} />
+        {next?.href && next.action && (
+          <Button className={s.setupAction} variant="go" size="m" icon={next.key === "arena" ? "plus" : undefined} onClick={() => router.push(next.href!)}>{next.action}</Button>
+        )}
       </Panel>
     </div>
   );

@@ -89,7 +89,7 @@ interface ApiClient {
   - `strike_1`, `prepay_required`, `blocked_by_arena`
   - `hold_expiring` (timer starts at 1:05), `hold_expired`, `payment_failed`, `late_payment_refund`, `slot_conflict_realtime`
   - `offline`, `slow_network`, `server_error`, `empty_everything`
-  - `merchant_unverified`, `merchant_pending`, `merchant_rejected`, `tournament_pending_approval`
+  - `merchant_unverified`, `merchant_pending`, `merchant_rejected` (`tournament_pending_approval` removed 22 Dec 2026: tournaments never wait for approval)
   - `owner_cancelled_booking`
 - A **fake realtime emitter** pushes `arena.changed` and `booking.changed` events: random Live changes every 20–40 s, plus deterministic events triggered by merchant actions in the same session (so you can demo "owner marks in use → player map updates" on two devices or two tabs via BroadcastChannel / a local WebSocket dev server).
 - Fixtures: 30 arenas across 12 venues (docs/14 §4), 3 tournaments, 40 feed posts, 60 reviews, Unsplash-style local photos stored as small webp files in `packages/mocks/media` (license-safe; use placeholders if unsure).

@@ -4,7 +4,7 @@
 //   GET    /merchant/tournaments                                    deskTournaments(): every tournament the owner runs, drafts too
 //   GET    /merchant/tournaments/:id                                deskTournament(id): teams, fixtures with results, the bracket,
 //                                                                                     the standings, announcements, sign-ups and money
-//   POST   /merchant/tournaments  {draft, publish}                  saveTournament(): a draft, or publish (verified) / submit (unverified)
+//   POST   /merchant/tournaments  {draft, publish}                  saveTournament(): a draft, or publish (live at once for every owner)
 //   POST   /merchant/tournaments/:id/teams/:teamId/approve (+DELETE) approveTeam(id, teamId, on)
 //   DELETE /merchant/tournaments/:id/teams/:teamId  (+POST undo)    removeTeam(id, teamId) · restoreTeam(...)  (a paid team is refunded in full)
 //   POST   /merchant/tournaments/:id/teams/:teamId/payment-link     sendTeamLink(id, teamId)   (a Paystack link on WhatsApp)
@@ -13,9 +13,10 @@
 //   POST   /merchant/tournaments/:id/announcements                  postAnnouncement(id, text) (push to every player on every team)
 //   POST   /merchant/tournaments/:id/cancel                         cancelTournament(id) (full refunds; recovered from payouts)
 //   GET    /merchant/tournaments/fee-preview?fee=KOBO               feePreview(kobo): what the owner keeps after ARENA's fee
-// Until then this module seeds from @arena/mocks (OWNER_TOURNAMENTS) plus three more tournaments the screens need (a live
-// league, a finished cup and, for an unverified owner, a rejected one), all kept in memory for the session. Standings,
-// the bracket and money are worked out here, as the server would, never in a screen.
+// Until then this module seeds from @arena/mocks (OWNER_TOURNAMENTS) plus two more tournaments the screens need (a live
+// league and a finished cup), all kept in memory for the session. Standings, the bracket and money are worked out here,
+// as the server would, never in a screen. Nothing waits for ARENA's review: publishing is instant for every owner (owner,
+// 22 Dec 2026, 13:33: "arena owners doesnt need initiator and authorizer").
 // The static export can only serve ids it knows at build time, so a tournament created in the demo takes the next id
 // from DESK_POOL (each has its own prebuilt page). With a real backend the manage page needs a server or a `?id=` route.
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +62,6 @@ export interface DeskSummary {
   teamsTotal: number;
   teamsIn: number;
   status: DeskStatus;
-  rejectReason?: string;
   winner?: string;
 }
 export interface DeskDetail extends DeskSummary {
@@ -122,7 +122,6 @@ interface Row {
   rules: string[];
   rulesFile?: RulesFile;
   status: DeskStatus;
-  rejectReason?: string;
   teams: DeskTeam[];
   /** Knockout: the first round's slots, two per match; null is an open spot. */
   draw: (string | null)[];
@@ -254,21 +253,13 @@ function seed(): Map<string, Row> {
     registrations: [2, 4, 5, 7, 8],
     registrationsFrom: dayFrom(-27),
   });
-
-  // Boxing Day 5s: rejected before the owner was verified. Only shown while the owner is unverified.
-  rows.push({
-    id: "t_rejected_1", name: "Boxing Day 5s", sport: "football5", arenaId: PITCH_C?.id ?? "arena_03", start: at(dayFrom(4), "10:00"), end: at(dayFrom(4), "17:00"), format: "knockout", squad: 7, teamsTotal: 8,
-    fee: 2_500_000, prize: 10_000_000, rules: ["7-a-side, squads of 10", "Knockout from the first round"], status: "rejected",
-    rejectReason: "The rules say 7-a-side, but Pitch C is a 5-a-side pitch. Change the rules or the arena.",
-    teams: [], draw: Array<null>(8).fill(null), times: knockoutTimes("t_rejected_1", at(dayFrom(4), "10:00"), 8), fixtures: [], results: {}, live: {}, announcements: [], registrations: [], registrationsFrom: showcase.TODAY,
-  });
   return new Map(rows.map((r) => [r.id, r]));
 }
 
 /** Prebuilt manage pages for tournaments created in the demo (see the note at the top). */
 export const DESK_POOL = Array.from({ length: 8 }, (_, i) => `t_new_${i + 1}`);
 /** Every id the manage page can open: the seeds and the pool. For `generateStaticParams`. */
-export const DESK_IDS = ["t_1", "t_draft_1", "t_league_1", "t_cup_1", "t_rejected_1", ...DESK_POOL];
+export const DESK_IDS = ["t_1", "t_draft_1", "t_league_1", "t_cup_1", ...DESK_POOL];
 
 let db: Map<string, Row> | null = null;
 const rowsDb = () => (db ??= seed());
@@ -281,19 +272,12 @@ async function net<T>(fn: () => T, write = false): Promise<T> {
   if (is("offline") && !write) throw new ApiError("offline");
   return fn();
 }
-const unverified = () => is("merchant_unverified") || is("merchant_pending") || is("merchant_rejected");
 const empty = () => is("empty_everything");
 const queued = () => is("offline");
 
-/** The status the owner sees: the scenarios can show Surulere 5s still waiting for ARENA's review. */
-function statusOf(r: Row): DeskStatus {
-  if (r.id === "t_1" && r.status === "published" && (is("tournament_pending_approval") || unverified())) return "pending";
-  return r.status;
-}
-const visible = (r: Row) => !empty() && (r.id !== "t_rejected_1" || unverified());
 function rowOf(id: string): Row {
   const r = rowsDb().get(id);
-  if (!r || !visible(r)) throw new ApiError("not_found");
+  if (!r || empty()) throw new ApiError("not_found");
   return r;
 }
 
@@ -396,7 +380,7 @@ function summaryOf(r: Row): DeskSummary {
   const cupWinner = r.format === "knockout" ? bracketOf(r).at(-1)?.matches[0] : undefined;
   return {
     id: r.id, name: r.name, sport: r.sport, arenaId: r.arenaId, arenaName: arenaNameOf(r.arenaId), start: r.start, end: r.end, format: r.format,
-    teamsTotal: r.teamsTotal, teamsIn: r.teams.length, status: statusOf(r), rejectReason: r.rejectReason,
+    teamsTotal: r.teamsTotal, teamsIn: r.teams.length, status: r.status,
     winner: r.status === "finished" ? (cupWinner ? winnerName(cupWinner) ?? undefined : r.format === "league" ? standingsOf(r.teams.map((t) => t.name), leagueRounds(r).flatMap((x) => x.matches))[0]?.team : undefined) : undefined,
   };
 }
@@ -451,7 +435,7 @@ function detailOf(r: Row): DeskDetail {
 
 // ── Reads
 export async function deskTournaments(): Promise<DeskSummary[]> {
-  return net(() => [...rowsDb().values()].filter(visible).map(summaryOf));
+  return net(() => (empty() ? [] : [...rowsDb().values()].map(summaryOf)));
 }
 export async function deskTournament(id: string): Promise<DeskDetail> {
   return net(() => detailOf(rowOf(id)));
@@ -571,15 +555,15 @@ export const cancelTournament = (id: string) =>
     return { refund, teams: r.teams.filter((t) => t.paid).length };
   });
 
-/** Save a draft, or publish it. Unverified owners submit for ARENA's review instead (docs/00 · Tournaments). */
+/** Save a draft, or publish it: live at once, for every owner (docs/00 · Tournaments). */
 export const saveTournament = (d: TournamentDraft, o: { publish: boolean; id?: string }) =>
   write(() => {
     const all = rowsDb();
     const existing = o.id ? all.get(o.id) : undefined;
-    const id = existing && (existing.status === "draft" || existing.status === "rejected") ? existing.id : DESK_POOL.find((p) => !all.has(p)) ?? DESK_POOL[DESK_POOL.length - 1]!;
+    const id = existing?.status === "draft" ? existing.id : DESK_POOL.find((p) => !all.has(p)) ?? DESK_POOL[DESK_POOL.length - 1]!;
     const arena = arenaById(d.arenaId) ?? OWNER_ARENAS[0]!;
     const start = at(d.startDate, d.startTime);
-    const status: DeskStatus = !o.publish ? "draft" : unverified() ? "pending" : "published";
+    const status: DeskStatus = o.publish ? "published" : "draft";
     const row: Row = {
       id, name: d.name.trim(), sport: arena.sport, arenaId: arena.id, start, end: at(d.endDate || d.startDate, d.endTime || d.startTime), format: d.format, squad: d.squad, teamsTotal: d.teams,
       fee: toKobo(d.fee) ?? 0, prize: toKobo(d.prize) || undefined, rules: d.rules.split("\n").map((x) => x.trim()).filter(Boolean), rulesFile: d.rulesFile,
@@ -598,17 +582,15 @@ export function toKobo(text: string): number | null {
   return Number(clean) * 100;
 }
 
-/** A stored tournament as a stepper draft, to continue a saved draft or fix a rejected one. */
-export interface DraftSource { draft: TournamentDraft; status: DeskStatus; rejectReason?: string }
-export async function draftFrom(id: string): Promise<DraftSource> {
+/** A saved draft as the stepper's draft, to continue it. */
+export async function draftFrom(id: string): Promise<TournamentDraft> {
   return net(() => {
     const r = rowOf(id);
     const lagos = (iso: string) => new Date(Date.parse(iso) + 3_600_000).toISOString();
-    const draft: TournamentDraft = {
+    return {
       name: r.name, arenaId: r.arenaId, startDate: lagos(r.start).slice(0, 10), startTime: lagos(r.start).slice(11, 16), endDate: lagos(r.end).slice(0, 10), endTime: lagos(r.end).slice(11, 16),
       format: r.format, teams: r.teamsTotal, squad: r.squad, rules: r.rules.join("\n"), rulesFile: r.rulesFile, fee: r.fee ? String(r.fee / 100) : "", prize: r.prize ? String(r.prize / 100) : "",
     };
-    return { draft, status: statusOf(r), rejectReason: r.rejectReason };
   });
 }
 

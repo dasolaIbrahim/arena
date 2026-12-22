@@ -3,8 +3,8 @@
 // on `api().merchant` (proposed paths, to go into HANDOFF.md §3 with data.ts's list):
 //   GET    /merchant/badge                                   badge(): verification state, the badge and its validity, payments
 //   POST   /merchant/badge/renew                             renewBadge()            (Paystack; extends a year from the current end)
-//   POST   /merchant/badge  {nin}                            getVerified(nin)        (Paystack; the NIN goes to review)
-//   POST   /merchant/verification  {nin}                     resubmitNin(nin)        (after a rejection; no second payment)
+//   POST   /merchant/kyc/nin  {nin}                          checkNin(nin)           (data-start.ts: NIMC answers on the spot)
+//   POST   /merchant/badge  {nin}                            getVerified(nin)        (Paystack; a matched NIN, so verified at once for a year)
 //   PATCH  /merchant/badge  {autoRenew}                      setAutoRenew(on)
 //   GET    /merchant/analytics?days=7|30|90[&arena=id]       analytics(days, arena): fill by arena × weekday × hour, revenue by
 //                                                                              day, no-shows, booking sources, top players
@@ -20,12 +20,13 @@
 //   POST   /merchant/emails/test  · POST /merchant/emails  · DELETE /merchant/emails/:id (undo window)
 //   GET/POST /merchant/support                               the thread with ARENA; realtime "merchant:<ownerId>" should carry support.reply
 // Until then this module serves @arena/mocks fixtures with the mock client's latency and scenarios, kept in memory for the
-// session. Dev only: `?badge=expired` opens the badge screen on a badge that ran out 12 days ago.
+// session. Nothing waits for ARENA's review (owner, 22 Dec 2026, 13:33). Dev only: `?badge=expired` opens the badge
+// screen on a badge that ran out 12 days ago.
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, type BookingSource, type Money } from "@arena/api";
 import {
   ANALYTICS, BADGE, OWNER_ARENAS, OWNER_TOURNAMENTS, SETTINGS, bookingsOn, dayFrom, is, showcase,
-  type Contact, type RejectReason, type SupportMessage,
+  type Contact, type SupportMessage,
 } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 import { addOfflineBooking, availability } from "./data";
@@ -53,8 +54,8 @@ const acct = {
   ready: false,
   badge: { since: BADGE.since, validTill: BADGE.validTill, autoRenew: BADGE.autoRenew, card: CARD } as BadgeTerm | null,
   payments: [{ id: "bdp_1", at: BADGE.since, amount: BADGE.price, reference: "PSK-7H2Q9W", kind: "new" }] as BadgePayment[],
-  /** A NIN sent in this session (a new badge, or a fix after a rejection): the screen shows it in review. */
-  review: null as null | { at: string },
+  /** A badge bought in this session while a scenario had the owner without one. */
+  bought: null as BadgeTerm | null,
   business: { ...SETTINGS.business },
   contacts: SETTINGS.contacts.map((c) => ({ ...c })) as Contact[],
   phone: SETTINGS.security.phone,
@@ -75,35 +76,34 @@ function init() {
 let seq = 0;
 const ref = () => `PSK-${(Date.now() + ++seq).toString(36).toUpperCase().slice(-6)}`;
 
-// ── W13 Verified badge
-export type BadgeStatus = "active" | "expired" | "pending" | "rejected" | "none";
+// ── W13 Verified badge. No review anywhere: the NIN is matched with NIMC on the spot, so paying makes the owner verified.
+export type BadgeStatus = "active" | "expired" | "none";
 export interface BadgeView {
   status: BadgeStatus;
   price: Money;
   badge: BadgeTerm | null;
-  submittedAt?: string;
-  reason?: RejectReason;
   /** The arenas that carry (or would carry) the Verified mark. */
   arenas: string[];
-  /** Tournaments published this year without ARENA's review. */
-  tournamentsLive: number;
+  /** The owner's tournaments that carry the Verified mark (published, live or finished). */
+  tournaments: number;
   payments: BadgePayment[];
+}
+/** The scenarios that start the owner without a badge; a badge bought in the session shows there instead. */
+const unbadged = () => is("merchant_unverified") || is("merchant_pending") || is("merchant_rejected") || empty();
+const termOf = () => (unbadged() ? acct.bought : acct.badge);
+function setTerm(t: BadgeTerm) {
+  if (unbadged()) acct.bought = t;
+  else acct.badge = t;
 }
 export async function badge(): Promise<BadgeView> {
   return net(() => {
     init();
     const arenas = empty() ? [] : OWNER_ARENAS.map((a) => a.name);
-    const base = { price: BADGE.price, arenas, tournamentsLive: empty() ? 0 : OWNER_TOURNAMENTS.filter((t) => ["published", "live", "finished"].includes(t.ownerStatus)).length };
-    const sessionPaid = acct.payments.filter((p) => p.id.startsWith("bdp_s"));
-    if (acct.review && (is("merchant_unverified") || is("merchant_rejected") || empty())) {
-      return { ...base, status: "pending", badge: null, submittedAt: acct.review.at, payments: sessionPaid.length ? sessionPaid : [{ id: "bdp_r", at: iso(NOW() - 2 * 864e5), amount: BADGE.price, reference: "PSK-9KQ2LD", kind: "new" }] };
-    }
-    if (is("merchant_unverified") || empty()) return { ...base, status: "none", badge: null, payments: [] };
-    if (is("merchant_pending")) return { ...base, status: "pending", badge: null, submittedAt: showcase.at(showcase.TODAY, "09:12"), payments: [{ id: "bdp_p", at: showcase.at(showcase.TODAY, "09:10"), amount: BADGE.price, reference: "PSK-4XW7RB", kind: "new" }] };
-    if (is("merchant_rejected")) return { ...base, status: "rejected", badge: null, reason: "nin_mismatch", submittedAt: iso(NOW() - 2 * 864e5), payments: [{ id: "bdp_r", at: iso(NOW() - 2 * 864e5 - 6e5), amount: BADGE.price, reference: "PSK-9KQ2LD", kind: "new" }] };
-    const b = acct.badge;
+    const base = { price: BADGE.price, arenas, tournaments: empty() ? 0 : OWNER_TOURNAMENTS.filter((t) => ["published", "live", "finished"].includes(t.ownerStatus)).length };
+    const b = termOf();
     if (!b) return { ...base, status: "none", badge: null, payments: [] };
-    return { ...base, status: Date.parse(b.validTill) > NOW() ? "active" : "expired", badge: { ...b }, payments: [...acct.payments].sort((x, y) => y.at.localeCompare(x.at)) };
+    const payments = unbadged() ? acct.payments.filter((p) => p.id.startsWith("bdp_s")) : acct.payments;
+    return { ...base, status: Date.parse(b.validTill) > NOW() ? "active" : "expired", badge: { ...b }, payments: [...payments].sort((x, y) => y.at.localeCompare(x.at)) };
   });
 }
 
@@ -112,35 +112,31 @@ export async function renewBadge(): Promise<BadgeTerm> {
   return net(() => {
     if (is("payment_failed")) throw new ApiError("payment_failed");
     init();
-    const b = acct.badge ?? { since: iso(NOW()), validTill: iso(NOW()), autoRenew: true, card: CARD };
+    const b = termOf() ?? { since: iso(NOW()), validTill: iso(NOW()), autoRenew: true, card: CARD };
     const from = Math.max(NOW(), Date.parse(b.validTill));
-    acct.badge = { ...b, since: Date.parse(b.validTill) < NOW() ? iso(NOW()) : b.since, validTill: iso(from + YEAR) };
+    const next = { ...b, since: Date.parse(b.validTill) < NOW() ? iso(NOW()) : b.since, validTill: iso(from + YEAR) };
+    setTerm(next);
     acct.payments.push({ id: `bdp_s${++seq}`, at: iso(NOW()), amount: BADGE.price, reference: ref(), kind: "renewal" });
-    return { ...acct.badge };
+    return { ...next };
   });
 }
-/** A new owner: the NIN goes to review and the year is paid now; it starts the day ARENA approves. */
-export async function getVerified(nin: string) {
+/** A new badge: the NIN has matched (checkNin), the year is paid now and starts today. */
+export async function getVerified(nin: string): Promise<BadgeTerm> {
   return net(() => {
     if (!/^\d{11}$/.test(nin)) throw new ApiError("server_error");
     if (is("payment_failed")) throw new ApiError("payment_failed");
-    acct.review = { at: iso(NOW()) };
+    init();
+    const next: BadgeTerm = { since: iso(NOW()), validTill: iso(NOW() + YEAR), autoRenew: true, card: CARD };
+    setTerm(next);
     acct.payments.push({ id: `bdp_s${++seq}`, at: iso(NOW()), amount: BADGE.price, reference: ref(), kind: "new" });
-    return { ...acct.review };
-  });
-}
-/** After a rejection: a corrected NIN goes back to review. The year is already paid. */
-export async function resubmitNin(nin: string) {
-  return net(() => {
-    if (!/^\d{11}$/.test(nin)) throw new ApiError("server_error");
-    acct.review = { at: iso(NOW()) };
-    return { ...acct.review };
+    return { ...next };
   });
 }
 export async function setAutoRenew(on: boolean) {
   return net(() => {
     init();
-    if (acct.badge) acct.badge = { ...acct.badge, autoRenew: on };
+    const b = termOf();
+    if (b) setTerm({ ...b, autoRenew: on });
     return on;
   }, true);
 }

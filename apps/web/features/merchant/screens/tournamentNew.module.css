@@ -127,8 +127,17 @@
 .reviewRow { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-2) 0; }
 .reviewRow dd { margin: 0; }
 
+/* Done: the Live Pin, the status, one headline in capitals, one line, Share first. It rises in once. */
+.done { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-8); max-width: 760px; padding: var(--space-8); animation: doneIn var(--duration-enter) var(--easing-brand) both; }
+@keyframes doneIn { from { opacity: 0; transform: translateY(var(--space-3)); } }
+.donePin { flex: none; }
+.doneText { display: grid; gap: var(--layout-stack-item); justify-items: start; min-width: 0; }
+.doneHead, .doneLine { margin: 0; }
+.doneLine { max-width: 52ch; }
+.doneActions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-4); }
+
 @media (prefers-reduced-motion: reduce) {
-  .stepBody { animation: none; }
+  .stepBody, .done { animation: none; }
   .step, .stepMark, .choice, .tick, .textarea { transition: none; }
 }
 @media (max-width: 1023px) {
@@ -137,6 +146,7 @@
   .progressBar { display: block; }
 }
 @media (max-width: 767px) {
+  .done { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding: var(--layout-card-padding); }
   .choices3 { grid-template-columns: minmax(0, 1fr); }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .reviewRow { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }

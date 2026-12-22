@@ -1,0 +1,14 @@
+/* The owner start's parts on Floodlight: each shown on the panel it sits on in /m/start. */
+.railBox { width: 100%; max-width: 288px; }
+.col { display: grid; gap: var(--layout-stack-group); width: 100%; }
+.markers { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); }
+.marker { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-text-secondary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-6); width: 100%; }
+.case { margin: 0; display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+.panel { display: grid; align-content: start; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface-base); min-width: 0; }
+.cap { color: var(--color-text-secondary); }
+.tertiary { color: var(--color-text-tertiary); }
+.finish { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; width: 100%; }
+@media (max-width: 899px) {
+  .finish { grid-template-columns: minmax(0, 1fr); }
+}

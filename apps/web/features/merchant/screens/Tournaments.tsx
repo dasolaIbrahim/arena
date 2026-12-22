@@ -6,8 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { en } from "@arena/copy";
 import { day } from "@arena/format";
-import { Banner, Button, EmptyState, Icon, Skeleton, cx } from "@arena/ui-web";
-import { useOwner } from "../data";
+import { Button, EmptyState, Icon, Skeleton, cx } from "@arena/ui-web";
 import { useDeskTournaments, type DeskSummary } from "../data-tournaments";
 import { PageHead, Panel, QueryState, SectionHead } from "../shared";
 import { useMerchantUi } from "../ui";
@@ -15,8 +14,7 @@ import { DeskStatusBadge } from "./TournamentParts";
 import sh from "../shared.module.css";
 import s from "./tournaments.module.css";
 
-const W = en.merchantWeb;
-const D = W.tournamentDesk;
+const D = en.merchantWeb.tournamentDesk;
 const PAST = new Set(["finished", "cancelled"]);
 
 export const hrefFor = (t: Pick<DeskSummary, "id" | "status">) => (t.status === "draft" ? `/m/tournaments/new?draft=${t.id}` : `/m/tournaments/${t.id}`);
@@ -25,10 +23,8 @@ export const dates = (t: Pick<DeskSummary, "start" | "end">) => (day(t.start) ==
 export function Tournaments() {
   const router = useRouter();
   const ui = useMerchantUi();
-  const owner = useOwner();
   const q = useDeskTournaments();
   const create = () => router.push("/m/tournaments/new");
-  const unverified = owner.data ? !owner.data.verified : false;
 
   return (
     <QueryState
@@ -52,7 +48,6 @@ export function Tournaments() {
             <PageHead title={D.title} line={D.count(current.length - drafts, drafts)}>
               <Button variant="go" size="m" icon="plus" onClick={create}>{D.create}</Button>
             </PageHead>
-            {unverified && <Banner tone="pending" action={D.getVerified} onAction={() => router.push("/m/badge")}>{D.reviewNote}</Banner>}
             {current.length > 0 && <Group title={D.groups.current} rows={current} />}
             {past.length > 0 && <Group title={D.groups.past} rows={past} />}
           </div>
@@ -62,8 +57,8 @@ export function Tournaments() {
   );
 }
 
-/** Live first, then what needs the owner (rejected, pending), then published by date, then drafts. */
-const order = (t: DeskSummary) => ({ live: 0, rejected: 1, pending: 2, published: 3, draft: 4, finished: 5, cancelled: 6 })[t.status];
+/** Live first, then published by date, then drafts. */
+const order = (t: DeskSummary) => ({ live: 0, published: 1, draft: 2, finished: 3, cancelled: 4 })[t.status];
 
 function Group({ title, rows }: { title: string; rows: DeskSummary[] }) {
   return (
@@ -91,7 +86,7 @@ function Row({ t }: { t: DeskSummary }) {
         <span className={s.teams}>
           {t.winner ? (
             <span className={cx("t-caption", sh.secondary)}>{D.won(t.winner)}</span>
-          ) : t.status === "draft" || t.status === "rejected" ? (
+          ) : t.status === "draft" ? (
             <span className={cx("t-caption", sh.secondary)}>{D.teamsTotal(t.teamsTotal)}</span>
           ) : (
             <>

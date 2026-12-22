@@ -34,14 +34,10 @@
 .tourRow:hover { background: var(--color-surface-raised); }
 .tourRow:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
 .tourText { display: grid; gap: var(--layout-stack-pair); min-width: 0; }
+/* The setup list (W01 for a new owner): its rows live in ../start/start.module.css, shared with the start's last screen. */
 .setup { display: grid; gap: var(--layout-stack-group); max-width: 640px; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; }
-.steps li + li .step::before { content: ""; position: absolute; left: calc(var(--space-10) + var(--space-3)); right: 0; top: 0; height: 1px; background: var(--color-line-divider); }
-.step { position: relative; display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--layout-row-min-height); color: var(--color-text-primary); text-decoration: none; }
-.step:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
-.stepNo { display: grid; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.setupAction { justify-self: start; text-decoration: none; border-radius: var(--radius-pill); }
-.setupAction:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 3px; }
+.setupHead { display: inline-flex; align-items: center; gap: var(--space-3); flex-shrink: 0; white-space: nowrap; }
+.setupAction { justify-self: start; }
 
 @media (prefers-reduced-motion: reduce) {
   .link, .tourRow { transition: none; }

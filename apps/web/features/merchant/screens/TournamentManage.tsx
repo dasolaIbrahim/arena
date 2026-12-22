@@ -18,7 +18,7 @@ import {
 } from "../data-tournaments";
 import { Menu, PageHead, Panel, QueryState, SectionHead } from "../shared";
 import { useMerchantUi } from "../ui";
-import { BracketFull, BracketView, DeskStatusBadge, FixtureRow, ScoreEditor, StandingsTable, roundTitle, sideName } from "./TournamentParts";
+import { BracketFull, BracketView, DeskStatusBadge, FixtureRow, ScoreEditor, StandingsTable, roundTitle, sideName, useCopyLink, useShare } from "./TournamentParts";
 import { dates, hrefFor } from "./Tournaments";
 import sh from "../shared.module.css";
 import s from "./tournamentManage.module.css";
@@ -27,7 +27,7 @@ const W = en.merchantWeb;
 const D = W.tournamentDesk;
 const M = D.manage;
 type Tab = keyof typeof M.tabs;
-const READ_ONLY = new Set(["cancelled", "draft", "pending", "rejected"]);
+const READ_ONLY = new Set(["cancelled", "draft"]);
 const onHash = (cb: () => void) => { window.addEventListener("hashchange", cb); return () => window.removeEventListener("hashchange", cb); };
 
 export function TournamentManage({ id }: { id: string }) {
@@ -62,36 +62,6 @@ function useToastFor() {
   return (r: WriteResult<unknown>, message: string, undo?: () => void) => ui.showToast(r.queued ? W.states.queued : message, { tone: r.queued ? "info" : "success", undo });
 }
 
-/** The tournament's public page in the phone app, which lives on this site under /phone. Built on click, never while rendering. */
-const publicUrl = (id: string) => `${location.origin}/phone/tournaments/${id}`;
-function useCopyLink() {
-  const ui = useMerchantUi();
-  return async (url: string) => {
-    try {
-      await navigator.clipboard.writeText(url);
-      ui.showToast(M.linkCopied);
-    } catch {
-      ui.showToast(url, { tone: "info" });
-    }
-  };
-}
-/** Share: the system share sheet where the browser has one, otherwise the link is copied. */
-function useShare(t: DeskDetail) {
-  const copyLink = useCopyLink();
-  return async () => {
-    const url = publicUrl(t.id);
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: t.name, text: M.bracket.shareText(t.name), url });
-        return;
-      } catch (e) {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-      }
-    }
-    await copyLink(url);
-  };
-}
-
 function Manage({ t }: { t: DeskDetail }) {
   const router = useRouter();
   const tabs = useMemo<Tab[]>(() => (t.format === "league" ? ["teams", "fixtures", "announce", "analytics"] : ["teams", "fixtures", "bracket", "announce", "analytics"]), [t.format]);
@@ -115,9 +85,9 @@ function Manage({ t }: { t: DeskDetail }) {
     bar.current?.querySelector<HTMLButtonElement>(`[data-tab="${k}"]`)?.focus();
   };
   const copyLink = useCopyLink();
-  const copy = () => copyLink(publicUrl(t.id));
+  const copy = () => copyLink(t.id);
   const when = t.format === "knockout" && day(t.start) === day(t.end) ? `${day(t.start)} · ${clock(t.start)}` : dates(t);
-  const canCancel = ["published", "live", "pending"].includes(t.status);
+  const canCancel = ["published", "live"].includes(t.status);
   const readOnly = READ_ONLY.has(t.status);
   const counts: Partial<Record<Tab, number>> = { teams: t.teams.length, announce: t.announcements.length };
 
@@ -127,7 +97,7 @@ function Manage({ t }: { t: DeskDetail }) {
         <BackLink />
         <PageHead title={t.name} line={D.line(D.formats[t.format], when, t.arenaName)}>
           <DeskStatusBadge status={t.status} />
-          {!["draft", "pending", "rejected", "cancelled"].includes(t.status) && <Button variant="ghost" size="m" icon="share" onClick={() => void copy()}>{M.copyLink}</Button>}
+          {!["draft", "cancelled"].includes(t.status) && <Button variant="ghost" size="m" icon="share" onClick={() => void copy()}>{M.copyLink}</Button>}
           {canCancel && (
             <Menu
               label={M.more}
@@ -139,8 +109,6 @@ function Manage({ t }: { t: DeskDetail }) {
         </PageHead>
       </div>
 
-      {t.status === "pending" && <Banner tone="pending" action={D.getVerified} onAction={() => router.push("/m/badge")}>{M.pending}</Banner>}
-      {t.status === "rejected" && <Banner tone="warning" action={M.fix} onAction={() => router.push(`/m/tournaments/new?draft=${t.id}`)}>{M.rejected(t.rejectReason ?? "")}</Banner>}
       {t.status === "draft" && <Banner tone="info" action={M.continueDraft} onAction={() => router.push(hrefFor(t))}>{M.draft}</Banner>}
       {t.status === "cancelled" && <Banner tone="info">{M.cancelled}</Banner>}
       {t.status === "finished" && t.winner && <Banner tone="info">{M.finished(t.winner)}</Banner>}

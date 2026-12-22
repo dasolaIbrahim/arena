@@ -29,10 +29,12 @@ export const SCENARIOS = {
   server_error: "Every call fails",
   empty_everything: "No arenas, no bookings",
   // merchant and owner
+  // A brand-new owner from the phone's owner start: only the arena they published (live at once), an empty day.
+  merchant_new: "New owner, one new arena",
   merchant_unverified: "Owner not verified",
+  // Off the switcher since 22 Dec 2026, 13:33 (owner: nothing waits for review); kept while the web still reads it.
   merchant_pending: "Owner verification pending",
   merchant_rejected: "Owner verification rejected",
-  tournament_pending_approval: "A tournament waiting for approval",
   owner_cancelled_booking: "The arena cancelled your game",
 } as const;
 
@@ -45,7 +47,7 @@ export const SCENARIO_GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Scen
   ["Standing", ["strike_1", "prepay_required", "blocked_by_arena"]],
   ["Checkout", ["hold_expiring", "hold_expired", "payment_failed", "late_payment_refund", "slot_conflict_realtime"]],
   ["Network", ["offline", "slow_network", "server_error", "empty_everything"]],
-  ["Owner", ["merchant_unverified", "merchant_pending", "merchant_rejected", "tournament_pending_approval", "owner_cancelled_booking"]],
+  ["Owner", ["merchant_new", "merchant_unverified", "merchant_rejected", "owner_cancelled_booking"]],
 ];
 const KEY = "arena.scenarios";
 let active = new Set<Scenario>();

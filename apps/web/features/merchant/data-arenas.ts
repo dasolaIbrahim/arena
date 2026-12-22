@@ -5,16 +5,21 @@
 //   PUT    /merchant/arenas/:id                 saveArena(id, values)       edits go live at once
 //   PUT    /merchant/arenas/draft               saveDraft(values)           the one autosaved draft of a new arena
 //   DELETE /merchant/arenas/draft               clearDraft()
-//   POST   /merchant/arenas                     submitArena(values)         a new arena, status "pending" until ARENA reviews it
+//   POST   /merchant/arenas                     publishArena(values)        a new arena, live at once (owner, 22 Dec 2026, 13:33:
+//                                                nothing an owner creates waits for ARENA's review)
 //   POST   /merchant/uploads/photos             uploadPhoto(file)           the server compresses to WebP and returns a Photo
 //   GET    /merchant/arenas/:id/bookings?from=now&count=1   futureBookings(id)   for the remove warning
 //   DELETE /merchant/arenas/:id                 removeArena(id)             refused while bookings remain
 // Money is kobo both ways. Until then this module keeps the owner's edits in memory for the session, with the mock
 // client's latency and network scenarios (as data.ts does). Mock only: a saved edit is written onto the fixture record,
-// so the switcher, the arena list and Policies show the new name and prices at once.
+// so the switcher, the arena list and Policies show the new name and prices at once. A published arena is kept in
+// localStorage (see "New arenas published from this browser" below) until GET /merchant/arenas returns it.
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, type Amenity, type Arena, type CancellationPreset, type PaymentMode, type Photo, type Sport } from "@arena/api";
-import { OWNER, OWNER_ARENAS, bookingsOn, dayFrom, is } from "@arena/mocks";
+import { OWNER, OWNER_ARENAS, arenaLinkFor, bookingsOn, dayFrom, is } from "@arena/mocks";
+import type { OwnerArena } from "./data";
+import { readLocal, thumbOf, useLocalRaw, writeLocal } from "./local-store";
 
 export type Surface = "turf" | "grass" | "hard" | "wood" | "clay" | "sand" | "tartan" | "pool";
 /** The grounds each sport is played on; the first is the default. */
@@ -163,6 +168,10 @@ export const savedDraft = (): ArenaValues | null => (state.draft ? copy(state.dr
 
 // ── Reads
 export const arenaForEdit = (id: string): Promise<EditableArena> => net(() => {
+  if (isLocalArena(id)) {
+    const l = localArenaOf(id);
+    return { id, values: localValues(l), rating: { avg: 0, count: 0 } };
+  }
   const a = arenaOf(id);
   return { id: a.id, values: valuesOf(a), rating: { ...a.rating } };
 });
@@ -181,6 +190,12 @@ const photo = (p: DraftPhoto): Photo => ({ url: p.url, alt: p.alt });
 const kobo = (amount: number) => ({ amount, currency: "NGN" as const });
 
 export async function saveArena(id: string, values: ArenaValues): Promise<{ queued: boolean }> {
+  if (isLocalArena(id)) {
+    const r = await net(() => { localArenaOf(id); return { queued: queued() }; }, true);
+    const photo = await firstPhoto(values);
+    writeLocal(LOCAL_ARENAS_KEY, localArenas().map((l) => (l.id === id ? { ...l, values: { ...copy(values), photos: [] }, photo } : l)));
+    return r;
+  }
   return net(() => {
     const a = arenaOf(id);
     const ready = values.photos.filter((p) => p.state === "ready").map(photo);
@@ -221,16 +236,85 @@ export async function restoreDraft(values: ArenaValues): Promise<void> {
   state.draft = copy(values);
 }
 
-export async function submitArena(values: ArenaValues): Promise<{ id: string; status: "pending"; queued: boolean }> {
-  return net(() => {
+/** A new arena goes live when it's published (owner, 22 Dec 2026, 13:33: no review). */
+export async function publishArena(values: ArenaValues): Promise<{ id: string; slug: string; status: "active"; queued: boolean }> {
+  const r = await net(() => {
     const id = newId("arena_new");
     state.submitted.push({ id, values: copy(values), at: new Date().toISOString() });
     state.draft = null;
-    return { id, status: "pending" as const, queued: queued() };
+    return { id, slug: slugOf(values), status: "active" as const, queued: queued() };
   }, true);
+  await rememberArena(r.id, r.slug, values);
+  return r;
+}
+
+// ── New arenas published from this browser (owner start, 22 Dec 2026: a new arena didn't show in Arenas).
+// TODO(api): GET /merchant/arenas should return them; until then Arenas lists them from here (Active, shown in search),
+// the form edits and removes them here, and the setup list on Overview counts the first one. localStorage, so they
+// survive a reload; the cover photo is kept as a small data URL because the form's object URLs die with the page.
+export const LOCAL_ARENAS_KEY = "arena.m.arenas.local.v1";
+export interface LocalArena { id: string; slug: string; at: string; listed: boolean; values: ArenaValues; photo: string | null }
+
+const slugOf = (v: ArenaValues) => [v.name, v.venueName].map((x) => x.trim().toLowerCase()).filter(Boolean).join(" ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "arena";
+/** The public link players open: arena.ng/a/<slug>. */
+export const arenaLink = (slug: string) => `https://${arenaLinkFor(slug)}`;
+
+async function firstPhoto(values: ArenaValues): Promise<string | null> {
+  const first = values.photos.find((p) => p.state === "ready");
+  return first ? (first.url.startsWith("blob:") ? await thumbOf(first.url, 480) : first.url) : null;
+}
+async function rememberArena(id: string, slug: string, values: ArenaValues) {
+  const photo = await firstPhoto(values);
+  writeLocal(LOCAL_ARENAS_KEY, [...localArenas(), { id, slug, at: new Date().toISOString(), listed: true, values: { ...copy(values), photos: [] }, photo } satisfies LocalArena]);
+}
+
+export const localArenas = (): LocalArena[] => (readLocal<LocalArena[]>(LOCAL_ARENAS_KEY) ?? []).map((l) => ({ ...l, slug: l.slug ?? l.id, listed: l.listed ?? true }));
+export const isLocalArena = (id: string) => id.startsWith("arena_new");
+const localArenaOf = (id: string) => {
+  const l = localArenas().find((x) => x.id === id);
+  if (!l || is("empty_everything")) throw new ApiError("not_found");
+  return l;
+};
+const localValues = (l: LocalArena): ArenaValues => ({
+  ...copy(l.values),
+  photos: l.photo ? [{ id: `${l.id}_ph_0`, url: l.photo, alt: l.values.name, state: "ready", progress: 100 }] : [],
+});
+
+/** Show or hide new arenas in search (the list's switch), as setListed does for the rest. */
+export function setLocalListed(ids: string[], listed: boolean): void {
+  writeLocal(LOCAL_ARENAS_KEY, localArenas().map((l) => (ids.includes(l.id) ? { ...l, listed } : l)));
+}
+
+/** The arenas this browser published, newest first. Empty on the server and during hydration. */
+export function useLocalArenas(): LocalArena[] {
+  const raw = useLocalRaw(LOCAL_ARENAS_KEY);
+  return useMemo(() => {
+    void raw;
+    return raw ? localArenas().reverse() : [];
+  }, [raw]);
+}
+
+/** A new arena in the Arenas list's shape: active, nothing booked yet. */
+export function localArenaRow(l: LocalArena): OwnerArena {
+  const v = l.values;
+  const base = OWNER_ARENAS[0]!;
+  const photos: Photo[] = l.photo ? [{ url: l.photo, alt: v.name }] : [];
+  return {
+    ...base,
+    id: l.id, slug: l.slug, name: v.name.trim(), venueName: v.venueName.trim() || undefined, area: v.area, address: v.address,
+    sport: v.sport, status: "available", indoor: v.indoor, location: { ...v.location }, amenities: [...v.amenities],
+    photos, photo: photos[0], rating: { avg: 0, count: 0 }, verified: false,
+    paymentMode: v.paymentMode, cancellationPreset: v.cancellationPreset,
+    priceWeekday: kobo(v.priceWeekday), priceWeekend: kobo(v.priceWeekend), priceFrom: kobo(Math.min(v.priceWeekday, v.priceWeekend)),
+    bufferMinutes: v.bufferMinutes, state: "available", liveCount: 0, liveUntil: undefined, siblings: undefined, distanceKm: undefined,
+    listed: l.listed, listingStatus: "active", fillRate: 0,
+  };
 }
 
 export async function removeArena(id: string): Promise<void> {
+  if (isLocalArena(id)) {
+    return net(() => { localArenaOf(id); writeLocal(LOCAL_ARENAS_KEY, localArenas().filter((l) => l.id !== id)); }, true);
+  }
   return net(() => { arenaOf(id); state.removed.add(id); }, true);
 }
 

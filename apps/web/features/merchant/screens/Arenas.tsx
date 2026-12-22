@@ -1,38 +1,53 @@
 "use client";
 // W02 Arena list: a table or cards; photo, name, area, status as symbol + label, verification, Show in search, fill rate.
-// Bulk hide or show. Empty: "Add your first arena".
+// Bulk hide or show. Empty: "Add your first arena". Arenas published from this browser come first, Active at once
+// (owner, 22 Dec 2026, 13:33: nothing waits for review), from ../data-arenas.ts's local list until the API returns them.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { en } from "@arena/copy";
-import { arenaName } from "@arena/format";
 import { Button, DataTable, EmptyState, Icon, SegmentedControl, Skeleton, StatusBadge, Switch, cx, type Column } from "@arena/ui-web";
 import { setListed, undoAction, useOwnerAction, useOwnerArenas, type ArenaListingStatus, type OwnerArena } from "../data";
+import { isLocalArena, localArenaRow, setLocalListed, useLocalArenas } from "../data-arenas";
 import { PageHead, Panel, QueryState } from "../shared";
 import { useMerchantUi } from "../ui";
 import sh from "../shared.module.css";
 import s from "./arenas.module.css";
 
 const W = en.merchantWeb;
-const STATUS: Record<ArenaListingStatus, "available" | "ask" | "closed"> = { active: "available", pending: "ask", suspended: "closed" };
+const STATUS: Record<ArenaListingStatus, "available" | "closed"> = { active: "available", suspended: "closed" };
+/** Where an arena opens: its page, or the form's edit mode for one published from this browser (no static page yet). */
+const editHref = (id: string) => (isLocalArena(id) ? `/m/arenas/new?edit=${id}` : `/m/arenas/${id}`);
 
 export function Arenas() {
   const router = useRouter();
   const ui = useMerchantUi();
   const q = useOwnerArenas();
+  const local = useLocalArenas();
   const [view, setView] = useState<"table" | "cards">("table");
-  const toggle = useOwnerAction(setListed, (ids, _ids, listed) => {
-    const one = ids.length === 1 ? q.data?.find((a) => a.id === ids[0]) : undefined;
-    const msg = one ? (listed ? W.arenas.shownOne(one.name) : W.arenas.hiddenOne(one.name)) : listed ? W.arenas.bulkShown(ids.length) : W.arenas.bulkHidden(ids.length);
-    ui.showToast(msg, { undo: undoAction(setListed, ids, !listed) });
-  });
+  const all = [...local.map(localArenaRow), ...(q.data ?? [])];
+  const said = (ids: string[], listed: boolean) => {
+    const one = ids.length === 1 ? all.find((a) => a.id === ids[0]) : undefined;
+    return one ? (listed ? W.arenas.shownOne(one.name) : W.arenas.hiddenOne(one.name)) : listed ? W.arenas.bulkShown(ids.length) : W.arenas.bulkHidden(ids.length);
+  };
+  const toggleFixtures = useOwnerAction(setListed);
+  // One toast for the whole change, whichever store each arena lives in; Undo puts both back.
+  const toggle = (ids: string[], listed: boolean) => {
+    const mine = ids.filter(isLocalArena);
+    const rest = ids.filter((id) => !isLocalArena(id));
+    if (mine.length) setLocalListed(mine, listed);
+    if (rest.length) toggleFixtures.mutate([rest, listed]);
+    ui.showToast(said(ids, listed), {
+      undo: () => { if (mine.length) setLocalListed(mine, !listed); if (rest.length) undoAction(setListed, rest, !listed)(); },
+    });
+  };
   const add = () => router.push("/m/arenas/new");
-  const rows = (q.data ?? []).filter((a) => !ui.arenaId || a.id === ui.arenaId);
+  const rows = all.filter((a) => !ui.arenaId || a.id === ui.arenaId);
 
   return (
     <QueryState
       q={q}
       skeleton={<ArenasSkeleton />}
-      isEmpty={(d) => d.length === 0}
+      isEmpty={(d) => d.length === 0 && local.length === 0}
       empty={
         <div className={s.page}>
           <PageHead title={W.arenas.title} />
@@ -47,10 +62,10 @@ export function Arenas() {
             <Button variant="go" size="m" icon="plus" onClick={add}>{W.arenas.add}</Button>
           </PageHead>
           {view === "table" ? (
-            <ArenaTable rows={rows} onToggle={(ids, listed) => toggle.mutate([ids, listed])} onOpen={(a) => router.push(`/m/arenas/${a.id}`)} />
+            <ArenaTable rows={rows} onToggle={toggle} onOpen={(a) => router.push(editHref(a.id))} />
           ) : (
             <ul className={s.cards}>
-              {rows.map((a) => <ArenaCardRow key={a.id} a={a} onToggle={(listed) => toggle.mutate([[a.id], listed])} onOpen={() => router.push(`/m/arenas/${a.id}`)} />)}
+              {rows.map((a) => <ArenaCardRow key={a.id} a={a} onToggle={(listed) => toggle([a.id], listed)} onOpen={() => router.push(editHref(a.id))} />)}
             </ul>
           )}
         </div>
@@ -81,7 +96,7 @@ function ArenaTable({ rows, onToggle, onOpen }: { rows: OwnerArena[]; onToggle: 
           <Thumb a={a} />
           <span className={s.nameText}>
             <span className="t-body-strong">{a.name}</span>
-            <span className={cx("t-caption", sh.secondary)}>{a.venueName ?? arenaName(a)} · {a.indoor ? W.arenaForm.indoor : W.arenaForm.outdoor}</span>
+            <span className={cx("t-caption", sh.secondary)}>{[a.venueName, a.indoor ? W.arenaForm.indoor : W.arenaForm.outdoor].filter(Boolean).join(" · ")}</span>
           </span>
         </span>
       ),
