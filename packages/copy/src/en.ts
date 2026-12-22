@@ -2213,6 +2213,13 @@ export const en = {
         phone: "Sign-in phone",
         phoneNote: "You log in with this number and your password.",
         change: "Change number",
+        password: "Password",
+        changePassword: "Change password",
+        passwordTitle: "Change password",
+        current: "Current password",
+        next: "New password",
+        savePassword: "Save password",
+        passwordChanged: "Password changed",
         devices: "Signed in on",
         thisDevice: "This device",
         lastSeen: (when: string) => `Last seen ${when}`,
@@ -2276,13 +2283,6 @@ export const en = {
         weekly: (when: string) => `One email a week. The next can go ${when}.`,
         subject: "Subject",
         subjectPlaceholder: "Friday nights are back",
-        password: "Password",
-        changePassword: "Change password",
-        passwordTitle: "Change password",
-        current: "Current password",
-        next: "New password",
-        savePassword: "Save password",
-        passwordChanged: "Password changed",
         message: "Message",
         messagePlaceholder: "Floodlights till 11 pm every Friday. Book on ARENA.",
         preview: "Preview",
@@ -2522,6 +2522,8 @@ export const en = {
       continue: "Continue",
       toReview: "Back to review",
       back: "Back",
+      // The ways in (owner, 22 Dec 2026, 14:10 and 14:21): Apple, Google, the social row, or a phone number and a
+      // password. No codes. The shared words are en.signIn; these are the web start's own.
       account: {
         title: "Create your owner account",
         create: "Create account",
@@ -2539,6 +2541,14 @@ export const en = {
         create: "Create your owner account",
         welcome: (name: string) => `Welcome back, ${name}`,
       },
+      /** Forgot password: a texted link, never a code (en.signIn.reset has the shared words). */
+      reset: {
+        newLabel: "New password",
+        back: "Back to log in",
+        saved: "New password saved",
+      },
+      /** The companies by name, for "Done · with Google" on the setup list. */
+      companies: { apple: "Apple", google: "Google", facebook: "Facebook", x: "X", instagram: "Instagram", tiktok: "TikTok" },
       business: {
         title: "Your business",
         errors: {
@@ -2585,8 +2595,6 @@ export const en = {
       },
       draft: {
         saved: (at: string) => `Draft saved ${at}`,
-      // The ways in (owner, 22 Dec 2026, 14:10 and 14:21): Apple, Google, the social row, or a phone number and a
-      // password. No codes. The shared words are en.signIn; these are the web start's own.
         later: "Save and finish later",
         laterShort: "Save for later",
         savedToast: "Saved. Come back any time.",
@@ -2608,19 +2616,12 @@ export const en = {
         body: "Three steps and players can find you.",
         hide: "Hide",
         hidden: "Setup list hidden",
-      /** Forgot password: a texted link, never a code (en.signIn.reset has the shared words). */
-      reset: {
-        newLabel: "New password",
-        back: "Back to log in",
-        saved: "New password saved",
-      },
-      /** The companies by name, for "Done · with Google" on the setup list. */
-      companies: { apple: "Apple", google: "Google", facebook: "Facebook", x: "X", instagram: "Instagram", tiktok: "TikTok" },
         account: "Create your account",
         verify: "Verify your ID",
         arena: "Add your first arena",
         lines: {
           account: (phone: string) => `Done · ${phone}`,
+          accountWith: (company: string) => `Done · with ${company}`,
           verifyTodo: "NIN and ID photo · checked on the spot",
           verifyDone: "Done · verified",
           arenaTodo: "Live as soon as you publish",
@@ -2688,7 +2689,6 @@ export const en = {
     },
     arenas: {
       title: "Arenas",
-          accountWith: (company: string) => `Done · with ${company}`,
       add: "Add arena",
       view: { table: "Table", cards: "Cards" },
       cols: { arena: "Arena", area: "Area", status: "Status", verified: "Verified", search: "In search", fill: "Fill rate" },
