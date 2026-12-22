@@ -144,7 +144,7 @@ export function Today() {
           {q.isPending ? <RowsSkeleton /> : q.isError ? (
             <EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors }).code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} />
           ) : bookings.length === 0 ? (
-            <EmptyState title={en.merchant.today.emptyTitle} body={en.merchant.today.emptyBody} action={en.merchant.today.shareLink} actionVariant="go" onAction={() => void share()} />
+            <EmptyState art="court" title={en.merchant.today.emptyTitle} body={en.merchant.today.emptyBody} action={en.merchant.today.shareLink} actionVariant="go" onAction={() => void share()} />
           ) : (
             <Rise style={{ gap: stack.block }}>
               {needs.length > 0 && (
