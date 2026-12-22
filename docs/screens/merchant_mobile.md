@@ -12,14 +12,14 @@ Every merchant screen has a dark-green (#0F3B2B) header and tab bar, chalk text,
 Nothing an owner fills in waits for review (owner, 22 Dec 2026: "arena owners doesnt need initiator and authorizer.. so creating arena or anyother form doesnt require sending for review"). Every check is instant, so finishing means done.
 
 A stepper with 4 steps:
-1. **Business:** name, venue type, phone, email, business address.
+1. **Business:** name, venue type, "Phone number players can call" (filled with the number the owner signed up with; empty after an email, Google, Apple or a social account), email (filled with the sign-up email when there was one), business address.
 2. **NIN:** 11-digit input with format help. Checked with NIMC on the spot: "Checking with NIMC…" then the result (match / no match, with a "What to do" line). No match is fixed right here.
 3. **ID photo:** camera with an overlay frame and capture tips. Accepts JPEG or PNG. Shows a preview and an instant quality check ("Too blurry, try again").
 4. **Check your details** → **Finish**. Finishing verifies the owner at once; there is no "we're reviewing" step.
 
 States: save draft, resume later, upload failed (retry), offline (Finish waits for the connection, with the reason), P (camera denied).
 
-**Owner start** (from a fresh install, P27 → Start): sign up with phone and code (owners skip Location and Preferences) → Business → NIN → ID photo → **Your first arena** (Add arena below, live the moment it's published) → Today with the M01 coach marks, showing that arena live and the empty-day state with Share your link. P27 also has a quiet "Have an owner account? Log in": code → merchant mode → Today. Each step has a back path, loading, error with retry, offline, and a saved draft. In the prototype a new owner runs on the "New owner, one new arena" scenario; the Scenarios sheet in More brings back the full demo day.
+**Owner start** (from a fresh install, P27 → Start): the chooser with P27's headline (P02: Google, Apple, the social row, then a phone number or email with a password; no codes, owner 22 Dec 2026, 14:10 and about 14:54; owners skip Location and Preferences) → Business → NIN → ID photo → **Your first arena** (Add arena below, live the moment it's published) → Today with the M01 coach marks, showing that arena live and the empty-day state with Share your link. P27 also has a quiet "Have an owner account? Log in": the log-in chooser ("The account you list your arenas with.") → merchant mode → Today. Each step has a back path, loading, error with retry, offline, and a saved draft. In the prototype a new owner runs on the "New owner, one new arena" scenario, set by the owner start itself; an owner who logs in gets the demo owner's full day. With no arenas yet, Today shows "No arenas yet" with **Add arena**, and the ＋ sheet always has "Add an arena".
 
 ### M03 Verification
 A result screen, not a waiting room. The pin with a badge:

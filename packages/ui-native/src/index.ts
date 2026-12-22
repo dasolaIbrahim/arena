@@ -24,3 +24,4 @@ export * from "./rise";
 export * from "./photo";
 export * from "./sponsored";
 export * from "./game";
+export * from "./signin";

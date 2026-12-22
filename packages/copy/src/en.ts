@@ -337,20 +337,47 @@ export const en = {
   },
 
   auth: {
+    // Ways in on the phone (owner, 22 Dec 2026, 14:10: every account uses a password, no codes). The shared words are in
+    // signIn below; these belong to the phone's screens.
+    /** P02 Sign up: the chooser (Google, Apple, the social row, then a phone number or email; owner, about 14:54). */
+    chooseTitle: "Your game starts here",
+    chooseLede: "Book pitches and courts near you.",
+    /** P02b Log in: the same chooser. No greeting headline ("Welcome back" fails docs/10; audit 22 Dec 2026). */
+    loginTitle: "Log in to ARENA",
+    loginLede: "Use the way you signed up.",
+    haveAccount: "Have an account?",
+    logIn: "Log in",
+    needAccount: "Need an account?",
+    signUp: "Sign up",
+    terms: "By continuing you agree to ARENA's terms and privacy policy.",
+    /** The phone path: a number or an email, and a password, on one screen. */
+    createTitle: "Create your account",
+    create: "Create account",
+    /** Read out after the password rule once it's met. */
+    ruleMet: "met",
+    /** P02c Your name: after a new account, before location. Apple, Google and the social accounts fill it in. */
+    nameTitle: "What's your name",
+    nameLabel: "Your name",
+    nameHelper: "Players and teams see this name.",
+    nameFrom: (company: string) => `From your ${company} account. Change it if you like.`,
+    company: { apple: "Apple", google: "Google", facebook: "Facebook", x: "X", instagram: "Instagram", tiktok: "TikTok" },
+    nameError: "Add your name",
+    continue: "Continue",
+    /** Reset: after the link is sent, by text or by email. */
+    resetSentTitle: { phone: "Check your messages", email: "Check your email" },
+    resetAgain: "Send the link again",
+    resetAgainSent: { phone: "Sent again. Check your messages.", email: "Sent again. Check your email." },
+    /** The email versions of the errors that name the number (en.errors keeps the phone's). */
+    emailErrors: {
+      account_exists: "This email already has an account. Log in instead.",
+      password_wrong: "That password doesn't match this email.",
+    },
+    // The code screen is gone; these stay for the kits' OtpField until it goes too.
     phoneTitle: "Your phone number",
     phoneHint: "We'll text you a 6-digit code.",
-    sendCode: "Send code",
     codeTitle: "Enter the code",
-    codeSent: (phone: string) => `Sent to ${phone}`,
     resend: "Send a new code",
     resendIn: (s: number) => `New code in ${s} s`,
-    /** P02b Log in: the same phone and code, for a player who already has an account. */
-    loginTitle: "Welcome back",
-    loginHint: "The number you signed up with. We'll text you a code.",
-    haveAccount: "Already have an account?",
-    logIn: "Log in",
-    newHere: "New to ARENA?",
-    createAccount: "Create an account",
   },
 
   actions: {
@@ -493,9 +520,6 @@ export const en = {
       phone: "Phone",
       phoneHelper: "080… or +234…",
       phoneError: "Check the number. It should have 11 digits.",
-      change: "Change",
-      callInstead: "Get a call instead",
-      sentAgain: "We've sent a new code",
       locationTitle: "See games near you",
       chooseArea: "Choose my area instead",
       pickArea: "Pick your area",
@@ -874,7 +898,7 @@ export const en = {
         head: "Your business",
         name: "Business name",
         type: "Venue type",
-        phone: "Phone",
+        phone: "Phone number players can call",
         email: "Email",
         address: "Business address",
         types: ["Pitch", "Court", "Sports centre", "Pool"],
@@ -922,8 +946,10 @@ export const en = {
     start: {
       haveAccount: "Have an owner account?",
       logIn: "Log in",
-      phoneHint: "Your owner account starts with your number.",
-      loginHint: "The number on your owner account.",
+      phoneHint: "For your owner account.",
+      loginHint: "The number or email on your owner account.",
+      chooseLede: "Create your owner account.",
+      loginLede: "The account you list your arenas with.",
       verified: "You're verified. Now your first arena.",
       offline: "You're offline. Finish when you're back.",
       toToday: "Go to Today",

@@ -32,22 +32,32 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
 - **States:** O (the ticker hides). Reduce motion: cross-fades between finished end-frames. Low-end device: the same scenes with the ambient layers turned off.
 - Returning users never see it again (a persisted flag). It is reachable later from Profile → Help → "How ARENA works".
 
-### P02 Sign up
-- **Goal:** get an account with minimum friction.
+### P02 Sign up and P02b Log in: the chooser
+*Rebuilt 22 Dec 2026 (owner, 14:10: "sign up flows for both users should have different options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP"; about 14:21: "social media (fb, x, IG, Tiktok)"; about 14:54: "for signups, google before apple.. also for the phone input user should be able to switch between the phone or to email within the input"). Replaces the phone + code sign-up of Phase 0. The same screen for players and owners (`?role=owner` keeps P27's headline), signing up (`/sign-up`) or logging in (`/log-in`).*
+- **Goal:** an account in one or two taps, the way the person already signs in elsewhere.
 - **Layout:**
-  - Step 1: phone number with a +234 prefix → Send code.
-  - After OTP (P03): name (first, last) → optional email → password (show/hide, strength line) → terms checkbox → **Create account**.
-  - Progress shown as 3 chalk dots at the top.
-- **Validation:** inline, on blur. Phone accepts 080… or +234…, normalised.
-- **Errors:** "This number already has an account. Log in instead?" with a Log in link.
-- **States:** X, O (disabled CTA + "You're offline").
+  - Top: the Live Pin (its dot pulses), the headline ("YOUR GAME STARTS HERE" · log in "LOG IN TO ARENA" · owners "FILL YOUR ARENAS"), one line. The open space under it gives way first on a small or zoomed screen. (The pitch drawing that filled it went in the 22 Dec audit: decoration with no information.)
+  - Bottom third, in order: **Continue with Google**, **Continue with Apple** (full width, the raised tone, each company's mark at 20 px); one centred row of four round buttons, Facebook · X · Instagram · TikTok (56 pt, read out as one group, "Social accounts"); then the one primary, **Continue with phone number** (Signal) → P02 phone or email; then "Have an account? Log in" (or "Need an account? Sign up") and the terms line.
+  - Fits 390×844 without scrolling at the default text size; at larger text it scrolls and nothing clips (long labels wrap and the buttons grow).
+- **A company's way in:** tap → that button shows a small spinner and "Connecting…" while its sign-in sheet is open (about 800 ms in the demo); every other way in disables. New player → P02c Your name (filled in from the account) → P04 → preferences → back where they were. Returning player → straight back where they were. New owner → M02 Business, the phone field empty ("Phone number players can call"). Returning owner → merchant Today.
+- **States:** cancelled (one quiet line with an info symbol above the buttons: "Sign-in didn't finish. Try again or pick another way."; nothing else changes), other errors (the same line in red with the alert symbol), offline (the offline symbol and "You're offline. Reconnect and try again."; the company buttons disable, the phone row stays: its own screen waits and says why).
 
-### P03 OTP verification
-- **Layout:**
-  - Title "Enter the 6-digit code", then "Sent to 0803 *** 4417 · Change".
-  - OTP field (autofill).
-  - Resend: "Resend in 0:42" counts down; then "Resend code" and "Get a call instead".
-- **States:** wrong code (shake + "That code isn't right. Check the SMS and try again."), expired ("This code has expired. We've sent a new one."), too many attempts (locked for 10 min with a countdown), success (✓ check morph → next).
+### P02 Phone or email, with a password (`/with-phone`)
+- **Layout:** step 1 of 4 for a new player (account · name · location · preferences; none when logging in or for owners). Title "CREATE YOUR ACCOUNT" or "LOG IN"; owners get one line ("For your owner account." / "The number or email on your owner account.").
+  - **One field for a phone number or an email** (`PhoneOrEmailField`): a small Phone · Email switch at its trailing edge (each side a 44 pt target, the active side on the quiet raised tone, fading in 250 ms). The switch swaps the label (Phone number ↔ Email), the keyboard, autofill, the +234 (phone only) and the check; each side keeps its value. A letter or an @ typed or pasted on the phone side moves to the email side by itself. A full number is grouped when the field is left ("+234 803 123 4567"); it accepts 080… or +234…. At large text sizes (1.2× and up) the switch sits above the field so the field keeps its width.
+  - **Password** (`PasswordField`): hidden as typed, show and hide at the right (44 pt). Signing up: "Create a password", the keychain's strong-password offer, and the rule "At least 8 characters" with a hollow ring that becomes a tick (symbol and words, never colour alone). Logging in: "Password" and "Forgot password?" under it (left edge) → Reset.
+  - **Create account** / **Log in** (go) in the bottom third, disabled until the field and password are complete.
+- **Errors, by the field they're about:** not a number ("Check the number. It should have 11 digits.") or not an email ("That doesn't look like an email."), on leaving the field; already an account ("This number/email already has an account. Log in instead." + **Log in**, which keeps the number or email); no account yet (+ **Sign up**); wrong password ("That password doesn't match this number/email." with Forgot password? right under it); weak password; server error (a line above the button); offline (the button disabled, "You're offline. Reconnect and try again." under it).
+
+### P02 Reset your password (`/reset-password`)
+- **Stages:** the number or email (the same field) → **Text me a link** / **Email me a link** → "CHECK YOUR MESSAGES" or "CHECK YOUR EMAIL" with a tick and where it went, masked ("We've texted a link to 0803 ••• 4567." / "We've emailed a link to t•••@gmail.com."), **Open the link** (the demo's stand-in for the link) and "Send the link again" ("Sent again. Check your messages.") → "SET A NEW PASSWORD" (the rule) → **Save and log in** → signed in, back where they were (an owner to merchant Today). Back walks the stages backwards. `?stage=new` opens at the last stage, as the link will.
+- **API:** `requestPasswordReset({ phone } | { email })`, `resetPassword(token, password)`. TODO(api): the token comes from the link.
+
+### P02c Your name (`/your-name`)
+- Step 2 of 4. Title "WHAT'S YOUR NAME", one field ("Your name", 40 characters). After Google, Apple or a social account it's filled in and says so ("From your Google account. Change it if you like."); after a phone number or email it starts empty ("Players and teams see this name."). Continue → P04. TODO(api): PATCH /me { name }.
+
+### P03 OTP verification: removed
+- Codes are gone (owner, 22 Dec 2026, 14:10). An old `/otp` link lands on the chooser (sign up, or log in with `mode=login`), keeping an owner's role and where they were going. The kit's OtpField stays in the design system until the web drops it.
 
 ### P04 Location permission
 - **Layout:**

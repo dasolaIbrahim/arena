@@ -8,7 +8,7 @@ import { ProgressSteps, T, dur, ease, space, stack } from "@arena/ui-native";
 import { en } from "@arena/copy";
 import { Screen, TopBar } from "@/features/shared/Screen";
 
-/** Phone · code · location · preferences. */
+/** Account · name · location · preferences (no code: every account uses a password, owner 22 Dec 2026, 14:10). */
 const STEPS = 4;
 
 export function AuthFrame({ step, title, lede, children, actions, scroll, onBack = "router" }: {

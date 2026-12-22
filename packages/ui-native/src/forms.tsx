@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentRef } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { Platform, TextInput, View, type TextInputProps, type TextStyle } from "react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { c, radius, space, type } from "./theme";
@@ -13,7 +13,10 @@ const NO_WEB_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown
 /** The surface a field sits on. A sheet is already on the base tone, so its fields step up to raised to stay visible (found 22 Dec 2026). */
 export const FieldGround = createContext<"canvas" | "base">("canvas");
 
-export function Input({ label, prefix, helper, error, editable = true, ...rest }: { label: string; prefix?: string; helper?: string; error?: string } & TextInputProps) {
+/** `trailing` sits inside the box on the right (PasswordField's show and hide). The caller's onFocus and onBlur run beside
+ * the field's own (they used to replace them, leaving the focus ring on; found 22 Dec 2026). `minWidth: 0` lets the web's
+ * input shrink below its default width, so a narrow or zoomed screen keeps `trailing` inside the box. */
+export function Input({ label, prefix, helper, error, trailing, editable = true, onFocus, onBlur, ...rest }: { label: string; prefix?: string; helper?: string; error?: string; trailing?: ReactNode; ref?: Ref<ComponentRef<typeof TextInput>> } & TextInputProps) {
   const [focus, setFocus] = useState(false);
   const ground = useContext(FieldGround);
   const note = error ?? helper;
@@ -30,12 +33,13 @@ export function Input({ label, prefix, helper, error, editable = true, ...rest }
           editable={editable}
           placeholderTextColor={c.text.tertiary}
           selectionColor={c.line.focus}
-          onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
-          onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
+          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
+          onBlur={(e) => { setFocus(false); onBlur?.(e); }}
           maxFontSizeMultiplier={1.3}
-          style={[type.body, { flex: 1, height: "100%", color: editable ? c.text.primary : c.text.disabled, paddingVertical: 0 }, NO_WEB_RING]}
+          style={[type.body, { flex: 1, minWidth: 0, height: "100%", color: editable ? c.text.primary : c.text.disabled, paddingVertical: 0 }, NO_WEB_RING]}
           {...rest}
         />
+        {trailing}
       </Row>
       {note && (
         <Row style={{ gap: space[2] }} accessibilityRole={error ? "alert" : undefined}>

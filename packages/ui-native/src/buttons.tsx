@@ -54,18 +54,20 @@ export function Button({ variant = "primary", size = "l", icon, price, loading, 
         focusable={focusable}
         accessibilityState={{ disabled: !!disabled, busy: !!loading }}
         accessibilityLabel={typeof children === "string" ? (price ? `${children}, ${price}` : children) : undefined}
-        style={{ height: H[size] + grow * 2, marginVertical: -grow, minWidth: 44, justifyContent: "center" }}
+        style={{ minHeight: H[size] + grow * 2, marginVertical: -grow, minWidth: 44, justifyContent: "center" }}
       >
+        {/* Heights are minimums: at large text sizes (up to 1.3×) a long label wraps and the button grows instead of
+            clipping (found on "Continue with phone number", 22 Dec 2026). At the default size nothing changes. */}
         <View style={{
-          height: H[size], borderRadius: radius.pill, paddingHorizontal: size === "s" ? space[4] : space[6],
+          minHeight: H[size], paddingVertical: space[2], borderRadius: radius.pill, paddingHorizontal: size === "s" ? space[4] : space[6],
           backgroundColor: disabled ? c.surface.raised : v.bg, flexDirection: "row", alignItems: "center",
           justifyContent: price && !loading ? "space-between" : "center", gap: space[2],
         }}>
           {loading ? <Dots color={fg} /> : (
             <>
-              <Row style={{ gap: space[2] }}>
+              <Row style={{ gap: space[2], flexShrink: 1 }}>
                 {icon && <Icon name={icon} size={size === "s" ? 16 : 20} color={fg} />}
-                <T v={size === "s" ? "label" : "button"} style={{ color: fg }}>{children}</T>
+                <T v={size === "s" ? "label" : "button"} style={{ color: fg, flexShrink: 1, textAlign: price ? "left" : "center" }}>{children}</T>
               </Row>
               {price && <T v={size === "s" ? "label" : "button"} style={{ color: fg, fontVariant: ["tabular-nums"] }}>{price}</T>}
             </>

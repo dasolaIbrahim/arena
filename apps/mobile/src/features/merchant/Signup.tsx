@@ -24,16 +24,21 @@ interface Draft { step: number; name: string; type: string; phone: string; email
 const FRESH: Draft = { step: 0, name: "", type: "", phone: "", email: "", address: "", nin: "", ninOk: false, photo: false };
 const readDraft = (): Draft | null => { try { const raw = flag(KYC_DRAFT_KEY); return raw ? { ...FRESH, ...(JSON.parse(raw) as Partial<Draft>) } : null; } catch { return null; } };
 const TOTAL = 4;
-/** The owner's sign-up number (the one just verified, else the session's), without +234, to start the business phone with. */
-const localPhone = (n?: string) => (n || useApp.getState().session?.user.phone || "").replace(/^\+234/, "").replace(/\D/g, "").slice(0, 11);
+/**
+ * The number players can call, without +234. The owner start passes `phone`: the number they signed up with, or nothing
+ * after an email, Apple, Google or a social account (then they type it; no code, owner 22 Dec 2026, 14:10). Without the
+ * param (a signed-in player listing an arena) it starts from the account's number. An owner who signed up with an email
+ * gets it in the business email (`email`), to keep or change.
+ */
+const localPhone = (n?: string) => (n ?? useApp.getState().session?.user.phone ?? "").replace(/^\+234/, "").replace(/\D/g, "").slice(0, 11);
 
 export function Signup() {
   const router = useRouter();
-  const { step: stepParam, start: startParam, phone: phoneParam } = useLocalSearchParams<{ step?: string; start?: string; phone?: string }>();
+  const { step: stepParam, start: startParam, phone: phoneParam, email: emailParam } = useLocalSearchParams<{ step?: string; start?: string; phone?: string; email?: string }>();
   const start = startParam === "1";
   const offline = useScenarios().has("offline");
   const showToast = useMerchantUi((s) => s.showToast);
-  const [d, setD] = useState<Draft>(() => ({ ...FRESH, phone: localPhone(phoneParam), step: Math.min(TOTAL - 1, Math.max(0, (Number(stepParam) || 1) - 1)) }));
+  const [d, setD] = useState<Draft>(() => ({ ...FRESH, phone: localPhone(phoneParam), email: (emailParam ?? "").trim(), step: Math.min(TOTAL - 1, Math.max(0, (Number(stepParam) || 1) - 1)) }));
   const [resume, setResume] = useState<Draft | null>(() => readDraft());
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   // Finished: the checks passed on the spot, so the account is a verified merchant from here and the Dugout takes over.

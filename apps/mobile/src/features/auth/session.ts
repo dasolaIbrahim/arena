@@ -1,5 +1,5 @@
-// Browse first (Phase 0 gate): nobody signs up to look. The first booking action asks for a phone number and comes back
-// to where the player was, through `returnTo`.
+// Browse first (Phase 0 gate): nobody signs up to look. The first booking action opens the sign-up chooser and comes
+// back to where the player was, through `returnTo`.
 import { useRouter, type Href } from "expo-router";
 import { useApp } from "@/lib/store";
 

@@ -2,8 +2,9 @@
 // Start. Signal as a ground here is the owner's call (19 Dec 2026: "add background visuals to this, and use the bright
 // green"); type and the mark are Black on it (Black on Signal passes AAA).
 // The owner start begins here (owner, 22 Dec 2026, 13:16: "the merchant onboarding flow … is no where to be found"):
-// Start → phone and code (skipped when signed in) → the business, NIN and ID photo (M02) → the first arena → Today.
-// Under Start, the quiet way in for an owner who has an account: Log in → code → merchant Today.
+// Start → the sign-up chooser (a phone number and password, Apple, Google or a social account; skipped when signed in)
+// → the business, NIN and ID photo (M02) → the first arena → Today. Under Start, the quiet way in for an owner who has an
+// account: Log in → the same chooser → merchant Today. No codes anywhere (owner, 22 Dec 2026, 14:10).
 import { StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
@@ -29,7 +30,7 @@ export function BecomeMerchantScreen() {
   const goBack = useGoBack("/profile");
   const insets = useSafeAreaInsets();
   const signedIn = useApp((s) => !!s.session);
-  // Signed in: straight to the business details. Otherwise the phone and code first, as an owner (no player steps).
+  // Signed in: straight to the business details. Otherwise the ways in first, as an owner (no player steps).
   const start = () => (signedIn ? router.push({ pathname: "/merchant-signup", params: { start: "1" } }) : router.push({ pathname: "/sign-up", params: { role: "owner" } }));
   return (
     <Shell bar={

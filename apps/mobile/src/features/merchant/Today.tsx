@@ -15,6 +15,7 @@ import { useScenarios } from "@/dev/ScenarioSheet";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
+import { href } from "@/features/auth/session";
 import { DUGOUT_TAB_HEIGHT, DugoutHeader, DugoutScreen } from "./chrome";
 import { MarkInUseSheet } from "./MarkInUse";
 import { applyArenaEvent, bookingState, confirmArrival, markPaid, mk, needsYou, ownerId, ownerName, releaseBooking, toLaneBlocks, todaySummary, undoAction, useOwnerAction, useOwnerArenas, useToday, type Need } from "./data";
@@ -143,6 +144,9 @@ export function Today() {
           {is("offline") && <Banner tone="offline">{en.offline.banner(clock(new Date(now).toISOString()))}</Banner>}
           {q.isPending ? <RowsSkeleton /> : q.isError ? (
             <EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors }).code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} />
+          ) : arenasQ.data?.length === 0 ? (
+            // No arena yet (a new owner who stepped back out of the first one): nothing to share, so list one.
+            <EmptyState art="pin" title={en.emptyStates.noArenas.title} body={en.emptyStates.noArenas.body} action={en.merchant.arenas.add} actionVariant="go" onAction={() => router.push(href("/add-arena?first=1"))} />
           ) : bookings.length === 0 ? (
             <EmptyState art="court" title={en.merchant.today.emptyTitle} body={en.merchant.today.emptyBody} action={en.merchant.today.shareLink} actionVariant="go" onAction={() => void share()} />
           ) : (
@@ -201,6 +205,7 @@ export function Today() {
         <Rows>
           <SheetRow icon="live" label={en.owner.markInUse} onPress={() => { setAddOpen(false); setTimeout(() => setInUse({ open: true, arenaId: merchantArenaId ?? undefined }), dur.change); }} />
           <SheetRow icon="phone" label={en.merchant.addBooking.title} onPress={() => { setAddOpen(false); router.push("/add-booking"); }} />
+          <SheetRow icon="plus" label={en.merchant.arenas.addRow} onPress={() => { setAddOpen(false); router.push(href("/add-arena")); }} />
         </Rows>
       </BottomSheet>
       <MarkInUseSheet open={inUse.open} onClose={() => setInUse({ open: false })} arenas={arenas} bookings={bookings} now={now} defaultArenaId={inUse.arenaId} />
@@ -284,7 +289,7 @@ function NextRow({ b, showPitch, onPress }: { b: OwnerBooking; showPitch: boolea
   );
 }
 
-function SheetRow({ icon, label, onPress }: { icon: "live" | "phone"; label: string; onPress: () => void }) {
+function SheetRow({ icon, label, onPress }: { icon: "live" | "phone" | "plus"; label: string; onPress: () => void }) {
   return (
     <Press onPress={onPress} accessibilityLabel={label} style={{ minHeight: 64, flexDirection: "row", alignItems: "center", gap: space[4] }}>
       <Icon name={icon} size={24} color={c.text.primary} />
