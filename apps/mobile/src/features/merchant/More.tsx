@@ -18,8 +18,6 @@ import { useOwnerReferral } from "@/features/referral/data";
 
 /** Checked on the spot, so there is no pending (owner, 22 Dec 2026, 13:33): verified, needs a fix, or not started. */
 const VERIFY_STATUS = { none: undefined, approved: "booked", rejected: "closed" } as const;
-type Shown = keyof typeof VERIFY_STATUS;
-const shown = (s: string | undefined): Shown | undefined => (s === "pending" ? "approved" : (s as Shown | undefined));
 
 function MoreRow({ label, value, onPress, trailing, tone = "primary" }: { label: string; value?: string; onPress: (e: GestureResponderEvent) => void; trailing?: ReactNode; tone?: "primary" | "error" }) {
   return (
@@ -44,7 +42,7 @@ export function More() {
   const referral = useOwnerReferral().data;
   const startWipe = useMerchantUi((s) => s.startWipe);
   const showToast = useMerchantUi((s) => s.showToast);
-  const status = shown(v.data?.status);
+  const status = v.data?.status;
   // The first arena goes out as its card (owner, 22 Dec 2026: every share carries its design).
   const share = () => { const a = arenas.data?.[0]; if (a) shareThing(shareFor.arena(a)); };
   return (

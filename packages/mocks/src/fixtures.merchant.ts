@@ -185,7 +185,8 @@ export const OWNER_NOTIFICATIONS: MerchantNotification[] = [
 ];
 
 // ── Verification (M03)
-export type VerificationStatus = "none" | "pending" | "approved" | "rejected";
+/** Checked on the spot (owner, 22 Dec 2026, 13:33: nothing waits for review), so there is no pending state. */
+export type VerificationStatus = "none" | "approved" | "rejected";
 export type RejectReason = "id_unclear" | "nin_mismatch";
 export interface Verification {
   status: VerificationStatus;
@@ -196,10 +197,9 @@ export interface Verification {
   badgePrice: Money;
 }
 
-export function verification(flags: { unverified?: boolean; pending?: boolean; rejected?: boolean }): Verification {
+export function verification(flags: { unverified?: boolean; rejected?: boolean }): Verification {
   const badgePrice = kobo(25_000);
   if (flags.rejected) return { status: "rejected", submittedAt: at(dayBefore(2), "09:00"), reason: "id_unclear", badgePrice };
-  if (flags.pending) return { status: "pending", submittedAt: at(TODAY, "09:12"), badgePrice };
   if (flags.unverified) return { status: "none", badgePrice };
   return { status: "approved", submittedAt: at(dayBefore(20), "09:00"), badgePrice };
 }

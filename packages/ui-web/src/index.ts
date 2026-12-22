@@ -5,7 +5,7 @@ export { Text, type TextVariant, type TextTone } from "./Text";
 export { Divider, Rows } from "./group";
 export { Button, IconButton, type ButtonVariant, type ButtonSize } from "./Button";
 export { HoldButton, Chip, SegmentedControl, Switch, Avatar, AvatarStack, RatingStars, Skeleton, ProgressSteps } from "./controls";
-export { Input, OtpField, PasswordField } from "./forms";
+export { Input, PasswordField } from "./forms";
 export { ProviderButton, ProviderMark, SocialButton, SocialRow, OrDivider, PhoneOrEmailField, blankPhoneOrEmail, type PhoneOrEmail, type SignInMode } from "./signin";
 export { StatusBadge, PolicyBadge, Banner, Toast, EmptyState, EmptyArtLines, type BannerTone, type ToastTone, type EmptyArt } from "./feedback";
 export { ArenaCard, ArenaCardSkeleton, ArenaRow, ROW_INSET, MapMarker, Cluster, MapPeekCard, PeekRail, statusLine } from "./arena";

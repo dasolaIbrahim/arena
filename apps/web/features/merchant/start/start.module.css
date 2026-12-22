@@ -143,7 +143,8 @@
 .ninResult { display: grid; min-height: var(--layout-tap-target-min); align-content: start; }
 .matched { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-raised); }
 .todo { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-raised); }
-.failedRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-raised); }
+/* No raised ground under this one: its Try again is the secondary button, which is the raised tone itself (as on the badge's NIN check). */
+.failedRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .spinner {
   display: inline-block;
   width: var(--space-4);

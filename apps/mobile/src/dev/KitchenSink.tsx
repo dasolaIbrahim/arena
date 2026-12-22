@@ -12,7 +12,7 @@ import { showcase } from "@arena/mocks";
 import {
   ActionCard, ArenaCard, ArenaCardSkeleton, ArenaRow, Avatar, AvatarStack, Banner, BookingCard, BottomSheet, Bracket, Button, Chip,
   Cluster, DayLanes, DayRibbon, EmptyState, FeedPost, FloatingTabBar, Fold, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
-  HeroStat, KpiTile, MatchdayTicket, ModePill, ModeSwitch, OtpField, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
+  HeroStat, KpiTile, MatchdayTicket, ModePill, ModeSwitch, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
   ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StackHeader, StackedCard, StandingsTable, StatusBadge, SwipeRow, T, Toast, TournamentCard, c,
   gutter, photoUri, radius, space, stack, useNow, type LaneBlock,
 } from "@arena/ui-native";
@@ -99,17 +99,11 @@ function Buttons() {
 }
 
 function Inputs() {
-  const [otp, setOtp] = useState("4417");
-  const [wrong, setWrong] = useState("381920");
-  const otpCopy = { resendLabel: en.auth.resend, resendInLabel: en.auth.resendIn, onResend: () => {} };
   return (
     <Section title="Inputs" note="Label above · helper or error below">
-      <Input label={en.auth.phoneTitle} prefix="+234" placeholder="803 123 4417" keyboardType="phone-pad" helper={en.auth.phoneHint} />
-      <Input label={en.auth.phoneTitle} prefix="+234" defaultValue="803 12" error="Enter all 10 digits after +234" />
+      <Input label={en.signIn.number} placeholder="0803 123 4417" keyboardType="phone-pad" helper={en.core.auth.phoneHelper} />
+      <Input label={en.signIn.number} prefix="+234" defaultValue="803 12" error="Enter all 10 digits after +234" />
       <Input label="Venue" defaultValue="Legends Court" editable={false} />
-      <OtpField label={en.auth.codeTitle} value={otp} onChange={setOtp} resendIn={42} {...otpCopy} />
-      <OtpField label={en.auth.codeTitle} value={wrong} onChange={setWrong} state="wrong" error={en.errors.otp_wrong} resendIn={0} {...otpCopy} />
-      <OtpField label={en.auth.codeTitle} value="602114" onChange={() => {}} state="success" resendIn={0} {...otpCopy} />
     </Section>
   );
 }

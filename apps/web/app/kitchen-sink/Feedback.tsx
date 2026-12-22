@@ -34,7 +34,7 @@ export function Feedback() {
             <Banner tone="offline" action={en.actions.retry} onAction={() => {}}>{en.offline.banner("6:12 pm")}</Banner>
             <Banner tone="warning">{en.strikes.count(1)}. {en.strikes.rule}</Banner>
             <Banner tone="info" onDismiss={() => {}} dismissLabel="Dismiss">{en.strikes.prepayUntil("15 Feb")}</Banner>
-            <Banner tone="pending">Your NIN is being checked. It usually takes a few minutes.</Banner>
+            <Banner tone="pending">{en.merchant.today.queued}</Banner>
           </div>
         </Spec>
         <Spec label="Toasts · success · with Undo · error · info" wide>

@@ -24,7 +24,6 @@ export type ApiErrorCode =
   | "server_error"
   | "timeout"
   | "not_found"
-  | "otp_wrong"
   | "password_wrong"
   | "password_weak"
   | "account_exists"
@@ -75,10 +74,6 @@ export interface ApiClient {
     requestPasswordReset(id: SignInId): Promise<void>;
     /** Sets the new password from the link's token and signs in. */
     resetPassword(token: string, password: string): Promise<Session>;
-    /** @deprecated Codes are gone (22 Dec 2026, 14:10). Removed once the phone and web stop calling it. */
-    sendOtp(phone: string): Promise<void>;
-    /** @deprecated Codes are gone (22 Dec 2026, 14:10). Removed once the phone and web stop calling it. */
-    verifyOtp(phone: string, code: string): Promise<Session>;
     me(): Promise<User>;
     /** Replaces the player's preferences (sports, times, style) and returns the updated user. */
     savePrefs(prefs: PlayerPrefs): Promise<User>;

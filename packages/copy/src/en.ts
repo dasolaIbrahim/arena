@@ -372,12 +372,6 @@ export const en = {
       account_exists: "This email already has an account. Log in instead.",
       password_wrong: "That password doesn't match this email.",
     },
-    // The code screen is gone; these stay for the kits' OtpField until it goes too.
-    phoneTitle: "Your phone number",
-    phoneHint: "We'll text you a 6-digit code.",
-    codeTitle: "Enter the code",
-    resend: "Send a new code",
-    resendIn: (s: number) => `New code in ${s} s`,
   },
 
   actions: {
@@ -391,9 +385,9 @@ export const en = {
 
   // ── Ways in, shared by players and owners, on the phone and the web (owner, 22 Dec 2026, 14:10: "sign up flows for both
   // users should have different options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP").
-  // A phone number with a password, or Apple, Google or Facebook (their own password). Never a code.
+  // A phone number or an email with a password, or Apple, Google and the social accounts (their own password). Never a code.
   signIn: {
-    phone: "Continue with phone number",
+    phone: "Continue with phone or email",
     withProvider: {
       apple: "Continue with Apple",
       google: "Continue with Google",
@@ -439,7 +433,6 @@ export const en = {
     server_error: "Something went wrong on our side. Try again in a moment.",
     timeout: "That took too long. Check your connection and try again.",
     not_found: "We can't find that any more.",
-    otp_wrong: "That code doesn't match. Check the text and try again.",
     password_wrong: "That password doesn't match this number.",
     password_weak: "Use at least 8 characters.",
     account_exists: "This number already has an account. Log in instead.",
@@ -869,8 +862,6 @@ export const en = {
       title: "Verification",
       status: {
         none: { head: "Get verified", line: "Players trust verified arenas. It takes a few minutes." },
-        /** Not shown on the phone since 22 Dec 2026, 13:33 (checks are instant, nothing waits for review). Kept while the web's start still reads it. */
-        pending: { head: "We're reviewing your details", line: "Usually within 1 working day" },
         approved: { head: "You're verified", line: "Your NIN and ID photo checked out" },
         rejected: { head: "One thing needs a fix", line: "Fix it here and you're verified at once." },
       },

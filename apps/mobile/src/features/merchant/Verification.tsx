@@ -17,8 +17,7 @@ import { DugoutHeader, DugoutScreen } from "./chrome";
 import { buyBadge, invalidateMerchant, useVerification } from "./data";
 import { useMerchantNow, useMerchantUi } from "./ui";
 
-type Shown = Exclude<V["status"], "pending">;
-const PIN: Record<Shown, Status | undefined> = { none: undefined, approved: "booked", rejected: "closed" };
+const PIN: Record<V["status"], Status | undefined> = { none: undefined, approved: "booked", rejected: "closed" };
 
 export function Verification() {
   const router = useRouter();
@@ -33,8 +32,7 @@ export function Verification() {
   if (q.isPending) return <DugoutScreen header={header} bottom="none"><View style={{ alignItems: "center", gap: space[6], paddingVertical: space[10] }} aria-hidden><Skeleton width={72} height={72} radius={36} /><Skeleton width={220} height={24} /><Skeleton width={260} height={16} /></View></DugoutScreen>;
   if (q.isError || !v) return <DugoutScreen header={header} bottom="none"><EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors } | null)?.code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} /></DugoutScreen>;
 
-  // A record from before the instant checks reads as verified: its checks passed.
-  const status: Shown = v.status === "pending" ? "approved" : v.status;
+  const status = v.status;
   const words = en.merchant.verify.status[status];
   const daysLeft = v.badge ? Math.max(0, Math.ceil((Date.parse(v.badge.validTill) - now) / 864e5)) : 0;
   const fixStep = v.reason === "nin_mismatch" ? "2" : "3";

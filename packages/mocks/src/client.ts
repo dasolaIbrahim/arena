@@ -106,14 +106,6 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           if (password.length < 8) throw new ApiError("password_weak");
           return { token: "mock-token", user: { ...ME, standing, prefs } };
         }),
-      sendOtp: () => net(() => undefined),
-      verifyOtp: (_phone, code) =>
-        net(() => {
-          // Demo: any six digits sign you in (owner, 19 Dec 2026: "allow user enter random numbers for now"). The real check is
-          // the backend's; the wrong-code state stays reachable through the otp_wrong scenario.
-          if (is("otp_wrong") || !/^\d{6}$/.test(code)) throw new ApiError("otp_wrong");
-          return { token: "mock-token", user: { ...ME, standing, prefs } };
-        }),
       me: () => net(() => (is("new_user") ? { ...ME, name: "", standing, prefs } : { ...ME, standing, prefs })),
       savePrefs: (next) =>
         net(() => {

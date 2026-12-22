@@ -64,14 +64,15 @@ interface Strike { id: ID; bookingId: ID; issuedAt: string; expiresAt: string; c
 interface PlayerStanding { strikesIn30Days: 0 | 1 | 2; prepayRequiredUntil?: string; blockedByArenaIds: ID[] }
 interface Tournament { id: ID; slug: string; name: string; sport: Sport; arena: ArenaSummary; format: 'knockout' | 'league' | 'groups_knockout';
   startsAt: string; endsAt: string; fee: Money; prize?: string; spots: { total: number; left: number };
-  status: 'pending_approval' | 'open' | 'full' | 'ongoing' | 'finished' | 'cancelled' | 'rejected' }
+  status: 'open' | 'few' | 'full' | 'closed' | 'ongoing' | 'finished' | 'cancelled' }  // publishes at once; no approval state (owner, 22 Dec 2026)
 // + Team, Fixture, Standing, Post, Review, Notification, Merchant, KycSubmission, Payout, Transaction, ModerationItem, Dispute
 ```
 
 ## ApiClient interface (excerpt)
 ```ts
 interface ApiClient {
-  auth: { sendOtp(phone): Promise<void>; verifyOtp(phone, code): Promise<Session>; signUp(input): Promise<User> };
+  auth: { signUp(id, password): Promise<Session>; logIn(id, password): Promise<Session>; withProvider(provider, idToken): Promise<Session & { isNew }>;
+    requestPasswordReset(id): Promise<void>; resetPassword(token, password): Promise<Session>; me(): Promise<User>; savePrefs(prefs): Promise<User> };  // passwords, never a code
   arenas: { search(q: SearchQuery): Promise<Page<Arena>>; get(id): Promise<Arena>; availability(arenaId, date, durationMin): Promise<Slot[]> };
   bookings: { hold(slot): Promise<Hold>; pay(holdId): Promise<PaystackInit>; confirmPayAtVenue(slot): Promise<Booking>;
     list(filter): Promise<Booking[]>; get(id): Promise<Booking>; refundPreview(id): Promise<RefundPreview>; cancel(id): Promise<Booking>;
@@ -86,12 +87,12 @@ interface ApiClient {
 ## Mock adapter & scenario engine (essential for testing every state)
 - Latency 250–900 ms (randomised). A `?scenario=` / dev menu sets failure modes.
 - **Scenario switcher** (dev menu: shake the device or ⌘D on mobile; a floating panel on web, hidden in production builds). Scenarios:
-  - `new_user`, `returning_user`
+  - `new_user`, `returning_user`, `password_wrong`, `account_exists`, `provider_cancelled`
   - `has_upcoming_booking`, `checkin_open`, `checkin_far`, `checkin_too_early`, `checkin_closed`, `location_denied`
   - `strike_1`, `prepay_required`, `blocked_by_arena`
   - `hold_expiring` (timer starts at 1:05), `hold_expired`, `payment_failed`, `late_payment_refund`, `slot_conflict_realtime`
   - `offline`, `slow_network`, `server_error`, `empty_everything`
-  - `merchant_unverified`, `merchant_pending`, `merchant_rejected` (`tournament_pending_approval` removed 22 Dec 2026: tournaments never wait for approval)
+  - `merchant_new`, `merchant_unverified`, `merchant_rejected` (`merchant_pending` and `tournament_pending_approval` removed 22 Dec 2026: nothing an owner submits waits for review)
   - `owner_cancelled_booking`
 - A **fake realtime emitter** pushes `arena.changed` and `booking.changed` events: random Live changes every 20–40 s, plus deterministic events triggered by merchant actions in the same session (so you can demo "owner marks in use → player map updates" on two devices or two tabs via BroadcastChannel / a local WebSocket dev server).
 - Fixtures: 30 arenas across 12 venues (docs/14 §4), 3 tournaments, 40 feed posts, 60 reviews, Unsplash-style local photos stored as small webp files in `packages/mocks/media` (license-safe; use placeholders if unsure).

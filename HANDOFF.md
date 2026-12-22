@@ -15,7 +15,7 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 ## 2. The contract (`packages/api`)
 
 - `src/schema.ts`: zod schemas for every type (Arena, Slot, Hold, Booking, User, Session, RefundPreview, Strike, realtime events). **The HTTP adapter parses every response with these**, so a shape drift fails at the boundary with `ApiError("invalid_response")` instead of deep inside a screen. Change the schema and the backend together.
-- `src/client.ts`: the `ApiClient` interface the screens call, and `ApiError` with its codes (`offline`, `timeout`, `server_error`, `not_found`, `password_wrong`, `password_weak`, `account_exists`, `no_account`, `provider_cancelled`, `slot_taken`, `hold_expired`, `payment_failed`, `prepay_required`, `blocked_by_arena`, `checkin_too_early`, `checkin_far`, `checkin_closed`, `location_denied`, `invalid_response`; `otp_wrong` goes once the last code screen is gone). Screens branch on the code, never on HTTP status.
+- `src/client.ts`: the `ApiClient` interface the screens call, and `ApiError` with its codes (`offline`, `timeout`, `server_error`, `not_found`, `password_wrong`, `password_weak`, `account_exists`, `no_account`, `provider_cancelled`, `slot_taken`, `hold_expired`, `payment_failed`, `prepay_required`, `blocked_by_arena`, `checkin_too_early`, `checkin_far`, `checkin_closed`, `location_denied`, `invalid_response`). Screens branch on the code, never on HTTP status.
 - `src/http.ts`: the adapter. Paths below are the studio's proposal; change them here to match your OpenAPI and nothing else moves.
 
 | Client call | Proposed request | Response schema |
@@ -48,7 +48,7 @@ Channels: `arenas` (everything near the user), `arena:<id>`, `merchant:<ownerId>
 Money is always kobo integers in `Money { amountKobo, currency: "NGN" }` and is **never computed in the UI**: price breakdowns, refunds and strikes come from the server. The mock's `packages/mocks/src/rules.ts` only exists so the demo adds up.
 
 
-**Sign-in (owner, 22 Dec 2026).** Every account, player or owner, uses a password; there are no one-time codes anywhere. The ways in are a phone number with a password, Apple, Google, and Facebook, X, Instagram and TikTok. People who use a company's sign-in keep that company's password. Points to settle on the backend: Instagram's own sign-in (the Instagram API with Instagram Login) serves business and creator accounts only, so confirm what it accepts before launch; check each company's current button and review rules before a store build (App Store guideline 4.8 asks apps that offer another company's sign-in to also offer one that limits data to name and email and doesn't track; Sign in with Apple, which the screens offer, meets it). `auth.sendOtp` and `auth.verifyOtp` are deprecated and leave the contract once no screen calls them.
+**Sign-in (owner, 22 Dec 2026).** Every account, player or owner, uses a password; there are no one-time codes anywhere. The ways in are a phone number or an email with a password, Apple, Google, and Facebook, X, Instagram and TikTok. People who use a company's sign-in keep that company's password. Points to settle on the backend: Instagram's own sign-in (the Instagram API with Instagram Login) serves business and creator accounts only, so confirm what it accepts before launch; check each company's current button and review rules before a store build (App Store guideline 4.8 asks apps that offer another company's sign-in to also offer one that limits data to name and email and doesn't track; Sign in with Apple, which the screens offer, meets it).
 
 ## 3. Not in the contract yet (fixtures behind adapters)
 
@@ -79,7 +79,7 @@ The web dashboard reads every owner screen through one adapter. Same style as th
 | `merchant.addOfflineBooking(input)` | `POST /merchant/bookings` `{arenaId, start, end, name, phone, paid}` | `OwnerBooking` (source `offline`, pay at venue) |
 | `merchant.resendPaymentLink(bookingId)` | `POST /merchant/payment-links/:bookingId/resend` | none |
 | `merchant.blockPlayer(playerId)` | `POST /merchant/players/:id/block` | none |
-| `merchant.arenas()` | `GET /merchant/arenas` | `OwnerArena[]` = `Arena` + `{ listed, listingStatus: "active"\|"pending"\|"suspended", fillRate }` |
+| `merchant.arenas()` | `GET /merchant/arenas` | `OwnerArena[]` = `Arena` + `{ listed, listingStatus: "active"\|"suspended", fillRate }` (nothing an owner lists waits for review; suspended is ARENA's call) |
 | `merchant.setListed(ids, listed)` | `PATCH /merchant/arenas` `{ids, listed}` | `OwnerArena[]` ("Show in search", one or many) |
 | `merchant.availability()` | `GET /merchant/availability` | `ArenaAvailability[]` (weekly open and blocked hours, one-off overrides, blackout dates, per arena) |
 | `merchant.publishAvailability(items)` | `PUT /merchant/availability` | `ArenaAvailability[]` (search reflects it within 2 minutes) |
@@ -122,7 +122,7 @@ Rules the server keeps:
 
 ## 4. Scenarios (how every state is reachable)
 
-`packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, prepay required, hold expiring, payment failed, offline, slow network, server error, empty, owner pending…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.
+`packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, prepay required, hold expiring, payment failed, offline, slow network, server error, empty, owner not verified…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.
 
 ## 5. Design system and tokens
 

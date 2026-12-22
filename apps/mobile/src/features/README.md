@@ -7,7 +7,7 @@ Shared pieces that more than one area needs go to `packages/ui-native` (with a w
 |---|---|---|
 | `shared/` | `Screen`, `TopBar`, `Placeholder`, scroll and tab-bar hooks | — |
 | `walkthrough/` | P00 splash, P01 walkthrough + Welcome | `(onboarding)/walkthrough.tsx` |
-| `auth/` | P02 sign up, P03 code, P04 location | `(onboarding)/sign-up.tsx`, `otp.tsx`, `location.tsx` |
+| `auth/` | P02 sign up and log in (a phone number or email with a password, Apple, Google, the social row), the reset, your name, P04 location, preferences | `(onboarding)/sign-up.tsx`, `log-in.tsx`, `with-phone.tsx`, `reset-password.tsx`, `your-name.tsx`, `location.tsx`, `preferences.tsx` (`otp.tsx` only sends an old link on to sign up) |
 | `home/` | P05 Home, the Menu | `(player)/home.tsx`, `menu.tsx` |
 | `explore/` | P06 map, P07 list, P08 filters | `(player)/explore.tsx` |
 | `arena/` | P09 arena detail | `arena/[id]/index.tsx` |
