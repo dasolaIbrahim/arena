@@ -341,3 +341,11 @@ The current truth of the UI, updated every time a design decision is iterated or
 ## Secondary buttons sit on base or canvas (22 Dec 2026, about 16:40, found while removing the codes)
 - In Floodlight `action.secondary.bg` and `surface.raised` are the same tone (ink 800), so a secondary button inside a raised row has no shape. Rule: a secondary button sits on the canvas or on `surface.base`; a row that holds one stays flat. The web owner start's "Couldn't reach NIMC · Try again" row is flat now, like the badge's NIN check (W13). Shot: `studio/shots/cleanup-2026-12-22/web-nin-failed-try-again.png`.
 - The code field (OtpField) is gone from both kits with its copy; Inputs shows three rows: the phone number with its helper ("080… or +234…"), the +234 field with an error, a disabled field. Shot: `studio/shots/cleanup-2026-12-22/inputs.png`. The chooser's first button reads "Continue with phone or email".
+
+## Admin console, push notifications and the hub (23 Dec 2026)
+
+- **Admin console** (`/admin`): the Floodlight canvas with a quiet rail (`--palette-ink-850`, grouped Queues and Records, search and shortcuts in the rail, no top bar). Overview leads with four count tiles (the label, the number, then words that don't repeat the number), then Service health and Decided today. Moderation and Disputes: filter chips, rows with risk as a symbol and a label, the case pane beside the list. Everything works from the keyboard.
+- **Push notifications** (`/push`): one phone at real size on a solid ground, the lock screen's time and date, banners as solid raised surfaces (no glass): the pin icon, ARENA, the time, a status symbol and label, a short body, one action. Beside it, the alerts by audience with a Send button each. A banner drops in over 400 ms on the brand easing; with reduce motion it fades.
+- **The hub**: six cards, three to a row: Players, Arena owners (phone), Arena owners (web), ARENA team (Admin portal), Coming soon, Push notifications. Each card's accessible name is its visible text.
+- **Owner arenas table** at 1280 px: the area sits under the arena's name; no Area column.
+

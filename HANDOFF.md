@@ -159,4 +159,6 @@ Static files on Netlify, published by GitHub Actions on every merge to `main` (`
 - No map SDK: Explore draws a night map in SVG from arena coordinates relative to the user. Swap in Mapbox or Google Maps behind the same `MapPin` markers when keys exist.
 - Paystack is mocked: `pay()` returns an authorization URL; the real flow opens it in a web view and calls `confirmPayment` with the reference.
 - Light theme is designed in tokens but not built (owner: dark only for now; a switch sits in the Menu).
+- Push notifications are designed but not wired: the prototype at `/push` and its alerts (`apps/web/features/push/alerts.ts`) set the words, the deep links and the quiet hours. The device needs expo-notifications and the server a push endpoint.
+- Payout timing is a studio default: payouts land every Monday for the week before. Confirm it against Paystack's settlement schedule.
 - Open product questions are in `docs/11_open_questions.md` (for example who pays the service fee on a team booking, #16).

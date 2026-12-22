@@ -9,6 +9,7 @@ ARENA is the home of local sport in Lagos: players find a court near them and bo
 | Web dashboard | Arena owners at a laptop | `apps/web` at `/m` and `/m/start` | W01 to W16: overview, bookings, arenas, availability, tournaments, players, payment links, referrals, settings, sign-up and log-in |
 | Admin console | The ARENA team | `apps/web` at `/admin` | A01, A02, A05 to A09: team sign-in, overview, moderation, strike disputes, payments, people, reports (A03 and A04 dropped: owners need no review) |
 | Public pages | Anyone with a link | `apps/web` at `/s/<kind>/<id>` and `/coming-soon` | A page behind every shared link (arena, game, team, tournament, results, award, player card, payment, invite, post) with its card as the preview; the coming-soon page; the public website is parked |
+| Push notifications | Players and owners | `apps/web` at `/push` | Every alert as it lands on the lock screen: players' five alert types and owners' five, each opening its screen in the phone app |
 | Floodlight | The team | `apps/web` at `/design-system` | Foundations, web components, phone components, the brand book: every token and component in every state |
 
 All of it is one static site, https://arena-design-system.netlify.app, whose root is a hub with one card per audience.
@@ -51,9 +52,9 @@ The master prompt set eleven phases with a client gate after each. The owner app
 | 6 Social and account | Tournaments and brackets, the feed, notifications, profile, progress and awards, the player card, invites, sharing, password sign-in | Built 19 to 22 Dec |
 | 7 Owner on the phone | M01 to M10, the owner start, Add arena, mini tournaments, referrals | Built 19 to 22 Dec |
 | 8 Owner on the web | W01 to W16 with the owner start | Built 22 Dec |
-| 9 Admin | The team's console | Built 22 Dec |
+| 9 Admin | The team's console | Built 22 to 23 Dec |
 | 10 Public web | Share pages and their previews; the website parked at the owner's word | Partly |
-| 11 Polish and proof | Motion, copy, accessibility and performance passes, the final critique, this handover | Done 22 Dec |
+| 11 Polish and proof | Motion, copy, accessibility and performance passes and their fixes, the push notification prototype, this handover | Done 23 Dec (the two final critiques were cut to save tokens) |
 
 ## The design in one paragraph
 
@@ -74,12 +75,12 @@ Floodlight: a pitch at night. A Black canvas, Chalk type, and one green light, S
 
 | | |
 |---|---|
-| Commits | 209 and counting, in small named steps |
+| Commits | Over 210, in small named steps |
 | Screens specified | 65 across the four surfaces, plus the walkthrough |
 | Phone routes | 53 |
-| Web pages | 33 |
-| Components | 27 native files, 34 web files, the same names on both |
+| Web pages | 40 |
+| Components | 27 native files, 38 web files |
 | Icons | 72 |
-| Scenarios | 26 switchable states |
+| Scenarios | 29 switchable states |
 | Award renders | 324 images (23 awards and the month medals, earned and locked, three sizes) |
-| Copy | 3,228 lines in one file |
+| Copy | 3,599 lines in one file |

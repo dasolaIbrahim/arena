@@ -54,9 +54,9 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | 6 · Player social and account P18–P22, P24–P27 | Built 19 Dec (batch 3), grown 22 Dec (tournaments, progress and the 3D awards, the player card, referrals, sharing, password sign-in); live |
 | 7 · Merchant mobile M01–M10 | Built 19 Dec (batch 4); the owner start, Add arena, mini tournaments and referrals added 22 Dec; live |
 | 8 · Merchant web W01–W16 | Built 22 Dec (batches 5a and 5b) with the owner start at /m/start; live at /m |
-| 9 · Admin A01–A09 | Not built: a placeholder route, left out of the site. The owner's no-review rule (22 Dec 13:33) removed its approval queues (A03, A04); nothing else has been asked for. Open |
+| 9 · Admin A01–A09 | Built 22 to 23 Dec (ac97fa9): team sign-in, Overview, Moderation, Disputes, Payments, People, Reports, keyboard-first; A03 and A04 dropped by the no-review rule. Live at /admin. Gate: studio/gates/phase-9.md |
 | 10 · Public web PW1–PW3 + OG images | The website page was built, then taken down at the owner's word (22 Dec 13:42, "Only the website page"); the coming-soon page stays; every share link has its OG image. Open: the public site itself, when the owner wants it back |
-| 11 · Polish and proof | Partly: HANDOFF.md is current; the first-load performance pass ran 22 Dec; every screen was audited against the slop catalogue as it landed. Open: one final critique, copy and accessibility pass over everything |
+| 11 · Polish and proof | Done 23 Dec: motion, copy, accessibility and performance audits and their fixes (ac97fa9), the push notification prototype at /push (c77d3bc), the hub three to a row, the handover PDF. The two final critiques were cut at the owner's word to save tokens. Gate: studio/gates/phase-11.md |
 
 Phases 3 to 8 were not gated one by one: from 19 Dec 01:38 the owner directed the build in batches ("build the interfaces one batch after another", 07:45), each shown and deployed as it landed. Status written 22 Dec 2026, 19:05.
 

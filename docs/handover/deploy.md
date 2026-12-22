@@ -8,6 +8,7 @@ The whole team tests on one link, https://arena-design-system.netlify.app. The s
 | `/phone` | The players' app and the owner's phone mode (the Expo web build) |
 | `/m` | The owner's web dashboard |
 | `/admin` | The ARENA team's admin console |
+| `/push` | The push notification prototype |
 | `/design-system` | Floodlight: every token and component |
 | `/s/<kind>/<id>` | The public pages behind shared links, with their share cards |
 

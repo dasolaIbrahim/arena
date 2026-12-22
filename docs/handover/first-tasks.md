@@ -51,8 +51,8 @@ Each fits in one session. Paste the prompt and add what your team has decided.
 - **Copying links on a phone.** The app copies through the browser's clipboard, which only the web build has (`apps/mobile/src/features/shared/actions.tsx` and three other files).
   > Add expo-clipboard and route every copy in the app through one helper in features/shared/actions.tsx.
 - **Share cards for real items.** The prototype draws its cards at build time for the demo items (`scripts/build-share-images.mjs`). Your server renders them on request from the same components, as the "Sharing" section of Part 7 describes.
-- **Push notifications.** Not started. Profile already lets players switch alerts on and off (bookings, check-in, live, tournaments, offers).
-  > Add push notifications with expo-notifications for the alert types in features/account/data.ts, asking for permission from a screen in the app's own style.
+- **Push notifications.** Designed, not wired. The prototype at `/push` shows every alert for players and owners, its words and the screen it opens (`apps/web/features/push/alerts.ts`), and Profile already lets players switch each type on and off (`features/account/data.ts`).
+  > Add push notifications with expo-notifications for the alerts in apps/web/features/push/alerts.ts: the same words, deep links and quiet hours, honouring the switches in features/account/data.ts. Ask for permission from a screen in the app's own style, and test each alert on a real phone.
 - **Store builds.** There is no `eas.json` yet.
   > Set up EAS Build and EAS Submit for iOS and Android, with development, preview and production profiles.
 - **Instagram sign-in.** The sign-up screen offers Instagram, but Meta retired the Instagram Basic Display API in December 2024, and the Instagram login it still offers serves business and creator accounts. Confirm there is a route for players before wiring it. If there isn't, ask the owner about removing the button.
