@@ -68,7 +68,7 @@ export function GameKit() {
         <Medal tier="chalk" art={{ text: "25" }} earned={false} progress={23 / 25} />
         <Medal tier="signal" art={{ text: "100" }} earned={false} progress={0.23} />
       </Spec>
-      <Spec label="New · the Signal dot, cut clear, beside the word" wrap>
+      <Spec label="New, drawn fallback · the Signal dot on the rim (a render takes no dot; its cell says New)" wrap>
         <Medal tier="night" art={{ glyph: "courts" }} fresh />
         <Medal tier="chalk" art={{ text: "10" }} fresh />
       </Spec>
@@ -85,7 +85,7 @@ export function GameKit() {
           ))}
         </View>
       </Spec>
-      <Spec label="Medal panel · three across, as Apple's awards · earned (name only) · new · locked says how far">
+      <Spec label="Medal panel · three across, as Apple's awards · earned (name only) · new (a dot and New under the name) · locked says how far">
         <MedalPanel>
           <BadgeCell style={MEDAL_CELL} name={P.badges.on_time.name} label="" medal={<Medal tier="night" art={{ glyph: "clock" }} image={medalArt("on_time", true, "cell")} ground={c.surface.base} />} />
           <BadgeCell style={MEDAL_CELL} name={P.badges.three_sports.name} meta={P.cabinet.fresh} fresh label="" medal={<Medal tier="night" art={{ glyph: "courts" }} image={medalArt("three_sports", true, "cell")} fresh ground={c.surface.base} />} />
@@ -99,8 +99,8 @@ export function GameKit() {
       <Spec label="Accolades · an honours list with counts">
         <View style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, overflow: "hidden" }}>
           <Rows inset={space[5] + 44 + space[4]}>
-            <AccoladeRow name={P.accolades.mvp.name} line="Ikeja Winter League" count={1} none={P.cabinet.noneYet} label="" medal={<Medal tier="signal" art={{ glyph: ACCOLADE_ART.mvp }} size={44} ground={c.surface.base} />} />
-            <AccoladeRow name={P.accolades.champions.name} count={0} none={P.cabinet.noneYet} label="" medal={<Medal tier="signal" art={{ glyph: ACCOLADE_ART.champions }} earned={false} size={44} ground={c.surface.base} />} />
+            <AccoladeRow name={P.accolades.mvp.name} line="Ikeja Winter League" count={1} none={P.cabinet.noneYet} label="" medal={<Medal tier="signal" art={{ glyph: ACCOLADE_ART.mvp }} image={medalArt("mvp", true, "stack")} size={44} ground={c.surface.base} />} />
+            <AccoladeRow name={P.accolades.champions.name} count={0} none={P.cabinet.noneYet} label="" medal={<Medal tier="signal" art={{ glyph: ACCOLADE_ART.champions }} image={medalArt("champions", false, "stack")} earned={false} size={44} ground={c.surface.base} />} />
           </Rows>
         </View>
       </Spec>
@@ -109,11 +109,15 @@ export function GameKit() {
         <ChallengeCard month="NOV" title={P.cabinet.challenge("November")} goal={P.cabinet.challengeGoal(6)} count={P.cabinet.of(6, 6)} left={P.cabinet.challengeDone} progress={1} done label="" />
       </Spec>
       <Spec label="Home's one nudge · the next badge">
-        <NudgeCard medal={<Medal tier="chalk" art={{ text: "25" }} earned={false} progress={23 / 25} size={56} ground={c.surface.base} />}
+        <NudgeCard medal={<Medal tier="chalk" art={{ text: "25" }} image={medalArt("games_25", false, "stack")} earned={false} progress={23 / 25} size={56} ground={c.surface.base} />}
           title={P.nudge.next(P.badges.games_25.left(2))} line={P.nudge.line(P.badges.games_25.name, 23, 25)} label="" onPress={() => {}} />
       </Spec>
-      <Spec label="Medal stack · 48">
-        <MedalStack medals={[{ key: "a", tier: "night", art: { glyph: "courts" } }, { key: "b", tier: "chalk", art: { glyph: "podium" } }, { key: "c", tier: "night", art: { glyph: "bracket" } }]} ground={c.surface.canvas} />
+      <Spec label="Medal stack · 48 · renders tuck in by 30%, past their clear space">
+        <MedalStack ground={c.surface.canvas} medals={[
+          { key: "a", tier: "night", art: { glyph: "courts" }, image: medalArt("first_game", true, "stack") },
+          { key: "b", tier: "chalk", art: { glyph: "podium" }, image: medalArt("five_arenas", true, "stack") },
+          { key: "c", tier: "night", art: { glyph: "bracket" }, image: medalArt("team_player", true, "stack") },
+        ]} />
       </Spec>
       <Spec label="Player card · on Night · the rating is the last 90 days">
         <PlayerCard name="Tobi Adeyemi" rating={String(card.rating)} sportIcon="pitch" sportLabel={en.sport[card.sport]} photo={photoUri("/tiles/avatar.jpg")}
@@ -124,7 +128,7 @@ export function GameKit() {
             { value: P.card.pct(card.onTimePct), label: P.card.stats.onTime }, { value: String(card.assists), label: P.card.stats.assists },
           ]} />
       </Spec>
-      <Spec label="Unlock · court lines draw on, the medal turns in once (rotateY, 400 ms), the dot lights at 1.25 s · reduce motion: one fade">
+      <Spec label="Unlock · court lines draw on, the award turns in once (rotateY, 400 ms), then the words · reduce motion: one fade">
         <Button variant="secondary" size="m" full={false} onPress={() => setUnlock(true)}>Play the unlock</Button>
       </Spec>
       <View style={{ gap: stack.item }} />

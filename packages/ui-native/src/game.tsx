@@ -120,33 +120,24 @@ function RimArc({ progress, animate, size }: { progress: number; animate?: boole
   );
 }
 
-/** The fresh dot on a rendered medal: the Signal dot at half past one, cut clear from the ground behind it. */
-function FreshDot({ size, ground }: { size: number; ground: string }) {
-  const outer = Math.max(10, size * 0.22);
-  const inner = Math.max(6, size * 0.15);
-  return (
-    <View aria-hidden style={{ position: "absolute", left: (DOT_AT / 100) * size - outer / 2, top: ((100 - DOT_AT) / 100) * size - outer / 2, width: outer, height: outer, borderRadius: outer / 2, backgroundColor: ground, alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: inner, height: inner, borderRadius: inner / 2, backgroundColor: c.status.live.dot }} />
-    </View>
-  );
-}
-
 /**
  * One medal. With `image` (the solid 3D award, rendered for this badge, earned or locked) it shows that render as it
  * is. Without, the drawn fallback: earned, the tier's face, its rim and the art in the face's ink; locked, the raised
  * tone, the art in tertiary, and, when there is progress, an arc on the rim. `fresh` (just earned, not yet opened) adds
- * the Signal dot on the edge, cut clear from `ground`; the cell beside it says "New", so the dot never speaks alone.
+ * the Signal dot on the drawn edge, cut clear from `ground`. A render takes nothing on top; its cell says "New" by a dot.
  */
 export function Medal({ tier, art, earned = true, progress = 0, fresh, size = 88, ground = c.surface.canvas, animate, label, image }: {
   tier: MedalTier; art: MedalArtProp; earned?: boolean; progress?: number; fresh?: boolean; size?: number; ground?: string; animate?: boolean; label?: string;
-  /** The rendered award (from the app's medal art). When set it replaces the drawing. */
+  /**
+   * The rendered award (from the app's medal art). When set it replaces the drawing and nothing is laid over it: each
+   * shape carries its own marks (the Live Pin its own lit dot), so a fresh badge says so under its name instead.
+   */
   image?: ImageSourcePropType;
 }) {
   if (image) {
     return (
       <View accessible={!!label} accessibilityLabel={label} style={{ width: size, height: size }}>
         <Image source={image} style={{ width: size, height: size }} resizeMode="contain" accessibilityIgnoresInvertColors />
-        {earned && fresh && <FreshDot size={size} ground={ground} />}
       </View>
     );
   }
@@ -183,7 +174,12 @@ export function BadgeCell({ medal, name, meta, fresh, locked, onPress, label, st
       {medal}
       <View style={{ alignItems: "center", gap: space[0.5] }}>
         <T v="label" tone={locked ? "secondary" : "primary"} numberOfLines={2} style={{ textAlign: "center" }}>{name}</T>
-        {meta ? <T v="caption" tone={fresh ? "live" : "tertiary"} numberOfLines={1} style={{ textAlign: "center", fontVariant: ["tabular-nums"] }}>{meta}</T> : null}
+        {meta ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[1.5] }}>
+            {fresh && <View aria-hidden style={{ width: space[2], height: space[2], borderRadius: space[1], backgroundColor: c.status.live.dot }} />}
+            <T v="caption" tone={fresh ? "live" : "tertiary"} numberOfLines={1} style={{ textAlign: "center", fontVariant: ["tabular-nums"] }}>{meta}</T>
+          </View>
+        ) : null}
       </View>
     </Press>
   );
@@ -207,7 +203,7 @@ export function AccoladeRow({ medal, name, line, count, none, label }: { medal: 
     <Row accessible accessibilityLabel={label} style={{ gap: space[4], minHeight: 72, paddingHorizontal: space[5], paddingVertical: space[3] }}>
       {medal}
       <View style={{ flex: 1, gap: space[0.5] }}>
-        <T v="body" tone={count ? "primary" : "secondary"} numberOfLines={1}>{name}</T>
+        <T v="body" tone={count ? "primary" : "secondary"} numberOfLines={2}>{name}</T>
         {line ? <T v="caption" tone="secondary" numberOfLines={1}>{line}</T> : null}
       </View>
       {count ? <T v="scoreM" style={{ fontVariant: ["tabular-nums"] }}>{String(count)}</T> : <T v="caption" tone="tertiary">{none}</T>}
@@ -372,7 +368,8 @@ export function MedalStack({ medals, size = 48, ground = c.surface.base }: { med
   return (
     <Row>
       {medals.map((m, i) => (
-        <View key={m.key} style={m.image ? { marginLeft: i ? -size * 0.12 : 0 } : { marginLeft: i ? -size * 0.28 : 0, padding: 2, borderRadius: (size + 4) / 2, backgroundColor: ground }}>
+        // A render sits in its square with clear space round it (the award is at most 88% wide), so it tucks in further.
+        <View key={m.key} style={m.image ? { marginLeft: i ? -size * 0.3 : 0 } : { marginLeft: i ? -size * 0.28 : 0, padding: 2, borderRadius: (size + 4) / 2, backgroundColor: ground }}>
           <Medal tier={m.tier} art={m.art} image={m.image} size={size} ground={ground} />
         </View>
       ))}
@@ -458,16 +455,19 @@ const HERO = 168;
 const LINE_R = 132;
 const LINE_C = 2 * Math.PI * LINE_R;
 
-/** The medal turns in once on its upright axis, like a coin caught face on; the Signal dot lights after it lands. */
+/**
+ * The medal turns in once on its upright axis, like a coin caught face on. On the drawn medal the Signal dot then lights
+ * on its rim; a rendered award has no dot of ours laid on it (the Live Pin brings its own), so it simply lands.
+ */
 function MedalReveal({ tier, art, image, turn, dotIn }: { tier: MedalTier; art: MedalArtProp; image?: ImageSourcePropType; turn: SharedValue<number>; dotIn: SharedValue<number> }) {
   const turnStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, turn.value * 2), transform: [{ perspective: 800 }, { rotateY: `${(1 - turn.value) * 90}deg` }] }));
   const dotStyle = useAnimatedStyle(() => ({ opacity: dotIn.value, transform: [{ scale: dotIn.value }] }));
   return (
     <View style={{ width: HERO, height: HERO }}>
       <Animated.View style={turnStyle}><Medal tier={tier} art={art} image={image} size={HERO} /></Animated.View>
-      <Animated.View style={[{ position: "absolute", left: (DOT_AT / 100) * HERO - 11, top: ((100 - DOT_AT) / 100) * HERO - 11, width: 22, height: 22, borderRadius: 11, backgroundColor: c.surface.canvas, alignItems: "center", justifyContent: "center" }, dotStyle]}>
+      {!image && <Animated.View style={[{ position: "absolute", left: (DOT_AT / 100) * HERO - 11, top: ((100 - DOT_AT) / 100) * HERO - 11, width: 22, height: 22, borderRadius: 11, backgroundColor: c.surface.canvas, alignItems: "center", justifyContent: "center" }, dotStyle]}>
         <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.status.live.dot }} />
-      </Animated.View>
+      </Animated.View>}
     </View>
   );
 }
