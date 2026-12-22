@@ -5,7 +5,7 @@
 // state says so and offers Share link and See it as players do. Edit (`?id=`): opens on the summary, any step one tap
 // away, Save changes with Undo, Show to players. First (`?first=1`): the owner start's last step, then Today. Data: ./arenas.ts.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Share, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import type { CancellationPreset, PaymentMode } from "@arena/api";
@@ -13,7 +13,9 @@ import { PinMark } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { naira, time } from "@arena/format";
 import { AMENITY_ICON, SPORT_ICON } from "@arena/icons";
-import { AREAS, arenaLinkFor } from "@arena/mocks";
+import { AREAS, shareFor } from "@arena/mocks";
+import { shareThing } from "@/features/share";
+import { useOwnerArenas } from "./data";
 import { ArenaCard, Banner, BottomSheet, Button, Chip, EmptyState, Input, ProgressSteps, Rise, Row, SegmentedControl, Skeleton, Switch, T, buzz, c, radius, space, stack } from "@arena/ui-native";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { useApp } from "@/lib/store";
@@ -21,7 +23,7 @@ import { href, param } from "@/features/auth/session";
 import { DugoutHeader, DugoutScreen, ToastHost } from "./chrome";
 import {
   AMENITIES, BUFFERS, DESCRIPTION_MAX, LONGEST, MAX_PHOTOS, NAME_MAX, SHORTEST, SPORTS, STEP_FIELDS, STEP_KEYS, SURFACES,
-  arenaFrom, blankValues, centreOf, clearArenaDraft, copyText, currentOwnerName, hhmm, invalidateArenas, newId, policyExamples, publishArena, readArenaDraft,
+  arenaFrom, blankValues, centreOf, clearArenaDraft, hhmm, invalidateArenas, newId, policyExamples, publishArena, readArenaDraft,
   saveArena, setHidden, uploadPhoto, useArenaForEdit, validate, writeArenaDraft, type ArenaValues, type DraftPhoto, type EditableArena, type Field, type StepKey,
 } from "./arenas";
 import { AreaSheet, ChoiceTile, HourStepper, PhotoGrid, PhotoPicker, PinNote, PinPicker, PriceField, SelectField, SummaryCard, TextArea, type SummaryItem } from "./setup";
@@ -117,6 +119,7 @@ function Body({ mode, initial, arena, startStep = 0, restored = false, onStartOv
   useEffect(() => { if (step !== resumeStep) setResumed(false); }, [step, resumeStep]);
   const [hidden, setHiddenNow] = useState(arena?.status === "hidden");
   const [live, setLive] = useState<{ id: string; name: string; slug: string } | null>(null);
+  const arenasQ = useOwnerArenas();
   const [asPlayer, setAsPlayer] = useState(false);
   const blankSnap = useMemo(() => snap(blankValues()), []);
   const errs = useMemo(() => validate(values), [values]);
@@ -222,11 +225,8 @@ function Body({ mode, initial, arena, startStep = 0, restored = false, onStartOv
     publish.mutate();
   };
 
-  const share = async () => {
-    if (!live) return;
-    const message = en.merchant.today.shareMessage(values.venueName.trim() || currentOwnerName(), arenaLinkFor(live.slug));
-    try { await Share.share({ message }); } catch { await copyText(message); showToast(en.merchant.payLink.copied); }
-  };
+  // The new arena goes out as its card once the list has it back (owner, 22 Dec 2026: every share carries its design).
+  const share = () => { const a = live && arenasQ.data?.find((x) => x.id === live.id); if (a) shareThing(shareFor.arena(a)); };
 
   const key: StepKey | "hub" = step < 0 ? "hub" : STEP_KEYS[step]!;
   const title = edit ? name : mode === "first" ? A.titleFirst : A.titleNew;

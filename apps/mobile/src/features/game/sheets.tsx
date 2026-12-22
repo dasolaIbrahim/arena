@@ -5,12 +5,25 @@ import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { en } from "@arena/copy";
 import { dayMonth } from "@arena/format";
-import { POINTS, type BadgeId, type PlayerProgress } from "@arena/mocks";
+import { POINTS, shareFor, type BadgeId, type PlayerProgress } from "@arena/mocks";
 import { BottomSheet, Button, LevelBar, Medal, Meter, Row, Rows, T, UnlockMoment, c, dur, space, stack } from "@arena/ui-native";
 import { href } from "@/features/bookings/lib";
-import { shareText } from "@/features/shared/actions";
+import { shareThing } from "@/features/share";
+import { useApp } from "@/lib/store";
 import { actionFor, artOf, badgesOf, levelWords, pointsFor, pts, useGameLocal, type Badge } from "./data";
 import { medalArt } from "./medal-art";
+
+/** The award goes out as its card, with the player's name on it. */
+function shareAward(id: BadgeId, who?: { name: string }) {
+  const item = shareFor.award(id, who);
+  if (item) shareThing(item);
+}
+
+/** The player's name for the award card. */
+function useWho() {
+  const name = useApp((st) => st.session?.user.name);
+  return name ? { name } : undefined;
+}
 
 const RULES = [
   ["game", POINTS.game],
@@ -73,9 +86,10 @@ export function BadgeSheet({ badge, onClose }: { badge?: Badge; onClose: () => v
     else if (action === "tournaments") router.push(href("/tournaments"));
     else router.push(href("/tournaments/new"));
   };
+  const who = useWho();
   const action = b ? actionFor(b.id, b.group) : "play";
   const footer = !b ? null : b.earned
-    ? <Button icon="share" onPress={() => void shareText(sh.shareText(b.name))}>{sh.share}</Button>
+    ? <Button icon="share" onPress={() => shareAward(b.id, who)}>{sh.share}</Button>
     : <Button variant="secondary" onPress={() => go(action)}>{sh.actions[action]}</Button>;
   return (
     <BottomSheet open={!!badge} onClose={onClose} title={b?.name ?? ""} footer={footer}>
@@ -127,12 +141,13 @@ export function UnlockHost({ progress }: { progress?: PlayerProgress }) {
     const id = setTimeout(() => { setCurrent(badge); setOpen(true); markPlayed(badge.id); setDone((d) => [...d, badge.id]); }, dur.enter + dur.change);
     return () => clearTimeout(id);
   }, [badge, open, markPlayed]);
+  const who = useWho();
   if (!current) return null;
   const close = () => setOpen(false);
   const u = en.progress.unlock;
   return (
     <UnlockMoment open={open} onClose={close} tier={current.tier} art={artOf(current.art)} image={medalArt(current.id, true, "hero")} kicker={u.kicker} title={current.name}
       points={u.points(pts(pointsFor(current)))} shareLabel={u.share} doneLabel={u.done}
-      onShare={() => void shareText(en.progress.sheet.shareText(current.name))} label={u.a11y(current.name, pts(pointsFor(current)))} />
+      onShare={() => shareAward(current.id, who)} label={u.a11y(current.name, pts(pointsFor(current)))} />
   );
 }

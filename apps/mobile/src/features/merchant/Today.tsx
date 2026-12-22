@@ -1,14 +1,15 @@
 // M04 Today, the merchant home: the day in stat cards on the green (two at rest, six opened), then "Needs you" (a card
 // each), the calendar folded to a strip per pitch (opened: the arenas as lanes with the now line), right now, next up. M01's coach mark on first arrival; ＋ for walk-ins (M06) and phone bookings (M07).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Linking, Share, StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 import type { RealtimeEvent } from "@arena/api";
 import { en } from "@arena/copy";
 import { clock, day, lagosHHMM, naira } from "@arena/format";
-import { arenaLinkFor, earnings, is, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
+import { earnings, is, shareFor, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
+import { shareThing } from "@/features/share";
 import { ActionCard, Banner, BottomSheet, Button, DayLanes, DayRibbon, Divider, EmptyState, Fold, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
 import type { Status } from "@arena/brand/native";
 import { useScenarios } from "@/dev/ScenarioSheet";
@@ -18,7 +19,7 @@ import { useApp } from "@/lib/store";
 import { href } from "@/features/auth/session";
 import { DUGOUT_TAB_HEIGHT, DugoutHeader, DugoutScreen } from "./chrome";
 import { MarkInUseSheet } from "./MarkInUse";
-import { applyArenaEvent, bookingState, confirmArrival, markPaid, mk, needsYou, ownerId, ownerName, releaseBooking, toLaneBlocks, todaySummary, undoAction, useOwnerAction, useOwnerArenas, useToday, type Need } from "./data";
+import { applyArenaEvent, bookingState, confirmArrival, markPaid, mk, needsYou, ownerId, releaseBooking, toLaneBlocks, todaySummary, undoAction, useOwnerAction, useOwnerArenas, useToday, type Need } from "./data";
 import { COACH_KEY, flag, setFlag, useMerchantNow, useMerchantUi } from "./ui";
 
 const hourOf = (t: number) => Number(lagosHHMM(new Date(t).toISOString()).slice(0, 2));
@@ -88,11 +89,8 @@ export function Today() {
   const open = useCallback((id: string) => router.push(`/merchant-booking/${id}`), [router]);
   const onBlock = (b: LaneBlock) => { if (b.source !== "blocked") open(b.id); };
   const onLong = (b: LaneBlock) => { const bk = bookings.find((x) => x.id === b.id); if (bk) { buzz("light"); setQuick(bk); } };
-  const share = async () => {
-    const url = arenaLinkFor(allArenas[0]?.slug ?? "");
-    const message = en.merchant.today.shareMessage(ownerName, url);
-    try { await Share.share({ message }); } catch { try { await (globalThis as { navigator?: { clipboard?: { writeText(t: string): Promise<void> } } }).navigator?.clipboard?.writeText(message); } catch { /* nothing to copy to */ } showToast(en.merchant.payLink.copied); }
-  };
+  // The arena in view goes out as its card (owner, 22 Dec 2026: every share carries its design).
+  const share = () => { const a = arenas[0] ?? allArenas[0]; if (a) shareThing(shareFor.arena(a)); };
   const finishCoach = () => { setFlag(COACH_KEY, "1"); setCoach(false); };
 
   const header = <DugoutHeader pill style={{ paddingBottom: space[4] }} right={<IconButton icon="plus" label={en.merchant.add} tone="plain" color={c.merchant.chromeText} onPress={() => setAddOpen(true)} />} />;

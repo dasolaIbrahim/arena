@@ -3,15 +3,16 @@
 // No scenario switch here (owner, 22 Dec 2026, 13:42: "remove the Scenerio badges from all UI"): the new owner's state
 // comes from the owner start itself, and Switch to player or an owner log-in ends it (./arenas.ts endNewOwner).
 import type { ReactNode } from "react";
-import { Linking, Share, View, type GestureResponderEvent } from "react-native";
+import { Linking, View, type GestureResponderEvent } from "react-native";
 import { useRouter } from "expo-router";
 import { en } from "@arena/copy";
-import { arenaLinkFor } from "@arena/mocks";
+import { shareFor } from "@arena/mocks";
+import { shareThing } from "@/features/share";
 import { Icon, Press, Rows, StatusBadge, T, c, radius, space, stack } from "@arena/ui-native";
 import { DugoutHeader, DugoutScreen } from "./chrome";
 import { href } from "@/features/auth/session";
-import { copyText, useMyArenas } from "./arenas";
-import { ownerName, useOwnerArenas, useVerification } from "./data";
+import { useMyArenas } from "./arenas";
+import { useOwnerArenas, useVerification } from "./data";
 import { COACH_KEY, setFlag, useMerchantUi } from "./ui";
 import { useOwnerReferral } from "@/features/referral/data";
 
@@ -44,10 +45,8 @@ export function More() {
   const startWipe = useMerchantUi((s) => s.startWipe);
   const showToast = useMerchantUi((s) => s.showToast);
   const status = shown(v.data?.status);
-  const share = async () => {
-    const message = en.merchant.today.shareMessage(ownerName, arenaLinkFor(arenas.data?.[0]?.slug ?? ""));
-    try { await Share.share({ message }); } catch { await copyText(message); showToast(en.merchant.payLink.copied); }
-  };
+  // The first arena goes out as its card (owner, 22 Dec 2026: every share carries its design).
+  const share = () => { const a = arenas.data?.[0]; if (a) shareThing(shareFor.arena(a)); };
   return (
     <DugoutScreen header={<DugoutHeader pill title={en.merchant.more.title} />}>
       <View style={{ gap: stack.group }}>
