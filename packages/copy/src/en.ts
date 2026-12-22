@@ -362,6 +362,32 @@ export const en = {
     seeAll: "See all",
   },
 
+  // ── Ways in, shared by players and owners, on the phone and the web (owner, 22 Dec 2026, 14:10: "sign up flows for both
+  // users should have different options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP").
+  // A phone number with a password, or Apple, Google or Facebook (their own password). Never a code.
+  signIn: {
+    phone: "Continue with phone number",
+    withProvider: { apple: "Continue with Apple", google: "Continue with Google", facebook: "Continue with Facebook" },
+    connecting: "Connecting…",
+    or: "or",
+    number: "Phone number",
+    password: "Password",
+    newPassword: "Create a password",
+    rule: "At least 8 characters",
+    show: "Show password",
+    hide: "Hide password",
+    forgot: "Forgot password?",
+    reset: {
+      title: "Reset your password",
+      line: "We'll text you a link to set a new one.",
+      send: "Text me a link",
+      sent: (masked: string) => `We've texted a link to ${masked}.`,
+      open: "Open the link",
+      newTitle: "Set a new password",
+      save: "Save and log in",
+    },
+  },
+
   errors: {
     offline: "You're offline. Reconnect and try again.",
     server_error: "Something went wrong on our side. Try again in a moment.",
