@@ -21,6 +21,7 @@ import { Section, Spec } from "./kit/parts";
 import { EmptyStatesKit } from "./kit/EmptyStates";
 import { NotificationsKit } from "./kit/Notifications";
 import { SponsoredKit } from "./kit/Sponsored";
+import { BracketKit } from "./kit/Bracket";
 import { OrganiseKit } from "./kit/Organise";
 
 const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, at, slotsFor } = showcase;
@@ -341,6 +342,7 @@ function Community() {
         ] },
         { name: "Final", matches: [{ id: "f", a: { name: "To be decided" }, b: { name: "To be decided" } }] },
       ]} />
+      <BracketKit />
       <StandingsTable label="Group A" yourTeam="Yaba Ballers" onPress={() => {}} rows={[
         { pos: 1, team: "Surulere Stars", p: 3, w: 2, d: 1, l: 0, gd: 5, pts: 7 },
         { pos: 2, team: "Yaba Ballers", p: 3, w: 2, d: 0, l: 1, gd: 3, pts: 6 },

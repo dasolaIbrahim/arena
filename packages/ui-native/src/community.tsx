@@ -15,6 +15,7 @@ import { Button, IconButton } from "./buttons";
 import { BottomSheet } from "./chrome";
 import { photoUri } from "./arena";
 import { buzz } from "./now";
+import { BracketTree, ResultsList } from "./bracket";
 
 export type TournamentStatus = keyof typeof en.tournament.status;
 
@@ -68,11 +69,31 @@ export interface Match { id: string; a: { name: string; score?: number }; b: { n
 export interface Round { name: string; matches: ReadonlyArray<Match> }
 
 /**
- * Rounds side by side; swipe across. Your team in full white and its games a step up in tone, the winner's score bold, a
- * live dot on games in play. `tone="raised"` on a sheet; `inset` pads the first and last column from the screen edge;
- * `draws` reads level scores as a draw (league matchdays as columns), so neither side goes quiet.
+ * Rounds side by side. A knockout is the tree (bracket.tsx, after the owner's posters, 22 Dec 2026): fitted to the width
+ * when two rounds fit at a readable size, else a row that swipes across, with the elbows and the trophy either way.
+ * `draws` reads level scores as a draw (league matchdays as columns, swiped), so neither side goes quiet. Your team's
+ * games a step up in tone. `tone="raised"` on a sheet; `inset` pads the first and last column from the screen edge.
  */
+const FIT_MIN = 150;
+const INLINE_COL = 168;
 export function Bracket({ rounds, yourTeam, label, tone = "base", inset = 0, draws }: { rounds: ReadonlyArray<Round>; yourTeam?: string; label: string; tone?: "base" | "raised"; inset?: number; draws?: boolean }) {
+  const [w, setW] = useState(0);
+  if (!draws) {
+    const n = rounds.filter((r) => r.matches.length > 0).length;
+    const room = w - inset * 2;
+    const fits = n * FIT_MIN + (n - 1) * space[3] <= room;
+    return (
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+        {w > 0 && (fits ? (
+          <View style={{ paddingHorizontal: inset }}><BracketTree rounds={rounds} yourTeam={yourTeam} label={label} width={room} tone={tone} /></View>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: inset, paddingTop: space[3] }}>
+            <BracketTree rounds={rounds} yourTeam={yourTeam} label={label} colW={INLINE_COL} tone={tone} />
+          </ScrollView>
+        ))}
+      </View>
+    );
+  }
   const side = (m: Match, k: "a" | "b") => {
     const t = m[k];
     const level = !!draws && m.a.score !== undefined && m.a.score === m.b.score;
@@ -278,15 +299,19 @@ export function InviteLink({ url, onCopy, onShare, bare }: { url: string; onCopy
 
 /**
  * The bracket full screen (owner's team meeting, 22 Dec 2026: "an expandable, shareable bracket view wherever brackets
- * and results appear"): rounds as columns that scroll both ways, your team's games a step up in tone. Swipe the header
- * down or press Close; Share sits beside Close. A league passes its matchdays as the columns, with `draws`.
+ * and results appear"; 13:41: "this expanded view is supposed to show the entire thing at a glance"). The whole
+ * tournament on one screen: a knockout as the fitted tree, every round side by side with its elbows and the trophy; a league as every matchday's results, top to bottom. Nothing scrolls sideways. Swipe the header down or
+ * press Close; Share sits beside Close.
  */
 export function BracketSheet({ open, onClose, title, rounds, yourTeam, draws, onShare }: { open: boolean; onClose: () => void; title: string; rounds: ReadonlyArray<Round>; yourTeam?: string; draws?: boolean; onShare?: () => void }) {
+  const [w, setW] = useState(0);
   return (
     <BottomSheet full open={open} onClose={onClose} title={title} closeLabel={en.menu.close}
       actions={onShare ? <IconButton icon="share" label={en.tournaments.full.share} tone="plain" onPress={onShare} /> : undefined}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: space[3], paddingBottom: space[8] }} showsVerticalScrollIndicator={false}>
-        <Bracket rounds={rounds} yourTeam={yourTeam} label={title} tone="raised" inset={space[6]} draws={draws} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: space[6], paddingTop: space[4], paddingBottom: space[8] }} showsVerticalScrollIndicator={false}>
+        <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+          {draws ? <ResultsList rounds={rounds} yourTeam={yourTeam} label={title} /> : w > 0 ? <BracketTree rounds={rounds} yourTeam={yourTeam} label={title} width={w} /> : null}
+        </View>
       </ScrollView>
     </BottomSheet>
   );

@@ -1164,6 +1164,8 @@ export const en = {
     full: {
       expand: "Expand",
       share: "Share results",
+      champions: "Champions",
+      toDecide: "To be decided",
       line: (name: string, round?: string) => (round ? `${name} · ${round} · results` : `${name} · results`),
     },
   },

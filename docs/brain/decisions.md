@@ -293,3 +293,9 @@ What it changes:
 - **The owner's approval of teams** registering for their own tournament stays. That is the owner's choice, not ARENA reviewing the owner.
 
 Applied by three builders: the phone owner start and Add arena; the web owner start and the arena form; the web tournaments (W08/W09) and badge (W13).
+
+## 22 Dec 2026, 13:41 to 13:50: the bracket, read whole, after two posters
+- 13:41, on the expanded results of a league (Matchday 2 cut off at the right): "this expanded view is supposed to show the entire thing at a glance".
+- About 13:50, two posters: WNBA Playoffs '24 and the Davis Cup Final 8, Bologna 2025, with "tournament bracket reference for arena tournaments".
+- Approved direction: the bracket is a tree read left to right, an elbow joining each pair to the game its winners meet in, each round's name stepping down with its column, the trophy under the final. The expanded view fits the phone's width: no sideways scroll. A league's expanded view is every matchday's results, one line a game.
+- 13:42, also: "remove the \"Scenerio\" badges from all UI" (done) and "delete the public site for now" (asked: the website page only; done, the hub is two rows of two).
