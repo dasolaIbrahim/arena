@@ -1,4 +1,4 @@
-// P18 Tournaments: a sport filter, then three quiet sections (registration open, happening now, finished), one card per
+// P18 Tournaments, a tab in the bottom bar since 22 Dec 2026: a sport filter, then three quiet sections (registration open, happening now, finished), one card per
 // row. Your own tournaments sit in one row under the headline.
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -9,7 +9,7 @@ import { en } from "@arena/copy";
 import { naira } from "@arena/format";
 import type { Tournament } from "@arena/mocks";
 import { Chip, EmptyState, TournamentCard, gutter, space, stack } from "@arena/ui-native";
-import { Screen, TopBar } from "@/features/shared/Screen";
+import { Screen } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { cardStatus, datesLine, joinedAs, listTournaments, useTournamentsLocal } from "./data";
 
@@ -23,8 +23,7 @@ export function TournamentsScreen() {
   const local = useTournamentsLocal((s) => s.joined);
   const q = useQuery({ queryKey: ["tournaments"], queryFn: listTournaments });
   return (
-    <Screen bottom="none">
-      <TopBar onBack="router" />
+    <Screen bottom="tabs">
       <Headline>{en.tournaments.title}</Headline>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, gap: space[2] }}>
         {SPORTS.map((s) => <Chip key={s} selected={sport === s} onPress={() => setSport(s)}>{s === "all" ? en.core.explore.all : en.sport[s]}</Chip>)}

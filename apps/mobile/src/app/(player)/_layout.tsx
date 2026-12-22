@@ -1,4 +1,5 @@
-// The player app: four icon-only tabs (Home, Explore, Bookings, Live) on the floating glass bar. The bar slides away
+// The player app: five icon-only tabs (Home, Explore, Tournaments, Bookings, Live) on the floating glass bar. Tournaments
+// joined the bar on the owner's word, 22 Dec 2026: "add it to the bottom nav main menu". The bar slides away
 // when a screen scrolls down (Screen's onScroll sets `tabBarHidden`) and back on scroll up.
 import { View } from "react-native";
 import { Tabs } from "expo-router";
@@ -10,6 +11,7 @@ import { useApp } from "@/lib/store";
 const TABS: readonly { key: TabKey; label: string }[] = [
   { key: "home", label: en.tabs.home },
   { key: "explore", label: en.tabs.explore },
+  { key: "tournaments", label: en.tabs.tournaments },
   { key: "bookings", label: en.tabs.bookings },
   { key: "live", label: en.tabs.live },
 ];
@@ -33,6 +35,7 @@ export default function PlayerLayout() {
     <Tabs tabBar={(p) => <PlayerTabBar {...(p as unknown as BarProps)} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.surface.canvas } }} backBehavior="initialRoute">
       <Tabs.Screen name="home" />
       <Tabs.Screen name="explore" />
+      <Tabs.Screen name="tournaments" />
       <Tabs.Screen name="bookings" />
       <Tabs.Screen name="live" />
     </Tabs>

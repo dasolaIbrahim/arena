@@ -148,7 +148,7 @@ export function Home() {
       <View style={{ gap: stack.group }}>
         <Greeting name={session ? user?.name : undefined} avatarUrl={user?.avatarUrl} hour={new Date(now).getHours()} unread={unread}
           onProfile={() => (session ? router.push(href("/profile")) : router.push({ pathname: "/sign-up", params: { returnTo: "/home" } }))}
-          onTournaments={() => router.push(href("/tournaments"))} onBell={() => router.push(href("/notifications"))} onMenu={() => router.push("/menu")} />
+          onBell={() => router.push(href("/notifications"))} onMenu={() => router.push("/menu")} />
         {offline && <Banner tone="offline">{en.offline.banner(clock(new Date(feed.dataUpdatedAt || now).toISOString()))}</Banner>}
         {/* The accordion (owner, 19 Dec 2026): folded, one widget; open, the photo, the tiles and the sports. */}
         {open ? (

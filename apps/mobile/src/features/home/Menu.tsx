@@ -52,7 +52,7 @@ export function Menu() {
   const quick: readonly { label: string; icon: IconName; go: () => void }[] = [
     { label: en.menu.quick.book, icon: "plus", go: () => router.replace("/explore") },
     // Owner, 22 Dec 2026: "add the tournament as a icon on the main menu". It takes the place of the Tournaments row.
-    { label: en.tournaments.title, icon: "tournaments", go: () => router.push(href("/tournaments")) },
+    { label: en.tournaments.title, icon: "tournaments", go: () => router.replace(href("/tournaments")) },
     { label: en.menu.quick.checkIn, icon: "scan", go: () => router.replace("/bookings") },
     { label: en.menu.quick.invite, icon: "share", go: () => void shareText(en.core.menu.inviteMessage) },
   ];

@@ -19,8 +19,8 @@ const fade = (on: boolean) => {
   return withTiming(on ? 1 : 0, { duration: dur.change, easing: ease, reduceMotion: ReduceMotion.System });
 };
 
-/** Avatar, a greeting by the hour and the player's first name; Tournaments, the bell (with a dot for anything unread) and the menu. */
-export function Greeting({ name, avatarUrl, hour, unread, onProfile, onTournaments, onBell, onMenu }: { name?: string; avatarUrl?: string; hour: number; unread: number; onProfile: () => void; onTournaments: () => void; onBell: () => void; onMenu: () => void }) {
+/** Avatar, a greeting by the hour and the player's first name; the bell (with a dot for anything unread) and the menu. */
+export function Greeting({ name, avatarUrl, hour, unread, onProfile, onBell, onMenu }: { name?: string; avatarUrl?: string; hour: number; unread: number; onProfile: () => void; onBell: () => void; onMenu: () => void }) {
   const first = name?.split(" ")[0];
   return (
     <Row style={{ gap: space[3], minHeight: 48 }}>
@@ -42,8 +42,6 @@ export function Greeting({ name, avatarUrl, hour, unread, onProfile, onTournamen
           <T v="titleM" numberOfLines={1}>{first ?? en.core.menu.signIn}</T>
         </View>
       </Press>
-      {/* Owner, 22 Dec 2026: "you havent added tournament menu to the homepage main menu": the trophy sits in Home's own top bar. */}
-      <IconButton icon="tournaments" label={en.home.openTournaments} tone="plain" onPress={onTournaments} />
       <View>
         <IconButton icon="notifications" label={en.home.notifications(unread)} tone="plain" onPress={onBell} />
         {unread > 0 && <View pointerEvents="none" style={{ position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: c.status.live.dot }} />}

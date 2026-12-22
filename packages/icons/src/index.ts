@@ -128,4 +128,4 @@ export const AMENITY_ICON: Record<Amenity, IconName> = {
 };
 
 /** The four tabs (owner, 18 Dec: icon only). Explore takes the brand's Map icon. */
-export const TAB_ICON = { home: "home", explore: "map", bookings: "bookings", live: "live" } as const satisfies Record<string, IconName>;
+export const TAB_ICON = { home: "home", explore: "map", tournaments: "tournaments", bookings: "bookings", live: "live" } as const satisfies Record<string, IconName>;

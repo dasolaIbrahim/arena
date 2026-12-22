@@ -37,14 +37,13 @@ export const en = {
   },
 
   // The tab bar is icon only; these are its accessible names.
-  tabs: { home: "Home", explore: "Explore", bookings: "Bookings", live: "Live" },
+  tabs: { home: "Home", explore: "Explore", tournaments: "Tournaments", bookings: "Bookings", live: "Live" },
 
   home: {
     title: "Game on near you",
     nextGame: "Your next game",
     nearYou: "Near you",
     menu: "Menu",
-    openTournaments: "Tournaments",
     // The top of Home (owner, 19 Dec 2026: "add these to the homepage").
     greeting: (hour: number) => (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"),
     notifications: (unread: number) => (unread ? `Notifications, ${unread} new` : "Notifications"),

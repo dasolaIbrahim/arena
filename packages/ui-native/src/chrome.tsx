@@ -51,7 +51,7 @@ void glass;
 export type TabKey = keyof typeof TAB_ICON;
 
 /**
- * Four icon-only tabs floating over content (owner: "icon only"). The lens (a quiet raised pill) slides to the
+ * Icon-only tabs floating over content (owner: "icon only"): five for players since 22 Dec 2026, four for merchants. The lens (a quiet raised pill) slides to the
  * active tab; the bar slides away on scroll down and back on scroll up.
  */
 export function FloatingTabBar({ tabs, value, onChange, hidden, label }: { tabs: ReadonlyArray<{ key: TabKey; label: string; badge?: boolean }>; value: TabKey; onChange: (k: TabKey) => void; hidden?: boolean; label: string }) {
