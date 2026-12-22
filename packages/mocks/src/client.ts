@@ -81,6 +81,31 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
 
   return {
     auth: {
+      // Demo rules (owner, 22 Dec 2026, 14:10: passwords, no codes): any password of 8 or more characters makes an
+      // account, and any password logs in. The failures stay reachable through the password_wrong, account_exists and
+      // provider_cancelled scenarios. Apple, Google and Facebook return the sample player's name, ready to confirm.
+      signUp: (_phone, password) =>
+        net(() => {
+          if (password.length < 8) throw new ApiError("password_weak");
+          if (is("account_exists")) throw new ApiError("account_exists");
+          return { token: "mock-token", user: { ...ME, name: "", standing, prefs } };
+        }),
+      logIn: (_phone, password) =>
+        net(() => {
+          if (is("password_wrong") || !password) throw new ApiError("password_wrong");
+          return { token: "mock-token", user: { ...ME, standing, prefs } };
+        }),
+      withProvider: () =>
+        net(() => {
+          if (is("provider_cancelled")) throw new ApiError("provider_cancelled");
+          return { token: "mock-token", user: { ...ME, standing, prefs }, isNew: !is("returning_user") };
+        }),
+      requestPasswordReset: () => net(() => undefined),
+      resetPassword: (_token, password) =>
+        net(() => {
+          if (password.length < 8) throw new ApiError("password_weak");
+          return { token: "mock-token", user: { ...ME, standing, prefs } };
+        }),
       sendOtp: () => net(() => undefined),
       verifyOtp: (_phone, code) =>
         net(() => {

@@ -25,6 +25,11 @@ export type ApiErrorCode =
   | "timeout"
   | "not_found"
   | "otp_wrong"
+  | "password_wrong"
+  | "password_weak"
+  | "account_exists"
+  | "no_account"
+  | "provider_cancelled"
   | "slot_taken"
   | "hold_expired"
   | "payment_failed"
@@ -46,12 +51,28 @@ export class ApiError extends Error {
   }
 }
 
+/** The companies you can sign up or log in with, beside a phone number and password (owner, 22 Dec 2026, 14:10). */
+export type AuthProvider = "apple" | "google" | "facebook";
+
 /** Who to book for: the player alone, or one of their teams (by id, from `auth.me().teams`). */
 export type BookFor = { kind: "me" } | { kind: "team"; teamId: string };
 
 export interface ApiClient {
   auth: {
+    // Every account uses a password, never a code (owner, 22 Dec 2026, 14:10: "phone, gmail, appleid, social link.. and
+    // all uses passeword .. no OTP"). Players and owners alike.
+    /** A new account from a Nigerian number (+234…) and a password of at least 8 characters. */
+    signUp(phone: string, password: string): Promise<Session>;
+    logIn(phone: string, password: string): Promise<Session>;
+    /** Sign up or log in with Apple, Google or Facebook. `idToken` is what the company's own sign-in sheet returns; `isNew` says which it was. */
+    withProvider(provider: AuthProvider, idToken: string): Promise<Session & { isNew: boolean }>;
+    /** Texts a link to set a new password (a link, never a code). */
+    requestPasswordReset(phone: string): Promise<void>;
+    /** Sets the new password from the link's token and signs in. */
+    resetPassword(token: string, password: string): Promise<Session>;
+    /** @deprecated Codes are gone (22 Dec 2026, 14:10). Removed once the phone and web stop calling it. */
     sendOtp(phone: string): Promise<void>;
+    /** @deprecated Codes are gone (22 Dec 2026, 14:10). Removed once the phone and web stop calling it. */
     verifyOtp(phone: string, code: string): Promise<Session>;
     me(): Promise<User>;
     /** Replaces the player's preferences (sports, times, style) and returns the updated user. */
