@@ -388,3 +388,12 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 - Found on the way: in Floodlight the secondary button's fill is the same token as `surface.raised`, so a secondary button inside a raised row has no shape. The web owner start's "Couldn't reach NIMC · Try again" row is flat now, like the badge's NIN check (W13). Studio call, recorded in design.md.
 - The web kit's "pending" banner demo said a NIN was being checked (a review wait that no longer exists); it shows the offline-queue line bookings really use.
 - Live 16:36 (the deploy before it, with the flat card, the no-gradient sweep and the share system, went out at 16:28 from 7c278d4).
+
+## 22 Dec 2026, 19:02 to 19:03: four studio calls confirmed; Netlify's paid plan dropped; GitHub at the end
+- Owner, on the list of open calls: "continue with these" (the referral programme rules, the four renderer calls on the awards, the Legend card's double hairline, the sponsored square's inset panel and the 2:3 tall cards). All four stand as decided:
+  - Referral rules: a friend's first paid game is ₦1,000 off and the player gets ₦1,000 credit when that game is played, off the next booking by itself; a referred owner pays no ARENA fee for a month and the referrer earns a free month when the new arena's first booking lands; one code per new account; codes are the first name or the business's first word in capitals plus three digits (TOBI284, LEGENDS284).
+  - The awards: the capsule's icon at 62% of its face, the floodlight's beam as its surprise, no corner arcs on the pitch glyph, no cut-through on the 25 (it has no zero).
+  - The player card: Legend wears a double Chalk hairline, never a Signal rim.
+  - Photos: the sponsored square keeps its 1:1 picture with the offer on an inset Night panel; tall cards are 2:3.
+- "forget about neetlify": the paid plan is off the table. The free plan's badge stays on published pages and the app keeps leaving room for it (BadgeRoom); deploys carry on on the one site.
+- "and we will do github when done with the projejct": the push waits until the project is done; the repo stays GitHub-ready.

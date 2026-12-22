@@ -23,7 +23,7 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | Studio rituals and roles | `.claude/commands/`, `.claude/agents/` |
 | Shots, critiques, usability, gate reviews | `studio/` |
 | **Design as it stands** (the current UI, updated on every iteration) | `docs/brain/design.md` |
-| **Phase status (19 Dec 2026):** Phases 0, 1 and 2 approved (Phase 2: "i approve them, you can add more components", 18 Dec 21:50); Phase 3 (splash + walkthrough) next | gate docs in `studio/gates/` |
+| **Phase status (22 Dec 2026, 19:05):** Phases 0 to 8 built and live (0 to 2 gated, 3 to 8 as the owner's batches); 9 Admin not built; 10's website page taken down at the owner's word; 11 polish and proof partly done. Table at the end of this file | gate docs in `studio/gates/` |
 | **The ARENA app on the web** (the phone app as a web build, served under /phone on the one site; its own site, arena-app-fae7, was deleted 22 Dec 2026 at the owner's word; Netlify adds its own "Powered by Netlify" badge on published sites) | built into the one site by `scripts/build-design-site.mjs` (splash and preloads: `scripts/app-shell.mjs`), from a clean checkout of HEAD; players at /phone/home, arena owners at /phone/today; the hub at the site root links to each |
 | **Floodlight, the design-system site** (side menu: Overview · Foundations · Web components · Phone components · Brand; built as a light web app; live at https://arena-design-system.netlify.app, not indexed) | `apps/web/app/design-system/`; the brand book it shows: `apps/web/public/brand-book/`; build `scripts/build-design-site.mjs`, deploy `scripts/deploy-netlify.mjs`, site id `scripts/netlify-site.json` |
 | Kitchen Sinks (every component, every state; the site shows them one group at a time) | web `apps/web/app/kitchen-sink/`, phone `apps/mobile/src/dev/KitchenSink.tsx` |
@@ -48,8 +48,17 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | 0 · Intake | Done, gate approved 18 Dec 2026 (`studio/gates/phase-0.md`) |
 | 1 · Direction (tiles) | Done, tile C picked 18 Dec 2026 20:15; gate answers 21:15 (`studio/gates/phase-1.md`) |
 | 2 · Foundations | Done, approved 18 Dec 2026 21:50 ("i approve them, you can add more components"); the design-system site Floodlight went live the same night |
-| 3 · Splash + walkthrough | Next |
-| 4-11 | Not started |
+| 3 · Splash + walkthrough | Built 19 Dec 2026 (batch 1), iterated with the owner the same morning (Black stage, quieter streets); live |
+| 4 · Player core loop P02–P12 | Built 19 Dec (batch 2), iterated through 22 Dec (Home's shelves and accordion, Explore, five tabs); live |
+| 5 · Player after booking P13–P17, P23 | Built 19 Dec (batch 3); live |
+| 6 · Player social and account P18–P22, P24–P27 | Built 19 Dec (batch 3), grown 22 Dec (tournaments, progress and the 3D awards, the player card, referrals, sharing, password sign-in); live |
+| 7 · Merchant mobile M01–M10 | Built 19 Dec (batch 4); the owner start, Add arena, mini tournaments and referrals added 22 Dec; live |
+| 8 · Merchant web W01–W16 | Built 22 Dec (batches 5a and 5b) with the owner start at /m/start; live at /m |
+| 9 · Admin A01–A09 | Not built: a placeholder route, left out of the site. The owner's no-review rule (22 Dec 13:33) removed its approval queues (A03, A04); nothing else has been asked for. Open |
+| 10 · Public web PW1–PW3 + OG images | The website page was built, then taken down at the owner's word (22 Dec 13:42, "Only the website page"); the coming-soon page stays; every share link has its OG image. Open: the public site itself, when the owner wants it back |
+| 11 · Polish and proof | Partly: HANDOFF.md is current; the first-load performance pass ran 22 Dec; every screen was audited against the slop catalogue as it landed. Open: one final critique, copy and accessibility pass over everything |
+
+Phases 3 to 8 were not gated one by one: from 19 Dec 01:38 the owner directed the build in batches ("build the interfaces one batch after another", 07:45), each shown and deployed as it landed. Status written 22 Dec 2026, 19:05.
 
 ## How to resume
 1. Read `TODO.md` and the latest `studio/gates/phase-N.md`.

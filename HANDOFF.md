@@ -93,7 +93,7 @@ The web dashboard reads every owner screen through one adapter. Same style as th
 
 ### Referrals (22 Dec, `apps/mobile/src/features/referral/data.ts`, `apps/web/features/merchant/data-referrals.ts`)
 
-The player's invite screen (`/invite`), the owner's Referrals screen on the phone (`/referrals`) and the web dashboard (`/m/referrals`) read these adapters. Rules: a friend's first paid game is ₦1,000 off, the player gets ₦1,000 credit when it is played; an owner's referral gets a month with no ARENA fee, and the owner a free month when the new arena's first booking lands. One code per new account.
+The player's invite screen (`/invite`), the owner's Referrals screen on the phone (`/referrals`) and the web dashboard (`/m/referrals`) read these adapters. Rules (confirmed by the owner, 22 Dec 2026): a friend's first paid game is ₦1,000 off, the player gets ₦1,000 credit when it is played, and the credit comes off their next booking by itself; an owner's referral gets a month with no ARENA fee, and the owner a free month when the new arena's first booking lands. One code per new account. Codes are the first name or the business's first word in capitals plus three digits (TOBI284, LEGENDS284).
 
 | Client call | Proposed request | Response schema |
 |---|---|---|
