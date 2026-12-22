@@ -351,3 +351,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 22 Dec 2026, 15:07: the awards' direction approved; more depth
 - Owner, on the sheet of six shapes in brand colours (flat matte faces, floodlit): "nice... but give it more depth". So the shapes, the colours per category, the four-part rule and the matte finish are approved; the objects get thickness: a slab about twice as thick, seen at a slight tilt so the side wall shows, the face a step below the rim with a soft shadow inside the rim, the icon and numerals carved deeper, a stronger key light with a gradient down the walls and a longer soft contact shadow. Still no chrome or gloss.
 - The studio's call, open to the owner: count milestones in one family (10 · 25 · 50 · 100 games) carry the number in Sora ExtraBold as their centre glyph instead of the family icon, so four medals in a row are told apart.
+
+## 22 Dec 2026, 15:11: depth is detail, not shadow
+- Owner, on the thicker, heavily shaded games medal: "wheen i say depth i dont mean shadows.. i mean the details in each award.. the shadows shouldnt be too much so it doent look weird or too much".
+- So shading goes back to the first look (straight-on, a light contact shadow, no dark rim shadow) and the richness moves into the object: a two-step rim profile with a hairline inner ring and a finely reeded edge on the top tier, the icon as a raised inlay with its complete glyph detail, a fine matte grain and a gentle dome on the face. Still four parts, still matte, still brand colours per category.
