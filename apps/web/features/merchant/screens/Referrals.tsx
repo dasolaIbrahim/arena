@@ -6,10 +6,11 @@
 import { useState, type CSSProperties } from "react";
 import { en } from "@arena/copy";
 import { dayMonth } from "@arena/format";
-import type { OwnerReferral, OwnerReferralStatus, ReferredOwner } from "@arena/mocks";
+import { OWNER, shareFor, type OwnerReferral, type OwnerReferralStatus, type ReferredOwner } from "@arena/mocks";
 import { Button, DataTable, Icon, Input, cx, type Column } from "@arena/ui-web";
 import { cleanCode, redeemError, redeemOwnerCode, useOwnerReferral } from "../data-referrals";
 import { PageHead, PageSkeleton, Panel, QueryState, SectionHead } from "../shared";
+import { openShare } from "../share";
 import { useMerchantUi } from "../ui";
 import sh from "../shared.module.css";
 import s from "./referrals.module.css";
@@ -17,17 +18,13 @@ import s from "./referrals.module.css";
 const R = en.referral;
 const O = en.referral.owner;
 
-type Toast = ReturnType<typeof useMerchantUi>["showToast"];
-
 async function copy(text: string) {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 
-// TODO(share): swap the copied text for the designed invite card (the 1200×630 link preview and the 1080×1920 story built
-// from the code panel) and its link page, through the share system. Every share carries its design (owner, 22 Dec 2026).
-export async function shareOwnerInvite(code: string, toast: Toast) {
-  const ok = await copy(O.message(code));
-  toast(ok ? O.inviteCopied : en.core.share.cantCopy, ok ? undefined : { tone: "error" });
+/** The invite leaves as its designed card and link page (owner, 22 Dec 2026: every share carries its design). */
+export function shareOwnerInvite(code: string) {
+  openShare(shareFor.invite({ role: "owner", name: OWNER.name, code }));
 }
 
 /** The code on Night: what both owners get, the code as large as the column allows, Copy and Share. */
@@ -126,7 +123,7 @@ export function Referrals() {
 function ReferralsScreen({ r }: { r: OwnerReferral }) {
   const ui = useMerchantUi();
   const live = r.referred.filter((o) => o.status !== "signed_up").length;
-  const share = () => void shareOwnerInvite(r.code, ui.showToast);
+  const share = () => shareOwnerInvite(r.code);
   const copyCode = async () => { const ok = await copy(r.code); ui.showToast(ok ? O.codeCopied : en.core.share.cantCopy, ok ? undefined : { tone: "error" }); };
   return (
     <div className={s.page}>
