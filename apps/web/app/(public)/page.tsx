@@ -9,7 +9,8 @@ import s from "./hub.module.css";
 // arena-design-system.netlify.app: one card per audience, each the one link for it. The phone app lives under /phone
 // on the same site (scripts/build-design-site.mjs), the owner's web dashboard under /m.
 // Players start fresh (owner, 13:11: "this flow should start from the very begining, fresh user, walkthrough screen then
-// onboarding flow"): ?fresh clears the saved state once, so the walkthrough and sign-up come first.
+// onboarding flow"): ?fresh clears the saved state once, so the walkthrough and sign-up come first. Owners start fresh too
+// (13:16: "the merchant onboarding flow for both mobile and web is no where to be found"): sign-up, then the first arena.
 export const metadata: Metadata = {
   title: "ARENA · Prototypes",
   robots: { index: false, follow: false },
@@ -21,8 +22,8 @@ type Door = { key: string; href: string; shot: string; alt: string; kind: "phone
 
 const DOORS: Door[] = [
   { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", alt: "The walkthrough's first scene", kind: "phone", ...t.players },
-  { key: "owner-phone", href: "/phone/today", shot: "/hub/merchant-phone.jpg", alt: "The arena owner's Today", kind: "phone", ...t.ownerPhone },
-  { key: "owner-web", href: "/m/", shot: "/hub/merchant-web.jpg", alt: "The owner's web dashboard", kind: "web", ...t.ownerWeb },
+  { key: "owner-phone", href: "/phone/become-a-merchant?fresh=1", shot: "/hub/merchant-phone.jpg", alt: "The arena owner's Today", kind: "phone", ...t.ownerPhone },
+  { key: "owner-web", href: "/m/start/?fresh=1", shot: "/hub/merchant-web.jpg", alt: "The owner's web dashboard", kind: "web", ...t.ownerWeb },
   // Owner, 12:46: "add 2 more cards for website and coming soon page"; 12:48: "stick with the size of the current cards".
   // 13:42: "delete the public site for now": the Website card and /website/ are off (features/site keeps its sections,
   // which coming soon shares). Four cards make two rows of two at the same size, so the balancing blank card went too.
