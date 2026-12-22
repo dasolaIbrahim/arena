@@ -92,6 +92,32 @@
   outline: 2px solid var(--color-line-focus);
   outline-offset: 4px;
 }
+/* A card with nothing to open (the website while it is in design, and the empty card): the same shape, no lift, no hover, no pointer. */
+.door[data-static] {
+  cursor: default;
+}
+.door[data-static]:hover,
+.door[data-static]:active {
+  transform: none;
+}
+.door[data-static]:hover .barLive {
+  transform: scaleX(0.3333);
+}
+/* The empty card (owner, 22 Dec 19:13: "an empty card for the website"; 23 Dec: "the last one should be left empty for now"): a pitch
+   drawing and the foot, the picture filling the card. */
+.item[data-empty-only] .stage {
+  flex: 1;
+}
+.emptyLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-line-divider);
+  stroke-width: 1.5;
+}
+
 /* The screen, shown as the device it runs on: a phone standing in the middle, or a browser window leaning off the edge. */
 .stage {
   position: relative;
@@ -181,32 +207,6 @@
   transform: scaleX(1);
 }
 
-.foot {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin-top: var(--space-12);
-}
-.footLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--layout-tap-target-min);
-  padding: 0 var(--space-3);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  border-radius: var(--radius-pill);
-  transition: color var(--duration-change) var(--easing-brand);
-}
-.footLink:hover {
-  color: var(--color-text-primary);
-}
-.footLink:focus-visible {
-  outline: 2px solid var(--color-line-focus);
-}
-
 @keyframes rise {
   from {
     opacity: 0;
@@ -215,6 +215,10 @@
 }
 
 @media (max-width: 960px) {
+  /* Nine cards do not fill two columns: the empty one is only a placeholder for the three-by-three grid. */
+  .item[data-empty-only] {
+    display: none;
+  }
   .doors {
     max-width: calc((1120px - 2 * var(--space-6)) / 3 * 2 + var(--space-6));
     grid-template-columns: repeat(2, minmax(0, 1fr));
