@@ -16,11 +16,24 @@ let photoBase = "";
 export function setPhotoBase(base: string) { photoBase = base.replace(/\/$/, ""); }
 export const photoUri = (url: string) => (url.startsWith("/") ? photoBase + url : url);
 
-function Meta({ a }: { a: Arena }) {
+/**
+ * Area, distance and the price. Money is never clamped (QA 22 Dec 2026: "₦12,500…" lost its "/hr"): on the full-width
+ * card it is one line that may wrap; in a row, where the thumb and status take room, the price gets its own line.
+ */
+function Meta({ a, stacked }: { a: Arena; stacked?: boolean }) {
+  const where = `${a.area}${a.distanceKm !== undefined ? ` · ${km(a.distanceKm)}` : ""}`;
+  const price = <T v="caption" tone="primary">{naira(a.priceFrom.amount)}<T v="caption" tone="secondary">{en.arena.perHour}</T></T>;
+  if (stacked) {
+    return (
+      <View style={{ gap: space[0.5] }}>
+        <T v="caption" tone="secondary" numberOfLines={1}>{where}</T>
+        {price}
+      </View>
+    );
+  }
   return (
-    <T v="caption" tone="secondary" numberOfLines={1}>
-      {a.area}
-      {a.distanceKm !== undefined ? ` · ${km(a.distanceKm)}` : ""}
+    <T v="caption" tone="secondary">
+      {where}
       {" · "}
       <T v="caption" tone="primary">{naira(a.priceFrom.amount)}</T>
       {en.arena.perHour}
@@ -114,7 +127,7 @@ export function ArenaRow({ arena: a, onOpen, trailing }: { arena: Arena; onOpen?
       <Thumb a={a} />
       <View style={{ flex: 1, gap: stack.pair }}>
         <T v="bodyStrong" numberOfLines={1}>{arenaName(a)}</T>
-        <Meta a={a} />
+        <Meta a={a} stacked />
       </View>
       {trailing ?? <StatusBadge status={a.status} size="dot">{statusLine(a)}</StatusBadge>}
     </Press>

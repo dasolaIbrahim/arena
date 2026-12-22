@@ -20,7 +20,10 @@ export function Chip({ selected, icon, count, onPress, children }: { selected?: 
   );
 }
 
-/** Two to four options; the thumb slides on transform in the brand easing. With no `value`, nothing is chosen yet and the thumb waits, hidden. */
+/**
+ * Two to four options; the thumb slides on transform in the brand easing. With no `value`, nothing is chosen yet and the thumb waits, hidden.
+ * Each option's press box reaches over the track's padding, so it is 48 tall while the thumb stays 40 (≥ 44 pt targets).
+ */
 export function SegmentedControl<V extends string>({ options, value, onChange, label }: { options: ReadonlyArray<{ value: V; label: string }>; value: V | undefined; onChange: (v: V) => void; label: string }) {
   const [w, setW] = useState(0);
   const found = options.findIndex((o) => o.value === value);
@@ -33,7 +36,7 @@ export function SegmentedControl<V extends string>({ options, value, onChange, l
       {seg > 0 && <Animated.View style={[{ position: "absolute", top: space[1], bottom: space[1], left: space[1], width: seg, borderRadius: radius.pill, backgroundColor: c.surface.raised }, thumb]} />}
       {options.map((o) => (
         <Press key={o.value} accessibilityRole="radio" accessibilityState={{ checked: o.value === value }} onPress={() => { buzz("light"); onChange(o.value); }}
-          style={{ flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center" }}>
+          style={{ flex: 1, minHeight: 40 + space[1] * 2, marginVertical: -space[1], alignItems: "center", justifyContent: "center" }}>
           <T v="label" tone={o.value === value ? "primary" : "secondary"}>{o.label}</T>
         </Press>
       ))}
@@ -41,7 +44,8 @@ export function SegmentedControl<V extends string>({ options, value, onChange, l
   );
 }
 
-const initials = (name: string) => name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+/** The first letters of the first two names; "&" and other marks are skipped ("Tobi & Seun" is TS, not T&). */
+const initials = (name: string) => name.split(/\s+/).filter((p) => /^[\p{L}\p{N}]/u.test(p)).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
 export function Avatar({ name, src, size = 40 }: { name: string; src?: string; size?: number }) {
   return (

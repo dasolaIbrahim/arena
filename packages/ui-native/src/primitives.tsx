@@ -51,6 +51,9 @@ export function Press({ style, children, disabled, onPressIn, onPressOut, ...res
       hitSlop={6}
       style={[style, a]}
       {...rest}
+      // React Native Web's Pressable ignores `focusable` and sets its own tabIndex, so a hidden or faded control
+      // (a closed swipe action, the walkthrough's waiting buttons) leaves the tab order through tabIndex.
+      tabIndex={rest.focusable === false ? -1 : rest.tabIndex}
     >
       {children}
     </AnimatedPressable>

@@ -65,7 +65,7 @@ export function SlotChip({ slot, state, inRange, onPress, onTaken }: { slot: Slo
       {st === "taken" && <Stripes />}
       {st === "live" && <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: c.status.live.dot }} />}
       {st === "held_by_me" && <Icon name="clock" size={16} color={c.text.primary} />}
-      <T v="label" tone={st === "past" ? "disabled" : quiet ? "secondary" : "primary"}>{label}</T>
+      <T v="label" tone={st === "past" ? "tertiary" : quiet ? "secondary" : "primary"}>{label}</T>
     </>
   );
   const a11y = `${label}, ${st === "taken" ? en.book.booked : st === "live" ? en.status.live() : st === "held_by_me" ? en.hold.held : st === "past" ? "" : en.status.available}`;

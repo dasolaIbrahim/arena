@@ -11,6 +11,8 @@ import { buzz } from "./now";
 export type ButtonVariant = "primary" | "go" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "l" | "m" | "s";
 const H: Record<ButtonSize, number> = { l: 56, m: 48, s: 36 };
+/** Every press box is at least 44 tall (docs: ≥ 44 pt targets). The small pill keeps its 36 look; its touch box grows 4 above and below without moving the layout. */
+const TOUCH = 44;
 
 /** Three dots that breathe in turn; the button keeps its width while it works. */
 function Dots({ color }: { color: string }) {
@@ -33,35 +35,42 @@ function Dot({ i, color }: { i: number; color: string }) {
  * One button for the whole app. Primary (Signal) once per screen; Go is the green "it's on" for check-in and confirm.
  * `price` sets the label left and the amount right. Disabled buttons say why underneath.
  */
-export function Button({ variant = "primary", size = "l", icon, price, loading, disabled, reason, full = true, onPress, children, style }: {
+export function Button({ variant = "primary", size = "l", icon, price, loading, disabled, reason, full = true, focusable, onPress, children, style }: {
   variant?: ButtonVariant; size?: ButtonSize; icon?: IconName; price?: string; loading?: boolean; disabled?: boolean; reason?: string; full?: boolean;
+  /** False while the button is faded out (a cross-fade keeps it mounted): keyboard focus skips it. */
+  focusable?: boolean;
   onPress?: () => void; children: ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const v = c.action[variant];
   const off = disabled || loading;
-  const fg = disabled ? c.text.disabled : v.fg;
+  // Disabled keeps its label readable (5:1 on the raised tone, QA 22 Dec 2026): it is the only thing saying what the button will do.
+  const fg = disabled ? c.text.secondary : v.fg;
+  const grow = Math.max(0, TOUCH - H[size]) / 2;
   return (
     <View style={[{ gap: space[2] }, full ? { alignSelf: "stretch" } : { alignSelf: "flex-start" }, style]}>
       <Press
         disabled={off}
         onPress={onPress}
+        focusable={focusable}
         accessibilityState={{ disabled: !!disabled, busy: !!loading }}
         accessibilityLabel={typeof children === "string" ? (price ? `${children}, ${price}` : children) : undefined}
-        style={{
-          height: H[size], minWidth: 44, borderRadius: radius.pill, paddingHorizontal: size === "s" ? space[4] : space[6],
+        style={{ height: H[size] + grow * 2, marginVertical: -grow, minWidth: 44, justifyContent: "center" }}
+      >
+        <View style={{
+          height: H[size], borderRadius: radius.pill, paddingHorizontal: size === "s" ? space[4] : space[6],
           backgroundColor: disabled ? c.surface.raised : v.bg, flexDirection: "row", alignItems: "center",
           justifyContent: price && !loading ? "space-between" : "center", gap: space[2],
-        }}
-      >
-        {loading ? <Dots color={fg} /> : (
-          <>
-            <Row style={{ gap: space[2] }}>
-              {icon && <Icon name={icon} size={size === "s" ? 16 : 20} color={fg} />}
-              <T v={size === "s" ? "label" : "button"} style={{ color: fg }}>{children}</T>
-            </Row>
-            {price && <T v={size === "s" ? "label" : "button"} style={{ color: fg, fontVariant: ["tabular-nums"] }}>{price}</T>}
-          </>
-        )}
+        }}>
+          {loading ? <Dots color={fg} /> : (
+            <>
+              <Row style={{ gap: space[2] }}>
+                {icon && <Icon name={icon} size={size === "s" ? 16 : 20} color={fg} />}
+                <T v={size === "s" ? "label" : "button"} style={{ color: fg }}>{children}</T>
+              </Row>
+              {price && <T v={size === "s" ? "label" : "button"} style={{ color: fg, fontVariant: ["tabular-nums"] }}>{price}</T>}
+            </>
+          )}
+        </View>
       </Press>
       {disabled && reason && <T v="caption" tone="secondary" style={{ textAlign: "center" }}>{reason}</T>}
     </View>

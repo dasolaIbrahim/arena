@@ -129,7 +129,7 @@ export function DayBars({ days, selected, onSelect, label, height = 120 }: { day
         )}
         {w > 0 && days.map((d, i) => (
           <Press key={d.key} accessibilityRole="tab" accessibilityLabel={`${d.label}, ${d.text}`} accessibilityState={{ selected: d.key === selected }}
-            onPress={() => { buzz("light"); onSelect(d.key); }} style={{ position: "absolute", left: i * (bw + gap), top: 0, width: bw, height: top + space[2] + height }} />
+            onPress={() => { buzz("light"); onSelect(d.key); }} style={{ position: "absolute", left: i * (bw + gap) - gap / 2, top: 0, width: bw + gap, height: top + space[2] + height }} />
         ))}
       </View>
       <Row>
@@ -142,7 +142,8 @@ export function DayBars({ days, selected, onSelect, label, height = 120 }: { day
 export interface NotificationAction { label: string; variant?: ButtonVariant; onPress: () => void }
 
 /**
- * One notification: a status symbol or icon, the title, one line of body, the time; unread rows carry a Signal dot.
+ * One notification: a status symbol or icon, the title, one short line of body (never clamped: the copy keeps it short), the
+ * time; unread rows carry a Signal dot.
  * Actionable rows (a no-show prompt) offer their one or two actions right in the row.
  */
 export function NotificationRow({ icon = "notifications", status, title, body, time, unread, actions, onPress }: {
@@ -163,7 +164,7 @@ export function NotificationRow({ icon = "notifications", status, title, body, t
             <T v={unread ? "bodyStrong" : "body"} style={{ flex: 1 }} numberOfLines={2}>{title}</T>
             <T v="caption" tone="tertiary" style={{ fontVariant: ["tabular-nums"] }}>{time}</T>
           </Row>
-          {body && <T v="caption" tone="secondary" numberOfLines={2} pointerEvents="none">{body}</T>}
+          {body && <T v="caption" tone="secondary" pointerEvents="none">{body}</T>}
           {hasActions && (
             <Row style={{ gap: space[2], marginTop: space[2] }}>
               {actions.map((a) => <Button key={a.label} variant={a.variant ?? "secondary"} size="s" full={false} onPress={a.onPress}>{a.label}</Button>)}
@@ -183,6 +184,9 @@ export function NotificationRow({ icon = "notifications", status, title, body, t
  */
 export function SwipeRow({ action, onAction, children, width = 112, style }: { action: { label: string; icon?: IconName; tone?: "go" | "danger" | "secondary" }; onAction: () => void; children: ReactNode; width?: number; style?: StyleProp<ViewStyle> }) {
   const x = useSharedValue(0);
+  // While the row is closed its action is invisible, so it is also out of reach: no taps, no tab stop, not read twice (QA 22 Dec
+  // 2026). Screen readers get the same action from the row itself (the accessibility action below).
+  const [open, setOpen] = useState(false);
   const spring = (v: number) => ({ velocity: v, mass: 1, stiffness: 484, damping: 44, reduceMotion: ReduceMotion.System }); // critically damped
   const pan = Gesture.Pan()
     .activeOffsetX([-12, 12])
@@ -193,26 +197,29 @@ export function SwipeRow({ action, onAction, children, width = 112, style }: { a
       x.value = next < -width ? -width + (next + width) * 0.3 : next > 0 ? next * 0.15 : next;
     })
     .onEnd((e) => {
-      const open = x.value < -width / 2 || e.velocityX < -500;
-      x.value = withSpring(open ? -width : 0, spring(e.velocityX));
-      if (open) runOnJS(buzz)("light");
+      const opened = x.value < -width / 2 || e.velocityX < -500;
+      x.value = withSpring(opened ? -width : 0, spring(e.velocityX));
+      runOnJS(setOpen)(opened);
+      if (opened) runOnJS(buzz)("light");
     });
   const row = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const panel = useAnimatedStyle(() => ({ opacity: Math.min(1, -x.value / (width / 2)) }));
-  const close = () => { x.value = withSpring(0, spring(0)); };
+  const close = () => { x.value = withSpring(0, spring(0)); setOpen(false); };
   const fire = () => { close(); onAction(); };
   const v = c.action[action.tone ?? "secondary"];
   return (
     <View style={[{ overflow: "hidden", borderRadius: radius.md }, style]}>
-      <Animated.View style={[{ position: "absolute", right: 0, top: 0, bottom: 0, width }, panel]}>
-        <Press onPress={fire} accessibilityLabel={action.label} style={{ flex: 1, borderRadius: radius.md, backgroundColor: v.bg, alignItems: "center", justifyContent: "center", gap: space[1] }}>
+      <Animated.View pointerEvents={open ? "auto" : "none"} aria-hidden={!open} importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+        style={[{ position: "absolute", right: 0, top: 0, bottom: 0, width }, panel]}>
+        <Press onPress={fire} focusable={open} accessibilityLabel={action.label} style={{ flex: 1, borderRadius: radius.md, backgroundColor: v.bg, alignItems: "center", justifyContent: "center", gap: space[1] }}>
           {action.icon && <Icon name={action.icon} size={20} color={v.fg} />}
           <T v="label" style={{ color: v.fg }}>{action.label}</T>
         </Press>
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={row}>
-          <Press accessibilityRole="none" onPress={close} style={{}}>
+          <Press accessibilityRole="none" onPress={close} style={{}}
+            accessibilityActions={[{ name: "swipeAction", label: action.label }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "swipeAction") fire(); }}>
             {children}
           </Press>
         </Animated.View>

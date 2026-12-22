@@ -70,7 +70,7 @@ export function CheckInRadar({ distanceM, radiusM = 200, state, caption, label, 
       </View>
       <View style={{ alignItems: "center", gap: stack.pair, minHeight: 56 }}>
         {distanceM !== undefined && state !== "locating" && state !== "off" && <T v="scoreM" style={{ fontVariant: ["tabular-nums"] }}>{distanceLabel(distanceM)}</T>}
-        <T v="body" tone="secondary" style={{ textAlign: "center" }}>{caption}</T>
+        {!!caption && <T v="body" tone="secondary" style={{ textAlign: "center" }}>{caption}</T>}
       </View>
     </View>
   );
