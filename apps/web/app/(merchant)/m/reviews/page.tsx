@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/features/merchant/shared";
+import { Reviews } from "@/features/merchant/screens/Reviews";
 
-// Batch 5b. The nav item stays; this panel says what the screen will hold.
 export const metadata: Metadata = { title: "Reviews" };
 
 export default function ReviewsPage() {
-  return <ComingSoon page="reviews" />;
+  return <Reviews />;
 }

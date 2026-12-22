@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/features/merchant/shared";
+import { Blocked } from "@/features/merchant/screens/Blocked";
 
-// Batch 5b. The nav item stays; this panel says what the screen will hold.
 export const metadata: Metadata = { title: "Blocked players" };
 
 export default function BlockedPage() {
-  return <ComingSoon page="blocked" />;
+  return <Blocked />;
 }

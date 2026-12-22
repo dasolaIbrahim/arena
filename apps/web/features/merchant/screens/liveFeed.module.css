@@ -1,0 +1,95 @@
+/* W11 Live Feed: a list of posts on the left, the highlighted post on the right as players see it; one column under 1100. */
+.page { display: grid; gap: var(--layout-stack-block); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--layout-stack-block); align-items: start; }
+.main { min-width: 0; }
+.aside { position: sticky; top: calc(var(--space-16) + var(--space-6)); min-width: 0; }
+.tap { min-height: var(--layout-tap-target-min); }
+.filterMenu > button { padding: 0 var(--space-4); background: var(--color-surface-base); color: var(--color-text-secondary); }
+.filterMenu > button:hover, .filterMenu > button[aria-expanded="true"] { background: var(--color-surface-raised); color: var(--color-text-primary); }
+.chev { transition: transform var(--duration-change) var(--easing-brand); }
+.chevUp { transform: rotate(180deg); }
+
+/* One post per row: the photo at its own 4:5, the words beside it, the actions on the right. Dividers group, nothing more. */
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.post { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: var(--space-5); align-items: start; padding: var(--layout-card-padding); animation: rowIn var(--duration-change) var(--easing-brand); }
+.post + .post { box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
+@keyframes rowIn { from { opacity: 0; transform: translateY(var(--space-1)); } }
+.thumb { position: relative; display: block; width: 112px; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface-raised); overflow: hidden; cursor: pointer; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--duration-enter) var(--easing-brand); }
+.thumb:hover img { transform: scale(1.03); }
+.thumb:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.body { display: grid; gap: var(--layout-stack-item); min-width: 0; padding-top: var(--space-1); }
+.who { display: grid; gap: var(--space-0_5); min-width: 0; }
+.caption { max-width: 56ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.flag, .flagOn { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-secondary); }
+.flagOn { color: var(--color-text-primary); }
+.actions { display: flex; align-items: center; gap: var(--space-1); }
+.more > button { width: var(--layout-tap-target-min); justify-content: center; padding: 0; color: var(--color-text-secondary); }
+
+/* The video marker: a small glass label on the poster (functional glass on media only). */
+.videoMark {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0_5) var(--space-2) var(--space-0_5) var(--space-1);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Highlighted: the post as players see it first on the arena page. */
+.pinned { display: grid; gap: var(--layout-stack-group); }
+.pinnedHead { display: grid; gap: var(--space-0_5); }
+.pinnedHead > div { min-height: 0; }
+.pin { display: grid; gap: var(--layout-stack-item); animation: rowIn var(--duration-change) var(--easing-brand); }
+.pinMedia { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: var(--radius-image-card); overflow: hidden; background: var(--color-surface-raised); cursor: pointer; }
+.pinMedia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pinMedia:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.pinWho { display: flex; align-items: center; gap: var(--space-3); }
+.pinFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-right: calc(-1 * var(--space-2)); }
+.noPin { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-6) 0 var(--space-2); }
+
+/* The drawer */
+.detail { display: grid; gap: var(--layout-stack-item); }
+.detailMedia { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-image-card); overflow: hidden; background: var(--color-surface-raised); }
+.detailMedia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Skeleton */
+.skelList { display: grid; gap: var(--layout-stack-block); }
+.skelRow { display: flex; gap: var(--space-5); }
+.skelText { display: grid; gap: var(--space-3); flex: 1; align-content: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .post, .pin { animation: none; }
+  .chev, .thumb img { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .videoMark { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 1099px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .aside { position: static; order: -1; }
+  /* One column: the highlight shrinks to a single row (thumb, who, remove) so it doesn't repeat the list's first post. */
+  .pinned { gap: var(--layout-stack-item); }
+  .pin { grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
+  .pinMedia { grid-row: 1; width: 72px; aspect-ratio: 4 / 5; border-radius: var(--radius-sm); }
+  .pinMedia .videoMark { display: none; }
+  .pinWho { grid-row: 1; }
+  .pinWho > :first-child { display: none; }
+  .pinCaption, .pinLikes { display: none; }
+  .pinFoot { grid-row: 1; margin-right: 0; }
+}
+@media (max-width: 599px) {
+  .post { grid-template-columns: 88px minmax(0, 1fr); }
+  .thumb { width: 88px; }
+  .actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .pin { grid-template-columns: 56px minmax(0, 1fr); }
+  .pinMedia { width: 56px; }
+  .pinFoot { grid-row: 2; grid-column: 1 / -1; justify-content: flex-end; }
+}

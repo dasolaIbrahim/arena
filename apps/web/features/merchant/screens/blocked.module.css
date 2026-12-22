@@ -1,0 +1,64 @@
+/* W12 Blocked players: the table, and the block drawer (search, pick, reason, what it does, confirm). */
+.page { display: grid; gap: var(--layout-stack-block); }
+.tap { min-height: var(--layout-tap-target-min); }
+.player { display: inline-flex; align-items: center; gap: var(--space-3); }
+.playerText { display: grid; gap: var(--space-0_5); }
+.reason { display: block; max-width: 44ch; }
+.since { display: grid; gap: var(--space-1); }
+.flag { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-secondary); white-space: nowrap; }
+
+/* Drawer */
+.drawer { display: grid; gap: var(--layout-stack-block); align-content: start; }
+.results { display: grid; gap: var(--space-3); }
+.results h3 { margin: 0; }
+.resultSkeleton { display: grid; gap: var(--space-2); }
+.resultList { list-style: none; margin: 0 calc(-1 * var(--space-3)); padding: 0; display: grid; gap: var(--space-0_5); }
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: calc(var(--space-16) + var(--space-1));
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.result:hover:not(:disabled) { background: var(--color-surface-raised); }
+.result:active:not(:disabled) { transform: scale(0.99); }
+.result:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 0; }
+.result:disabled { cursor: default; }
+.result:disabled .resultText { opacity: 0.6; }
+.resultText { display: grid; gap: var(--space-0_5); flex: 1; min-width: 0; }
+
+.chosen { display: flex; align-items: center; gap: var(--space-4); animation: stepIn var(--duration-change) var(--easing-brand); }
+.reasonGroup { display: grid; gap: var(--space-3); animation: stepIn var(--duration-change) var(--easing-brand); }
+.quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@keyframes stepIn { from { opacity: 0; transform: translateX(var(--space-2)); } }
+
+/* What blocking does: one quiet well, plain lines. */
+.effect { display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-sunken); animation: stepIn var(--duration-change) var(--easing-brand); }
+.effect h3 { margin: 0; }
+.effects { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.effects li { position: relative; padding-left: var(--space-5); color: var(--color-text-secondary); }
+.effects li::before { content: ""; position: absolute; left: var(--space-1); top: calc(0.75em - var(--space-0_5)); width: var(--space-1_5); height: var(--space-1_5); border-radius: var(--radius-pill); background: var(--color-text-tertiary); }
+.effects li:first-child { color: var(--color-text-primary); }
+
+/* Under 600 the table becomes one card per player (same facts, same Unblock); one or the other is in the tree. */
+.narrow { display: none; list-style: none; margin: 0; padding: 0; }
+.card { display: grid; gap: var(--layout-stack-item); padding: var(--layout-card-padding); }
+.card + .card { box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
+.cardFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-right: calc(-1 * var(--space-2)); }
+@media (max-width: 599px) {
+  .wide { display: none; }
+  .narrow { display: grid; border-radius: var(--radius-lg); background: var(--color-surface-base); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chosen, .reasonGroup, .effect { animation: none; }
+  .result { transition: none; }
+}
