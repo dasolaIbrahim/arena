@@ -24,20 +24,30 @@
       "file": "docs/handover/claude-code.md"
     },
     {
-      "title": "Plug the real APIs into the prototype",
+      "title": "Publish to the team's link on Netlify",
       "kicker": "Part 4",
+      "file": "docs/handover/deploy.md"
+    },
+    {
+      "title": "What to build first in Claude Code",
+      "kicker": "Part 5",
+      "file": "docs/handover/first-tasks.md"
+    },
+    {
+      "title": "Plug the real APIs into the prototype",
+      "kicker": "Part 6",
       "file": "docs/handover/apis.md"
     },
     {
       "title": "The contract and every endpoint",
-      "kicker": "Part 5",
+      "kicker": "Part 7",
       "file": "HANDOFF.md",
       "shift": 1,
-      "lead": "HANDOFF.md from the repository, in full: the reference behind Part 4."
+      "lead": "HANDOFF.md from the repository, in full: the reference behind Part 6."
     },
     {
       "title": "Build the next product the same way",
-      "kicker": "Part 6",
+      "kicker": "Part 8",
       "file": "docs/handover/method.md"
     },
     {

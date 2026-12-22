@@ -11,7 +11,7 @@ The screens never talk to a server directly. Everything they need goes through o
 
 ## 2. Match the paths to your API
 
-`packages/api/src/http.ts` holds every request the app makes. Its paths and bodies are the studio's proposal: change them there to match your OpenAPI, and nothing else moves. Part 5 lists each call with its proposed request and response.
+`packages/api/src/http.ts` holds every request the app makes. Its paths and bodies are the studio's proposal: change them there to match your OpenAPI, and nothing else moves. Part 7 lists each call with its proposed request and response.
 
 ## 3. Keep the shapes honest
 
@@ -23,7 +23,7 @@ Screens branch on `ApiError` codes, never on HTTP status. Send `{ "code": "slot_
 
 ## 5. Replace the fixtures still behind adapters
 
-Some screens read fixtures because the contract had no endpoint yet. Each one sits behind an adapter marked `// TODO(api):` that names the endpoint it expects (77 places; `grep -rn "TODO(api)" apps packages` lists them). The adapters are the `data.ts` files in `apps/mobile/src/features/<area>/` and `apps/web/features/merchant/data*.ts`, plus `apps/web/features/admin/`. For each: add the call to `ApiClient` and `http.ts`, replace the fixture inside the adapter with that call, and keep the hook's name and return shape so the screens don't change. Part 5 §3 has the endpoint list for each area.
+Some screens read fixtures because the contract had no endpoint yet. Each one sits behind an adapter marked `// TODO(api):` that names the endpoint it expects (77 places; `grep -rn "TODO(api)" apps packages` lists them). The adapters are the `data.ts` files in `apps/mobile/src/features/<area>/` and `apps/web/features/merchant/data*.ts`, plus `apps/web/features/admin/`. For each: add the call to `ApiClient` and `http.ts`, replace the fixture inside the adapter with that call, and keep the hook's name and return shape so the screens don't change. Part 7 §3 has the endpoint list for each area.
 
 ## 6. Realtime
 

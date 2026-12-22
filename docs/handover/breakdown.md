@@ -68,7 +68,7 @@ Floodlight: a pitch at night. A Black canvas, Chalk type, and one green light, S
 | `docs/brain/design.md` | The design as it stands, updated with every change |
 | `docs/brain/README.md` | Where everything is, and the phase status |
 | `studio/critiques/` | The critiques, including the Phase 11 reports on motion, copy, accessibility and performance |
-| `HANDOFF.md` | The contract and every endpoint, reproduced in Part 5 |
+| `HANDOFF.md` | The contract and every endpoint, reproduced in Part 7 |
 
 ## The numbers
 

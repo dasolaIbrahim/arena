@@ -54,7 +54,7 @@ the prototype still reads fixtures because the contract has no endpoint yet.
 
 ## Deploy
 
-One static site on Netlify (https://arena-design-system.netlify.app), published from a machine that holds a Netlify token in an env file outside the repo. Its root is the hub, one card per audience: players at `/phone/home`, arena owners at `/phone/today` and `/m/`.
+One static site on Netlify (https://arena-design-system.netlify.app), published by GitHub Actions on every merge to `main` (`.github/workflows/deploy.yml`; the token sits in the repository secret `NETLIFY_AUTH_TOKEN`), or from a machine that holds a Netlify token in an env file outside the repo. Its root is the hub, one card per audience: players at `/phone/home`, arena owners at `/phone/today` and `/m/`.
 
 ```bash
 node scripts/build-design-site.mjs && node scripts/deploy-netlify.mjs --dir apps/web/out --name arena-design-system --env-file <path to .env>

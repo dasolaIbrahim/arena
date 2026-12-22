@@ -36,7 +36,7 @@ pnpm dev:web       # the web app on http://localhost:3000
 pnpm dev:mobile    # the phone app: press w for the web build, i or a for a simulator
 ```
 
-Check that everything is green with `pnpm typecheck`, `pnpm test` and `pnpm lint`. The same three run in CI on every push (`.github/workflows/ci.yml`).
+Check that everything is green with `pnpm typecheck`, `pnpm test` and `pnpm lint`. The same three run in CI on every push (`.github/workflows/ci.yml`). Merges to `main` also publish the team's link (Part 4).
 
 | Open | To see |
 |---|---|

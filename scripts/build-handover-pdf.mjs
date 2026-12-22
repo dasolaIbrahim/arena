@@ -59,7 +59,7 @@ function md(text, headingShift = 0, idPrefix = "") {
       while (i < lines.length) {
         const m = /^(\s*)([-*]|\d+[.)])\s+(.*)$/.exec(lines[i]);
         if (m) { items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] }); i++; }
-        else if (/^\s{2,}\S/.test(lines[i]) && items.length) { items[items.length - 1].text += " " + lines[i].trim(); i++; }
+        else if (/^\s{2,}\S/.test(lines[i]) && items.length) { const t = lines[i].trim(), it = items[items.length - 1]; if (t.startsWith(">")) (it.quote ??= []).push(t.replace(/^>\s?/, "")); else it.text += " " + t; i++; }
         else break;
       }
       const render = (list, depth) => {
@@ -73,7 +73,7 @@ function md(text, headingShift = 0, idPrefix = "") {
               const cur = list[k]; k++; const sub = [];
               while (k < list.length && list[k].indent > base) sub.push(list[k++]);
               const t = cur.text.replace(/^\[( |x)\]\s*/i, (_, c) => (c === " " ? "☐ " : "☑ "));
-              html += `<li>${inline(t)}${sub.length ? render(sub, depth + 1) : ""}</li>`;
+              html += `<li>${inline(t)}${cur.quote ? `<blockquote>${inline(cur.quote.join(" "))}</blockquote>` : ""}${sub.length ? render(sub, depth + 1) : ""}</li>`;
             } else k++;
           }
           html += `</${ordered ? "ol" : "ul"}>`;
@@ -130,6 +130,7 @@ th,td{text-align:left;vertical-align:top;padding:5pt 8pt 5pt 0;border-bottom:1px
 th{font-weight:600;border-bottom:1.5px solid var(--black)}
 tr{break-inside:avoid}
 blockquote{margin:0 0 10pt;padding:6pt 0 6pt 12pt;border-left:2px solid var(--pitch);color:var(--ink)}
+li>blockquote{margin:4pt 0 8pt}
 hr{border:0;border-top:1px solid var(--line);margin:16pt 0}
 a{color:var(--night);text-decoration:none;border-bottom:1px solid rgba(15,59,43,.3)}
 strong{font-weight:600}

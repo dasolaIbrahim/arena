@@ -1,6 +1,7 @@
 // Deploys a static folder to Netlify with the file-digest API (no Netlify CLI needed).
 // Drafted by the local model (qwen2.5-coder:14b, 19 Dec 2026) and corrected by hand.
 // Usage: node scripts/deploy-netlify.mjs --dir apps/web/out --name arena-design-system --env-file <path to a .env with NETLIFY_AUTH_TOKEN>
+//        (or leave out --env-file and set NETLIFY_AUTH_TOKEN in the environment, as the Deploy workflow does)
 //        [--site-file scripts/netlify-site.json]
 // The token is read from the env file at run time and never printed or stored here. The site id (not a secret) is kept
 // in the site file so later deploys go to the same site.
@@ -76,8 +77,9 @@ function digest(root) {
 
 async function main() {
   const { dir, name, envFile, siteFile } = args();
-  if (!dir || !name || !envFile) throw new Error("usage: --dir <folder> --name <site-name> --env-file <.env path>");
-  const token = readToken(envFile);
+  // The token comes from an env file outside the repo (a laptop) or from the NETLIFY_AUTH_TOKEN variable (CI's secret store).
+  if (!dir || !name || (!envFile && !process.env.NETLIFY_AUTH_TOKEN)) throw new Error("usage: --dir <folder> --name <site-name> --env-file <.env path> (or NETLIFY_AUTH_TOKEN in the environment)");
+  const token = envFile ? readToken(envFile) : process.env.NETLIFY_AUTH_TOKEN;
   if (!token) throw new Error("NETLIFY_AUTH_TOKEN not found in the env file");
   const root = resolve(dir);
 

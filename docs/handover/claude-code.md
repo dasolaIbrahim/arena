@@ -17,7 +17,7 @@ ARENA was built in Claude Code, and the project is set up for it: the rules load
 | `docs/brain/decisions.md` | What the owner approved and rejected, with the date and their words |
 | `docs/brain/design.md` | The design as it stands |
 | `TODO.md` | Every request in the owner's words, open until it is done |
-| `HANDOFF.md` | The API contract (Part 5) |
+| `HANDOFF.md` | The API contract (Part 7) |
 
 Keep them current. Each new request goes into `TODO.md`, each decision into `decisions.md`, each design change into `design.md`, the same day. The next session, or the next person, starts from them.
 
