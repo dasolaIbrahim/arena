@@ -10,6 +10,6 @@ export { AREAS, MY_REVIEWS, OWNER_CONTACT, TOURNAMENTS_NEAR, reviewsFor, type Re
 export { OWNER, OWNER_ARENAS, OWNER_BOOKINGS, OWNER_BLOCKS, OWNER_NOTIFICATIONS, earnings, verification, badgeFromToday, paymentLinkFor, arenaLinkFor, type OwnerBooking, type ArenaBlock, type BlockReason, type TimelineKind, type TimelineEvent, type Earnings, type Transaction, type TransactionStatus, type MerchantNotification, type MerchantNotificationKind, type Verification, type VerificationStatus, type RejectReason, type PaymentLink } from "./fixtures.merchant";
 export { BOOKING_HISTORY, BOOKING_MORE_UPCOMING, BOOKING_BY_ID, lagosDay } from "./fixtures.history";
 export { PLAYER_MONTHS, type PlayerMonth } from "./fixtures.months";
-export { TOURNAMENTS, type Tournament, type TournamentStatus, type TournamentFormat, type TournamentTeam, type TournamentMatch, type TournamentRound, type TournamentStanding } from "./fixtures.tournaments";
+export { TOURNAMENTS, type Tournament, type TournamentStatus, type TournamentFormat, type TournamentTeam, type TournamentMatch, type TournamentRound, type TournamentStanding, type TournamentForm, type TournamentPlayerStat } from "./fixtures.tournaments";
 export { FEED_POSTS, type FeedPostFixture, type FeedMediaFixture } from "./fixtures.feed";
 export { NOTIFICATIONS, PLAYER_STATS, PLAYER_SPORTS, SAVED_ARENA_IDS, CARD_LAST4, type PlayerNotification, type PlayerNotificationType, type PlayerNotificationAction } from "./fixtures.notifications";

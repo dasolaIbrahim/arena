@@ -12,6 +12,7 @@ import { AvatarStack, Banner, BottomSheet, Bracket, Button, Icon, Input, LiveSco
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, Shell, href, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, datesLine, formatLine, getTournament, joinedAs, liveMatch, spotsLabel, useTournamentsLocal } from "./data";
+import { hasStats, scoreWord, topScorers } from "./stats";
 
 export function TournamentDetailScreen({ id }: { id: string }) {
   useScenarioParam();
@@ -36,6 +37,8 @@ function Detail({ t }: { t: Tournament }) {
   const [joining, setJoining] = useState(false);
   const joinable = (t.status === "open" || t.status === "few") && !team;
   const live = liveMatch(t);
+  const scorers = topScorers(t, 3);
+  const scoreUnit = scoreWord(t.sport);
   const statusTone = t.status === "ongoing" ? "live" : t.status === "few" ? "warning" : "secondary";
   const statusText = t.status === "cancelled" ? en.bookingStatus.cancelled : t.status === "closed" ? en.tournaments.closed : en.tournament.status[t.status];
   const join = () => {
@@ -120,7 +123,17 @@ function Detail({ t }: { t: Tournament }) {
           </Settle>
         )}
 
-        <Settle i={5} style={{ gap: stack.item }}>
+        {hasStats(t) && (
+          <Settle i={5} style={{ gap: stack.item }}>
+            <SectionLabel>{scorers.length ? en.tournaments.stats.topScorers : en.tournaments.stats.title}</SectionLabel>
+            <Group>
+              {scorers.map((p) => <GroupRow key={p.name} label={`${p.rank}. ${p.name}`} value={en.tournaments.stats.count(p.value, scoreUnit)} />)}
+              <GroupRow label={en.tournaments.stats.all} chevron onPress={() => router.push(href(`/tournaments/${t.id}/stats`))} />
+            </Group>
+          </Settle>
+        )}
+
+        <Settle i={6} style={{ gap: stack.item }}>
           <Press onPress={() => setRules((v) => !v)} accessibilityState={{ expanded: rules }} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
             <SectionLabel>{en.tournaments.rules}</SectionLabel>
             <Icon name={rules ? "down" : "chevron"} size={20} color={c.text.tertiary} />
@@ -129,7 +142,7 @@ function Detail({ t }: { t: Tournament }) {
           {rules && <Button variant="ghost" size="s" full={false} icon="document">{en.tournaments.downloadRules}</Button>}
         </Settle>
 
-        <Settle i={6} style={{ gap: stack.item }}>
+        <Settle i={7} style={{ gap: stack.item }}>
           <SectionLabel>{en.tournaments.teamsIn}</SectionLabel>
           <AvatarStack people={t.teams.slice(0, 4).map((x) => ({ name: x.name }))} total={t.teamsTaken} more={en.tournaments.more} />
         </Settle>

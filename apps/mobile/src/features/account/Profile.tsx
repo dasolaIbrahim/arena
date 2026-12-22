@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName } from "@arena/format";
 import { ARENAS, ME, MY_REVIEWS, OWNER, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
-import { Avatar, Chip, Press, Row, Switch, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Avatar, Chip, Press, Row, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
@@ -18,6 +18,8 @@ import { useFeedLocal } from "@/features/feed/data";
 import { useAccountLocal, type AlertType, type Appearance } from "./data";
 import { AccountSheet, type AccountSheetName } from "./sheets";
 import { PREF_SPORTS, prefsSummary } from "@/features/auth/prefs";
+import { useTournamentsLocal } from "@/features/tournaments/data";
+import { playerRecord } from "@/features/tournaments/stats";
 
 const APPEARANCES: Appearance[] = ["dark", "light", "system"];
 
@@ -35,6 +37,8 @@ export function ProfileScreen() {
   const sports = prefs?.sports.length ? PREF_SPORTS.filter((s) => prefs.sports.includes(s)) : PLAYER_SPORTS;
   const editPrefs = () => router.push(href("/preferences?edit=1"));
   const favourite = ARENAS.find((a) => a.id === PLAYER_STATS.favouriteArenaId);
+  const joinedLocal = useTournamentsLocal((s) => s.joined);
+  const record = playerRecord(user.name, joinedLocal);
   const logOut = () => { app.setSession(null); queryClient.clear(); router.replace("/home"); };
   const toMerchant = () => { app.setMode("merchant", app.merchantArenaId ?? OWNER.id); router.replace(href("/today?switched=1")); };
   let i = 0;
@@ -55,6 +59,7 @@ export function ProfileScreen() {
           </Row>
           <Group>
             <GroupRow label={en.account.gamesPlayed} value={String(PLAYER_STATS.gamesPlayed)} />
+            <GroupRow label={en.tournaments.stats.profileRow} value={record.joined ? en.tournaments.stats.profileValue(record.played, record.won, record.goals) : en.tournaments.stats.noneYet} onPress={() => router.push(href("/tournaments/mine"))} />
             <GroupRow label={en.core.prefs.row} value={prefsSummary(prefs) ?? en.core.prefs.notSet} onPress={editPrefs} />
             {favourite && <GroupRow label={en.account.favourite} value={arenaName(favourite)} onPress={() => router.push(href(`/arena/${favourite.id}`))} />}
           </Group>

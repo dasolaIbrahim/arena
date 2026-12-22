@@ -4,6 +4,8 @@ import type { Amenity, ApiErrorCode, BookingSource, BookingStatus, CancellationP
 
 /** "1 slot left" · "3 slots left". English needs only one and other; other locales get ICU rules later. */
 export const plural = (n: number, one: string, other: string) => `${n} ${n === 1 ? one : other}`;
+/** 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */
+export const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 
 export const en = {
   // Brand book ed. 2 (pp 3-5, 45, 69): the line, the purpose, the poster footer and the end card.
@@ -952,7 +954,41 @@ export const en = {
     noneBody: "Tournaments you join show up here.",
     noneNear: "No tournaments near you yet",
     browse: "See tournaments",
-    tabs: { fixtures: "Fixtures", bracket: "Bracket", standings: "Standings", results: "Results" },
+    tabs: { fixtures: "Fixtures", bracket: "Bracket", standings: "Standings", results: "Results", stats: "Stats" },
+    /** Standings, player stats and team stats (owner, 19 Dec 2026: "add things like standings, player stats, team stats etc for tournaments"). */
+    stats: {
+      title: "Stats",
+      all: "All stats",
+      topScorers: "Top scorers",
+      segments: { table: "Table", players: "Players", teams: "Teams" },
+      metrics: { goals: "Goals", points: "Points", sets: "Sets", assists: "Assists", mvp: "Player of the match", cleanSheets: "Clean sheets" },
+      /** "9 goals" · "1 point" · "2 sets". */
+      count: (n: number, unit: "goals" | "points" | "sets") => plural(n, { goals: "goal", points: "point", sets: "set" }[unit], unit),
+      /** One squad row, short enough to sit beside a name: "5 goals · 4 assists" · "3 clean sheets" (keepers) · "0 goals". */
+      playerLine: (goals: number, assists: number, cleanSheets: number, unit: "goals" | "points") => {
+        if (cleanSheets) return plural(cleanSheets, "clean sheet", "clean sheets");
+        const parts = [goals ? plural(goals, unit.slice(0, -1), unit) : "", assists ? plural(assists, "assist", "assists") : ""].filter(Boolean);
+        return parts.length ? parts.join(" · ") : plural(0, unit.slice(0, -1), unit);
+      },
+      played: "Played",
+      record: (w: number, d: number, l: number) => (d > 0 ? `${w} won · ${d} drawn · ${l} lost` : `${w} won · ${l} lost`),
+      goals: (gf: number, ga: number) => `${gf} scored · ${ga} conceded`,
+      sets: (gf: number, ga: number) => `${gf} sets won · ${ga} lost`,
+      form: "Form",
+      formWord: { W: "win", D: "draw", L: "loss" },
+      position: (pos: number, pts: number) => `${ordinal(pos)} · ${pts} pts`,
+      captain: (name: string) => `Captain · ${name}`,
+      squad: "Players",
+      you: "You",
+      yourNumbers: "Your numbers",
+      yourLine: (goals: number, assists: number, mvp: number) => [plural(goals, "goal", "goals"), plural(assists, "assist", "assists"), mvp ? `${mvp} player of the match` : ""].filter(Boolean).join(" · "),
+      teamLine: (pos: number, w: number, l: number) => `${ordinal(pos)} · ${w} won · ${l} lost`,
+      notYet: "Stats appear once the games start",
+      noPlayers: "No player stats for pairs",
+      profileRow: "Tournaments",
+      profileValue: (played: number, won: number, goals: number) => `${played} played · ${won > 0 ? `${won} won` : plural(goals, "goal", "goals")}`,
+      noneYet: "None yet",
+    },
     nextFixture: "Next fixture",
     live: (minute: number) => `Live · ${minute}'`,
     fullTime: "Full time",

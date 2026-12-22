@@ -10,7 +10,11 @@ export type TournamentFormat = "knockout" | "league" | "3x3";
 export interface TournamentTeam { name: string; captain: string }
 export interface TournamentMatch { id: string; a: { name: string; score?: number }; b: { name: string; score?: number }; live?: boolean; winner?: "a" | "b"; minute?: number; at?: string }
 export interface TournamentRound { name: string; matches: TournamentMatch[] }
-export interface TournamentStanding { pos: number; team: string; p: number; w: number; d: number; l: number; gd: number; pts: number }
+/** One result from a team's point of view, newest last. */
+export type TournamentForm = "W" | "D" | "L";
+export interface TournamentStanding { pos: number; team: string; p: number; w: number; d: number; l: number; gd: number; pts: number; gf?: number; ga?: number; form?: TournamentForm[] }
+/** A player's numbers in one tournament. `goals` are points in basketball; `cleanSheets` is for keepers (football only). */
+export interface TournamentPlayerStat { name: string; team: string; played: number; goals: number; assists: number; mvp: number; cleanSheets?: number }
 export interface Tournament {
   id: string;
   name: string;
@@ -29,6 +33,8 @@ export interface Tournament {
   teams: TournamentTeam[];
   rounds?: TournamentRound[];
   standings?: TournamentStanding[];
+  /** TODO(api): GET /tournaments/:id/stats. Player numbers, once games have been played. */
+  players?: TournamentPlayerStat[];
   winner?: string;
   /** The player's team, when they've joined. */
   joinedAs?: string;
@@ -84,14 +90,30 @@ export const TOURNAMENTS: readonly Tournament[] = [
     rules: ["5-a-side league, 7 matchdays", "3 points a win, 1 a draw", "Goal difference splits ties"], joinedAs: "Surulere Stars",
     teams: ["Agege Rovers", "Opebi United", "Surulere Stars", "Oregun Stars", "Alausa XI", "Ogba Boys", "Ojodu Lions", "Ikeja GRA"].map((n, i) => team(n, ["Kola", "Dapo", "Tobi", "Femi", "Ade", "Yemi", "Chidi", "Seun"][i]!)),
     standings: [
-      { pos: 1, team: "Agege Rovers", p: 7, w: 6, d: 0, l: 1, gd: 14, pts: 18 },
-      { pos: 2, team: "Opebi United", p: 7, w: 5, d: 1, l: 1, gd: 9, pts: 16 },
-      { pos: 3, team: "Surulere Stars", p: 7, w: 4, d: 1, l: 2, gd: 6, pts: 13 },
-      { pos: 4, team: "Oregun Stars", p: 7, w: 3, d: 2, l: 2, gd: 2, pts: 11 },
-      { pos: 5, team: "Alausa XI", p: 7, w: 3, d: 0, l: 4, gd: -3, pts: 9 },
-      { pos: 6, team: "Ogba Boys", p: 7, w: 2, d: 1, l: 4, gd: -6, pts: 7 },
-      { pos: 7, team: "Ojodu Lions", p: 7, w: 1, d: 1, l: 5, gd: -9, pts: 4 },
-      { pos: 8, team: "Ikeja GRA", p: 7, w: 0, d: 2, l: 5, gd: -13, pts: 2 },
+      { pos: 1, team: "Agege Rovers", p: 7, w: 6, d: 0, l: 1, gd: 14, pts: 18, gf: 24, ga: 10, form: ["W", "W", "L", "W", "W"] },
+      { pos: 2, team: "Opebi United", p: 7, w: 5, d: 1, l: 1, gd: 9, pts: 16, gf: 19, ga: 10, form: ["W", "D", "W", "W", "L"] },
+      { pos: 3, team: "Surulere Stars", p: 7, w: 4, d: 1, l: 2, gd: 6, pts: 13, gf: 17, ga: 11, form: ["L", "W", "W", "W", "D"] },
+      { pos: 4, team: "Oregun Stars", p: 7, w: 3, d: 2, l: 2, gd: 2, pts: 11, gf: 13, ga: 11, form: ["W", "D", "L", "W", "D"] },
+      { pos: 5, team: "Alausa XI", p: 7, w: 3, d: 0, l: 4, gd: -3, pts: 9, gf: 11, ga: 14, form: ["L", "W", "L", "L", "W"] },
+      { pos: 6, team: "Ogba Boys", p: 7, w: 2, d: 1, l: 4, gd: -6, pts: 7, gf: 9, ga: 15, form: ["D", "L", "W", "L", "L"] },
+      { pos: 7, team: "Ojodu Lions", p: 7, w: 1, d: 1, l: 5, gd: -9, pts: 4, gf: 8, ga: 17, form: ["L", "L", "W", "L", "D"] },
+      { pos: 8, team: "Ikeja GRA", p: 7, w: 0, d: 2, l: 5, gd: -13, pts: 2, gf: 6, ga: 19, form: ["L", "D", "L", "L", "D"] },
+    ],
+    players: [
+      { name: "Kola Martins", team: "Agege Rovers", played: 7, goals: 9, assists: 3, mvp: 2 },
+      { name: "Dapo Raji", team: "Opebi United", played: 7, goals: 8, assists: 2, mvp: 1 },
+      { name: "Emeka Obi", team: "Agege Rovers", played: 7, goals: 6, assists: 5, mvp: 1 },
+      { name: "Femi Adewale", team: "Oregun Stars", played: 6, goals: 5, assists: 1, mvp: 1 },
+      { name: "Tobi Adeyemi", team: "Surulere Stars", played: 7, goals: 4, assists: 2, mvp: 1 },
+      { name: "Seun Bakare", team: "Surulere Stars", played: 7, goals: 5, assists: 4, mvp: 0 },
+      { name: "Ade Lawal", team: "Alausa XI", played: 7, goals: 4, assists: 0, mvp: 0 },
+      { name: "Chidi Okafor", team: "Ojodu Lions", played: 7, goals: 3, assists: 1, mvp: 0 },
+      { name: "Yemi Salau", team: "Ogba Boys", played: 5, goals: 3, assists: 2, mvp: 0 },
+      { name: "Ngozi Umeh", team: "Surulere Stars", played: 7, goals: 0, assists: 1, mvp: 1, cleanSheets: 3 },
+      { name: "Kunle Ojo", team: "Agege Rovers", played: 7, goals: 0, assists: 0, mvp: 0, cleanSheets: 4 },
+      { name: "Bisi Lawal", team: "Opebi United", played: 7, goals: 1, assists: 0, mvp: 0, cleanSheets: 3 },
+      { name: "Ife Thomas", team: "Ikeja GRA", played: 7, goals: 2, assists: 1, mvp: 0 },
+      { name: "Tunde Bello", team: "Oregun Stars", played: 7, goals: 1, assists: 3, mvp: 0 },
     ],
     rounds: [{ name: "Matchday 7", matches: [done("md7_1", "Agege Rovers", 3, "Opebi United", 1), done("md7_2", "Surulere Stars", 2, "Oregun Stars", 2), done("md7_3", "Alausa XI", 1, "Ogba Boys", 0), done("md7_4", "Ojodu Lions", 2, "Ikeja GRA", 2)] }],
   },

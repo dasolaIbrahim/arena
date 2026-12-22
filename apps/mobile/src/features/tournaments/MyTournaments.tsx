@@ -6,11 +6,12 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName, clock, day } from "@arena/format";
-import type { Tournament, TournamentMatch } from "@arena/mocks";
-import { Bracket, Button, Chip, Divider, EmptyState, LiveScore, Row, SegmentedControl, StandingsTable, T, gutter, space, stack } from "@arena/ui-native";
+import { ME, type Tournament, type TournamentMatch } from "@arena/mocks";
+import { Bracket, Button, Chip, Divider, EmptyState, FormDots, LiveScore, Row, SegmentedControl, StandingsTable, T, gutter, space, stack } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
-import { Async, Group, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
+import { Async, Group, GroupRow, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, joinedAs, listTournaments, myNextMatch, useTournamentsLocal } from "./data";
+import { hasStats, myNumbers, scoreWord, teamStat } from "./stats";
 
 type Tab = keyof typeof en.tournaments.tabs;
 const ORDER: Record<Tournament["status"], number> = { ongoing: 0, few: 1, open: 1, full: 1, closed: 1, finished: 2, cancelled: 3 };
@@ -62,6 +63,28 @@ function MatchRow({ m, team }: { m: TournamentMatch; team: string }) {
   );
 }
 
+/** Your team's record in this tournament, your own numbers, and the way to everyone's. */
+function MyStats({ t, team }: { t: Tournament; team: string }) {
+  const router = useRouter();
+  const s = teamStat(t, team);
+  const me = myNumbers(t, ME.name);
+  const sets = t.sport === "padel" || t.sport === "tennis";
+  return (
+    <View style={{ gap: stack.group }}>
+      {s && (
+        <Group>
+          {s.pts !== undefined ? <GroupRow label={en.tournaments.tabs.standings} value={en.tournaments.stats.position(s.pos, s.pts)} /> : null}
+          <GroupRow label={en.tournaments.stats.played} value={`${s.p} · ${en.tournaments.stats.record(s.w, s.d, s.l)}`} />
+          <GroupRow label={sets ? en.tournaments.stats.metrics.sets : en.tournaments.stats.metrics[scoreWord(t.sport)]} value={sets ? en.tournaments.stats.sets(s.gf, s.ga) : en.tournaments.stats.goals(s.gf, s.ga)} />
+          {s.form.length > 0 && <GroupRow label={en.tournaments.stats.form} trailing={<FormDots form={s.form} label={s.form.map((f) => en.tournaments.stats.formWord[f]).join(", ")} />} />}
+          {me && <GroupRow label={en.tournaments.stats.yourNumbers} value={en.tournaments.stats.yourLine(me.goals, me.assists, me.mvp)} />}
+        </Group>
+      )}
+      <Button variant="secondary" size="m" full={false} onPress={() => router.push(href(`/tournaments/${t.id}/stats`))}>{en.tournaments.stats.all}</Button>
+    </View>
+  );
+}
+
 function One({ t, team }: { t: Tournament; team: string }) {
   const [tab, setTab] = useState<Tab>(t.standings ? "standings" : "fixtures");
   const arena = arenaOf(t);
@@ -69,7 +92,7 @@ function One({ t, team }: { t: Tournament; team: string }) {
   const all = t.rounds?.flatMap((r) => r.matches) ?? [];
   const results = all.filter((m) => m.winner);
   const fixtures = all.filter((m) => !m.winner);
-  const tabs = (Object.keys(en.tournaments.tabs) as Tab[]).filter((k) => (k === "standings" ? !!t.standings : k === "bracket" ? !!t.rounds && t.format !== "league" : true));
+  const tabs = (Object.keys(en.tournaments.tabs) as Tab[]).filter((k) => (k === "standings" ? !!t.standings : k === "bracket" ? !!t.rounds && t.format !== "league" : k === "stats" ? hasStats(t) : true));
   const directions = () => void Linking.openURL(`https://maps.google.com/?q=${arena ? `${arena.location.lat},${arena.location.lng}` : encodeURIComponent(t.name)}`);
   return (
     <View style={{ gap: stack.block }}>
@@ -107,6 +130,7 @@ function One({ t, team }: { t: Tournament; team: string }) {
             {results.map((m) => <MatchRow key={m.id} m={m} team={team} />)}
           </Group>
         ) : <T v="body" tone="secondary">{en.tournaments.noFixtures}</T>)}
+        {tab === "stats" && <MyStats t={t} team={team} />}
         {t.winner && tab === "results" && (
           <>
             <Divider />

@@ -49,9 +49,10 @@ export function Menu() {
   const on = useScenarios();
   const user = session?.user;
 
-  const quick: ReadonlyArray<{ label: string; icon: IconName; go: () => void }> = [
+  const quick: readonly { label: string; icon: IconName; go: () => void }[] = [
     { label: en.menu.quick.book, icon: "plus", go: () => router.replace("/explore") },
-    { label: en.menu.quick.join, icon: "team", go: () => router.replace("/live") },
+    // Owner, 22 Dec 2026: "add the tournament as a icon on the main menu". It takes the place of the Tournaments row.
+    { label: en.tournaments.title, icon: "tournaments", go: () => router.push(href("/tournaments")) },
     { label: en.menu.quick.checkIn, icon: "scan", go: () => router.replace("/bookings") },
     { label: en.menu.quick.invite, icon: "share", go: () => void shareText(en.core.menu.inviteMessage) },
   ];
@@ -94,7 +95,6 @@ export function Menu() {
 
         <View style={{ gap: stack.group }}>
           <Group>
-            <MenuRow label={en.tournaments.title} onPress={() => router.push(href("/tournaments"))} />
             <MenuRow label={en.menu.teams} onPress={() => router.push(href("/profile"))} />
             <MenuRow label={en.core.prefs.row} value={prefsSummary(user?.prefs) ?? en.core.prefs.notSet} onPress={() => router.push(href("/preferences?edit=1"))} />
             <MenuRow label={en.menu.favourites} onPress={() => router.push(href("/saved"))} />

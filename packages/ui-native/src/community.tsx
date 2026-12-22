@@ -84,7 +84,7 @@ export function Bracket({ rounds, yourTeam, label }: { rounds: ReadonlyArray<Rou
 export interface StandingRow { pos: number; team: string; p: number; w: number; d: number; l: number; gd: number; pts: number }
 
 /** The table: position, team, P W D L, goal difference, points. Your team sits on the selected tone. */
-export function StandingsTable({ rows, yourTeam, label }: { rows: ReadonlyArray<StandingRow>; yourTeam?: string; label: string }) {
+export function StandingsTable({ rows, yourTeam, label, onPress }: { rows: ReadonlyArray<StandingRow>; yourTeam?: string; label: string; onPress?: (team: string) => void }) {
   const h = en.tournament.standings;
   const nums = ["p", "w", "d", "l"] as const;
   // The team name gets the room; the stats sit at label size, tabular, so a 390 pt screen fits every column.
@@ -100,18 +100,35 @@ export function StandingsTable({ rows, yourTeam, label }: { rows: ReadonlyArray<
       </Row>
       {rows.map((r) => {
         const yours = r.team === yourTeam;
-        return (
-          <Row key={r.team} accessibilityLabel={yours ? `${en.tournament.you}, ${r.team}` : r.team}
-            style={{ minHeight: 56, paddingHorizontal: space[2], borderRadius: radius.sm, backgroundColor: yours ? c.surface.selected : "transparent", borderTopWidth: yours ? 0 : 1, borderTopColor: c.line.divider }}>
+        const a11y = yours ? `${en.tournament.you}, ${r.team}` : r.team;
+        const line = { minHeight: 56, flexDirection: "row" as const, alignItems: "center" as const, paddingHorizontal: space[2], borderRadius: radius.sm, backgroundColor: yours ? c.surface.selected : "transparent", borderTopWidth: yours ? 0 : 1, borderTopColor: c.line.divider };
+        const cells = (
+          <>
             <T v="body" tone="secondary" style={{ width: 32 }}>{r.pos}</T>
             <T v={yours ? "bodyStrong" : "body"} numberOfLines={1} style={{ flex: 1 }}>{r.team}</T>
             {nums.map((k) => <T key={k} v="label" tone="secondary" style={cell}>{r[k]}</T>)}
             <T v="label" tone="secondary" style={{ ...cell, width: 32 }}>{r.gd > 0 ? `+${r.gd}` : r.gd}</T>
             <T v="bodyStrong" style={{ ...cell, width: 32 }}>{r.pts}</T>
-          </Row>
+          </>
+        );
+        return onPress ? (
+          <Press key={r.team} onPress={() => onPress(r.team)} accessibilityLabel={a11y} style={line}>{cells}</Press>
+        ) : (
+          <View key={r.team} accessibilityLabel={a11y} style={line}>{cells}</View>
         );
       })}
     </View>
+  );
+}
+
+/** The last results, newest last: a win is a lit Signal dot, a draw a stone dot, a loss an empty ring. */
+export function FormDots({ form, label, size = 8 }: { form: ReadonlyArray<"W" | "D" | "L">; label: string; size?: number }) {
+  return (
+    <Row accessibilityLabel={label} style={{ gap: space[1] }}>
+      {form.map((f, i) => (
+        <View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: f === "W" ? c.status.live.dot : f === "D" ? c.text.tertiary : "transparent", borderWidth: f === "L" ? 1.5 : 0, borderColor: c.line.strong }} />
+      ))}
+    </Row>
   );
 }
 
