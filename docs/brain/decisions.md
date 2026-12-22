@@ -190,14 +190,39 @@ Work resumed at 09:00 when the weekly usage limit reset (it had paused everythin
 ### Carried from 19 Dec 14:55 · "on general users interface.. add things like standings, player stats, team stats etc for tournaments"
 Every tournament now has a Stats screen with three views: Table (the standings, your team's row stepped up in tone), Players (a ranked list by Goals or Points, Assists, Clean sheets for football, Player of the match; ties share a rank; "· You" after the signed-in player) and Teams (position, record, five form dots; tap a team for its sheet: captain, standings line, played, goals or sets, form, squad). The tournament screen shows the top three scorers with an "All stats" row; Your tournaments gets a Stats tab with your team's line and your own numbers; Profile gets a Tournaments row. Pairs sports (padel, tennis) have no player metrics, so they show Teams only; a tournament with no games yet says "Stats appear once the games start". Numbers are mock data until the API lands. Live 22 Dec 11:36 (ae989f9).
 
-### 10:25 · "spawn multiple agent"
+### 11:18 · "spawn multiple agent"
 Agents run in parallel wherever their files do not collide, one writer per area: the merchant web build (batch 5a), a first-load performance pass on the phone app, and a read-only QA audit of the live app started together; the tournament stats were built directly in the main session.
 
-### 10:32 · "On the general user's interface, add the tournament as a icon on the main menu"
+### 11:19 · "On the general user's interface, add the tournament as a icon on the main menu"
 Tournaments is the second round icon in the Menu's quick row (trophy), after Book. The Tournaments list row (added 19 Dec 09:56) and the "Join a game" icon were removed so the row stays at four and nothing is listed twice.
 
-### 10:40 · "also uuse ollamma on my system"
+### 11:21 · "also uuse ollamma on my system"
 Local Ollama models (qwen2.5:14b, qwen2.5-coder:14b, qwen3:14b, gemma3:12b) take every bounded task they can: copy reviews against the voice rules, first drafts of brain and critique notes, fixture data, summaries. Used from this pass on (the stats copy review found the plural and "Sets" label fixes; the design note below started as its draft) and written into every new agent brief. Earlier rule, same intent: 14 to 15 Dec in the memory notes.
 
 ### About 11:55 · First load on a phone (from the "spawn multiple agent" pass)
 The live app showed nothing for a long time on a first visit. It now shows the Live Pin on Black within a second and fades into the app; fonts and the first screen's code download in parallel, and hashed files stay cached. Measured on a throttled phone profile: blank 21 s became the pin at 0.7 s; Home 23.3 s became 19.6 s. No lazy loading was added (routes were already split). Live 22 Dec 11:58 (ce5f177).
+
+### 12:00 · "emove it from here .. add it to the bottom nav main menu"
+Tournaments is a tab: the bottom bar has five tabs now (Home · Explore · Tournaments · Bookings · Live), Tournaments in the middle, its list the tab's root. This reopens the locked "four tabs" decision at the owner's word. The trophy that went on Home's top bar at 11:58 ("you havent added tournament menu to the homepage main menu") came off again; Home's top bar is bell and menu. Live in the next deploy (fda4b47, 12:02).
+
+### 12:02 to 12:32 · Merchant Today's stats
+- 12:02, "the stats section … should have a better layout using actuall stats cards, and can be expanded to see other stats and colapsed and you see the most important 1 or 2 stats". One lead card shows the day's takings; "More stats" opens four more (To collect · Hours booked · This week · Pending payout) and the choice is remembered.
+- 12:15, "the stats still looks ugly, and the color is also not interesting". The six equal green-tinted boxes went. The lead card got a strip of the day's open hours (booked hours in Pitch, the Signal dot on the hour now). It was Chalk at first.
+- 12:20, "the section should be dark mode and infused with background pattern", and 12:21, "the entire stats section should be black also". The card turned dark with court lines behind it, and the green band behind the stats went: **the Dugout green now stays only on the header row** (arena pill and +). This is the owner's override of the Dugout chrome for this section only.
+- 12:26, "The background of the arena card is too loud both in terms of color and simplicity.. also there should be a devider beteren the stats section and needs you section". Stripes and the full pitch went; one faint centre circle and halfway line in the divider grey remain. A divider separates the stats from Needs you. (cdaf57f, 12:32)
+
+### 12:03 · "The need you section each action should be in a card"
+Each Needs you item (a late player, money to collect) is its own card: a title, one short line, its buttons. Still swipeable. (57d78df)
+
+### About 12:06 · "for the open tournament each tournament should have an image within the card, icon, title and one badge at the top, image in the middle, and other details after the image"
+Tournament card, top to bottom: the sport tile, the title with one badge under it (Open · Few spots · Full · Live · Finished; under the title so long names don't cut), the arena's photo at 16:9, then dates, fee and spots. (57d78df)
+
+### About 12:06 · "always update the design system as we add new components"
+Standing rule. Every new or changed component goes into Floodlight the same day: its section in the phone kit (`apps/mobile/src/dev/KitchenSink.tsx`, which Floodlight shows), its page on the site where it has one, then a rebuild and redeploy. Written into CLAUDE.md's working rules.
+
+### 12:18 · "Your turnaments layout should be netter and more interesting arcodion layout"
+"Your tournaments" on the Tournaments tab is an accordion. Folded: a card with two tucked edges behind it (a stack) shows the one thing that matters now (the live score, your next game, your place, or a trophy when it's over) with your form dots. Opened: one row per tournament, each opening that tournament. New kit part: `StackedCard` and `StackHeader`. (cdaf57f)
+
+### 12:22 · "the add arena flow on web should be categorized into steps instead of endless scroll"
+With the owner's "Add awardee" example: a steps rail on the left (each step a name and one short line), the current step's form in a panel on the right, Back and Continue. The merchant web Add arena form (W03) is being built that way by the batch 5b arena-form agent.
+

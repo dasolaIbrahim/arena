@@ -119,13 +119,24 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Team sheet** (bottom sheet, inside the phone frame on the web): "Captain · Tobi", Standings "3rd · 13 pts", Played "7 · 4 won · 1 drawn · 2 lost", Goals "17 scored · 11 conceded" (Sets for padel and tennis), Form, then the squad with one short line each ("5 goals · 4 assists"; keepers "3 clean sheets").
 - **Where it surfaces:** the tournament detail gets Top scorers (three rows, "9 goals") and "All stats"; Your tournaments gets a Stats tab (standings line, played, goals or sets, form, "Your numbers", an All stats button); Profile gets a Tournaments row ("2 played · 4 goals", or the wins when there are any) that opens Your tournaments.
 - **Edges:** padel and tennis are pairs, so no player metrics; the screen shows Teams only. A knockout with no standings skips Table. Before the first game: a pitch outline and "Stats appear once the games start". Team records are derived from finished matches when a tournament has no authored standings (`features/tournaments/stats.ts`).
-- **Menu (22 Dec 10:32):** Tournaments is the trophy icon, second in the quick row after Book; the Tournaments list row and the "Join a game" icon are gone, so the row stays at four.
+- **Menu (22 Dec 11:19):** Tournaments is the trophy icon, second in the quick row after Book; the Tournaments list row and the "Join a game" icon are gone, so the row stays at four.
 - Still open: real numbers from the API, basketball points per player, and a season view across tournaments.
 
 ## The web splash (22 Dec 2026, about 11:55)
 - A first visit on a phone used to be a blank page for about 21 s on a slow connection (Fast 3G, 4x CPU, iPhone profile). The HTML shell now paints the Live Pin (primary version: Chalk pin, Signal dot, on Black) from the first byte, at about 0.7 s. The dot pulses 1 → 1.3 over 800 ms every 2 s on the one easing; nothing moves under reduced motion. The root layout fades it out in 250 ms (opacity only) once Sora has loaded and the app has drawn, then removes it.
 - Every value comes from tokens.json at build time (`scripts/app-splash.html`, filled by `scripts/build-app-site.mjs`). The pin is drawn from the same 48-unit construction as `@arena/brand`.
 - Also in the shell: the three Sora files and the first screen's route chunks preload beside the bundles (the walkthrough, Home or merchant Today, chosen from the saved app state), and zod's 60 locales are cut from the web bundle. Home's header lands at 19.6 s on that profile instead of 23.3 s; the rest is vendor code (Reanimated, gesture handler, Expo Router, RN-web) parsing on a slow CPU. Hashed files are cached for a year.
+
+## Merchant Today, the stats (22 Dec 2026, 12:02 to 12:32)
+- The stats sit on the black page under the green header row. One lead card (`HeroStat`, surface base, radius 24, padding 20): a caption and the date, the day's takings at scoreL 40 with a rolling number, then the hours strip (one cell per open hour, 8 high, pill ends; Pitch where booked, scaled by how much of the hour is booked; ink 700 where free; a 12 px Signal dot on the hour now), then the bookings note and the Live symbol.
+- Behind it, `PitchPattern`: a centre circle and halfway line in `line.divider`, 1.5 stroke, half off the right edge. Nothing else: the stripes and full pitch were too loud (owner, 12:26).
+- "More stats" (a text button with a turning chevron, 44 high) opens a 2×2 of `KpiTile`s: To collect · Hours booked · This week · Pending payout. Labels are two or three words. The open state is kept in `arena.merchant.stats.v1`.
+- A `Divider` separates the stats from Needs you. Each Needs you item is an `ActionCard` (title, one short line, buttons) inside a `SwipeRow`.
+
+## Tournament cards and "Your tournaments" (22 Dec 2026)
+- `TournamentCard`: a 40 px sport tile, then the title (titleM, two lines at most) with one `StatusBadge` pill under it; the arena's photo edge to edge at 16:9; then dates, fee, the spots meter and its caption.
+- `StatusBadge` gained a `pill` size (the symbol and label in a pill on raised).
+- "Your tournaments" is an accordion. Folded, a `StackedCard` (raised, two tucked edges below) carries the count, one status line, one big figure (scoreM) with a short aside, the team, and form dots once there are three results. Opened, `StackHeader` ("Your tournaments" and a Show less pill) and one row per tournament: sport tile, name, a mark and a two-line caption, chevron. Finished tournaments show a trophy mark, never the red Closed symbol.
 
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
