@@ -337,3 +337,7 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **The web:** the slot lane lost its right-edge fade mask (plain clipping, the scrollbar still hidden). Hatched fills for taken, blocked and walk-in slots stay: stripes, not gradients.
 - **Retired:** `PhotoScrim` is deleted; the `image.scrim` token is unused and stays as data only; the brand book's scrim line (p 11) is overruled by the owner's rule. The Phase 1 studio tiles under `apps/web/app/studio/` keep their old scrims as archived concept pages; they are not built into the site.
 - **Shots:** `studio/shots/no-gradient-2026-12-22/` (Home before and after, the sponsored kit before, after and still, crops 06 to 12).
+
+## Secondary buttons sit on base or canvas (22 Dec 2026, about 16:40, found while removing the codes)
+- In Floodlight `action.secondary.bg` and `surface.raised` are the same tone (ink 800), so a secondary button inside a raised row has no shape. Rule: a secondary button sits on the canvas or on `surface.base`; a row that holds one stays flat. The web owner start's "Couldn't reach NIMC · Try again" row is flat now, like the badge's NIN check (W13). Shot: `studio/shots/cleanup-2026-12-22/web-nin-failed-try-again.png`.
+- The code field (OtpField) is gone from both kits with its copy; Inputs shows three rows: the phone number with its helper ("080… or +234…"), the +234 field with an error, a disabled field. Shot: `studio/shots/cleanup-2026-12-22/inputs.png`. The chooser's first button reads "Continue with phone or email".
