@@ -3,7 +3,7 @@
 // sit on the Floodlight canvas like every other content surface.
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { StatusSymbol, svgA11y, type Status } from "@arena/brand/native";
@@ -32,10 +32,10 @@ export function KpiTile({ label, value, note, live, tone = "primary" }: { label:
 }
 
 /**
- * The day's one big figure on a dark card dressed as a pitch from above (owner, 22 Dec 2026: "dark mode and infused with
- * background pattern"): mowing stripes in Night and the court lines in dark green, the brand's one illustration. On it,
- * the label and the date, the figure at 40, the open day as a strip of hours (Pitch where booked, the Signal dot on the
- * hour now), then the count and what's live.
+ * The day's one big figure on a dark card (owner, 22 Dec 2026: "dark mode and infused with background pattern", then
+ * "too loud both in terms of color and simplicity"): one centre circle and halfway line in the quiet divider grey, off to
+ * the right. On it, the label and the date, the figure at 40, the open day as a strip of hours (Pitch where booked, the
+ * Signal dot on the hour now), then the count and what's live.
  */
 export function HeroStat({ label, aside, value, note, live, hours, now, hoursLabel }: { label: string; aside?: string; value: string; note: string; live?: string; hours?: ReadonlyArray<number>; now?: number; hoursLabel?: string }) {
   return (
@@ -72,29 +72,15 @@ export function HeroStat({ label, aside, value, note, live, hours, now, hoursLab
   );
 }
 
-const STRIPES = 8;
-
-/** A pitch from above, behind a card: mowing stripes in Night and the lines in dark green. Decoration, so hidden from readers. */
+/** A centre circle and halfway line behind a card, cut by its right edge: court lines, the brand's one illustration. */
 function PitchPattern() {
-  const line = { stroke: palette.green["700"], strokeWidth: 1.5, fill: "none" } as const;
+  const line = { stroke: c.line.divider, strokeWidth: 1.5, fill: "none" } as const;
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
-      <View style={{ flex: 1, flexDirection: "row" }}>
-        {Array.from({ length: STRIPES }, (_, i) => <View key={i} style={{ flex: 1, backgroundColor: palette.night, opacity: i % 2 ? 0.24 : 0.1 }} />)}
-      </View>
-      <Svg width="100%" height="100%" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" opacity={0.5} style={StyleSheet.absoluteFill} {...svgA11y()}>
-        <Rect x={12} y={12} width={336} height={196} {...line} />
-        <Line x1={180} y1={12} x2={180} y2={208} {...line} />
-        <Circle cx={180} cy={110} r={34} {...line} />
-        <Circle cx={180} cy={110} r={2.5} fill={palette.green["700"]} />
-        <Rect x={12} y={58} width={54} height={104} {...line} />
-        <Rect x={12} y={88} width={20} height={44} {...line} />
-        <Path d="M66 92 A 24 24 0 0 1 66 128" {...line} />
-        <Rect x={294} y={58} width={54} height={104} {...line} />
-        <Rect x={328} y={88} width={20} height={44} {...line} />
-        <Path d="M294 92 A 24 24 0 0 0 294 128" {...line} />
-      </Svg>
-    </View>
+    <Svg pointerEvents="none" width={220} height={220} viewBox="0 0 220 220" style={{ position: "absolute", right: -110, top: "50%", marginTop: -110 }} {...svgA11y()}>
+      <Circle cx={110} cy={110} r={72} {...line} />
+      <Line x1={110} y1={0} x2={110} y2={220} {...line} />
+      <Circle cx={110} cy={110} r={3} fill={c.line.divider} />
+    </Svg>
   );
 }
 

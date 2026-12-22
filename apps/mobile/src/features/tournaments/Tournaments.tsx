@@ -1,6 +1,8 @@
 // P18 Tournaments, a tab in the bottom bar since 22 Dec 2026: a sport filter, then three quiet sections (registration open, happening now, finished), one card per
-// row (icon, name and badge; the arena's photo; the details). Your own tournaments sit in one row under the headline.
+// row (icon, name and badge; the arena's photo; the details). Your own tournaments sit under the headline as an accordion
+// (YourTournaments).
 import { useState } from "react";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -8,10 +10,11 @@ import type { Sport } from "@arena/api";
 import { en } from "@arena/copy";
 import { naira } from "@arena/format";
 import type { Tournament } from "@arena/mocks";
-import { Chip, EmptyState, TournamentCard, gutter, photoUri, space, stack } from "@arena/ui-native";
+import { Chip, EmptyState, TournamentCard, dur, ease, gutter, photoUri, space, stack } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
-import { Async, Group, GroupRow, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
+import { Async, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, cardStatus, datesLine, joinedAs, listTournaments, useTournamentsLocal } from "./data";
+import { YourTournaments } from "./YourTournaments";
 
 const SPORTS: readonly (Sport | "all")[] = ["all", "football5", "basketball", "padel"];
 const section = (t: Tournament) => (t.status === "ongoing" ? "now" : t.status === "finished" || t.status === "cancelled" ? "finished" : "open");
@@ -20,6 +23,7 @@ export function TournamentsScreen() {
   useScenarioParam();
   const router = useRouter();
   const [sport, setSport] = useState<Sport | "all">("all");
+  const [mineOpen, setMineOpen] = useState(false);
   const local = useTournamentsLocal((s) => s.joined);
   const q = useQuery({ queryKey: ["tournaments"], queryFn: listTournaments });
   return (
@@ -38,9 +42,11 @@ export function TournamentsScreen() {
               <View style={{ gap: stack.block }}>
                 {mine.length > 0 && (
                   <Settle i={i++}>
-                    <Group><GroupRow label={en.tournaments.mine} value={String(mine.length)} onPress={() => router.push(href("/tournaments/mine"))} /></Group>
+                    <YourTournaments mine={mine} joined={(t) => joinedAs(t, local)} open={mineOpen} onToggle={setMineOpen} />
                   </Settle>
                 )}
+                {/* The sections glide when "Your tournaments" opens or folds above them. */}
+                <Animated.View layout={LinearTransition.duration(dur.change).easing(ease)} style={{ gap: stack.block }}>
                 {(["open", "now", "finished"] as const).map((k) => {
                   const items = list.filter((t) => section(t) === k);
                   return items.length ? (
@@ -57,6 +63,7 @@ export function TournamentsScreen() {
                     </Settle>
                   ) : null;
                 })}
+                </Animated.View>
               </View>
             );
           }}

@@ -2,7 +2,7 @@
 // a live score when you're playing, then Fixtures · Bracket · Standings · Results.
 import { useMemo, useState } from "react";
 import { Linking, ScrollView, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName, clock, day } from "@arena/format";
@@ -21,7 +21,9 @@ export function MyTournamentsScreen() {
   const router = useRouter();
   const local = useTournamentsLocal((s) => s.joined);
   const q = useQuery({ queryKey: ["tournaments"], queryFn: listTournaments });
-  const [picked, setPicked] = useState<string>();
+  // ?id= picks one, from a row of "Your tournaments" on the Tournaments tab.
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const [picked, setPicked] = useState<string | undefined>(id);
   return (
     <Screen bottom="none">
       <TopBar onBack="router" />

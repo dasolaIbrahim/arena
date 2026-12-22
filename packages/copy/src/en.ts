@@ -971,6 +971,18 @@ export const en = {
     cancelledLine: (fee: string) => `The organiser cancelled. ${fee} is on its way back to you.`,
     winner: "Winner",
     mine: "Your tournaments",
+    // "Your tournaments" as an accordion (owner, 22 Dec 2026): one at a glance folded, each of them opened.
+    glance: {
+      live: "Live now",
+      next: (opp: string, when: string) => `vs ${opp} · ${when}`,
+      starts: (d: string) => `Starts ${d}`,
+      won: "Winners",
+      finished: (pos: number) => `Finished ${ordinal(pos)}`,
+      team: (team: string) => `Your team · ${team}`,
+      score: (us: number, them: number, opp: string) => `${us}–${them} vs ${opp}`,
+      pts: (n: number) => `${n} pts`,
+      hint: "Opens each of your tournaments",
+    },
     none: "You haven't joined one yet",
     noneBody: "Tournaments you join show up here.",
     noneNear: "No tournaments near you yet",

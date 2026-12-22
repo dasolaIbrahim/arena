@@ -9,7 +9,7 @@ import type { RealtimeEvent } from "@arena/api";
 import { en } from "@arena/copy";
 import { clock, day, lagosHHMM, naira } from "@arena/format";
 import { arenaLinkFor, earnings, is, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
-import { ActionCard, Banner, BottomSheet, Button, DayLanes, EmptyState, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
+import { ActionCard, Banner, BottomSheet, Button, DayLanes, Divider, EmptyState, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
 import type { Status } from "@arena/brand/native";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { api } from "@/lib/api";
@@ -133,6 +133,8 @@ export function Today() {
       <DugoutScreen header={header}>
         <View style={{ gap: stack.block }}>
           {statCards}
+          {/* The day's figures, then what needs doing (owner, 22 Dec 2026: a divider between them). */}
+          <Divider />
           <Animated.View layout={settle} style={{ gap: stack.block }}>
           {is("offline") && <Banner tone="offline">{en.offline.banner(clock(new Date(now).toISOString()))}</Banner>}
           {q.isPending ? <RowsSkeleton /> : q.isError ? (
