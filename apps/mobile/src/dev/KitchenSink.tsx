@@ -10,10 +10,10 @@ import { naira } from "@arena/format";
 import { ICONS, TAB_ICON, type IconName } from "@arena/icons";
 import { showcase } from "@arena/mocks";
 import {
-  ArenaCard, ArenaCardSkeleton, ArenaRow, Avatar, AvatarStack, Banner, BookingCard, BottomSheet, Bracket, Button, Chip,
+  ActionCard, ArenaCard, ArenaCardSkeleton, ArenaRow, Avatar, AvatarStack, Banner, BookingCard, BottomSheet, Bracket, Button, Chip,
   Cluster, EmptyState, FeedPost, FloatingTabBar, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
-  MatchdayTicket, ModePill, ModeSwitch, OtpField, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
-  ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StandingsTable, StatusBadge, T, Toast, TournamentCard, c,
+  HeroStat, KpiTile, MatchdayTicket, ModePill, ModeSwitch, OtpField, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
+  ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StandingsTable, StatusBadge, SwipeRow, T, Toast, TournamentCard, c,
   gutter, photoUri, radius, space, stack, useNow,
 } from "@arena/ui-native";
 import { Image } from "expo-image";
@@ -163,6 +163,12 @@ function Feedback() {
         {ALL.map((s) => <StatusBadge key={s} status={s} size="full">{WORDS[s]}</StatusBadge>)}
         <StatusBadge status="live" size="full" tone="inverse">{WORDS.live}</StatusBadge>
       </Spec>
+      <Spec label="Small pill · beside a card's name" wrap>
+        <StatusBadge status="available" size="pill">{en.tournament.badge.open}</StatusBadge>
+        <StatusBadge status="live" size="pill">{en.tournament.badge.ongoing}</StatusBadge>
+        <StatusBadge status="full" size="pill">{en.tournament.badge.full}</StatusBadge>
+        <StatusBadge status="closed" size="pill">{en.tournament.badge.finished}</StatusBadge>
+      </Spec>
       <Spec label="Policies">
         <Rows pad={space[4]}>
           {(["flexible", "moderate", "strict"] as const).map((p) => <PolicyBadge key={p} name={en.policyName[p]} line={en.policy[p]} infoLabel="How refunds work" onInfo={() => {}} />)}
@@ -267,6 +273,33 @@ function Owner() {
     <Section title="Owner mode" note="Dugout chrome · the mode pill says where you are">
       <View style={{ backgroundColor: c.merchant.chrome, borderRadius: radius.lg, padding: space[4] }}><ModePill arena="Legends Court" onPress={() => {}} /></View>
       <ModeSwitch mode={mode} onChange={setMode} />
+      <Spec label="Stat cards · the Chalk card at rest, black cards when opened">
+        <View style={{ backgroundColor: c.merchant.chrome, borderRadius: radius.lg, padding: space[4], gap: space[3] }}>
+          <HeroStat label={en.merchant.today.stats.taken} aside="Tue 22 Dec" value="₦95,500" note={en.merchant.today.bookings(12)} live={en.merchant.today.liveNow(2)}
+            hours={[0, 0, 0.33, 0.67, 0.33, 0, 0, 0, 0.33, 0.67, 1, 1, 0.67, 0.33, 0.67, 0.33, 0]} now={11} hoursLabel={en.merchant.today.stats.hoursOf(13, 51)} />
+          <Row style={{ gap: space[3], alignItems: "stretch" }}>
+            <KpiTile label={en.merchant.today.stats.toCollect} value="₦61,000" note={en.merchant.today.stats.unpaid(4)} />
+            <KpiTile label={en.merchant.today.stats.booked} value="25%" note={en.merchant.today.stats.hoursOf(13, 51)} />
+          </Row>
+          <Row style={{ gap: space[3], alignItems: "stretch" }}>
+            <KpiTile label={en.merchant.today.stats.week} value="₦724,000" note={en.merchant.today.stats.weekNote} />
+            <KpiTile label={en.merchant.today.stats.bookings} value="12" note={en.merchant.today.liveNow(2)} live />
+          </Row>
+        </View>
+      </Spec>
+      <Spec label="Needs you · one card each, swipe left for the main action">
+        <View style={{ gap: stack.item }}>
+          <SwipeRow action={{ label: en.owner.theyreHere, icon: "check", tone: "go" }} onAction={() => {}} style={{ borderRadius: radius.lg }}>
+            <ActionCard title={en.merchant.today.lateTitle("Tunde", 20)} meta={en.merchant.today.needMeta("Pitch B", "5 pm")} onOpen={() => {}}>
+              <Button variant="secondary" size="s" full={false} onPress={() => {}}>{en.owner.release}</Button>
+              <Button variant="go" size="s" full={false} onPress={() => {}}>{en.owner.theyreHere}</Button>
+            </ActionCard>
+          </SwipeRow>
+          <ActionCard title={en.merchant.today.collectTitle("₦11,000")} meta={en.merchant.today.needMeta("Ada", "Pitch C")} onOpen={() => {}}>
+            <Button variant="go" size="s" full={false} onPress={() => {}}>{en.merchant.booking.markPaid}</Button>
+          </ActionCard>
+        </View>
+      </Spec>
     </Section>
   );
 }
@@ -276,8 +309,8 @@ const FORM = ["W", "W", "D", "L", "W"] as const;
 function Community() {
   return (
     <Section title="Tournaments and feed" note="Your team on the quiet tone">
-      <TournamentCard name="Surulere 5s Cup" sport="football5" dates="Sat 10 Jan to Sun 11 Jan" fee="₦25,000 a team" taken={10} total={16} status="open" onOpen={() => {}} />
-      <TournamentCard name="Yaba Hoops Night" sport="basketball" dates="Fri 16 Jan" fee="₦15,000 a team" taken={7} total={8} status="few" onOpen={() => {}} />
+      <TournamentCard name="Surulere 5s Cup" sport="football5" dates="Sat 10 Jan to Sun 11 Jan" fee="₦25,000 a team" taken={10} total={16} status="open" photo={{ uri: photoUri("/tiles/pitch-lights.jpg"), alt: "A floodlit pitch" }} onOpen={() => {}} />
+      <TournamentCard name="Yaba Hoops Night" sport="basketball" dates="Fri 16 Jan" fee="₦15,000 a team" taken={7} total={8} status="few" photo={{ uri: photoUri("/tiles/hoops-night.jpg"), alt: "A court at night" }} onOpen={() => {}} />
       <Bracket label="Surulere 5s Cup bracket" yourTeam="Yaba Ballers" rounds={[
         { name: "Quarter-finals", matches: [
           { id: "q1", a: { name: "Yaba Ballers", score: 3 }, b: { name: "Lekki FC", score: 1 }, winner: "a" },

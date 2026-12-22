@@ -10,13 +10,16 @@ import { Button, IconButton } from "./buttons";
 import { Glass } from "./chrome";
 
 /** A status is a symbol plus words, never colour alone. Dot: symbol only (words for screen readers). Full: the pill over photos. */
-export function StatusBadge({ status, size = "compact", tone = "quiet", pulse, children }: { status: Status; size?: "dot" | "compact" | "full"; tone?: "quiet" | "inverse"; pulse?: boolean; children?: ReactNode }) {
+export function StatusBadge({ status, size = "compact", tone = "quiet", pulse, children }: { status: Status; size?: "dot" | "compact" | "pill" | "full"; tone?: "quiet" | "inverse"; pulse?: boolean; children?: ReactNode }) {
   const label = children ?? STATUS_LABEL[status];
   const live = status === "live" && pulse !== false;
   if (size === "dot") return <View accessibilityLabel={String(label)}><StatusSymbol status={status} size={16} pulse={live} /></View>;
   const full = size === "full";
+  // "pill": the compact badge on a raised pill, small enough to sit beside a card's title (the tournament card, 22 Dec 2026).
+  const pill = size === "pill";
+  const bg = tone === "inverse" ? c.surface.inverse : c.surface.raised;
   return (
-    <Row accessibilityLabel={String(label)} style={[{ gap: space[2] }, full && { gap: space[3], paddingVertical: space[2], paddingLeft: space[3], paddingRight: space[4], borderRadius: radius.pill, backgroundColor: tone === "inverse" ? c.surface.inverse : c.surface.raised }]}>
+    <Row accessibilityLabel={String(label)} style={[{ gap: space[2] }, full && { gap: space[3], paddingVertical: space[2], paddingLeft: space[3], paddingRight: space[4], borderRadius: radius.pill, backgroundColor: bg }, pill && { paddingVertical: space[1], paddingLeft: space[2], paddingRight: space[3], borderRadius: radius.pill, backgroundColor: bg }]}>
       <StatusSymbol status={status} size={full ? 20 : 16} pulse={live} />
       <T v={full ? "button" : "label"} tone={full && tone === "inverse" ? "inverse" : "primary"}>{label}</T>
     </Row>

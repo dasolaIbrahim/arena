@@ -3,24 +3,113 @@
 // sit on the Floodlight canvas like every other content surface.
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Rect } from "react-native-svg";
+import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { StatusSymbol, svgA11y, type Status } from "@arena/brand/native";
 import type { IconName } from "@arena/icons";
+import { palette } from "@arena/tokens";
 import { c, dur, ease, radius, space, stack, type } from "./theme";
 import { Icon, Press, Row, T, type Tone } from "./primitives";
 import { Button, type ButtonVariant } from "./buttons";
 import { RollingNumber } from "./numbers";
 import { buzz } from "./now";
 
-/** A label over a rolling number, one step up from the canvas; two to a row on a phone. */
-export function KpiTile({ label, value, note, tone = "primary" }: { label: string; value: string; note?: string; tone?: Tone }) {
+/** A label over a rolling number, one step up from the canvas; two to a row on a phone. A `live` note leads with the Signal dot. */
+export function KpiTile({ label, value, note, live, tone = "primary" }: { label: string; value: string; note?: string; live?: boolean; tone?: Tone }) {
   return (
     <View accessible accessibilityLabel={[label, value, note].filter(Boolean).join(", ")} style={{ flex: 1, padding: space[5], gap: space[2], borderRadius: radius.md, backgroundColor: c.surface.base }}>
       <T v="caption" tone="secondary" numberOfLines={1}>{label}</T>
       <View style={{ height: type.scoreM.lineHeight }}><RollingNumber value={value} v="scoreM" tone={tone} /></View>
-      {note && <T v="caption" tone="secondary" numberOfLines={1}>{note}</T>}
+      {note && (
+        <Row style={{ gap: space[2] }}>
+          {live && <StatusSymbol status="live" size={12} pulse />}
+          <T v="caption" tone="secondary" style={{ flexShrink: 1 }} numberOfLines={1}>{note}</T>
+        </Row>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The day's one big figure on a dark card dressed as a pitch from above (owner, 22 Dec 2026: "dark mode and infused with
+ * background pattern"): mowing stripes in Night and the court lines in dark green, the brand's one illustration. On it,
+ * the label and the date, the figure at 40, the open day as a strip of hours (Pitch where booked, the Signal dot on the
+ * hour now), then the count and what's live.
+ */
+export function HeroStat({ label, aside, value, note, live, hours, now, hoursLabel }: { label: string; aside?: string; value: string; note: string; live?: string; hours?: ReadonlyArray<number>; now?: number; hoursLabel?: string }) {
+  return (
+    <View accessible accessibilityLabel={[label, value, note, live, hoursLabel].filter(Boolean).join(", ")} style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, padding: space[5], gap: space[4], overflow: "hidden" }}>
+      <PitchPattern />
+      <View style={{ gap: space[1] }}>
+        <Row style={{ justifyContent: "space-between", gap: space[3] }}>
+          <T v="caption" tone="secondary" numberOfLines={1}>{label}</T>
+          {aside && <T v="caption" tone="secondary" numberOfLines={1}>{aside}</T>}
+        </Row>
+        <View style={{ height: type.scoreL.lineHeight }}><RollingNumber value={value} v="scoreL" /></View>
+      </View>
+      {hours && hours.length > 0 && (
+        <Row style={{ gap: 3 }}>
+          {hours.map((f, i) => i === now ? (
+            <View key={i} style={{ flex: 1, height: 8, alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 12, height: 12, borderRadius: radius.pill, backgroundColor: c.status.live.dot }} />
+            </View>
+          ) : (
+            <View key={i} style={{ flex: 1, height: 8, borderRadius: radius.pill, backgroundColor: f > 0 ? palette.pitch : palette.ink["700"], opacity: f > 0 ? 0.5 + 0.5 * f : 1 }} />
+          ))}
+        </Row>
+      )}
+      <Row style={{ gap: space[4], flexWrap: "wrap" }}>
+        <T v="bodyStrong">{note}</T>
+        {live && (
+          <Row style={{ gap: space[2] }}>
+            <StatusSymbol status="live" size={12} pulse />
+            <T v="body" tone="live">{live}</T>
+          </Row>
+        )}
+      </Row>
+    </View>
+  );
+}
+
+const STRIPES = 8;
+
+/** A pitch from above, behind a card: mowing stripes in Night and the lines in dark green. Decoration, so hidden from readers. */
+function PitchPattern() {
+  const line = { stroke: palette.green["700"], strokeWidth: 1.5, fill: "none" } as const;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
+      <View style={{ flex: 1, flexDirection: "row" }}>
+        {Array.from({ length: STRIPES }, (_, i) => <View key={i} style={{ flex: 1, backgroundColor: palette.night, opacity: i % 2 ? 0.24 : 0.1 }} />)}
+      </View>
+      <Svg width="100%" height="100%" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" opacity={0.5} style={StyleSheet.absoluteFill} {...svgA11y()}>
+        <Rect x={12} y={12} width={336} height={196} {...line} />
+        <Line x1={180} y1={12} x2={180} y2={208} {...line} />
+        <Circle cx={180} cy={110} r={34} {...line} />
+        <Circle cx={180} cy={110} r={2.5} fill={palette.green["700"]} />
+        <Rect x={12} y={58} width={54} height={104} {...line} />
+        <Rect x={12} y={88} width={20} height={44} {...line} />
+        <Path d="M66 92 A 24 24 0 0 1 66 128" {...line} />
+        <Rect x={294} y={58} width={54} height={104} {...line} />
+        <Rect x={328} y={88} width={20} height={44} {...line} />
+        <Path d="M294 92 A 24 24 0 0 0 294 128" {...line} />
+      </Svg>
+    </View>
+  );
+}
+
+/**
+ * One thing that needs the owner, in a card of its own (owner, 22 Dec 2026: "each action should be in a card"): what
+ * happened, a quiet line of where and when, then its one or two buttons. Tap the words to open the booking.
+ */
+export function ActionCard({ title, meta, onOpen, children }: { title: string; meta?: string; onOpen?: () => void; children: ReactNode }) {
+  return (
+    <View style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, padding: space[5], gap: space[5] }}>
+      <Press onPress={onOpen} disabled={!onOpen} accessibilityRole="button" accessibilityLabel={[title, meta].filter(Boolean).join(", ")} style={{ gap: space[1] }}>
+        <T v="bodyStrong">{title}</T>
+        {meta && <T v="body" tone="secondary">{meta}</T>}
+      </Press>
+      <Row style={{ gap: space[2], flexWrap: "wrap" }}>{children}</Row>
     </View>
   );
 }

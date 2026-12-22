@@ -280,6 +280,8 @@ export const en = {
   tournament: {
     spotsLeft: (left: number, total: number) => `${left} of ${total} spots left`,
     status: { open: "Registration open", few: "Few spots", full: "Full", ongoing: "Ongoing", finished: "Finished" },
+    /** The one badge at the top of a card: short, since the card's section already says the rest. */
+    badge: { open: "Open", few: "Few spots", full: "Full", ongoing: "Live", finished: "Finished" },
     standings: { pos: "Pos", team: "Team", p: "P", w: "W", d: "D", l: "L", gd: "GD", pts: "Pts" },
     you: "Your team",
   },
@@ -608,6 +610,25 @@ export const en = {
       hideDay: "Hide the full day",
       releaseLine: (arena: string, name: string, mins: number) => `${name} is ${mins} min late · ${arena}`,
       paidLine: (amount: string, name: string, arena: string) => `${amount} to collect · ${name} · ${arena}`,
+      // Needs you, one card each (owner, 22 Dec 2026): what happened, then where.
+      lateTitle: (name: string, mins: number) => `${name} is ${mins} min late`,
+      collectTitle: (amount: string) => `${amount} to collect`,
+      needMeta: (a: string, b: string) => `${a} · ${b}`,
+      // The stat cards on merchant Today: the dark pitch card at rest, four more opened (owner, 22 Dec 2026).
+      stats: {
+        taken: "Taken today",
+        bookings: "Bookings",
+        toCollect: "To collect",
+        booked: "Hours booked",
+        week: "This week",
+        payout: "Pending payout",
+        unpaid: (n: number) => (n === 0 ? "All paid" : plural(n, "booking", "bookings")),
+        hoursOf: (booked: number, open: number) => `${booked} of ${open} hours`,
+        weekNote: "Last 7 days",
+        payoutNote: "After fees",
+        more: "More stats",
+        fewer: "Fewer stats",
+      },
       emptyTitle: "No bookings today",
       emptyBody: "Share your arena link and fill the evening.",
       shareLink: "Share your arena link",

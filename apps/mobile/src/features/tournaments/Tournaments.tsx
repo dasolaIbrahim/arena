@@ -1,5 +1,5 @@
 // P18 Tournaments, a tab in the bottom bar since 22 Dec 2026: a sport filter, then three quiet sections (registration open, happening now, finished), one card per
-// row. Your own tournaments sit in one row under the headline.
+// row (icon, name and badge; the arena's photo; the details). Your own tournaments sit in one row under the headline.
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,10 +8,10 @@ import type { Sport } from "@arena/api";
 import { en } from "@arena/copy";
 import { naira } from "@arena/format";
 import type { Tournament } from "@arena/mocks";
-import { Chip, EmptyState, TournamentCard, gutter, space, stack } from "@arena/ui-native";
+import { Chip, EmptyState, TournamentCard, gutter, photoUri, space, stack } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
-import { cardStatus, datesLine, joinedAs, listTournaments, useTournamentsLocal } from "./data";
+import { arenaOf, cardStatus, datesLine, joinedAs, listTournaments, useTournamentsLocal } from "./data";
 
 const SPORTS: readonly (Sport | "all")[] = ["all", "football5", "basketball", "padel"];
 const section = (t: Tournament) => (t.status === "ongoing" ? "now" : t.status === "finished" || t.status === "cancelled" ? "finished" : "open");
@@ -29,7 +29,7 @@ export function TournamentsScreen() {
         {SPORTS.map((s) => <Chip key={s} selected={sport === s} onPress={() => setSport(s)}>{s === "all" ? en.core.explore.all : en.sport[s]}</Chip>)}
       </ScrollView>
       <View style={{ marginTop: stack.block }}>
-        <Async q={q} skeleton={<RowsSkeleton rows={3} height={168} />} empty={(all) => all.length ? null : <EmptyState title={en.tournaments.noneNear} body={en.empty.tournaments} action={en.core.arena.notifyMe} />}>
+        <Async q={q} skeleton={<RowsSkeleton rows={2} height={400} />} empty={(all) => all.length ? null : <EmptyState title={en.tournaments.noneNear} body={en.empty.tournaments} action={en.core.arena.notifyMe} />}>
           {(all) => {
             const list = all.filter((t) => sport === "all" || t.sport === sport);
             const mine = all.filter((t) => joinedAs(t, local));
@@ -46,10 +46,14 @@ export function TournamentsScreen() {
                   return items.length ? (
                     <Settle key={k} i={i++} style={{ gap: stack.item }}>
                       <SectionLabel>{en.tournaments.sections[k]}</SectionLabel>
-                      {items.map((t) => (
-                        <TournamentCard key={t.id} name={t.name} sport={t.sport} dates={datesLine(t)} fee={en.tournaments.perTeam(naira(t.feeKobo))}
-                          taken={t.teamsTaken} total={t.teamsTotal} status={cardStatus(t)} onOpen={() => router.push(href(`/tournaments/${t.id}`))} />
-                      ))}
+                      {items.map((t) => {
+                        const photo = arenaOf(t)?.photo;
+                        return (
+                          <TournamentCard key={t.id} name={t.name} sport={t.sport} dates={datesLine(t)} fee={en.tournaments.perTeam(naira(t.feeKobo))}
+                            taken={t.teamsTaken} total={t.teamsTotal} status={cardStatus(t)} photo={photo ? { uri: photoUri(photo.url), alt: photo.alt, thumbhash: photo.thumbhash } : undefined}
+                            onOpen={() => router.push(href(`/tournaments/${t.id}`))} />
+                        );
+                      })}
                     </Settle>
                   ) : null;
                 })}

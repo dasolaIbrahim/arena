@@ -1,5 +1,5 @@
-// M04 Today, the merchant home: the day's takings and counts in the Dugout header, the arenas as lanes with the now
-// line, then "Needs you". M01's coach mark on first arrival; ＋ for walk-ins (M06) and phone bookings (M07).
+// M04 Today, the merchant home: the day in stat cards on the green (two at rest, six opened), then "Needs you" (a card
+// each), right now, next up, and the arenas as lanes with the now line. M01's coach mark on first arrival; ＋ for walk-ins (M06) and phone bookings (M07).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Linking, Share, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -9,7 +9,7 @@ import type { RealtimeEvent } from "@arena/api";
 import { en } from "@arena/copy";
 import { clock, day, lagosHHMM, naira } from "@arena/format";
 import { arenaLinkFor, earnings, is, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
-import { Banner, BottomSheet, Button, DayLanes, EmptyState, Icon, IconButton, Press, Rise, RollingNumber, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type, type LaneBlock } from "@arena/ui-native";
+import { ActionCard, Banner, BottomSheet, Button, DayLanes, EmptyState, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
 import type { Status } from "@arena/brand/native";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { api } from "@/lib/api";
@@ -23,6 +23,8 @@ import { COACH_KEY, flag, setFlag, useMerchantNow, useMerchantUi } from "./ui";
 const hourOf = (t: number) => Number(lagosHHMM(new Date(t).toISOString()).slice(0, 2));
 const OPEN = 6;
 const CLOSE = 23;
+const STATS_KEY = "arena.merchant.stats.v1";
+const HOUR = 3_600_000;
 
 export function Today() {
   const router = useRouter();
@@ -40,6 +42,9 @@ export function Today() {
   const [addOpen, setAddOpen] = useState(false);
   const [inUse, setInUse] = useState<{ open: boolean; arenaId?: string }>({ open: false });
   const [quick, setQuick] = useState<OwnerBooking | null>(null);
+  // The stat cards open to six and stay as the owner left them.
+  const [more, setMore] = useState(() => flag(STATS_KEY) === "1");
+  const toggleMore = () => { const v = !more; setFlag(STATS_KEY, v ? "1" : "0"); setMore(v); };
 
   // Scenarios flip the whole screen; the chooser opens once for an owner with several arenas who hasn't picked.
   const firstScen = useRef(true);
@@ -66,7 +71,8 @@ export function Today() {
   const next = useMemo(() => nextUp(bookings, now, 3), [bookings, now]);
   const summary = todaySummary(bookings, now);
   // Takings follow the lanes in view: the venue, or the one pitch the owner chose.
-  const takings = useMemo(() => (q.data ? earnings(bookings).today : undefined), [q.data, bookings]);
+  const money = useMemo(() => (q.data ? earnings(bookings) : undefined), [q.data, bookings]);
+  const stats = useMemo(() => dayStats(bookings, arenas.length, now), [bookings, arenas.length, now]);
 
   const from = earlier ? OPEN : Math.max(OPEN, Math.min(hourOf(now) - 1, CLOSE - 4));
   const earlierCount = blocks.filter((b) => Number(lagosHHMM(b.start).slice(0, 2)) < from && b.source !== "blocked").length;
@@ -85,26 +91,49 @@ export function Today() {
   };
   const finishCoach = () => { setFlag(COACH_KEY, "1"); setCoach(false); };
 
-  const header = (
-    <DugoutHeader pill right={<IconButton icon="plus" label={en.merchant.add} tone="plain" color={c.merchant.chromeText} onPress={() => setAddOpen(true)} />}>
-      <View style={{ gap: stack.pair }}>
-        <T v="caption" style={{ color: c.merchant.chromeMuted }}>{en.merchant.today.takings(day(new Date(now).toISOString()))}</T>
-        <View style={{ height: type.scoreM.lineHeight }}>
-          {takings ? <RollingNumber value={naira(takings.amount)} v="scoreM" color={c.merchant.chromeText} /> : <Skeleton width={140} height={type.scoreM.lineHeight} />}
-        </View>
-        {q.data ? (
-          <T v="body" style={{ color: c.merchant.chromeMuted }} numberOfLines={1}>
-            {[en.merchant.today.bookings(summary.bookings), en.merchant.today.liveNow(summary.live)].join(" · ")}
-          </T>
-        ) : <Skeleton width={220} height={type.body.lineHeight} />}
-      </View>
-    </DugoutHeader>
+  const header = <DugoutHeader pill style={{ paddingBottom: space[4] }} right={<IconButton icon="plus" label={en.merchant.add} tone="plain" color={c.merchant.chromeText} onPress={() => setAddOpen(true)} />} />;
+
+  // The day in stat cards (owner, 22 Dec 2026), on the black page ("the entire stats section should be black"): at rest,
+  // one dark pitch card with what was taken and how many bookings; opened, four more. They scroll with the page, so the
+  // opened set never holds the screen.
+  const S = en.merchant.today.stats;
+  const settle = LinearTransition.duration(dur.change).easing(ease);
+  const statCards = (
+    <Animated.View layout={settle} style={{ gap: space[3] }}>
+      {money ? (
+        <>
+          <HeroStat label={S.taken} aside={day(new Date(now).toISOString())} value={naira(money.today.amount)}
+            note={en.merchant.today.bookings(summary.bookings)} live={summary.live ? en.merchant.today.liveNow(summary.live) : undefined}
+            hours={stats.byHour} now={stats.nowIndex} hoursLabel={S.hoursOf(stats.hours, stats.open)} />
+          {more && (
+            <Rise exiting={FadeOut.duration(dur.change)} style={{ gap: space[3] }}>
+              <Row style={{ gap: space[3], alignItems: "stretch" }}>
+                <KpiTile label={S.toCollect} value={naira(stats.toCollect)} note={S.unpaid(stats.unpaid)} />
+                <KpiTile label={S.booked} value={`${stats.pct}%`} note={S.hoursOf(stats.hours, stats.open)} />
+              </Row>
+              <Row style={{ gap: space[3], alignItems: "stretch" }}>
+                <KpiTile label={S.week} value={naira(money.week.amount)} note={S.weekNote} />
+                <KpiTile label={S.payout} value={naira(money.pendingPayout.amount)} note={S.payoutNote} />
+              </Row>
+            </Rise>
+          )}
+          <Press onPress={toggleMore} accessibilityRole="button" accessibilityState={{ expanded: more }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start" }}>
+            <T v="label" tone="secondary">{more ? S.fewer : S.more}</T>
+            <View style={{ transform: [{ rotate: more ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
+          </Press>
+        </>
+      ) : q.isError ? null : (
+        <View aria-hidden><Skeleton height={176} radius={radius.lg} /></View>
+      )}
+    </Animated.View>
   );
 
   return (
     <View style={{ flex: 1 }}>
       <DugoutScreen header={header}>
         <View style={{ gap: stack.block }}>
+          {statCards}
+          <Animated.View layout={settle} style={{ gap: stack.block }}>
           {is("offline") && <Banner tone="offline">{en.offline.banner(clock(new Date(now).toISOString()))}</Banner>}
           {q.isPending ? <RowsSkeleton /> : q.isError ? (
             <EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors }).code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} />
@@ -115,13 +144,13 @@ export function Today() {
               {needs.length > 0 && (
                 <View style={{ gap: space[3] }}>
                   <Section>{en.merchant.today.needsYou}</Section>
-                  <Rows>
+                  <View style={{ gap: stack.item }}>
                     {needs.map((n) => (
-                      <Animated.View key={n.booking.id} layout={LinearTransition.duration(dur.change).easing(ease)} exiting={FadeOut.duration(dur.change)}>
-                        <NeedRow need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} onPaid={() => paid.mutate([n.booking.id, true])} />
+                      <Animated.View key={n.booking.id} layout={settle} exiting={FadeOut.duration(dur.change)}>
+                        <NeedCard need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} onPaid={() => paid.mutate([n.booking.id, true])} />
                       </Animated.View>
                     ))}
-                  </Rows>
+                  </View>
                 </View>
               )}
 
@@ -163,6 +192,7 @@ export function Today() {
               </View>
             </Rise>
           )}
+          </Animated.View>
         </View>
       </DugoutScreen>
 
@@ -263,24 +293,43 @@ function SheetRow({ icon, label, onPress }: { icon: "live" | "phone"; label: str
   );
 }
 
-/** One thing to act on: the line, then its one or two buttons. Swipe left for the main one. */
-function NeedRow({ need, onOpen, onArrive, onRelease, onPaid }: { need: Need; onOpen: () => void; onArrive: () => void; onRelease: () => void; onPaid: () => void }) {
+/** One thing to act on, in its own card: what happened, where, then its one or two buttons. Swipe left for the main one. */
+function NeedCard({ need, onOpen, onArrive, onRelease, onPaid }: { need: Need; onOpen: () => void; onArrive: () => void; onRelease: () => void; onPaid: () => void }) {
   const b = need.booking;
-  const line = need.kind === "release"
-    ? en.merchant.today.releaseLine(b.arena.name, b.player.name.split(" ")[0] ?? b.player.name, need.minutesLate)
-    : en.merchant.today.paidLine(naira(b.price.slot.amount), b.player.name.split(" ")[0] ?? b.player.name, b.arena.name);
+  const first = b.player.name.split(" ")[0] ?? b.player.name;
+  const t = en.merchant.today;
+  const title = need.kind === "release" ? t.lateTitle(first, need.minutesLate) : t.collectTitle(naira(b.price.slot.amount));
+  const meta = need.kind === "release" ? t.needMeta(b.arena.name, clock(b.start)) : t.needMeta(first, b.arena.name);
   const main = need.kind === "release" ? { label: en.owner.theyreHere, onPress: onArrive } : { label: en.merchant.booking.markPaid, onPress: onPaid };
   return (
-    <SwipeRow action={{ label: main.label, icon: "check", tone: "go" }} onAction={main.onPress} style={{ marginHorizontal: -space[2] }}>
-      <View style={{ paddingVertical: space[4], paddingHorizontal: space[2], gap: space[3], backgroundColor: c.surface.canvas }}>
-        <Press onPress={onOpen} accessibilityLabel={line} style={{}}><T v="body">{line}</T></Press>
-        <Row style={{ gap: space[2] }}>
-          {need.kind === "release" && <Button variant="secondary" size="s" full={false} onPress={onRelease}>{en.owner.release}</Button>}
-          <Button variant="go" size="s" full={false} onPress={main.onPress}>{main.label}</Button>
-        </Row>
-      </View>
+    <SwipeRow action={{ label: main.label, icon: "check", tone: "go" }} onAction={main.onPress} style={{ borderRadius: radius.lg }}>
+      <ActionCard title={title} meta={meta} onOpen={onOpen}>
+        {need.kind === "release" && <Button variant="secondary" size="s" full={false} onPress={onRelease}>{en.owner.release}</Button>}
+        <Button variant="go" size="s" full={false} onPress={main.onPress}>{main.label}</Button>
+      </ActionCard>
     </SwipeRow>
   );
+}
+
+/**
+ * To collect (not paid, not cancelled), how much of the open day is booked across the pitches in view, and the same hour
+ * by hour (0 to 1 each, OPEN to CLOSE) for the strip on the Chalk card.
+ */
+function dayStats(bookings: readonly OwnerBooking[], pitches: number, now: number) {
+  const on = bookings.filter((b) => bookingState(b, now) !== "cancelled" && b.status !== "held");
+  const unpaid = on.filter((b) => !b.paid);
+  const hours = Math.round(on.reduce((h, b) => h + (Date.parse(b.end) - Date.parse(b.start)) / HOUR, 0));
+  const open = (CLOSE - OPEN) * Math.max(1, pitches);
+  // Lagos keeps UTC+1 all year, so its midnight is a fixed offset from UTC's.
+  const midnight = Math.floor((now + HOUR) / (24 * HOUR)) * 24 * HOUR - HOUR;
+  const byHour = Array.from({ length: CLOSE - OPEN }, (_, i) => {
+    const from = midnight + (OPEN + i) * HOUR;
+    const till = from + HOUR;
+    const used = on.reduce((m, b) => m + Math.max(0, Math.min(till, Date.parse(b.end)) - Math.max(from, Date.parse(b.start))), 0);
+    return Math.min(1, used / (HOUR * Math.max(1, pitches)));
+  });
+  const h = hourOf(now);
+  return { toCollect: unpaid.reduce((n, b) => n + b.price.slot.amount, 0), unpaid: unpaid.length, hours, open, pct: Math.round((hours / open) * 100), byHour, nowIndex: h >= OPEN && h < CLOSE ? h - OPEN : undefined };
 }
 
 /** Long press on a block: the actions that fit the booking's state, one tap each. */

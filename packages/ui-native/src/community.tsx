@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Path } from "react-native-svg";
-import { svgA11y } from "@arena/brand/native";
+import { svgA11y, type Status } from "@arena/brand/native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 import type { Sport } from "@arena/api";
 import { en } from "@arena/copy";
@@ -10,35 +10,49 @@ import { SPORT_ICON } from "@arena/icons";
 import { c, dur, ease, radius, space, stack } from "./theme";
 import { Divider, Icon, Press, Row, T } from "./primitives";
 import { Avatar, SegmentedControl } from "./controls";
+import { StatusBadge } from "./feedback";
 import { photoUri } from "./arena";
 import { buzz } from "./now";
 
 export type TournamentStatus = keyof typeof en.tournament.status;
 
-/** A tournament in a list: the sport tile, name, dates, fee, and how full it is. */
-export function TournamentCard({ name, sport, dates, fee, taken, total, status, onOpen }: { name: string; sport: Sport; dates: string; fee: string; taken: number; total: number; status: TournamentStatus; onOpen?: () => void }) {
-  const tone = status === "few" ? "warning" : "secondary";
+// A card's one badge: the brand status that matches, with the tournament's own short word.
+const BADGE: Record<TournamentStatus, Status> = { open: "available", few: "available", full: "full", ongoing: "live", finished: "closed" };
+
+/**
+ * A tournament in a list, top to bottom (owner, 22 Dec 2026): the sport icon, the name and one badge; the arena's photo,
+ * edge to edge; then the dates, the fee and how full it is.
+ */
+export function TournamentCard({ name, sport, dates, fee, taken, total, status, photo, onOpen }: { name: string; sport: Sport; dates: string; fee: string; taken: number; total: number; status: TournamentStatus; photo?: { uri: string; alt?: string; thumbhash?: string }; onOpen?: () => void }) {
+  const few = status === "few";
+  const spots = en.tournament.spotsLeft(total - taken, total);
   const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.min(1, taken / total), { duration: dur.enter, easing: ease }) }] }), [taken, total]);
   return (
-    <Press onPress={onOpen} disabled={!onOpen} style={{ padding: space[5], gap: space[6], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
-      <Row style={{ gap: space[4], alignItems: "flex-start" }}>
-        <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
+    <Press onPress={onOpen} disabled={!onOpen} accessibilityRole="button" accessibilityLabel={[name, en.tournament.badge[status], dates, fee, spots].join(", ")} style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, overflow: "hidden" }}>
+      {/* The badge sits under the name, so a long name keeps the width and never cuts off. */}
+      <Row style={{ gap: space[4], alignItems: "flex-start", paddingHorizontal: space[5], paddingTop: space[5], paddingBottom: space[4] }}>
+        <View style={{ width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center" }}>
           <Icon name={SPORT_ICON[sport]} size={24} />
         </View>
-        <View style={{ flex: 1, gap: stack.pair }}>
-          <T v="titleM">{name}</T>
+        <View style={{ flex: 1, gap: space[2], alignItems: "flex-start" }}>
+          <T v="titleM" numberOfLines={2}>{name}</T>
+          <StatusBadge status={BADGE[status]} size="pill" pulse={status === "ongoing"}>{en.tournament.badge[status]}</StatusBadge>
+        </View>
+      </Row>
+      <View style={{ aspectRatio: 16 / 9, backgroundColor: c.surface.raised }}>
+        {photo && <Image source={photo.uri} accessibilityLabel={photo.alt} style={{ flex: 1 }} contentFit="cover" transition={dur.change} placeholder={photo.thumbhash ? { thumbhash: photo.thumbhash } : undefined} />}
+      </View>
+      <View style={{ padding: space[5], gap: space[5] }}>
+        <View style={{ gap: stack.pair }}>
           <T v="body" tone="secondary">{dates}</T>
           <T v="bodyStrong">{fee}</T>
         </View>
-      </Row>
-      <View style={{ gap: space[3] }}>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: c.surface.raised, overflow: "hidden" }}>
-          <Animated.View style={[{ height: 4, width: "100%", backgroundColor: status === "few" ? c.feedback.warning : c.text.primary, transformOrigin: "left" }, fill]} />
+        <View style={{ gap: space[3] }}>
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: c.surface.raised, overflow: "hidden" }}>
+            <Animated.View style={[{ height: 4, width: "100%", backgroundColor: few ? c.feedback.warning : c.text.primary, transformOrigin: "left" }, fill]} />
+          </View>
+          <T v="caption" tone={few ? "warning" : "secondary"}>{spots}</T>
         </View>
-        <Row style={{ justifyContent: "space-between" }}>
-          <T v="caption" tone={tone}>{en.tournament.spotsLeft(total - taken, total)}</T>
-          <T v="label" tone={status === "few" ? "warning" : status === "ongoing" ? "live" : "secondary"}>{en.tournament.status[status]}</T>
-        </Row>
       </View>
     </Press>
   );
