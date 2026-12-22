@@ -13,7 +13,8 @@ describe("@arena/copy", () => {
   it("has no exclamation marks, emoji or full stops in headlines", () => {
     const all = JSON.stringify(en);
     expect(all).not.toMatch(/!/);
-    expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
+    // © and ® are type, not emoji (the website footer's "© 2026 ARENA · Lagos"); Unicode counts them as pictographs.
+    expect(all.replace(/[\u00A9\u00AE]/g, "")).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(en.home.title).not.toMatch(/\.$/);
   });
 });
