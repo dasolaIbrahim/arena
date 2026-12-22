@@ -308,7 +308,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 - Assumptions to confirm: people who sign in with Apple, Google or a social network use that company's password and don't make a separate ARENA one. Instagram's own sign-in API serves business and creator accounts since Meta closed its personal-account API (Dec 2024), so the backend team should confirm Instagram before launch.
 - The marks are each company's own (Simple Icons, CC0, for the four social ones), in one colour except Google's G.
 
-## 22 Dec 2026, about 14:13 to 14:18: the awards are solid 3D objects
+## 22 Dec 2026, about 14:13 to 14:35: the awards are solid 3D objects, a shape and design per category
 - About 14:13, with three Apple Fitness award screenshots (`references/badges-2026-12-22/`): "badges reference... blend whatever badges has been designed with this".
 - About 14:15: "the badges / award should be 3d solid award rendered... use the 3d renderer i used in redington hospital website in prodoktiv previews".
 - About 14:16: "i want the award to be solid awrd not meshes".
