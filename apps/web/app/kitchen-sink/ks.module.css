@@ -69,6 +69,7 @@
 .toc a { color: var(--color-text-secondary); text-decoration: none; }
 .toc a:hover { color: var(--color-text-primary); }
 .col { display: grid; gap: var(--space-4); width: 100%; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .gap { flex-basis: 100%; height: 0; }
 .phones { display: grid; grid-template-columns: repeat(auto-fill, 390px); gap: var(--space-6); align-items: start; }
 .phones .stage { padding: 0; background: transparent; min-height: 0; }

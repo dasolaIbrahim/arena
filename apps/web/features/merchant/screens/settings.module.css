@@ -45,6 +45,8 @@
 .rowText > * { overflow-wrap: anywhere; }
 .rowActions { display: flex; gap: var(--space-1); }
 .phoneRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); }
+.dots { color: var(--color-text-secondary); letter-spacing: var(--space-1); }
+.formError { margin: 0; color: var(--color-feedback-error); }
 .devices { list-style: none; margin: 0; padding: 0; display: grid; }
 .device { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--layout-row-min-height); padding: var(--space-3) 0; }
 .device + .device { box-shadow: inset 0 1px 0 var(--color-line-divider); }

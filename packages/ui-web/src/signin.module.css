@@ -1,0 +1,89 @@
+/* Ways in: the company buttons, the social row and the quiet "or". Tokens only. The raised tone, the pill and the
+   brand's press, like Button; hover lifts one quiet step (a veil under the content); focus is the ring outside. */
+.mark { display: block; flex: none; }
+
+.provider,
+.social {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.provider::before,
+.social::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-surface-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-feedback) var(--easing-brand);
+}
+.provider:hover:not(:disabled):not(.busy)::before,
+.social:hover:not(:disabled):not(.busy)::before,
+.provider[data-look="hover"]::before,
+.social[data-look="hover"]::before { opacity: 0.6; }
+.provider:active:not(:disabled):not(.busy),
+.social:active:not(:disabled):not(.busy) { transform: scale(var(--press-scale)); }
+.provider:focus-visible,
+.social:focus-visible,
+.provider[data-look="focus"],
+.social[data-look="focus"] { outline: var(--border-focus) solid var(--color-line-focus); outline-offset: 3px; }
+.busy { cursor: progress; }
+.provider:disabled,
+.social:disabled { cursor: not-allowed; }
+.provider:disabled > *,
+.social:disabled > * { opacity: 0.4; }
+
+/* Apple and Google: the mark at the left padding, the words centred on the whole button. The third column (the ::after)
+   keeps the mark's room on the right so the words sit in the middle; on a narrow screen it gives that room up first. */
+.provider {
+  display: grid;
+  grid-template-columns: var(--space-5) minmax(max-content, 1fr) minmax(0, var(--space-5));
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  white-space: nowrap;
+}
+.provider::after { content: ""; }
+.l { height: calc(var(--space-12) + var(--space-2)); padding: 0 var(--space-6); }
+.m { height: var(--space-12); padding: 0 var(--space-5); }
+.lead { position: relative; display: grid; place-items: center; width: var(--space-5); height: var(--space-5); }
+.words { position: relative; text-align: center; }
+
+/* Facebook, X, Instagram, TikTok: 56 px circles, the mark at 24 px. */
+.social {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--space-12) + var(--space-2));
+  height: calc(var(--space-12) + var(--space-2));
+  padding: 0;
+}
+.social > * { position: relative; }
+.socialRow { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+
+.spinner { display: block; animation: spin var(--duration-pulse) linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* The quiet "or" */
+.or {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-tertiary);
+}
+.or::before,
+.or::after { content: ""; height: var(--border-hairline); background: var(--color-line-default); }
+
+@media (prefers-reduced-motion: reduce) {
+  .provider, .social, .provider::before, .social::before { transition: none; }
+  .spinner { animation: none; }
+}

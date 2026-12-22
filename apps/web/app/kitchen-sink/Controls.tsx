@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { en } from "@arena/copy";
 import { naira } from "@arena/format";
-import { Avatar, AvatarStack, Button, Chip, HoldButton, IconButton, Input, OtpField, ProgressSteps, RatingStars, SegmentedControl, Skeleton } from "@arena/ui-web";
+import { Avatar, AvatarStack, Button, Chip, HoldButton, IconButton, Input, ProgressSteps, RatingStars, SegmentedControl, Skeleton } from "@arena/ui-web";
 import { PRICE } from "./data";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
@@ -40,18 +40,13 @@ export function Holds() {
 }
 
 export function Inputs() {
-  const [otp, setOtp] = useState("4417");
-  const [wrong, setWrong] = useState("381920");
   return (
     <Section id="inputs" title="Inputs" note="Label above · helper or error below · the error says what to do">
       <div className={s.specs}>
-        <Spec label="Phone"><div className={s.col}><Input label={en.auth.phoneTitle} prefix="+234" placeholder="803 123 4417" inputMode="tel" helper={en.auth.phoneHint} /></div></Spec>
+        <Spec label="Phone"><div className={s.col}><Input label={en.signIn.number} placeholder="0803 123 4417" inputMode="tel" /></div></Spec>
         <Spec label="Money"><div className={s.col}><Input label="Price per hour" prefix="₦" defaultValue="12,500" inputMode="numeric" /></div></Spec>
-        <Spec label="Error"><div className={s.col}><Input label={en.auth.phoneTitle} prefix="+234" defaultValue="803 12" error="Enter all 10 digits after +234" /></div></Spec>
+        <Spec label="Error"><div className={s.col}><Input label={en.signIn.number} defaultValue="0803 12" error={en.merchantWeb.ownerStartDesk.account.phoneBad} /></div></Spec>
         <Spec label="Disabled"><div className={s.col}><Input label="Venue" defaultValue="Legends Court" disabled /></div></Spec>
-        <Spec label="Code · typing"><div className={s.col}><OtpField label={en.auth.codeTitle} value={otp} onChange={setOtp} resendIn={42} resendLabel={en.auth.resend} resendInLabel={en.auth.resendIn} onResend={() => {}} /></div></Spec>
-        <Spec label="Code · wrong"><div className={s.col}><OtpField label={en.auth.codeTitle} value={wrong} onChange={setWrong} state="wrong" error={en.errors.otp_wrong} resendIn={0} resendLabel={en.auth.resend} resendInLabel={en.auth.resendIn} onResend={() => {}} /></div></Spec>
-        <Spec label="Code · success"><div className={s.col}><OtpField label={en.auth.codeTitle} value="602114" onChange={() => {}} state="success" resendIn={0} resendLabel={en.auth.resend} resendInLabel={en.auth.resendIn} onResend={() => {}} /></div></Spec>
       </div>
     </Section>
   );

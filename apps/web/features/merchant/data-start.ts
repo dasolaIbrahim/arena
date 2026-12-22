@@ -1,11 +1,11 @@
-// The owner start on the web (/m/start, 22 Dec 2026): an account with a phone and a code, then the business, the NIN
-// (checked with NIMC on the spot), an ID photo (checked as it uploads), review and finish; then the dashboard's setup
-// list (Overview) tells the truth about what's done. KYC is NIN only; there's no password (locked decisions). Nothing
-// waits for ARENA's review (owner, 22 Dec 2026, 13:33: "arena owners doesnt need initiator and authorizer"): finishing
-// means verified at once, and "needs a fix" only ever comes from an instant check, fixed there and then.
-// TODO(api): the backend must add these (HANDOFF.md §3 should list them with data.ts's):
-//   POST   /auth/otp  {phone, purpose: "owner"}             sendCode(phone)          texts a 6-digit code
-//   POST   /auth/otp/verify  {phone, code}                  verifyCode(phone, code)  a session; a new number makes an owner account
+// The owner start on the web (/m/start, 22 Dec 2026): an account, then the business, the NIN (checked with NIMC on the
+// spot), an ID photo (checked as it uploads), review and finish; then the dashboard's setup list (Overview) tells the
+// truth about what's done. The account is Apple, Google, a social account (Facebook, X, Instagram, TikTok) or a phone
+// number with a password, never a code (owner, 22 Dec 2026, 14:10 and 14:21). KYC is NIN only. Nothing waits for
+// ARENA's review (owner, 22 Dec 2026, 13:33: "arena owners doesnt need initiator and authorizer"): finishing means
+// verified at once, and "needs a fix" only ever comes from an instant check, fixed there and then.
+// The ways in are on the ApiClient already (packages/api: POST /auth/signup, /auth/login, /auth/{provider},
+// /auth/password/reset, /auth/password). TODO(api): the backend must add these (HANDOFF.md §3 should list them):
 //   GET    /merchant/onboarding                             loadStart()              the saved sign-up: step reached, business, NIN, photo
 //   PUT    /merchant/onboarding                             saveStart(state)         autosave, a moment after each change
 //   DELETE /merchant/onboarding                             clearStart()             "Start over"
@@ -15,12 +15,13 @@
 //   GET    /merchant/kyc                                    verification state for the setup list (verified or not yet)
 //   PATCH  /merchant/onboarding  {setupHidden}              dismissSetup() · restoreSetup()
 // Until then it lives in localStorage under `arena.m.start.v1`, with the mock client's latency and network scenarios.
-// Mock rules: any six digits sign you in (the otp_wrong scenario makes every code wrong); a NIN ending in 0 doesn't
-// match; the first ID photo of a visit is "too blurry"; finishing never queues offline (it fails and says so). A draft
+// Mock rules: any password of 8 or more characters makes an account and any password logs in (the password_wrong,
+// account_exists and provider_cancelled scenarios make each fail); Apple, Google and the social accounts take about
+// 0.8 s for the company's sheet and count as new unless returning_user is on; a NIN ending in 0 doesn't match; the first ID photo of a visit is "too blurry"; finishing never queues offline (it fails and says so). A draft
 // saved on this device opens offline too, so ?scenario=offline or server_error on a saved draft shows each step's own
 // failure (NIMC, the upload, finishing); with no draft they show the page's offline and error states.
 import { useMemo, useSyncExternalStore } from "react";
-import { ApiError } from "@arena/api";
+import { ApiError, type AuthProvider } from "@arena/api";
 import { en } from "@arena/copy";
 import { phone as phoneText } from "@arena/format";
 import { SETTINGS, is, onScenarios, scenarios } from "@arena/mocks";
@@ -38,9 +39,11 @@ export interface StartBusiness { name: string; type: string; phone: string; emai
 export interface StartPhoto { name: string; thumb: string | null }
 export interface StartState {
   v: 1;
-  /** The sign-in number, 11 digits from 0. */
+  /** The sign-in number, 11 digits from 0; empty when the owner came in with a company. */
   phone: string;
-  /** When the code was right and the account made; nothing is saved before it. */
+  /** Apple, Google or a social account, when the owner came in that way; null for the phone number and a password. */
+  provider: AuthProvider | null;
+  /** When the account was made; nothing is saved before it. */
   signedInAt: string | null;
   step: StartStep;
   /** The furthest step opened (an index into START_STEPS). */
@@ -58,7 +61,7 @@ export interface StartState {
 }
 
 export const blankStart = (): StartState => ({
-  v: 1, phone: "", signedInAt: null, step: "account", reached: 0,
+  v: 1, phone: "", provider: null, signedInAt: null, step: "account", reached: 0,
   business: { name: "", type: "", phone: "", email: "", address: "" },
   nin: "", ninName: null, photo: null, savedAt: null, verifiedAt: null, setupHiddenAt: null,
 });
@@ -72,6 +75,8 @@ export function localPhone(raw: string): string {
 export const phoneOk = (p: string) => /^0[789][01]\d{8}$/.test(p);
 export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 export const showPhone = (p: string) => phoneText(p);
+/** "0803 ••• 4567": where the reset link went, without the whole number. */
+export const maskPhone = (p: string) => `${p.slice(0, 4)} ••• ${p.slice(-4)}`;
 
 // ── The store
 const read = (): StartState | null => {
@@ -118,8 +123,31 @@ export async function loadStart(fresh = false): Promise<StartState | null> {
   return net(() => read());
 }
 
-export const sendCode = (phone: string) => api().auth.sendOtp(`+234${phone.slice(1)}`);
-export const verifyCode = (phone: string, code: string) => api().auth.verifyOtp(`+234${phone.slice(1)}`, code);
+// ── Ways in: a phone number and a password, or a company (owner, 22 Dec 2026). Never a code.
+const e164 = (phone: string) => `+234${phone.slice(1)}`;
+/** A new owner account on the number, with a password of 8 or more characters. */
+export const signUpWithPhone = (phone: string, password: string) => api().auth.signUp(e164(phone), password);
+/** A returning owner: the number and the password. */
+export const logInWithPhone = (phone: string, password: string) => api().auth.logIn(e164(phone), password);
+/**
+ * Apple, Google, Facebook, X, Instagram or TikTok. The company's own sheet opens first (about 0.8 s on the demo, the
+ * button says "Connecting…"), then ARENA checks its token: `isNew` says whether this is a new owner.
+ */
+export async function providerSignIn(provider: AuthProvider): Promise<{ isNew: boolean }> {
+  const sheet = wait(800);
+  try {
+    const r = await api().auth.withProvider(provider, "demo");
+    await sheet;
+    return { isNew: r.isNew };
+  } catch (e) {
+    await sheet;
+    throw e;
+  }
+}
+/** Forgot password: a link texted to the number, never a code. */
+export const requestReset = (phone: string) => api().auth.requestPasswordReset(e164(phone));
+/** The link's page: a new password, then the owner is logged in. The demo's "Open the link" stands in for the text. */
+export const setNewPassword = (password: string) => api().auth.resetPassword("demo-link", password);
 
 /** NIMC's answer for an 11-digit NIN (about 1.5 s). Mock: one ending in 0 doesn't match. */
 export const checkNin = (nin: string): Promise<{ match: true; name: string } | { match: false }> =>
@@ -185,11 +213,14 @@ export function useSetup(): SetupView {
     void scen; // the scenario switcher changes what is() returns below
     const d = D();
     const fromStart = !!start?.signedInAt;
-    const phone = fromStart ? start.phone : localPhone(SETTINGS.contacts[0]?.phone ?? "");
+    const companies = en.merchantWeb.ownerStartDesk.companies;
+    const way = fromStart && start.provider
+      ? d.lines.accountWith(companies[start.provider])
+      : d.lines.account(showPhone(fromStart ? start.phone : localPhone(SETTINGS.contacts[0]?.phone ?? "")));
     const verified = fromStart ? !!start.verifiedAt : !is("merchant_unverified");
     const first = arenas[arenas.length - 1];
     const rows: SetupRow[] = [
-      { key: "account", state: "done", title: d.account, line: d.lines.account(showPhone(phone)) },
+      { key: "account", state: "done", title: d.account, line: way },
       verified
         ? { key: "verify", state: "done", title: d.verify, line: d.lines.verifyDone }
         : { key: "verify", state: "todo", title: d.verify, line: d.lines.verifyTodo, href: "/m/start", action: d.continue },

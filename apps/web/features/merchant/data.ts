@@ -102,7 +102,7 @@ export async function owner(): Promise<Owner> {
     id: OWNER.id,
     name: SETTINGS.contacts[0]?.name ?? OWNER.name,
     venue: OWNER.name,
-    verified: !(is("merchant_unverified") || is("merchant_pending") || is("merchant_rejected")),
+    verified: !(is("merchant_unverified") || is("merchant_rejected")),
     arenas: empty() ? [] : OWNER_ARENAS.map((a) => structuredClone(a)),
   }));
 }

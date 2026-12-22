@@ -30,6 +30,39 @@
 .disabled .box { background: var(--color-surface-sunken); }
 .disabled .input, .disabled .label { color: var(--color-text-disabled); }
 
+/* ---- Password: the show and hide button sits inside the field's right edge. The field's ring is for the typing,
+   not for the button (which has its own), so focus on the button leaves the field quiet. ---- */
+.passBox { padding-right: var(--space-1); }
+.passBox:focus-within { box-shadow: none; }
+.passBox:has(.passInput:focus) { box-shadow: 0 0 0 2px var(--color-line-focus); }
+.invalid .passBox:focus-within { box-shadow: inset 0 0 0 var(--border-hairline) var(--color-feedback-error); }
+.invalid .passBox:has(.passInput:focus) { box-shadow: 0 0 0 2px var(--color-feedback-error); }
+.eye {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand);
+}
+.eye:hover:not(:disabled), .eye[aria-pressed="true"] { color: var(--color-text-primary); }
+.eye:hover:not(:disabled) { background: var(--color-surface-selected); }
+.eye:focus-visible { outline: var(--border-focus) solid var(--color-line-focus); outline-offset: -2px; }
+.eye:disabled { cursor: not-allowed; color: var(--color-text-disabled); }
+/* The rule under a new password: a ring until it's met, then a tick (the symbol carries it, not the colour). */
+.rule .ruleIcon { color: var(--color-text-tertiary); }
+.ruleMet { color: var(--color-text-primary); }
+.ruleMet .ruleIcon { color: var(--color-text-primary); }
+.ruleIcon { display: inline-grid; place-items: center; flex: none; animation: ruleIn var(--duration-change) var(--easing-brand); }
+@keyframes ruleIn { from { opacity: 0; transform: scale(0.6); } }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* ---- OTP ---- */
 .otp { display: grid; gap: var(--space-4); }
 .cells { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
@@ -66,6 +99,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .box, .cell { transition: none; }
-  .shake { animation: none; }
+  .box, .cell, .eye { transition: none; }
+  .shake, .ruleIcon { animation: none; }
 }

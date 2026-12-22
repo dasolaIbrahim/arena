@@ -1,10 +1,15 @@
 "use client";
-// The owner start's parts (/m/start, 22 Dec 2026), for Floodlight's web components page: the steps rail and its compact
-// bar, the step markers, the ID photo drop zone in each state, the NIMC check, and the finish (the pin with its status,
-// and the setup list that Overview shows too). The parts live in features/merchant/start/parts.tsx. Nothing here waits
-// for review (owner, 22 Dec 2026, 13:33): a step is done, now, to do, or needs a fix from an instant check.
+// The owner start's parts (/m/start, 22 Dec 2026), for Floodlight's web components page: the ways in (Apple, Google, the
+// social row, the quiet "or", the number and a password; owner 14:10 and 14:21, no codes), the steps rail and its
+// compact bar, the step markers, the ID photo drop zone in each state, the NIMC check, and the finish (the pin with its
+// status, and the setup list that Overview shows too). The parts live in features/merchant/start (parts.tsx,
+// account.tsx). Nothing here waits for review (owner, 22 Dec 2026, 13:33): a step is done, now, to do, or needs a fix
+// from an instant check.
 import { en } from "@arena/copy";
+import { Input, OrDivider, PasswordField, cx } from "@arena/ui-web";
 import type { SetupRow } from "@/features/merchant/data-start";
+import { liftClass } from "@/features/merchant/shared";
+import { LogInInstead, WaysIn } from "@/features/merchant/start/account";
 import { DropZone, NinResult, SetupList, StatusHero, StepBar, StepMarker, StepRail, type DropState, type MarkerState, type RailStep } from "@/features/merchant/start/parts";
 import { Section, Spec } from "../../kitchen-sink/Section";
 import ks from "../../kitchen-sink/ks.module.css";
@@ -32,11 +37,61 @@ const ROWS: SetupRow[] = [
   { key: "arena", state: "next", title: S.arena, line: S.lines.arenaTodo, href: "#start" },
 ];
 const noop = () => {};
+const WAYS: [string, Parameters<typeof WaysIn>[0]][] = [
+  ["Ready", { connecting: null, onPick: noop }],
+  ["Google's sheet is open · the others wait", { connecting: "google", onPick: noop }],
+  ["TikTok's sheet is open", { connecting: "tiktok", onPick: noop }],
+  ["Cancelled · one quiet line above the buttons", { connecting: null, trouble: { text: en.errors.provider_cancelled, cancelled: true }, onPick: noop }],
+];
 
 export function OwnerStart() {
   return (
-    <Section id="start" title="Owner start" note="Sign up, NIN, ID photo, review, then the setup list · /m/start">
+    <Section id="start" title="Owner start" note="Ways in, business, NIN, ID photo, review, then the setup list · /m/start">
       <div className={ks.specs}>
+        <Spec label="Ways in · Apple and Google · the social row · each state" wide>
+          <div className={s.grid}>
+            {WAYS.map(([label, props]) => (
+              <figure key={label} className={s.case}>
+                <div className={s.panel}><div className={cx(liftClass, s.auth)}><WaysIn {...props} /></div></div>
+                <figcaption className={`t-caption ${s.cap}`}>{label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Spec>
+        <Spec label="Account · the quiet or, the number and a new password · the rule met · the number already has an account" wide>
+          <div className={s.grid}>
+            <figure className={s.case}>
+              <div className={s.panel}>
+                <div className={cx(liftClass, s.auth)}>
+                  <OrDivider />
+                  <Input label={en.signIn.number} defaultValue="0803 123 4567" inputMode="tel" />
+                  <PasswordField label={en.signIn.newPassword} isNew rule={en.signIn.rule} ruleMet ruleMetLabel={D.account.ruleMet} defaultValue="Legends7pm" />
+                </div>
+              </div>
+              <figcaption className={`t-caption ${s.cap}`}>Sign up · the rule met</figcaption>
+            </figure>
+            <figure className={s.case}>
+              <div className={s.panel}>
+                <div className={cx(liftClass, s.auth)}>
+                  <div className={s.group}>
+                    <Input label={en.signIn.number} defaultValue="0803 123 4567" inputMode="tel" error={en.errors.account_exists} />
+                    <LogInInstead onLogIn={noop} />
+                  </div>
+                </div>
+              </div>
+              <figcaption className={`t-caption ${s.cap}`}>The number has an account · Log in, the number carried over</figcaption>
+            </figure>
+            <figure className={s.case}>
+              <div className={s.panel}>
+                <div className={cx(liftClass, s.auth)}>
+                  <PasswordField label={en.signIn.password} defaultValue="legends" error={en.errors.password_wrong} />
+                  <button type="button" className={`t-label ${s.link}`}>{en.signIn.forgot}</button>
+                </div>
+              </div>
+              <figcaption className={`t-caption ${s.cap}`}>Log in · wrong password · Forgot password? under it</figcaption>
+            </figure>
+          </div>
+        </Spec>
         <Spec label="Steps rail · done · now · needs a fix · to do · the draft line under it">
           <div className={s.railBox}>
             <StepRail

@@ -1,16 +1,17 @@
 "use client";
 // W16 Settings & support: six tabs (business · contacts · sign-in · CSV upload · email players · chat with ARENA), one
-// shown at a time, the choice in the URL hash (/m/settings#support) so a link opens the right one. Owners sign in with
-// their phone and a texted code (the Phase 0 decision): the sign-in tab has no password, only the number and devices.
+// shown at a time, the choice in the URL hash (/m/settings#support) so a link opens the right one. Owners log in with
+// their number and a password, or Apple, Google or a social account (owner, 22 Dec 2026, 14:10: "all uses passeword ..
+// no OTP"): the sign-in tab changes the number (confirmed with the password) or the password, and lists the devices.
 // The CSV, email and support tabs live in SettingsParts.tsx.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Contact, ContactRole } from "@arena/mocks";
 import { en } from "@arena/copy";
 import { clock, phone as phoneFmt, when } from "@arena/format";
-import { Avatar, Button, Input, OtpField, SideDrawer, Skeleton, cx } from "@arena/ui-web";
+import { Avatar, Button, Input, PasswordField, SideDrawer, Skeleton, cx } from "@arena/ui-web";
 import { errorCode, undoAction, useOwnerAction } from "../data";
 import {
-  confirmPhoneCode, removeContact, restoreContact, saveBusiness, saveContact, sendPhoneCode, signOutDevice, signOutOthers, toE164, useSettings,
+  changePassword, changePhone, removeContact, restoreContact, saveBusiness, saveContact, signOutDevice, signOutOthers, toE164, useSettings,
   type Business, type SettingsView,
 } from "../data-account";
 import { Form, PageHead, Panel, QueryState, SectionHead, Select, pairClass } from "../shared";
@@ -195,12 +196,12 @@ function ContactForm({ initial, ownerTaken, pending, onSave }: { initial: Draft;
   );
 }
 
-// ── Sign-in & security (phone and code, no password)
+// ── Sign-in & security: the number and the password (no codes), and the devices
 function SecurityTab({ d }: { d: SettingsView }) {
   const ui = useMerchantUi();
   const now = useMerchantNow();
-  const [changing, setChanging] = useState(false);
-  const closeChange = useCallback(() => setChanging(false), []);
+  const [changing, setChanging] = useState<"number" | "password" | null>(null);
+  const closeChange = useCallback(() => setChanging(null), []);
   const out = useOwnerAction(signOutDevice, (name) => ui.showToast(S.security.signedOut(name)), () => ui.showToast(W.states.errorTitle, { tone: "error" }));
   const outAll = useOwnerAction(signOutOthers, (n) => ui.showToast(S.security.signedOutAll(n)), () => ui.showToast(W.states.errorTitle, { tone: "error" }));
   const others = d.devices.filter((x) => !x.current);
@@ -210,7 +211,14 @@ function SecurityTab({ d }: { d: SettingsView }) {
         <SectionHead title={S.security.phone} as="h3" />
         <div className={s.phoneRow}>
           <span className="t-score-m tnum">{phoneFmt(d.phone)}</span>
-          <Button variant="secondary" size="m" onClick={() => setChanging(true)}>{S.security.change}</Button>
+          <Button variant="secondary" size="m" onClick={() => setChanging("number")}>{S.security.change}</Button>
+        </div>
+      </Panel>
+      <Panel className={s.stack}>
+        <SectionHead title={S.security.password} as="h3" />
+        <div className={s.phoneRow}>
+          <span className={cx("t-score-m", s.dots)} aria-hidden="true">••••••••</span>
+          <Button variant="secondary" size="m" onClick={() => setChanging("password")}>{S.security.changePassword}</Button>
         </div>
       </Panel>
       <Panel className={s.stack}>
@@ -229,54 +237,53 @@ function SecurityTab({ d }: { d: SettingsView }) {
         {others.length > 0 && <Button variant="secondary" size="m" className={s.leadAction} loading={outAll.isPending} onClick={() => outAll.mutate([])}>{S.security.signOutOthers}</Button>}
         {others.length === 0 && <p className={cx("t-caption", sh.secondary, s.flush)}>{S.security.onlyThis}</p>}
       </Panel>
-      <SideDrawer open={changing} onClose={closeChange} title={S.security.changeTitle} closeLabel={W.common.close}>
-        {changing && <ChangeNumber onDone={(p) => { ui.showToast(S.security.changed(phoneFmt(p))); setChanging(false); }} />}
+      <SideDrawer open={changing !== null} onClose={closeChange} title={changing === "password" ? S.security.passwordTitle : S.security.changeTitle} closeLabel={W.common.close}>
+        {changing === "number" && <ChangeNumber onDone={(p) => { ui.showToast(S.security.changed(phoneFmt(p))); setChanging(null); }} />}
+        {changing === "password" && <ChangePassword onDone={() => { ui.showToast(S.security.passwordChanged); setChanging(null); }} />}
       </SideDrawer>
     </TabLayout>
   );
 }
 
+/** A new sign-in number, confirmed with the password (no code). A wrong password says so on the password. */
 function ChangeNumber({ onDone }: { onDone: (phone: string) => void }) {
-  const ui = useMerchantUi();
   const [num, setNum] = useState("");
+  const [password, setPassword] = useState("");
   const [touched, setTouched] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [resendIn, setResendIn] = useState(0);
-  const send = useOwnerAction(sendPhoneCode, (p) => { setSentTo(p); setResendIn(30); setCode(""); });
-  const confirm = useOwnerAction(confirmPhoneCode, (p) => onDone(p));
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
+  const save = useOwnerAction(changePhone, (p) => onDone(p));
   const ok = !!toE164(num);
-  if (!sentTo) {
-    return (
-      <Form onSubmit={() => { setTouched(true); if (ok) send.mutate([num]); }}>
-        <Input label={S.security.newNumber} value={num} inputMode="tel" autoComplete="tel" placeholder={S.contacts.phonePlaceholder} onChange={(e) => setNum(e.target.value)} error={touched && !ok ? S.contacts.needPhone : send.error ? en.errors[errorCode(send.error)] : undefined} />
-        <div className={s.formFoot}><Button type="submit" variant="go" size="m" loading={send.isPending}>{S.security.sendCode}</Button></div>
-      </Form>
-    );
-  }
-  const wrong = confirm.isError;
+  const code = save.error ? errorCode(save.error) : null;
+  const passwordError = touched && !password ? S.security.needPassword : code === "password_wrong" ? en.errors.password_wrong : undefined;
   return (
-    <div className={s.stack}>
-      <p className={cx("t-body", sh.secondary, s.flush)}>{S.security.codeSent(phoneFmt(sentTo))}</p>
-      <OtpField
-        label={S.security.code}
-        value={code}
-        onChange={(v) => { setCode(v); if (confirm.isError) confirm.reset(); }}
-        onComplete={(v) => confirm.mutate([v])}
-        state={wrong ? "wrong" : confirm.isSuccess ? "success" : "idle"}
-        error={wrong ? en.errors[errorCode(confirm.error)] : undefined}
-        resendIn={resendIn}
-        resendLabel={S.security.resend}
-        resendInLabel={S.security.resendIn}
-        onResend={() => { send.mutate([sentTo]); ui.showToast(S.security.resent, { tone: "info" }); }}
-      />
-      {confirm.isPending && <span className={cx("t-caption", sh.secondary)} aria-live="polite">{S.security.checking}</span>}
-    </div>
+    <Form onSubmit={() => { setTouched(true); if (ok && password) save.mutate([num, password]); }}>
+      <Input label={S.security.newNumber} value={num} inputMode="tel" autoComplete="tel" placeholder={S.contacts.phonePlaceholder}
+        onChange={(e) => { setNum(e.target.value); if (save.isError) save.reset(); }} error={touched && !ok ? S.contacts.needPhone : undefined} />
+      <PasswordField label={S.security.yourPassword} value={password} error={passwordError}
+        onChange={(e) => { setPassword(e.target.value); if (save.isError) save.reset(); }} />
+      {code && code !== "password_wrong" && <p className={cx("t-caption", s.formError)} role="alert">{en.errors[code]}</p>}
+      <div className={s.formFoot}><Button type="submit" variant="go" size="m" loading={save.isPending}>{S.security.saveNumber}</Button></div>
+    </Form>
+  );
+}
+
+/** The current password, then a new one with the rule (8 or more characters). */
+function ChangePassword({ onDone }: { onDone: () => void }) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [touched, setTouched] = useState(false);
+  const save = useOwnerAction(changePassword, () => onDone());
+  const code = save.error ? errorCode(save.error) : null;
+  const currentError = touched && !current ? S.security.needPassword : code === "password_wrong" ? en.errors.password_wrong : undefined;
+  const nextError = (touched && next.length < 8) || code === "password_weak" ? en.errors.password_weak : undefined;
+  const clear = () => { if (save.isError) save.reset(); };
+  return (
+    <Form onSubmit={() => { setTouched(true); if (current && next.length >= 8) save.mutate([current, next]); }}>
+      <PasswordField label={S.security.current} value={current} error={currentError} onChange={(e) => { setCurrent(e.target.value); clear(); }} />
+      <PasswordField label={S.security.next} isNew rule={en.signIn.rule} ruleMet={next.length >= 8} ruleMetLabel={en.merchantWeb.ownerStartDesk.account.ruleMet}
+        value={next} error={nextError} onChange={(e) => { setNext(e.target.value); clear(); }} />
+      {code && code !== "password_wrong" && code !== "password_weak" && <p className={cx("t-caption", s.formError)} role="alert">{en.errors[code]}</p>}
+      <div className={s.formFoot}><Button type="submit" variant="go" size="m" loading={save.isPending}>{S.security.savePassword}</Button></div>
+    </Form>
   );
 }
 

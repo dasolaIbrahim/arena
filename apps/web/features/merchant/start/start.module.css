@@ -124,7 +124,6 @@
 /* Chalk, not Signal: the green stays on the one main button. */
 .linkButton:hover { text-decoration-color: currentColor; }
 .linkButton:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
-.codeHead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
 
 /* Saved draft back, or the setup notice: a quiet row above the step */
 .notice {
@@ -224,9 +223,7 @@
 .setupText { display: grid; gap: var(--space-0_5); min-width: 0; }
 
 /* Log in, loading and the page states: one narrow column */
-.solo { display: grid; gap: var(--layout-stack-group); max-width: 520px; margin: 0 auto; padding-top: var(--space-8); }
-/* Log in: the action right under the field, the other way in below it */
-.soloFoot { display: grid; justify-items: start; gap: var(--layout-stack-group); }
+.solo { display: grid; gap: var(--layout-stack-group); max-width: 520px; margin: 0 auto; }
 .skeleton { display: grid; gap: var(--layout-stack-group); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -256,4 +253,28 @@
   .drop { min-height: calc(var(--space-20) * 2.5); padding: var(--space-6); }
   .notice { padding-left: var(--space-4); }
   .noticeIcon { display: none; }
+}
+
+/* ── The ways in (account.tsx): Apple and Google, the social row, the quiet "or", the number and a password. One
+   column as wide as a form wants (the log-in card's width), so the sign-up step and Log in read the same. */
+.auth { max-width: 440px; width: 100%; }
+.ways { display: grid; gap: var(--space-5); }
+.mainWays { display: grid; gap: var(--space-3); }
+.trouble { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-secondary); }
+.fields { display: grid; gap: var(--layout-stack-group); }
+.forgot { justify-self: start; }
+/* Log in, under the number's "already has an account" error */
+.instead { justify-self: start; padding-top: var(--space-1); }
+/* Log in and the reset steps: the main button across the card, the other way below it. */
+.authFoot { display: grid; justify-items: center; gap: var(--space-4); }
+.authFoot > button:first-child { width: 100%; }
+.centred { justify-content: center; text-align: center; }
+/* Sign up's foot keeps to the same column, so the panel reads as one block; on a phone-width window the main button
+   goes across, above the other way in, as on Log in. */
+.signUpFoot { max-width: 440px; width: 100%; }
+@media (max-width: 599px) {
+  .signUpFoot { flex-direction: column-reverse; align-items: stretch; gap: var(--space-4); }
+  .signUpFoot .footEnd { margin-left: 0; }
+  .signUpFoot .footEnd > button { width: 100%; }
+  .signUpFoot .quiet { justify-content: center; }
 }

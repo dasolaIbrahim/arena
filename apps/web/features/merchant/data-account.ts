@@ -12,8 +12,8 @@
 //   GET    /merchant/settings                                settings(): business, contacts, sign-in, devices, email audience, support thread
 //   PUT    /merchant/business                                saveBusiness(b)
 //   POST   /merchant/contacts  (PUT /:id, DELETE /:id)       saveContact(c) · removeContact(id) · restoreContact(c, at)
-//   POST   /merchant/sign-in/phone  {phone}                  sendPhoneCode(phone)    (texts a 6-digit code to the new number)
-//   POST   /merchant/sign-in/phone/verify  {code}            confirmPhoneCode(code)
+//   PUT    /merchant/sign-in/phone  {phone, password}        changePhone(phone, password)   (the password confirms it; no code)
+//   PUT    /auth/password  {current, next}                   changePassword(current, next)
 //   DELETE /merchant/sessions/:id  (DELETE /merchant/sessions?others=1)   signOutDevice(id) · signOutOthers()
 //   POST   /merchant/imports/check  (multipart CSV)          checkCsv(name, text):   rows ready and row errors; nothing is saved
 //   POST   /merchant/imports  {rows}                         importBookings(rows)    (today through data.ts addOfflineBooking, one call a row)
@@ -59,7 +59,6 @@ const acct = {
   business: { ...SETTINGS.business },
   contacts: SETTINGS.contacts.map((c) => ({ ...c })) as Contact[],
   phone: SETTINGS.security.phone,
-  pendingPhone: null as string | null,
   devices: SETTINGS.security.devices.map((d) => ({ ...d })),
   lastEmail: { at: SETTINGS.marketing.lastSentAt, subject: "Christmas week: evening slots open" } as { at: string; subject: string } | null,
   support: SETTINGS.support.map((m) => ({ ...m })) as Array<SupportMessage & { queued?: boolean }>,
@@ -89,7 +88,7 @@ export interface BadgeView {
   payments: BadgePayment[];
 }
 /** The scenarios that start the owner without a badge; a badge bought in the session shows there instead. */
-const unbadged = () => is("merchant_unverified") || is("merchant_pending") || is("merchant_rejected") || empty();
+const unbadged = () => is("merchant_unverified") || is("merchant_rejected") || empty();
 const termOf = () => (unbadged() ? acct.bought : acct.badge);
 function setTerm(t: BadgeTerm) {
   if (unbadged()) acct.bought = t;
@@ -308,22 +307,25 @@ export function toE164(raw: string): string | null {
   if (/^[789][01]\d{8}$/.test(d)) return `+234${d}`;
   return null;
 }
-export async function sendPhoneCode(phone: string) {
+/**
+ * A new sign-in number, confirmed with the owner's password (owner, 22 Dec 2026, 14:10: passwords, no codes). Demo: any
+ * password works; `password_wrong` makes it wrong. It never queues offline: it fails and says so.
+ */
+export async function changePhone(phone: string, password: string) {
   return net(() => {
     const e = toE164(phone);
     if (!e) throw new ApiError("server_error");
-    acct.pendingPhone = e;
+    if (is("password_wrong") || !password) throw new ApiError("password_wrong");
+    acct.phone = e;
     return e;
   });
 }
-/** Any six digits sign the number in on the demo (owner, 20 Dec); `otp_wrong` makes every code wrong. */
-export async function confirmPhoneCode(code: string) {
+/** A new password: the current one, then 8 or more characters. Demo: any current password works unless `password_wrong`. */
+export async function changePassword(current: string, next: string) {
   return net(() => {
-    if (is("otp_wrong") || !/^\d{6}$/.test(code)) throw new ApiError("otp_wrong");
-    if (!acct.pendingPhone) throw new ApiError("not_found");
-    acct.phone = acct.pendingPhone;
-    acct.pendingPhone = null;
-    return acct.phone;
+    if (is("password_wrong") || !current) throw new ApiError("password_wrong");
+    if (next.length < 8) throw new ApiError("password_weak");
+    return true;
   });
 }
 export async function signOutDevice(id: string) {

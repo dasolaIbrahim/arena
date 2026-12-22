@@ -2,37 +2,39 @@
 // The owner start on the web, /m/start (owner, 22 Dec 2026: "the merchant onboarding flow for both mobile and web is no
 // where to be found"). A focused full window, no dashboard chrome: the lockup, then on a laptop the intro and a sticky
 // rail of five steps beside the open step (Account · Business · NIN · ID photo · Review); under 900 px one line and a
-// thin bar. Account is a phone and a 6-digit code (no password); "Log in" takes a returning owner straight to the
-// dashboard. Each change after sign-in saves itself; a saved sign-up comes back where it stopped. The NIN is checked with
+// thin bar. Account is Apple, Google, a social account (Facebook, X, Instagram, TikTok) or a phone number and a
+// password, never a code (owner, 22 Dec 2026, 14:10 and 14:21; account.tsx); "Log in" takes a returning owner to the
+// dashboard, and "Forgot password?" texts a link. Each change after sign-in saves itself; a saved sign-up comes back where
+// it stopped. The NIN is checked with
 // NIMC on the spot and the ID photo as it uploads, so finishing means verified at once (owner, 22 Dec 2026, 13:33:
 // nothing waits for review): the status hero says so and the setup list offers the first arena (the six-step form at
 // /m/arenas/new) or the dashboard, whose Overview keeps the same list until it's done or hidden.
 // URL: ?fresh=1 starts from nothing (the hub's owner card) · ?mode=login opens Log in · ?step=photo reopens a step.
-// States: loading · error with retry · offline · wrong code · NIN no match · NIMC unreachable · wrong file type ·
-// upload failed (retry) · too blurry · finish failed · a saved draft and resume. Data: ../data-start.ts (TODO(api) there).
+// States: loading · error with retry · offline · the account's own (account.tsx) · NIN no match · NIMC unreachable ·
+// wrong file type · upload failed (retry) · too blurry · finish failed · a saved draft and resume. Data: ../data-start.ts.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Logo } from "@arena/brand";
 import { en } from "@arena/copy";
 import { clock } from "@arena/format";
-import { Banner, Button, EmptyState, Icon, Input, OtpField, Skeleton, cx } from "@arena/ui-web";
+import { Banner, Button, EmptyState, Icon, Skeleton, cx } from "@arena/ui-web";
 import { errorCode } from "../data";
 import {
   ID_MAX_BYTES, ID_TYPES, START_STEPS, blankStart, checkNin, clearStart, emailOk, finishStart, loadStart, localPhone, ownerName, phoneOk,
-  saveStart, sendCode, showPhone, uploadIdPhoto, useSetup, useStartState, verifyCode,
+  saveStart, showPhone, uploadIdPhoto, useSetup, useStartState,
   type StartBusiness, type StartState, type StartStep,
 } from "../data-start";
 import { liftClass } from "../shared";
 import { useMerchantUi } from "../ui";
+import { LogIn, SignUp, type Arrival } from "./account";
 import { SetupList, StatusHero, StepBar, StepRail, type DropState, type NinCheck, type RailStep } from "./parts";
 import { BUSINESS_ID, BusinessStep, NinStep, PhotoStep, ReviewStep, focusById, type BusinessErrors, type BusinessField } from "./steps";
 import s from "./start.module.css";
 
 const D = en.merchantWeb.ownerStartDesk;
 const LAST = START_STEPS.length - 1;
-const RESEND_S = 30;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const firstName = (n: string) => n.split(" ")[0] ?? n;
 
@@ -82,7 +84,6 @@ function Frame({ right, children, busy }: { right?: ReactNode; children: ReactNo
 }
 
 // ── The flow
-type AccountPhase = "phone" | "code";
 interface PhotoUi { state: DropState; progress: number; preview: string | null; error: string | null; file: File | null }
 
 function businessErrors(b: StartBusiness): BusinessErrors {
@@ -107,11 +108,9 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     return { ...initial, step: open === "account" ? "business" : open };
   });
   const [mode, setMode] = useState<"create" | "login">(loginFirst && !restored ? "login" : "create");
-  const [phase, setPhase] = useState<AccountPhase>("phone");
+  // The number is shared by sign up and log in, so it carries over between them.
   const [phoneIn, setPhoneIn] = useState("");
-  const [phoneTried, setPhoneTried] = useState(false);
-  const [code, setCode] = useState("");
-  const [resendIn, setResendIn] = useState(0);
+  const [loginStart, setLoginStart] = useState<"title" | "password" | null>(null);
   const [touched, setTouched] = useState<ReadonlySet<BusinessField>>(new Set());
   const [tried, setTried] = useState<ReadonlySet<StartStep>>(new Set());
   // "Picked up where you left off" says it once: it goes when the owner moves to another step.
@@ -144,21 +143,14 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     return () => clearTimeout(t);
   }, [st]);
 
-  // The code can be sent again after 30 s.
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
-
-  // A new step (or the code screen): bring the panel's top into view and move focus to its title.
+  // A new step (or back from Log in): bring the panel's top into view and move focus to its title.
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
     const panel = panelRef.current;
     if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
     titleRef.current?.focus({ preventScroll: true });
-  }, [key, phase, mode]);
+  }, [key, mode]);
 
   // A saved NIN that never matched is checked again when its step opens.
   useEffect(() => {
@@ -166,36 +158,26 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening the step
   }, [key]);
 
-  // ── Account: phone, then the code
-  const phone = localPhone(phoneIn);
-  const send = useMutation({
-    mutationFn: (p: string) => sendCode(p),
-    onSuccess: () => { setPhase("code"); setCode(""); setResendIn(RESEND_S); moved.current = true; },
-  });
-  const verify = useMutation({
-    mutationFn: ({ p, c }: { p: string; c: string }) => verifyCode(p, c),
-    onSuccess: () => {
-      if (mode === "login") {
-        ui.showToast(D.login.welcome(firstName(ownerName())));
-        router.push("/m");
-        return;
-      }
-      const next: StartState = { ...blankStart(), phone, signedInAt: new Date().toISOString(), step: "business", reached: 1, business: { ...blankStart().business, phone: showPhone(phone) } };
-      setSavedAt(saveStart(next));
-      setSt(next);
-      moved.current = true;
-    },
-    onError: () => setCode(""),
-  });
-  const sendNow = () => {
-    setPhoneTried(true);
-    if (!phoneOk(phone)) { focusById("os-phone"); return; }
-    send.mutate(phone);
+  // ── Account: a company, or the number and a password (account.tsx). A new owner goes on to the business step, with
+  // the sign-up number as the one players call (a company sign-up types it there); a returning owner goes to the dashboard.
+  const arrive = (a: Arrival) => {
+    if (!a.isNew) {
+      ui.showToast(a.reset ? D.reset.saved : D.login.welcome(firstName(ownerName())));
+      router.push("/m");
+      return;
+    }
+    const base = blankStart();
+    const next: StartState = {
+      ...base, phone: a.phone, provider: a.provider, signedInAt: new Date().toISOString(), step: "business", reached: 1,
+      business: { ...base.business, phone: a.phone ? showPhone(a.phone) : "" },
+    };
+    setSavedAt(saveStart(next));
+    setSt(next);
+    setMode("create");
+    moved.current = true;
   };
-  const typeCode = (v: string) => { if (verify.isError) verify.reset(); setCode(v); };
-  const verifyNow = (c = code) => { if (c.length === 6 && !verify.isPending) verify.mutate({ p: phone, c }); };
-  const codeError = verify.error ? (errorCode(verify.error) === "otp_wrong" ? en.errors.otp_wrong : en.errors[errorCode(verify.error)]) : undefined;
-  const sendError = send.error ? en.errors[errorCode(send.error)] : undefined;
+  const toLogIn = (toPassword = false) => { setLoginStart(toPassword ? "password" : "title"); setMode("login"); };
+  const toCreate = () => { setMode("create"); moved.current = true; };
 
   // ── Moving between steps
   const goTo = (i: number) => {
@@ -288,27 +270,12 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
     ui.showToast(D.draft.cleared, { tone: "info", undo: () => { saveStart(was); onRestart(was); } });
   };
 
-  // ── Log in: one narrow column, no rail.
+  // ── Log in (and Forgot password): one narrow column, no rail.
   if (mode === "login") {
     return (
       <Frame>
         <div className={s.solo}>
-          <form ref={panelRef} className={s.panel} noValidate aria-labelledby="os-title" onSubmit={(e) => { e.preventDefault(); if (phase === "phone") sendNow(); else verifyNow(); }}>
-            <AccountFields
-              title={D.login.title} line={D.login.line} phase={phase} phoneIn={phoneIn} setPhoneIn={setPhoneIn} phoneError={phoneTried && !phoneOk(phone) ? D.account.phoneBad : sendError}
-              code={code} setCode={typeCode} codeError={codeError} wrong={!!verify.error && !verify.isPending} checking={verify.isPending} resendIn={resendIn}
-              onResend={() => { send.mutate(phone); }} onChange={() => { setPhase("phone"); verify.reset(); moved.current = true; }} onComplete={verifyNow} phone={phone} titleRef={titleRef}
-            />
-            <div className={s.soloFoot}>
-              <Button type="submit" variant="go" size="m" loading={phase === "phone" ? send.isPending : verify.isPending} disabled={phase === "code" && code.length < 6}>
-                {phase === "phone" ? D.account.sendCode : en.auth.logIn}
-              </Button>
-              <p className={cx("t-body", s.secondary, s.quiet)}>
-                {D.login.newHere}
-                <button type="button" className={cx("t-label", s.linkButton)} onClick={() => { setMode("create"); setPhase("phone"); verify.reset(); moved.current = true; }}>{D.login.create}</button>
-              </p>
-            </div>
-          </form>
+          <LogIn phoneIn={phoneIn} onPhone={setPhoneIn} start={loginStart} onArrive={arrive} onCreate={toCreate} />
         </div>
       </Frame>
     );
@@ -348,68 +315,38 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
               <Button variant="ghost" size="s" onClick={startOver}>{D.draft.startOver}</Button>
             </div>
           )}
-          <form
-            ref={panelRef}
-            className={s.panel}
-            noValidate
-            aria-labelledby="os-title"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (key === "account") { if (phase === "phone") sendNow(); else verifyNow(); }
-              else next();
-            }}
-          >
-            {key === "account" ? (
-              <AccountFields
-                title={D.account.title} line={D.account.line} phase={phase} phoneIn={phoneIn} setPhoneIn={setPhoneIn} phoneError={phoneTried && !phoneOk(phone) ? D.account.phoneBad : sendError}
-                code={code} setCode={typeCode} codeError={codeError} wrong={!!verify.error && !verify.isPending} checking={verify.isPending} resendIn={resendIn}
-                onResend={() => { send.mutate(phone); }} onChange={() => { setPhase("phone"); verify.reset(); moved.current = true; }} onComplete={verifyNow} phone={phone} titleRef={titleRef}
-              />
-            ) : (
-              <>
-                <div className={s.head}>
-                  <h2 id="os-title" ref={titleRef} tabIndex={-1} className={cx("t-title-l", s.title)}>{stepTitle(key)}</h2>
-                  {key === "photo" && <p className={cx("t-body", s.secondary)}>{D.photo.line}</p>}
-                </div>
-                <div key={key} className={cx(liftClass, s.body)}>
-                  {key === "business" && (
-                    <BusinessStep
-                      b={st.business}
-                      errors={Object.fromEntries(Object.entries(bErrors).filter(([f]) => tried.has("business") || touched.has(f as BusinessField)))}
-                      onChange={(p) => setSt((x) => ({ ...x, business: { ...x.business, ...p } }))}
-                      onBlur={(f) => () => setTouched((t) => (t.has(f) ? t : new Set(t).add(f)))}
-                    />
-                  )}
-                  {key === "nin" && <NinStep nin={st.nin} check={ninCheck} name={st.ninName} showShort={tried.has("nin")} onNin={onNin} onRetry={() => runNin(st.nin)} />}
-                  {key === "photo" && <PhotoStep state={photo.state} progress={photo.progress} preview={photo.preview} error={photo.error ?? (tried.has("photo") && photo.state === "idle" ? D.photo.needed : null)} onFiles={onFiles} onRetry={retryUpload} />}
-                  {key === "review" && <ReviewStep st={st} onEdit={(k) => goTo(START_STEPS.indexOf(k))} />}
-                  {key === "review" && submitError && (
-                    <Banner tone={errorCode(submit.error) === "offline" ? "offline" : "warning"} action={en.merchantWeb.states.retry} onAction={() => submit.mutate(st)}>{submitError}</Banner>
-                  )}
-                </div>
-              </>
-            )}
-
-            <div className={s.foot}>
-              {key === "account" && phase === "phone" ? (
-                <p className={cx("t-body", s.secondary, s.quiet)}>
-                  {D.account.have}
-                  <button type="button" className={cx("t-label", s.linkButton)} onClick={() => { setMode("login"); setPhase("phone"); verify.reset(); moved.current = true; }}>{D.account.logIn}</button>
-                </p>
-              ) : key !== "account" && idx > 1 ? (
-                <Button variant="ghost" size="m" icon="back" onClick={() => goTo(idx - 1)}>{D.back}</Button>
-              ) : <span />}
-              <span className={s.footEnd}>
-                {key === "account" ? (
-                  <Button type="submit" variant="go" size="m" loading={phase === "phone" ? send.isPending : verify.isPending} disabled={phase === "code" && code.length < 6}>
-                    {phase === "phone" ? D.account.sendCode : D.continue}
-                  </Button>
-                ) : (
-                  <Button type="submit" variant="go" size="m" loading={submit.isPending}>{continueLabel}</Button>
+          {key === "account" ? (
+            <SignUp phoneIn={phoneIn} onPhone={setPhoneIn} titleRef={titleRef} panelRef={panelRef} onArrive={arrive} onLogIn={toLogIn} />
+          ) : (
+            <form ref={panelRef} className={s.panel} noValidate aria-labelledby="os-title" onSubmit={(e) => { e.preventDefault(); next(); }}>
+              <div className={s.head}>
+                <h2 id="os-title" ref={titleRef} tabIndex={-1} className={cx("t-title-l", s.title)}>{stepTitle(key)}</h2>
+                {key === "photo" && <p className={cx("t-body", s.secondary)}>{D.photo.line}</p>}
+              </div>
+              <div key={key} className={cx(liftClass, s.body)}>
+                {key === "business" && (
+                  <BusinessStep
+                    b={st.business}
+                    errors={Object.fromEntries(Object.entries(bErrors).filter(([f]) => tried.has("business") || touched.has(f as BusinessField)))}
+                    onChange={(p) => setSt((x) => ({ ...x, business: { ...x.business, ...p } }))}
+                    onBlur={(f) => () => setTouched((t) => (t.has(f) ? t : new Set(t).add(f)))}
+                  />
                 )}
-              </span>
-            </div>
-          </form>
+                {key === "nin" && <NinStep nin={st.nin} check={ninCheck} name={st.ninName} showShort={tried.has("nin")} onNin={onNin} onRetry={() => runNin(st.nin)} />}
+                {key === "photo" && <PhotoStep state={photo.state} progress={photo.progress} preview={photo.preview} error={photo.error ?? (tried.has("photo") && photo.state === "idle" ? D.photo.needed : null)} onFiles={onFiles} onRetry={retryUpload} />}
+                {key === "review" && <ReviewStep st={st} onEdit={(k) => goTo(START_STEPS.indexOf(k))} />}
+                {key === "review" && submitError && (
+                  <Banner tone={errorCode(submit.error) === "offline" ? "offline" : "warning"} action={en.merchantWeb.states.retry} onAction={() => submit.mutate(st)}>{submitError}</Banner>
+                )}
+              </div>
+              <div className={s.foot}>
+                {idx > 1 ? <Button variant="ghost" size="m" icon="back" onClick={() => goTo(idx - 1)}>{D.back}</Button> : <span />}
+                <span className={s.footEnd}>
+                  <Button type="submit" variant="go" size="m" loading={submit.isPending}>{continueLabel}</Button>
+                </span>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </Frame>
@@ -417,54 +354,6 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
 }
 
 const stepTitle = (k: StartStep) => ({ account: D.account.title, business: D.business.title, nin: D.nin.title, photo: D.photo.title, review: D.review.title })[k];
-
-/** The account step's fields: the phone, then the code (shared by Create and Log in). */
-function AccountFields({ title, line, phase, phoneIn, setPhoneIn, phoneError, code, setCode, codeError, wrong, checking, resendIn, onResend, onChange, onComplete, phone, titleRef }: {
-  title: string; line: string; phase: AccountPhase; phoneIn: string; setPhoneIn: (v: string) => void; phoneError?: string;
-  code: string; setCode: (v: string) => void; codeError?: string; wrong: boolean; checking: boolean; resendIn: number;
-  onResend: () => void; onChange: () => void; onComplete: (c: string) => void; phone: string; titleRef: RefObject<HTMLHeadingElement | null>;
-}) {
-  if (phase === "phone") {
-    return (
-      <>
-        <div className={s.head}>
-          <h2 id="os-title" ref={titleRef} tabIndex={-1} className={cx("t-title-l", s.title)}>{title}</h2>
-          <p className={cx("t-body", s.secondary)}>{line}</p>
-        </div>
-        <div className={cx(liftClass, s.body)}>
-          <Input id="os-phone" className={s.narrow} label={D.account.phone} value={phoneIn} inputMode="tel" autoComplete="tel-national" placeholder="0803 123 4567"
-            onChange={(e) => setPhoneIn(e.target.value.replace(/[^\d+\s]/g, "").slice(0, 16))} error={phoneError} />
-        </div>
-      </>
-    );
-  }
-  return (
-    <>
-      <div className={s.head}>
-        <h2 id="os-title" ref={titleRef} tabIndex={-1} className={cx("t-title-l", s.title)}>{D.account.codeTitle}</h2>
-        <p className={cx("t-body", s.secondary, s.codeHead)}>
-          {D.account.sentTo(showPhone(phone))}
-          <button type="button" className={cx("t-label", s.linkButton)} onClick={onChange}>{D.account.change}</button>
-        </p>
-      </div>
-      <div className={cx(liftClass, s.body)}>
-        <OtpField
-          label={D.account.codeLabel}
-          value={code}
-          onChange={setCode}
-          onComplete={onComplete}
-          state={wrong ? "wrong" : "idle"}
-          error={codeError}
-          resendIn={resendIn}
-          resendLabel={en.auth.resend}
-          resendInLabel={en.auth.resendIn}
-          onResend={onResend}
-        />
-        {checking && <p className={cx("t-caption", s.secondary, s.withIcon, s.rise)} aria-live="polite">{D.account.checking}</p>}
-      </div>
-    </>
-  );
-}
 
 // ── Done: verified at once. The status hero, the setup list, and the two ways on.
 function Done() {
