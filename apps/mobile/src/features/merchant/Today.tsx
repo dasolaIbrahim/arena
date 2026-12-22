@@ -1,5 +1,5 @@
 // M04 Today, the merchant home: the day in stat cards on the green (two at rest, six opened), then "Needs you" (a card
-// each), right now, next up, and the arenas as lanes with the now line. M01's coach mark on first arrival; ＋ for walk-ins (M06) and phone bookings (M07).
+// each), the calendar folded to a strip per pitch (opened: the arenas as lanes with the now line), right now, next up. M01's coach mark on first arrival; ＋ for walk-ins (M06) and phone bookings (M07).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Linking, Share, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -9,7 +9,7 @@ import type { RealtimeEvent } from "@arena/api";
 import { en } from "@arena/copy";
 import { clock, day, lagosHHMM, naira } from "@arena/format";
 import { arenaLinkFor, earnings, is, type ArenaBlock, type OwnerBooking } from "@arena/mocks";
-import { ActionCard, Banner, BottomSheet, Button, DayLanes, Divider, EmptyState, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
+import { ActionCard, Banner, BottomSheet, Button, DayLanes, DayRibbon, Divider, EmptyState, Fold, HeroStat, Icon, IconButton, KpiTile, Press, Rise, Row, Rows, Skeleton, StatusBadge, SwipeRow, T, buzz, c, dur, ease, gutter, radius, space, stack, type LaneBlock } from "@arena/ui-native";
 import type { Status } from "@arena/brand/native";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { api } from "@/lib/api";
@@ -24,6 +24,7 @@ const hourOf = (t: number) => Number(lagosHHMM(new Date(t).toISOString()).slice(
 const OPEN = 6;
 const CLOSE = 23;
 const STATS_KEY = "arena.merchant.stats.v1";
+const CAL_KEY = "arena.merchant.calendar.v1";
 const HOUR = 3_600_000;
 
 export function Today() {
@@ -38,13 +39,15 @@ export function Today() {
   const arriving = useMerchantUi((s) => s.arriving);
   const [coach, setCoach] = useState(() => flag(COACH_KEY) !== "1");
   const [earlier, setEarlier] = useState(false);
-  const [fullDay, setFullDay] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [inUse, setInUse] = useState<{ open: boolean; arenaId?: string }>({ open: false });
   const [quick, setQuick] = useState<OwnerBooking | null>(null);
   // The stat cards open to six and stay as the owner left them.
   const [more, setMore] = useState(() => flag(STATS_KEY) === "1");
   const toggleMore = () => { const v = !more; setFlag(STATS_KEY, v ? "1" : "0"); setMore(v); };
+  // The calendar folds to a strip per pitch and stays as the owner left it (owner, 22 Dec 2026, 13:14).
+  const [cal, setCal] = useState(() => flag(CAL_KEY) === "1");
+  const toggleCal = () => { const v = !cal; setFlag(CAL_KEY, v ? "1" : "0"); setCal(v); };
 
   // Scenarios flip the whole screen; the chooser opens once for an owner with several arenas who hasn't picked.
   const firstScen = useRef(true);
@@ -97,6 +100,7 @@ export function Today() {
   // one dark pitch card with what was taken and how many bookings; opened, four more. They scroll with the page, so the
   // opened set never holds the screen.
   const S = en.merchant.today.stats;
+  const C = en.merchant.today.calendar;
   const settle = LinearTransition.duration(dur.change).easing(ease);
   const statCards = (
     <Animated.View layout={settle} style={{ gap: space[3] }}>
@@ -156,6 +160,20 @@ export function Today() {
                 </View>
               )}
 
+              {/* The calendar, folded to a strip per pitch, right after what needs doing (owner, 22 Dec 2026, 13:14:
+                  "make the calender a beautifully designed accordion, make the calender arcodion come immediately after needs you"). */}
+              <Fold title={C.title} line={[C.line(stats.hours), next[0] ? C.next(clock(next[0].start)) : undefined].filter(Boolean).join(" · ")}
+                open={cal} onToggle={toggleCal} hint={C.open}
+                preview={<DayRibbon arenas={arenas} blocks={blocks} from={OPEN} till={CLOSE} now={now} label={C.strip(arenas.map((a) => a.name).join(" · "))} />}>
+                {(earlierCount > 0 || earlier) && (
+                  <Press onPress={() => setEarlier((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: earlier }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start", paddingHorizontal: space[3] }}>
+                    <T v="label" tone="secondary">{earlier ? en.merchant.today.hideEarlier : en.merchant.today.earlier(earlierCount)}</T>
+                    <View style={{ transform: [{ rotate: earlier ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
+                  </Press>
+                )}
+                <DayLanes arenas={arenas} blocks={blocks} from={from} till={CLOSE} now={now} label={en.merchant.lanes.label} onPress={onBlock} onLongPress={onLong} onRelease={(b) => release.mutate([b.id, false])} />
+              </Fold>
+
               <View style={{ gap: space[3] }}>
                 <Section>{en.merchant.today.rightNow}</Section>
                 <Card>
@@ -173,25 +191,6 @@ export function Today() {
                 </View>
               )}
 
-              <View style={{ gap: space[4] }}>
-                <Press onPress={() => setFullDay((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: fullDay }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start" }}>
-                  <T v="label" tone="secondary">{fullDay ? en.merchant.today.hideDay : en.merchant.today.fullDay}</T>
-                  <View style={{ transform: [{ rotate: fullDay ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
-                </Press>
-                {fullDay && (
-                  <Rise style={{ gap: space[4] }}>
-                    {(earlierCount > 0 || earlier) && (
-                      <Press onPress={() => setEarlier((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: earlier }} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], alignSelf: "flex-start" }}>
-                        <T v="label" tone="secondary">{earlier ? en.merchant.today.hideEarlier : en.merchant.today.earlier(earlierCount)}</T>
-                        <View style={{ transform: [{ rotate: earlier ? "180deg" : "0deg" }] }}><Icon name="down" size={16} color={c.text.secondary} /></View>
-                      </Press>
-                    )}
-                    <View style={{ marginHorizontal: -space[2] }}>
-                      <DayLanes arenas={arenas} blocks={blocks} from={from} till={CLOSE} now={now} label={en.merchant.lanes.label} onPress={onBlock} onLongPress={onLong} onRelease={(b) => release.mutate([b.id, false])} />
-                    </View>
-                  </Rise>
-                )}
-              </View>
             </Rise>
           )}
           </Animated.View>

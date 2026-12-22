@@ -12,6 +12,7 @@ export * from "./arena";
 export * from "./booking";
 export * from "./community";
 export * from "./stack";
+export * from "./fold";
 export * from "./switch";
 export * from "./numbers";
 export * from "./lanes";

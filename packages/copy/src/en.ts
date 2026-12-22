@@ -606,8 +606,14 @@ export const en = {
       freeTill: (at: string) => `Free till ${at}`,
       freeRest: "Free for the rest of today",
       until: (name: string, at: string) => `${name} · till ${at}`,
-      fullDay: "See the full day",
-      hideDay: "Hide the full day",
+      // The calendar as an accordion, right after Needs you (owner, 22 Dec 2026, 13:14). Folded: a strip per pitch.
+      calendar: {
+        title: "Calendar",
+        line: (booked: number) => `${plural(booked, "hour", "hours")} booked`,
+        next: (at: string) => `next at ${at}`,
+        strip: (names: string) => `Today's bookings across ${names}`,
+        open: "Opens the day hour by hour",
+      },
       releaseLine: (arena: string, name: string, mins: number) => `${name} is ${mins} min late · ${arena}`,
       paidLine: (amount: string, name: string, arena: string) => `${amount} to collect · ${name} · ${arena}`,
       // Needs you, one card each (owner, 22 Dec 2026): what happened, then where.

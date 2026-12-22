@@ -182,3 +182,60 @@ export function DayLanes({ arenas, blocks, from = 6, till = 23, now, hourHeight 
     </View>
   );
 }
+
+const TRACK = 10;
+const NOW_OVER = 4;
+
+/**
+ * DayRibbon: the whole day at a glance, for the folded calendar on merchant Today (owner, 22 Dec 2026, 13:14: "make
+ * the calender a beautifully designed accordion"). A thin track per arena across the open hours, a Mint bar per booking
+ * and a thinner one for a held hour, the hours gone dimmed, a Signal mark at now. One tone for every booking: status is
+ * never colour alone, so it waits in DayLanes (opened by the fold around this), where each block has its symbol and word.
+ */
+export function DayRibbon({ arenas, blocks, from = 6, till = 23, now, label }: {
+  arenas: ReadonlyArray<{ id: string; name: string }>;
+  blocks: ReadonlyArray<LaneBlock>;
+  from?: number;
+  till?: number;
+  now?: number;
+  label: string;
+}) {
+  const t = useNow(30_000, now);
+  const span = Math.max(1, (till - from) * 60);
+  const at = (m: number) => Math.min(100, Math.max(0, ((m - from * 60) / span) * 100));
+  const nowM = mins(new Date(t).toISOString());
+  const showNow = nowM >= from * 60 && nowM <= till * 60;
+  const named = arenas.length > 1;
+  const ticks = [from, 12, 18, till].filter((h, i, all) => h >= from && h <= till && all.indexOf(h) === i);
+  return (
+    <View accessible accessibilityLabel={label} style={{ gap: space[3] }}>
+      <View style={{ gap: named ? space[3] : 0 }}>
+        {arenas.map((a) => (
+          <View key={a.id} style={{ gap: space[1.5] }}>
+            {named && <T v="caption" tone="secondary" numberOfLines={1}>{a.name}</T>}
+            <View style={{ height: TRACK }}>
+              <View style={{ flex: 1, borderRadius: radius.pill, backgroundColor: c.surface.sunken, overflow: "hidden" }}>
+                {blocks.filter((b) => b.arenaId === a.id).map((b) => {
+                  const s = at(mins(b.start));
+                  const e = at(mins(b.end));
+                  if (e <= s) return null;
+                  const held = b.status === "blocked";
+                  return <View key={b.id} style={{ position: "absolute", top: held ? TRACK / 2 - 2 : 0, height: held ? 4 : TRACK, left: `${s}%`, width: `${e - s}%`, borderRadius: radius.pill, backgroundColor: held ? c.line.strong : c.status.booked.dot }} />;
+                })}
+                {/* The hours gone sink back, so the day reads as moving left to right. */}
+                {showNow && <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${at(nowM)}%`, backgroundColor: c.surface.sunken, opacity: 0.55 }} />}
+              </View>
+              {showNow && <View style={{ position: "absolute", top: -NOW_OVER, bottom: -NOW_OVER, left: `${at(nowM)}%`, width: 2, marginLeft: -1, borderRadius: 1, backgroundColor: c.status.live.dot }} />}
+            </View>
+          </View>
+        ))}
+      </View>
+      <View style={{ height: type.caption.lineHeight }}>
+        {ticks.map((h, i) => {
+          const edge = i === 0 ? { left: 0 } : i === ticks.length - 1 ? { right: 0 } : { left: `${at(h * 60)}%`, width: 56, marginLeft: -28 };
+          return <T key={h} v="caption" tone="tertiary" style={[{ position: "absolute", top: 0, textAlign: i === 0 ? "left" : i === ticks.length - 1 ? "right" : "center", fontVariant: ["tabular-nums"] }, edge]}>{hour(`${h}:00`)}</T>;
+        })}
+      </View>
+    </View>
+  );
+}

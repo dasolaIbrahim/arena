@@ -11,10 +11,10 @@ import { ICONS, TAB_ICON, type IconName } from "@arena/icons";
 import { showcase } from "@arena/mocks";
 import {
   ActionCard, ArenaCard, ArenaCardSkeleton, ArenaRow, Avatar, AvatarStack, Banner, BookingCard, BottomSheet, Bracket, Button, Chip,
-  Cluster, EmptyState, FeedPost, FloatingTabBar, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
+  Cluster, DayLanes, DayRibbon, EmptyState, FeedPost, FloatingTabBar, Fold, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
   HeroStat, KpiTile, MatchdayTicket, ModePill, ModeSwitch, OtpField, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
   ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StackHeader, StackedCard, StandingsTable, StatusBadge, SwipeRow, T, Toast, TournamentCard, c,
-  gutter, photoUri, radius, space, stack, useNow,
+  gutter, photoUri, radius, space, stack, useNow, type LaneBlock,
 } from "@arena/ui-native";
 import { Image } from "expo-image";
 import { ScenarioSheet, ScenarioToggle } from "./ScenarioSheet";
@@ -23,7 +23,7 @@ import { EmptyStatesKit } from "./kit/EmptyStates";
 import { NotificationsKit } from "./kit/Notifications";
 import { SponsoredKit } from "./kit/Sponsored";
 
-const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, slotsFor } = showcase;
+const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, at, slotsFor } = showcase;
 const NOW_MS = NOW.getTime();
 const AVATAR = photoUri("/tiles/avatar.jpg");
 
@@ -283,7 +283,29 @@ function Owner() {
           </ActionCard>
         </View>
       </Spec>
+      <Spec label="Calendar · folded to a strip per pitch, opens to the lanes">
+        <KitCalendar />
+      </Spec>
     </Section>
+  );
+}
+
+/** The calendar fold from merchant Today (owner, 22 Dec 2026, 13:14), on the pinned 5:20 pm clock. */
+function KitCalendar() {
+  const [open, setOpen] = useState(false);
+  const C = en.merchant.today.calendar;
+  const arenas = [{ id: "a", name: "Pitch A" }, { id: "b", name: "Pitch B" }];
+  const blocks: LaneBlock[] = [
+    { id: "k1", arenaId: "a", start: at(TODAY, "17:00"), end: at(TODAY, "18:00"), source: "online", label: "Seun Bakare", meta: "Paid", status: "live" },
+    { id: "k2", arenaId: "a", start: at(TODAY, "19:00"), end: at(TODAY, "21:00"), source: "online", label: "Yaba Ballers", meta: "₦25,000", status: "confirmed" },
+    { id: "k3", arenaId: "b", start: at(TODAY, "13:00"), end: at(TODAY, "15:00"), source: "blocked", label: "Repairs", status: "blocked" },
+    { id: "k4", arenaId: "b", start: at(TODAY, "18:00"), end: at(TODAY, "19:00"), source: "offline", label: "Tunde Adewale", meta: "Will sync", status: "confirmed" },
+  ];
+  return (
+    <Fold title={C.title} line={`${C.line(5)} · ${C.next("6 pm")}`} open={open} onToggle={() => setOpen((v) => !v)} hint={C.open}
+      preview={<DayRibbon arenas={arenas} blocks={blocks} now={NOW_MS} label={C.strip("Pitch A · Pitch B")} />}>
+      <DayLanes arenas={arenas} blocks={blocks} from={16} till={22} now={NOW_MS} label={en.merchant.lanes.label} />
+    </Fold>
   );
 }
 
