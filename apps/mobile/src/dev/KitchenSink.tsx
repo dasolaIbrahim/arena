@@ -11,7 +11,7 @@ import { ICONS, TAB_ICON, type IconName } from "@arena/icons";
 import { showcase } from "@arena/mocks";
 import {
   ArenaCard, ArenaCardSkeleton, ArenaRow, Avatar, AvatarStack, Banner, BookingCard, BottomSheet, Bracket, Button, Chip,
-  Cluster, EmptyState, FeedPost, FloatingTabBar, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
+  Cluster, EmptyState, FeedPost, FloatingTabBar, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
   MatchdayTicket, ModePill, ModeSwitch, OtpField, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
   ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StandingsTable, StatusBadge, T, Toast, TournamentCard, c,
   gutter, photoUri, radius, space, stack, useNow,
@@ -271,6 +271,8 @@ function Owner() {
   );
 }
 
+const FORM = ["W", "W", "D", "L", "W"] as const;
+
 function Community() {
   return (
     <Section title="Tournaments and feed" note="Your team on the quiet tone">
@@ -289,12 +291,17 @@ function Community() {
         ] },
         { name: "Final", matches: [{ id: "f", a: { name: "To be decided" }, b: { name: "To be decided" } }] },
       ]} />
-      <StandingsTable label="Group A" yourTeam="Yaba Ballers" rows={[
+      <StandingsTable label="Group A" yourTeam="Yaba Ballers" onPress={() => {}} rows={[
         { pos: 1, team: "Surulere Stars", p: 3, w: 2, d: 1, l: 0, gd: 5, pts: 7 },
         { pos: 2, team: "Yaba Ballers", p: 3, w: 2, d: 0, l: 1, gd: 3, pts: 6 },
         { pos: 3, team: "Lekki FC", p: 3, w: 1, d: 0, l: 2, gd: -2, pts: 3 },
         { pos: 4, team: "Ikeja United", p: 3, w: 0, d: 1, l: 2, gd: -6, pts: 1 },
       ]} />
+      {/* Form, last five games: win = Signal dot, draw = grey dot, loss = ring. The row speaks its label. */}
+      <Row style={{ gap: space[4], alignItems: "center" }}>
+        <T v="body" style={{ flex: 1 }}>{en.tournaments.stats.form}</T>
+        <FormDots form={FORM} label={FORM.map((f) => en.tournaments.stats.formWord[f]).join(", ")} />
+      </Row>
       <FeedPost user={{ name: "Kemi Bello" }} arena="Pitch A · Legends Court" time="2 h" media={{ kind: "video", url: "", alt: "Last-minute winner at Legends Court", poster: "/tiles/night-stride.jpg" }} caption="Last kick of the game. Yaba Ballers take it 4-3." likes={48} onShare={() => {}} />
     </Section>
   );
