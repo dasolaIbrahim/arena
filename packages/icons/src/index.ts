@@ -101,6 +101,13 @@ export const ICONS = {
   card: [p(rect(2.5, 5.5, 19, 13)), p("M2.5 10h19M6.5 15h4")],
   logout: [p("M10 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"), p("M15 16l4-4-4-4M19 12H9.5")],
   document: [p("M6.5 3.5h7l5 5v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2z"), p("M13.5 3.5v5h5M8.5 13h7M8.5 17h5")],
+  // Passwords (owner, 22 Dec 2026, 14:10: every account uses a password, no codes): show and hide what you typed.
+  eye: [p("M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"), p(circle(12, 12, 3))],
+  eye_off: [
+    p("M9.9 5.75A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.55 3.4M15.4 17.7a9.4 9.4 0 0 1-3.4.8C6 18.5 2.5 12 2.5 12a16.8 16.8 0 0 1 3.95-4.45"),
+    p("M9.9 9.9a3 3 0 0 0 4.2 4.2"),
+    p("M4.5 4.5l15 15"),
+  ],
 } satisfies Record<string, IconPart[]>;
 
 export type IconName = keyof typeof ICONS;
@@ -132,3 +139,6 @@ export const TAB_ICON = { home: "home", explore: "map", tournaments: "tournament
 
 // The empty-state drawings, shared by ui-web and ui-native.
 export * from "./empty";
+
+// The sign-in marks (Apple, Google, Facebook), drawn as their owners publish them.
+export * from "./providers";

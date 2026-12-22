@@ -39,6 +39,12 @@ One set serves both apps. Each icon is stored as path data in `src/index.ts`. Th
 - Same stroke and caps as the icons, drawn in the quiet `line.strong` colour.
 - An empty state uses one drawing, one sentence-case reason and at most one action (`EmptyState art=…`).
 
+## Sign-in marks (`src/providers.ts`)
+
+- Apple, Google and Facebook, for the account options (owner, 22 Dec 2026: every sign-up offers phone, Google, Apple and a social account, all with passwords, no codes).
+- They are other companies' marks, so they keep their own colours and shapes: Apple in one colour (the button's text colour), Google's four-colour G, Facebook's blue disc with the white f. The one-colour and grid rules above don't apply to them.
+- Use each only on the button that signs in with that company, at 20 px, beside "Continue with …". Never recolour, outline, box or redraw them, and never use them as decoration.
+
 ## Adding an icon
 
 1. Sketch it on the 24 grid inside 2 to 22. Check it at 16 px: if it turns into a blob, cut detail.
