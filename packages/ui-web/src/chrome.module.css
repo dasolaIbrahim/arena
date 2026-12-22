@@ -92,6 +92,34 @@
 .sheetBody { flex: 1; overflow: auto; padding: var(--space-4) var(--layout-screen-gutter) var(--space-6); display: grid; gap: var(--space-6); align-content: start; }
 .sheetFoot { padding: var(--space-4) var(--layout-screen-gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
 
+/* ---- SideDrawer (web) ---- */
+.drawerRoot { position: fixed; inset: 0; z-index: var(--z-sheet); visibility: hidden; transition: visibility 0s linear var(--duration-enter); }
+.drawerRootOpen { visibility: visible; transition: visibility 0s; }
+.drawerScrim { position: absolute; inset: 0; background: var(--color-surface-scrim); opacity: 0; transition: opacity var(--duration-enter) var(--easing-brand); }
+.drawerRootOpen .drawerScrim { opacity: 1; }
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  outline: none;
+  box-shadow: var(--elevation-3);
+  transform: translateX(100%);
+  transition: transform var(--duration-enter) var(--easing-brand);
+}
+.drawerWide { width: min(560px, 100vw); }
+.drawerRootOpen .drawer { transform: none; }
+.drawerHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-4) var(--space-6); }
+.drawerHead h2 { margin: 0; }
+.drawerBody { flex: 1; overflow: auto; padding: var(--space-2) var(--space-6) var(--space-8); display: grid; gap: var(--layout-stack-block); align-content: start; }
+.drawerFoot { display: flex; gap: var(--space-3); padding: var(--space-4) var(--space-6); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
+.drawerFoot > * { flex: 1; }
+
 /* ---- CommandPalette ---- */
 .paletteRoot { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; justify-items: center; align-items: start; padding-top: 14vh; }
 .palette { position: relative; width: min(600px, calc(100vw - 2 * var(--space-6))); overflow: hidden; animation: rise var(--duration-change) var(--easing-brand); }
@@ -108,6 +136,6 @@
 .hint { color: var(--color-text-tertiary); }
 
 @media (prefers-reduced-motion: reduce) {
-  .tabbar, .lens, .tab { transition: none; }
+  .tabbar, .lens, .tab, .drawerRoot, .drawerScrim, .drawer { transition: none; }
   .palette { animation: none; }
 }

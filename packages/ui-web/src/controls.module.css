@@ -85,7 +85,9 @@
 .segment {
   position: relative;
   height: calc(var(--space-8) + var(--space-1));
+  padding: 0 var(--space-5);
   border: 0;
+  white-space: nowrap;
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -133,6 +135,43 @@
 .starButton:active { transform: scale(var(--press-scale)); }
 .starOn { color: var(--color-text-primary); }
 
+/* ---- Switch ---- */
+.switch {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--space-12) + var(--space-2));
+  height: var(--layout-tap-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.switch:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; border-radius: var(--radius-pill); }
+.switch:disabled { cursor: not-allowed; opacity: 0.5; }
+.track {
+  position: relative;
+  display: block;
+  width: calc(var(--space-12) + var(--space-1));
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+  transition: background-color var(--duration-change) var(--easing-brand);
+}
+.switchOn .track { background: var(--color-action-go-pressed); }
+.knob {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--space-1);
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-text-primary);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.switchOn .knob { transform: translateX(var(--space-5)); }
+.switch:active:not(:disabled) .knob { transform: translateX(var(--space-0_5)) scale(var(--press-scale)); }
+.switchOn:active:not(:disabled) .knob { transform: translateX(calc(var(--space-5) - var(--space-0_5))) scale(var(--press-scale)); }
+
 /* ---- Skeleton ---- */
 .skeleton {
   display: block;
@@ -149,7 +188,7 @@
 .stepText { color: var(--color-text-secondary); }
 
 @media (prefers-reduced-motion: reduce) {
-  .holdButton, .chip, .thumb, .segment, .starButton, .step { transition: none; }
+  .holdButton, .chip, .thumb, .segment, .starButton, .step, .track, .knob { transition: none; }
   .hold_holding .ringFill { transition: stroke-dashoffset 900ms linear; }
   .skeleton { animation: none; }
 }

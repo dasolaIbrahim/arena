@@ -1,0 +1,129 @@
+/* The Dugout shell: sidebar on dark green (merchant chrome), the screen on the Black canvas. Tokens only. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--layout-web-sidebar) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+}
+.skip { position: absolute; left: var(--space-4); top: var(--space-2); z-index: var(--z-modal); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: var(--color-surface-inverse); color: var(--color-text-inverse); transform: translateY(-200%); }
+.skip:focus { transform: none; outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+
+/* ── Sidebar ── */
+.side {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-6) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-merchant-chrome);
+  color: var(--color-merchant-chrome-text);
+}
+.lockup { display: flex; align-items: center; height: var(--space-10); padding: 0 var(--layout-screen-gutter); color: inherit; text-decoration: none; }
+.lockup:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+.lockupFull, .lockupMark { display: inline-flex; }
+.lockupMark { display: none; }
+.nav { display: flex; flex-direction: column; gap: var(--layout-stack-group); }
+.group { display: flex; flex-direction: column; gap: var(--space-0_5); }
+.groupName { margin: 0 0 var(--space-1); padding: 0 var(--layout-screen-gutter); color: var(--color-merchant-chrome-muted); }
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--layout-screen-gutter);
+  color: var(--color-merchant-chrome-muted);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.item:hover { color: var(--color-merchant-chrome-text); }
+.item:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+/* The active mark: a 3 px Signal bar on the left edge; it grows in on transform and opacity only. */
+.item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: var(--color-merchant-accent);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand);
+}
+.itemOn { color: var(--color-merchant-chrome-text); }
+.itemOn::before { opacity: 1; transform: none; }
+.itemLabel { white-space: nowrap; }
+
+/* ── App column ── */
+.app { min-width: 0; display: flex; flex-direction: column; }
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--space-16);
+  padding: 0 var(--space-10) 0 calc(var(--space-10) - var(--space-3));
+  background: var(--color-surface-canvas);
+}
+.topIcon { color: var(--color-text-secondary); }
+.switcherText { min-width: 120px; text-align: left; white-space: nowrap; }
+.chev { color: var(--color-text-secondary); transition: transform var(--duration-change) var(--easing-brand); }
+.chevUp { transform: rotate(180deg); }
+.topRight { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--layout-tap-target-min);
+  min-width: 360px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+  color: var(--color-text-secondary);
+  cursor: text;
+  transition: background-color var(--duration-feedback) var(--easing-brand);
+}
+.search:hover { background: var(--color-surface-raised); }
+.search:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.searchText { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kbd { padding: var(--space-0_5) var(--space-2); border-radius: var(--radius-xs); background: var(--color-surface-selected); color: var(--color-text-secondary); font-family: inherit; }
+.ownerName { color: var(--color-text-primary); white-space: nowrap; }
+.themeRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); width: 100%; }
+
+.main { flex: 1; padding: var(--space-6) var(--space-10) var(--space-20); outline: none; }
+.page { max-width: var(--layout-web-max-content); animation: enter var(--duration-change) var(--easing-brand); }
+@keyframes enter { from { opacity: 0; transform: translateY(var(--space-2)); } }
+
+.toastHost { position: fixed; left: 50%; bottom: var(--space-6); z-index: var(--z-toast); width: min(520px, calc(100vw - 2 * var(--space-6))); transform: translateX(-50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .item::before, .chev, .search, .skip { transition: none; }
+  .page { animation: none; }
+}
+
+/* ── At 1024 and below: the sidebar collapses to icons ── */
+@media (max-width: 1024px) {
+  .shell { grid-template-columns: calc(var(--space-16) + var(--space-2)) minmax(0, 1fr); }
+  .lockup { justify-content: center; padding: 0; }
+  .lockupFull { display: none; }
+  .lockupMark { display: inline-flex; }
+  .groupName { display: none; }
+  .item { justify-content: center; padding: 0; }
+  .itemLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .top { padding: 0 var(--layout-screen-gutter) 0 var(--space-3); }
+  .search { min-width: 0; }
+  .searchText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .switcherText { min-width: 0; }
+  .ownerName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .main { padding: var(--space-5) var(--layout-screen-gutter) var(--space-16); }
+}

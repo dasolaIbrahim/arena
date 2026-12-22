@@ -1,8 +1,8 @@
-export default function MerchantHome() {
-  return (
-    <main>
-      <h1>ARENA</h1>
-      <p>Merchant</p>
-    </main>
-  );
+import type { Metadata } from "next";
+import { Overview } from "@/features/merchant/screens/Overview";
+
+export const metadata: Metadata = { title: "Overview" };
+
+export default function OverviewPage() {
+  return <Overview />;
 }

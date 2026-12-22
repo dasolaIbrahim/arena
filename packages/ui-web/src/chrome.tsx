@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import type { IconName } from "@arena/icons";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
+import { IconButton } from "./Button";
 import { spring } from "./spring";
 import s from "./chrome.module.css";
 
@@ -135,29 +136,73 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
   );
 }
 
+/**
+ * A panel that slides in from the right on the web: a booking's detail, a payout's lines, the hours editor. The scrim
+ * and Escape close it; it leaves the way it came (docs/05: symmetric paths). Always in the tree, hidden and inert when
+ * closed, so opening and closing are one transform and one opacity and nothing is ever cut.
+ */
+export function SideDrawer({ open, onClose, title, children, footer, closeLabel = "Close", wide }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; wide?: boolean }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const previous = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open) {
+      previous.current?.focus();
+      previous.current = null;
+      return;
+    }
+    previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panel.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  return (
+    <div className={cx(s.drawerRoot, open && s.drawerRootOpen)} aria-hidden={!open} inert={!open}>
+      <div className={s.drawerScrim} onClick={onClose} aria-hidden="true" />
+      <div ref={panel} className={cx(s.drawer, wide && s.drawerWide)} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} tabIndex={-1}>
+        <div className={s.drawerHead}>
+          <h2 className="t-title-m">{title}</h2>
+          <IconButton icon="close" label={closeLabel} tone="plain" onClick={onClose} />
+        </div>
+        <div className={s.drawerBody}>{children}</div>
+        {footer && <div className={s.drawerFoot}>{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
 export interface Command { id: string; label: string; hint?: string; icon?: IconName; run: () => void }
 
-/** ⌘K on the web: a glass panel, a search line, arrow keys to move, Enter to run, Escape to close. */
-export function CommandPalette({ commands, placeholder, emptyLabel }: { commands: ReadonlyArray<Command>; placeholder: string; emptyLabel: string }) {
-  const [open, setOpen] = useState(false);
+/**
+ * ⌘K on the web: a glass panel, a search line, arrow keys to move, Enter to run, Escape to close. Uncontrolled by
+ * default; pass `open` and `onOpenChange` when a search button in the chrome opens it too.
+ */
+export function CommandPalette({ commands, placeholder, emptyLabel, open, onOpenChange }: { commands: ReadonlyArray<Command>; placeholder: string; emptyLabel: string; open?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const [own, setOwn] = useState(false);
+  const isOpen = open ?? own;
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useMemo(() => commands.filter((c) => c.label.toLowerCase().includes(q.trim().toLowerCase())), [commands, q]);
+  const set = useCallback((next: boolean) => {
+    onOpenChange?.(next);
+    if (open === undefined) setOwn(next);
+    if (!next) { setQ(""); setActive(0); }
+  }, [open, onOpenChange]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
-      if (e.key === "Escape") setOpen(false);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); set(!isOpen); }
+      if (e.key === "Escape" && isOpen) set(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
-  useEffect(() => { if (open) { setQ(""); setActive(0); requestAnimationFrame(() => input.current?.focus()); } }, [open]);
-  if (!open) return null;
-  const run = (c?: Command) => { if (!c) return; setOpen(false); c.run(); };
+  }, [isOpen, set]);
+  useEffect(() => { if (isOpen) requestAnimationFrame(() => input.current?.focus()); }, [isOpen]);
+  if (!isOpen) return null;
+  const run = (c?: Command) => { if (!c) return; set(false); c.run(); };
   return (
     <div className={s.paletteRoot}>
-      <div className={s.scrim} onClick={() => setOpen(false)} aria-hidden="true" />
+      <div className={s.scrim} onClick={() => set(false)} aria-hidden="true" />
       <Glass variant="card" className={s.palette} role="dialog" aria-modal="true" aria-label={placeholder}>
         <div className={s.paletteSearch}>
           <Icon name="search" size={20} />

@@ -1,0 +1,54 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+.tabs { display: flex; max-width: 480px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-4); align-items: start; }
+.gridCol { display: grid; gap: var(--space-4); }
+.sideCol { display: grid; gap: var(--space-4); }
+.menuLabel { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-primary); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); padding: 0 var(--space-2); color: var(--color-text-secondary); }
+.legendItem { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.legendNote { margin: 0 0 0 auto; }
+.swatch { display: inline-block; width: var(--space-4); height: var(--space-4); border-radius: var(--radius-xs); }
+.swatchOpen { background: var(--color-surface-raised); }
+.swatchBlocked { background-color: var(--color-surface-base); background-image: repeating-linear-gradient(135deg, transparent 0 var(--space-1_5), var(--color-line-default) var(--space-1_5) calc(var(--space-1_5) + 1px)); }
+.swatchOverride { background: var(--color-surface-selected); }
+.none { margin: 0; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.rows li + li { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--layout-row-min-height);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.row:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+.rowText { display: grid; gap: var(--layout-stack-pair); min-width: 0; }
+.dateAdd { margin-top: var(--space-3); }
+.addRow { display: flex; margin-top: var(--space-3); }
+.repeats, .overlap { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-secondary); }
+.overlap { color: var(--color-feedback-warning); }
+.formActions { display: flex; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-2); }
+
+/* The unsaved-changes bar floats at the foot of the page: glass, as floating chrome may be. */
+.unsavedWrap { position: sticky; bottom: var(--space-6); z-index: var(--z-sticky); display: flex; justify-content: center; pointer-events: none; }
+.unsaved { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6); pointer-events: auto; animation: barIn var(--duration-enter) var(--easing-brand); }
+.unsavedText { display: grid; gap: var(--space-0_5); margin-right: var(--space-4); }
+@keyframes barIn { from { opacity: 0; transform: translateY(var(--space-4)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .unsaved { animation: none; }
+}
+@media (max-width: 1279px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .sideCol { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1023px) {
+  .sideCol { grid-template-columns: 1fr; }
+}

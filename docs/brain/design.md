@@ -147,3 +147,9 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Carry over: two ways to book (a spot in a game · the whole court split 10 ways), the Find · Book · Play · Share storyboard, a push notification opening every story, the component list (notification card, spots meter, avatar stack, split-pay row, live score card, result share card, games-near-you tile, players-in rows, week strip, Verified Arena badge, owner's Tonight list), the copy lines.
 - Does not carry over: chalk, mint and Signal backgrounds. The app stays dark.
 
+
+## The merchant web dashboard, batch 5a (22 Dec 2026)
+- **The Dugout on a laptop:** 248 px dark-green sidebar (Live Pin lockup in chalk, three nav groups, 3 px Signal bar on the active item), icons only at 1024 and below; top bar with the arena switcher, ⌘K palette and the owner's menu. Dark only. Live at the dashboard Netlify site once the lead deploys `apps/web/out-dashboard`.
+- **Six screens** (Overview, Arenas, Availability, Policies, Bookings, Payouts) read through `apps/web/features/merchant/data.ts`; W03, W04, W08–W16 open "Coming in the next batch" until 5b lands. Shots in `studio/shots/phase8/`, critique in `studio/critiques/batch5a-merchant-web.md`.
+- **Rules applied:** surfaces step up in tone, no outlines; KPI numerals 24 px; one Signal button per screen; glass only on the palette, popover menus and the unsaved-changes bar; status is a symbol and a word; booking sources are block patterns (plain · dashed bar · solid bar · hatched), never colour alone; blocks sit above the now line so a name is never struck through.
+- **Open:** buffer hatching on the week grid (left out on purpose, the buffer runs between bookings), a notifications bell (waits for W11), half-hour drags and resize handles on the scheduler.

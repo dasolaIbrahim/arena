@@ -1,0 +1,17 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.section { display: grid; gap: var(--space-4); }
+.status { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.status_paid { color: var(--color-text-primary); }
+.status_pending, .status_scheduled { color: var(--color-text-secondary); }
+.lines { display: grid; gap: var(--layout-stack-group); }
+.lineList { list-style: none; margin: 0; padding: 0; display: grid; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--layout-row-min-height); padding: var(--space-3) 0; }
+.line + .line { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.lineText { display: grid; gap: var(--space-0_5); }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-5); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.formActions { display: flex; justify-content: flex-end; padding-top: var(--space-2); }
+
+@media (max-width: 1023px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+}

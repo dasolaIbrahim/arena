@@ -54,6 +54,37 @@ grep -rn "TODO(api)" apps packages --include=*.ts --include=*.tsx
 
 Each adapter returns the same shape the screen would get from `ApiClient`; replacing one means adding the method to `client.ts`, the schema to `schema.ts`, the path to `http.ts`, and deleting the adapter. Expected list after the Phase 4–7 build: tournaments (list, detail, mine), feed (posts, create), reviews, notifications (player and owner), owner's day view and "needs you" list, offline bookings, payment links, earnings and transactions, verification status, strikes and disputes.
 
+
+### Owner dashboard (batch 5a, `apps/web/features/merchant/data.ts`)
+
+The web dashboard reads every owner screen through one adapter. Same style as the contract table; add these to `client.ts`, `schema.ts` and `http.ts`, then the adapter goes.
+
+| Client call | Proposed request | Response schema |
+|---|---|---|
+| `merchant.me()` | `GET /merchant/me` | `Owner { id, name, venue, verified, arenas: Arena[] }` |
+| `merchant.overview(date)` | `GET /merchant/overview?date=YYYY-MM-DD` | `Overview { bookingsToday, fill, noShow: Kpi, earnings: { value: Money, deltaPct, series } }`, `Kpi { value, delta, series: number[] }` (7 days; deltas against the week before, computed server-side) |
+| `merchant.needsYou()` | `GET /merchant/needs-you` | `Need[]`: `{kind:"release", booking, minutesLate}` \| `{kind:"unpaid", booking}` \| `{kind:"link", booking}` \| `{kind:"reviews", count}` \| `{kind:"badge", days}` |
+| `merchant.bookings({date})` · `({from, to})` | `GET /merchant/bookings?date=` · `?from=&to=` | `{ bookings: OwnerBooking[], blocks: ArenaBlock[] }` (a day, or a Monday-to-Sunday week) |
+| `merchant.booking(id)` | `GET /merchant/bookings/:id` | `OwnerBooking` (player with phone and strikes, source, `paid`, `price` with `commission` and `ownerNet`, `timeline`) |
+| `merchant.confirmArrival(id)` | `POST /merchant/bookings/:id/arrival` | `OwnerBooking` |
+| `merchant.markPaid(id, paid)` | `POST` \| `DELETE /merchant/bookings/:id/paid` | `OwnerBooking` |
+| `merchant.releaseBooking(id)` | `POST /merchant/bookings/:id/release` (`DELETE` undoes it inside the toast window) | `OwnerBooking` |
+| `merchant.cancelBooking(id)` | `POST /merchant/bookings/:id/cancel` | `OwnerBooking` (full refund; the owner carries the Paystack fee) |
+| `merchant.addOfflineBooking(input)` | `POST /merchant/bookings` `{arenaId, start, end, name, phone, paid}` | `OwnerBooking` (source `offline`, pay at venue) |
+| `merchant.resendPaymentLink(bookingId)` | `POST /merchant/payment-links/:bookingId/resend` | none |
+| `merchant.blockPlayer(playerId)` | `POST /merchant/players/:id/block` | none |
+| `merchant.arenas()` | `GET /merchant/arenas` | `OwnerArena[]` = `Arena` + `{ listed, listingStatus: "active"\|"pending"\|"suspended", fillRate }` |
+| `merchant.setListed(ids, listed)` | `PATCH /merchant/arenas` `{ids, listed}` | `OwnerArena[]` ("Show in search", one or many) |
+| `merchant.availability()` | `GET /merchant/availability` | `ArenaAvailability[]` (weekly open and blocked hours, one-off overrides, blackout dates, per arena) |
+| `merchant.publishAvailability(items)` | `PUT /merchant/availability` | `ArenaAvailability[]` (search reflects it within 2 minutes) |
+| `merchant.policies()` | `GET /merchant/policies` | `Policies { byArena: Record<arenaId, {paymentMode, cancellationPreset}>, log: PolicyChange[], examples: Record<arenaId, PolicyExample[]> }` (the worked refund examples come from the server, never the UI) |
+| `merchant.savePolicies(arenaId, next)` | `PUT /merchant/arenas/:id/policies` `{paymentMode, cancellationPreset}` | `PolicyChange[]` (new bookings only) |
+| `merchant.payouts()` | `GET /merchant/payouts` | `Payouts { balance: { pending: Money, nextPayoutAt, paidThisMonth: Money }, account: PayoutAccount, history: Payout[] }` (each payout carries its line items) |
+| `merchant.savePayoutAccount(account)` | `PUT /merchant/payouts/account` `{kind, bank, number, holder}` | `PayoutAccount { kind, bank, last4, holder }` |
+| `merchant.statement(id)` | `GET /merchant/payouts/:id/statement.csv` | CSV (date, reference, each line item, total) |
+| `merchant.tournaments()` | `GET /merchant/tournaments` | `OwnerTournament[]` |
+| `realtime.subscribe("merchant:<ownerId>")` | existing channel | add `booking.changed` for arrivals, payments, releases and new offline bookings, so the calendar updates across tabs |
+
 ## 4. Scenarios (how every state is reachable)
 
 `packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, prepay required, hold expiring, payment failed, offline, slow network, server error, empty, owner pending…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.

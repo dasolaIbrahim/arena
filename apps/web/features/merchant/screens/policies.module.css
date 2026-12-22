@@ -1,0 +1,44 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+.tabs { display: flex; max-width: 480px; }
+.section { display: grid; gap: var(--space-4); }
+.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+/* Radio cards: a quiet step up in tone when chosen, a check in the corner. No outlines. */
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--layout-stack-item);
+  padding: var(--layout-card-padding);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-change) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.card:hover { background: var(--color-surface-raised); }
+.card:active { transform: scale(0.99); }
+.card:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 3px; }
+.cardOn { background: var(--color-surface-raised); }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.radio { display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--border-strong) var(--color-line-strong); color: var(--color-text-inverse); transition: background-color var(--duration-change) var(--easing-brand), box-shadow var(--duration-change) var(--easing-brand); }
+.radioOn { background: var(--color-action-go-bg); box-shadow: none; }
+.points { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.point { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+.pointIcon { color: var(--color-text-tertiary); }
+.example { display: block; margin-top: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-surface-sunken); color: var(--color-text-primary); }
+.cardOn .example { background: var(--color-surface-base); }
+.current { color: var(--color-text-tertiary); }
+.none { margin: 0; }
+.log { list-style: none; margin: 0; padding: 0; display: grid; }
+.logRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); min-height: var(--layout-row-min-height); padding: var(--space-4) 0; }
+.logRow + .logRow { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .radio { transition: none; }
+}
+@media (max-width: 1023px) {
+  .cards3 { grid-template-columns: minmax(0, 1fr); }
+}

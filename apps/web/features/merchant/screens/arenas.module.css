@@ -1,0 +1,27 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+.nameCell { display: inline-flex; align-items: center; gap: var(--space-3); }
+.nameText { display: grid; gap: var(--space-0_5); }
+.thumb { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-xs); object-fit: cover; background: var(--color-surface-raised); color: var(--color-text-secondary); flex: none; }
+.thumbEmpty { background: var(--color-surface-raised); }
+.inline { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.fill { display: inline-flex; align-items: center; gap: var(--space-3); white-space: nowrap; }
+.fillBar { width: var(--space-16); height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-line-default); overflow: hidden; }
+.fillOn { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--color-text-primary); transform-origin: left; transition: transform var(--duration-enter) var(--easing-brand); }
+
+/* Cards: one arena per card, the photo inside a quiet container (the brain's feed-card rule), 8 inset. */
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.card { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-2) var(--space-5); border-radius: var(--radius-lg); background: var(--color-surface-base); }
+.cardPhotoButton { display: block; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; overflow: hidden; }
+.cardPhotoButton:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.cardPhoto { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-md); object-fit: cover; color: var(--color-text-secondary); transition: transform var(--duration-enter) var(--easing-brand); }
+.cardPhotoButton:hover .cardPhoto { transform: scale(1.02); }
+.cardBody { display: grid; gap: var(--layout-stack-item); padding: 0 var(--space-3); }
+.cardTitle { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.cardFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fillOn, .cardPhoto { transition: none; }
+}
+@media (max-width: 1279px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

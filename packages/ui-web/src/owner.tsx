@@ -8,7 +8,8 @@ import { Icon } from "./Icon";
 import { SegmentedControl } from "./controls";
 import s from "./owner.module.css";
 
-export interface LaneBooking { id: string; arenaId: string; start: string; end: string; source: BookingSource; label: string; live?: boolean }
+export type LaneSource = BookingSource | "blocked";
+export interface LaneBooking { id: string; arenaId: string; start: string; end: string; source: LaneSource; label: string; meta?: string; live?: boolean }
 
 const mins = (iso: string) => {
   const [h = 0, m = 0] = lagosHHMM(iso).split(":").map(Number);
@@ -16,15 +17,20 @@ const mins = (iso: string) => {
 };
 
 /**
- * The owner's arenas as columns, hours as rows, a block per booking (its source in words), a Signal "now" line.
- * Headers stick; more than three arenas scroll sideways. Used in M04, Calendar, W01 and W07.
+ * The owner's arenas as columns, hours as rows, a block per booking (its source in words and in its pattern: online
+ * plain, payment link a dashed bar, offline a solid bar, walk-in hatched, blocked time grey hatching), a Signal "now"
+ * line. Headers stick; more than three arenas scroll sideways. Pass `onSelect` and the blocks become buttons (W07).
+ * `columns` can be any set of lanes with ids: arenas on a day, or the days of a week. Used in M04, Calendar, W01 and W07.
  */
-export function ArenaLanes({ arenas, from = 6, till = 23, bookings, now }: { arenas: ReadonlyArray<{ id: string; name: string }>; from?: number; till?: number; bookings: ReadonlyArray<LaneBooking>; now?: string }) {
+export function ArenaLanes({ arenas, from = 6, till = 23, bookings, now, onSelect, selectedId, label, compact }: {
+  arenas: ReadonlyArray<{ id: string; name: string }>; from?: number; till?: number; bookings: ReadonlyArray<LaneBooking>; now?: string;
+  onSelect?: (b: LaneBooking) => void; selectedId?: string | null; label?: string; compact?: boolean;
+}) {
   const hours = Array.from({ length: till - from }, (_, i) => from + i);
   const top = (m: number) => `calc(${(m - from * 60) / 60} * var(--hour))`;
   const nowM = now ? mins(now) : null;
   return (
-    <div className={s.lanes} style={{ "--cols": arenas.length } as CSSProperties}>
+    <div className={cx(s.lanes, compact && s.lanesCompact)} style={{ "--cols": arenas.length } as CSSProperties} role={onSelect ? "group" : undefined} aria-label={label}>
       <div className={s.lanesGrid}>
         <div className={s.corner} />
         {arenas.map((a) => <div key={a.id} className={cx("t-label", s.laneHead)}>{a.name}</div>)}
@@ -34,18 +40,33 @@ export function ArenaLanes({ arenas, from = 6, till = 23, bookings, now }: { are
         {arenas.map((a) => (
           <div key={a.id} className={s.lane} style={{ height: `calc(${hours.length} * var(--hour))` }}>
             {hours.map((h) => <span key={h} className={s.hourLine} style={{ top: top(h * 60) }} />)}
-            {bookings.filter((b) => b.arenaId === a.id).map((b) => (
-              <div key={b.id} className={cx(s.block, s[`src_${b.source}`], b.live && s.blockLive)} style={{ top: top(mins(b.start)), height: `calc(${(mins(b.end) - mins(b.start)) / 60} * var(--hour) - var(--space-1))` }}>
-                <span className={cx("t-label", s.blockTitle)}>{b.live && <i className={s.liveDot} aria-hidden="true" />}{b.label}</span>
-                <span className={cx("t-caption", s.blockMeta)}>{hour(lagosHHMM(b.start))} · {en.source[b.source]}</span>
-              </div>
-            ))}
+            {bookings.filter((b) => b.arenaId === a.id).map((b) => {
+              const style = { top: top(mins(b.start)), height: `calc(${(mins(b.end) - mins(b.start)) / 60} * var(--hour) - var(--space-1))` };
+              const meta = b.meta ?? (b.source === "blocked" ? hour(lagosHHMM(b.start)) : `${hour(lagosHHMM(b.start))} · ${en.source[b.source]}`);
+              const inner = (
+                <>
+                  <span className={cx("t-label", s.blockTitle)}>{b.live && <i className={s.liveDot} aria-hidden="true" />}{b.label}</span>
+                  <span className={cx("t-caption", s.blockMeta)}>{meta}</span>
+                </>
+              );
+              const cls = cx(s.block, s[`src_${b.source}`], b.live && s.blockLive, selectedId === b.id && s.blockOn);
+              return onSelect && b.source !== "blocked" ? (
+                <button key={b.id} type="button" className={cx(cls, s.blockButton)} style={style} aria-pressed={selectedId === b.id} onClick={() => onSelect(b)}>{inner}</button>
+              ) : (
+                <div key={b.id} className={cls} style={style}>{inner}</div>
+              );
+            })}
             {nowM !== null && nowM >= from * 60 && nowM <= till * 60 && <span className={s.now} style={{ top: top(nowM) }} aria-label={en.book.now} />}
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+/** The pattern a booking source takes in the lanes, as a small swatch for legends and filter chips. */
+export function LaneSwatch({ source, live }: { source: LaneSource; live?: boolean }) {
+  return <span className={cx(s.swatch, s[`src_${source}`], live && s.blockLive)} aria-hidden="true" />;
 }
 
 /** "Merchant · Legends Court" with a chevron: opens the arena switcher. Sits on the Dugout chrome. */
@@ -65,7 +86,7 @@ export function ModeSwitch({ mode, onChange }: { mode: "player" | "merchant"; on
   );
 }
 
-/** Label, value in scoreboard numerals, the change, a sparkline. Web dashboards only. */
+/** Label, value in scoreboard numerals (24, as big as its job: the brain's rule), the change, a sparkline. Web dashboards only. */
 export function KpiTile({ label, value, delta, trend = "flat", series }: { label: string; value: string; delta?: string; trend?: "up" | "down" | "flat"; series?: ReadonlyArray<number> }) {
   const path = useMemo(() => {
     if (!series || series.length < 2) return null;
@@ -76,7 +97,7 @@ export function KpiTile({ label, value, delta, trend = "flat", series }: { label
   return (
     <div className={s.kpi}>
       <span className={cx("t-label", s.secondary)}>{label}</span>
-      <span className="t-score-l">{value}</span>
+      <span className="t-score-m">{value}</span>
       <div className={s.kpiFoot}>
         {delta && <span className={cx("t-caption", s[`trend_${trend}`])}>{delta}</span>}
         {path && (
@@ -93,12 +114,16 @@ export function KpiTile({ label, value, delta, trend = "flat", series }: { label
 export interface Column<T> { key: string; label: string; align?: "start" | "end"; sort?: (a: T, b: T) => number; render: (row: T) => ReactNode; width?: string }
 
 /**
- * Sortable columns, a sticky header, bulk select, row actions, and a focus row that moves with the arrow keys.
- * Dense for admin, comfortable for merchant.
+ * Sortable columns, a sticky header, bulk select (with the actions for the picked rows in `bulk`), row actions, and a
+ * focus row that moves with the arrow keys. Dense for admin, comfortable for merchant.
  */
-export function DataTable<T>({ columns, rows, getId, getName, density = "comfortable", selectable, actions, label }: {
+export function DataTable<T>({ columns, rows, getId, getName, density = "comfortable", selectable, actions, label, bulk, onOpen }: {
   columns: ReadonlyArray<Column<T>>; rows: ReadonlyArray<T>; getId: (r: T) => string; getName: (r: T) => string;
   density?: "dense" | "comfortable"; selectable?: boolean; actions?: (r: T) => ReactNode; label: string;
+  /** What the owner can do with the picked rows; `clear` empties the selection once done. */
+  bulk?: (picked: ReadonlySet<string>, clear: () => void) => ReactNode;
+  /** Enter on the focused row, or a click on it, opens the row. */
+  onOpen?: (r: T) => void;
 }) {
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -111,6 +136,7 @@ export function DataTable<T>({ columns, rows, getId, getName, density = "comfort
   const all = sorted.length > 0 && sorted.every((r) => picked.has(getId(r)));
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const move = (e: KeyboardEvent<HTMLTableSectionElement>) => {
+    if (e.key === "Enter" && onOpen && e.target === e.currentTarget.rows[focus]) { e.preventDefault(); const r = sorted[focus]; if (r) onOpen(r); return; }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
     const next = Math.max(0, Math.min(sorted.length - 1, focus + (e.key === "ArrowDown" ? 1 : -1)));
@@ -119,7 +145,12 @@ export function DataTable<T>({ columns, rows, getId, getName, density = "comfort
   };
   return (
     <div className={cx(s.tableWrap, s[density])}>
-      {selectable && picked.size > 0 && <div className={cx("t-label", s.bulk)} role="status">{en.table.selected(picked.size)}</div>}
+      {selectable && picked.size > 0 && (
+        <div className={s.bulk} role="status">
+          <span className="t-label">{en.table.selected(picked.size)}</span>
+          {bulk?.(picked, () => setPicked(new Set()))}
+        </div>
+      )}
       <table className={s.table} aria-label={label}>
         <thead>
           <tr>
@@ -148,7 +179,7 @@ export function DataTable<T>({ columns, rows, getId, getName, density = "comfort
           {sorted.map((r, i) => {
             const id = getId(r);
             return (
-              <tr key={id} tabIndex={i === focus ? 0 : -1} onFocus={() => setFocus(i)} className={cx(picked.has(id) && s.rowPicked)}>
+              <tr key={id} tabIndex={i === focus ? 0 : -1} onFocus={() => setFocus(i)} className={cx(picked.has(id) && s.rowPicked, onOpen && s.rowOpens)} onClick={onOpen ? (e) => { if (!(e.target instanceof Element && e.target.closest("button, input, a, [role=switch]"))) onOpen(r); } : undefined}>
                 {selectable && (
                   <td className={s.checkCell}>
                     <input type="checkbox" className={s.check} checked={picked.has(id)} aria-label={en.table.selectRow(getName(r))} onChange={() => toggle(id)} />

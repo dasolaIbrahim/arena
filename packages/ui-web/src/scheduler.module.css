@@ -1,0 +1,59 @@
+/* ---- WeekGrid (W05) ---- */
+.grid { --hour: var(--space-10); position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface-sunken); user-select: none; -webkit-user-select: none; }
+.head, .body { display: grid; grid-template-columns: var(--space-16) repeat(var(--cols), minmax(0, 1fr)); }
+.head { height: var(--space-12); background: var(--color-surface-base); }
+.dayHead { display: flex; align-items: center; padding: 0 var(--space-3); color: var(--color-text-primary); box-shadow: inset var(--border-hairline) 0 0 var(--color-line-divider); }
+.hours { position: relative; }
+.hourLabel { position: absolute; right: var(--space-3); transform: translateY(-50%); color: var(--color-text-tertiary); white-space: nowrap; }
+.hourLabel:first-child { transform: none; }
+.col { position: relative; box-shadow: inset var(--border-hairline) 0 0 var(--color-line-divider); touch-action: none; cursor: crosshair; }
+.cell {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--hour);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider);
+  /* The pointer draws on the column; the cell is for the keyboard. */
+  pointer-events: none;
+}
+.cell:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-xs); }
+.block {
+  position: absolute;
+  left: var(--space-1);
+  right: var(--space-1);
+  display: grid;
+  align-content: start;
+  gap: var(--space-0_5);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+  animation: blockIn var(--duration-change) var(--easing-brand);
+}
+.block:hover { background-color: var(--color-surface-selected); }
+.block:active { transform: scale(0.99); }
+.block:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+.kind_open { background-color: var(--color-surface-raised); }
+.kind_blocked {
+  background-color: var(--color-surface-base);
+  background-image: repeating-linear-gradient(135deg, transparent 0 var(--space-1_5), var(--color-line-default) var(--space-1_5) calc(var(--space-1_5) + 1px));
+  color: var(--color-text-secondary);
+}
+.blockOn { background-color: var(--color-surface-selected); }
+.blockTitle { display: inline-flex; align-items: center; gap: var(--space-1_5); }
+.blockMeta { color: var(--color-text-secondary); }
+.warn { color: var(--color-feedback-warning); }
+.preview { position: absolute; left: var(--space-1); right: var(--space-1); border-radius: var(--radius-sm); background: var(--color-surface-selected); pointer-events: none; }
+@keyframes blockIn { from { opacity: 0; transform: translateY(var(--space-1)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .block { animation: none; transition: none; }
+}

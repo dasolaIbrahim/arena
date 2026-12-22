@@ -148,6 +148,26 @@ export function RatingStars({ value, onChange, label, size = 16 }: { value: numb
   );
 }
 
+/**
+ * On or off, named by the words beside it. The track turns Pitch green when on (the brain: on-state controls that
+ * aren't the main action); the knob moves on transform only. The target stays 44 px tall.
+ */
+export function Switch({ checked, onChange, label, disabled, className }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; className?: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      className={cx(s.switch, checked && s.switchOn, className)}
+      onClick={(e) => { e.stopPropagation(); onChange(!checked); }}
+    >
+      <span className={s.track} aria-hidden="true"><span className={s.knob} /></span>
+    </button>
+  );
+}
+
 /** Content-shaped placeholder; a slow opacity breath (1.2 s), still under reduce motion. */
 export function Skeleton({ width = "100%", height = 16, radius = "var(--radius-xs)", className }: { width?: number | string; height?: number | string; radius?: string; className?: string }) {
   return <span aria-hidden="true" className={cx(s.skeleton, className)} style={{ width, height, borderRadius: radius }} />;
