@@ -1,5 +1,7 @@
-// M03 Verification status: the pin with the status in its shoulder, one headline, one line. Pending waits; approved
-// offers the badge (and shows its validity once bought); rejected says why and sends the owner back to fix it.
+// M03 Verification, a result screen: the pin with the status in its shoulder, one headline, one line. The NIN and the ID
+// photo are checked on the spot (owner, 22 Dec 2026, 13:33: nothing waits for review), so there is no pending: verified
+// as soon as the checks pass (then the paid badge, and its validity once bought), or "Needs a fix" when an instant check
+// failed, fixed right there in M02.
 import { useEffect } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -15,7 +17,8 @@ import { DugoutHeader, DugoutScreen } from "./chrome";
 import { buyBadge, invalidateMerchant, useVerification } from "./data";
 import { useMerchantNow, useMerchantUi } from "./ui";
 
-const PIN: Record<V["status"], Status | undefined> = { none: undefined, pending: "ask", approved: "booked", rejected: "closed" };
+type Shown = Exclude<V["status"], "pending">;
+const PIN: Record<Shown, Status | undefined> = { none: undefined, approved: "booked", rejected: "closed" };
 
 export function Verification() {
   const router = useRouter();
@@ -30,14 +33,16 @@ export function Verification() {
   if (q.isPending) return <DugoutScreen header={header} bottom="none"><View style={{ alignItems: "center", gap: space[6], paddingVertical: space[10] }} aria-hidden><Skeleton width={72} height={72} radius={36} /><Skeleton width={220} height={24} /><Skeleton width={260} height={16} /></View></DugoutScreen>;
   if (q.isError || !v) return <DugoutScreen header={header} bottom="none"><EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors } | null)?.code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} /></DugoutScreen>;
 
-  const words = en.merchant.verify.status[v.status];
+  // A record from before the instant checks reads as verified: its checks passed.
+  const status: Shown = v.status === "pending" ? "approved" : v.status;
+  const words = en.merchant.verify.status[status];
   const daysLeft = v.badge ? Math.max(0, Math.ceil((Date.parse(v.badge.validTill) - now) / 864e5)) : 0;
   const fixStep = v.reason === "nin_mismatch" ? "2" : "3";
   return (
     <DugoutScreen header={header} bottom="none">
       <View style={{ gap: stack.block }}>
         <View style={{ alignItems: "center", gap: stack.group, paddingVertical: space[8] }}>
-          <PinMark size={72} status={PIN[v.status]} title={words.head} />
+          <PinMark size={72} status={PIN[status]} title={words.head} />
           <View style={{ alignItems: "center", gap: space[3] }}>
             <T v="displayM" style={{ textAlign: "center" }}>{words.head}</T>
             <T v="body" tone="secondary" style={{ textAlign: "center" }}>{words.line}</T>
@@ -45,16 +50,16 @@ export function Verification() {
           </View>
         </View>
 
-        {v.status === "rejected" && v.reason && (
+        {status === "rejected" && v.reason && (
           <Row style={{ gap: space[3], padding: space[5], borderRadius: radius.md, backgroundColor: c.surface.base }} accessibilityRole="alert">
             <Icon name="alert" size={20} color={c.feedback.error} />
             <T v="body" style={{ flex: 1 }}>{en.merchant.verify.reason[v.reason]}</T>
           </Row>
         )}
-        {v.status === "none" && <Button variant="go" onPress={() => router.push("/merchant-signup")}>{en.merchant.verify.start}</Button>}
-        {v.status === "rejected" && <Button variant="go" onPress={() => router.push({ pathname: "/merchant-signup", params: { step: fixStep } })}>{en.merchant.verify.fix}</Button>}
+        {status === "none" && <Button variant="go" onPress={() => router.push("/merchant-signup")}>{en.merchant.verify.start}</Button>}
+        {status === "rejected" && <Button variant="go" onPress={() => router.push({ pathname: "/merchant-signup", params: { step: fixStep } })}>{en.merchant.verify.fix}</Button>}
 
-        {v.status === "approved" && !v.badge && (
+        {status === "approved" && !v.badge && (
           <View style={{ padding: space[6], gap: space[4], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
             <View style={{ gap: stack.pair }}>
               <T v="titleM">{en.merchant.verify.badgeTitle}</T>
@@ -66,7 +71,7 @@ export function Verification() {
             {buy.isError && <T v="caption" tone="error" style={{ textAlign: "center" }}>{en.errors.payment_failed}</T>}
           </View>
         )}
-        {v.status === "approved" && v.badge && (
+        {status === "approved" && v.badge && (
           <View style={{ padding: space[6], gap: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
             <Row style={{ justifyContent: "space-between" }}>
               <T v="titleM">{en.merchant.verify.badgeTitle}</T>

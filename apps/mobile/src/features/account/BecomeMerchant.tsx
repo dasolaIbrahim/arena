@@ -1,6 +1,9 @@
 // P27 Become a merchant: a Signal hero with the pin and one line over a pitch drawn in Black, three reasons, what you need,
 // Start. Signal as a ground here is the owner's call (19 Dec 2026: "add background visuals to this, and use the bright
 // green"); type and the mark are Black on it (Black on Signal passes AAA).
+// The owner start begins here (owner, 22 Dec 2026, 13:16: "the merchant onboarding flow … is no where to be found"):
+// Start → phone and code (skipped when signed in) → the business, NIN and ID photo (M02) → the first arena → Today.
+// Under Start, the quiet way in for an owner who has an account: Log in → code → merchant Today.
 import { StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
@@ -12,8 +15,10 @@ import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { Button, Icon, IconButton, Row, T, c, gutter, space, stack, type } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
-import { BottomBar, Group, GroupRow, SectionLabel, Settle, Shell, href, useScenarioParam } from "@/features/bookings/lib";
+import { BottomBar, Group, GroupRow, SectionLabel, Settle, Shell, useScenarioParam } from "@/features/bookings/lib";
 import { useGoBack } from "@/features/shared/actions";
+import { OwnerLoginLink } from "@/features/merchant/setup";
+import { useApp } from "@/lib/store";
 
 const BENEFIT_ICONS: IconName[] = ["calendar", "list", "card"];
 const NEED_ICONS: IconName[] = ["verified", "camera", "location"];
@@ -23,8 +28,16 @@ export function BecomeMerchantScreen() {
   const router = useRouter();
   const goBack = useGoBack("/profile");
   const insets = useSafeAreaInsets();
+  const signedIn = useApp((s) => !!s.session);
+  // Signed in: straight to the business details. Otherwise the phone and code first, as an owner (no player steps).
+  const start = () => (signedIn ? router.push({ pathname: "/merchant-signup", params: { start: "1" } }) : router.push({ pathname: "/sign-up", params: { role: "owner" } }));
   return (
-    <Shell bar={<BottomBar><Button variant="go" onPress={() => router.push(href("/merchant-signup"))}>{en.account.start}</Button></BottomBar>}>
+    <Shell bar={
+      <BottomBar>
+        <Button variant="go" onPress={start}>{en.account.start}</Button>
+        {!signedIn && <OwnerLoginLink onPress={() => router.push({ pathname: "/log-in", params: { role: "owner" } })} />}
+      </BottomBar>
+    }>
     <Screen bottom="bar" gutters={false} top={false}>
       <StatusBar style="dark" />
       <Settle i={0} style={{ backgroundColor: palette.signal, overflow: "hidden", paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: stack.section, gap: stack.block }}>
@@ -37,7 +50,8 @@ export function BecomeMerchantScreen() {
         </View>
       </Settle>
 
-      <View style={{ paddingHorizontal: gutter, paddingTop: stack.section, gap: stack.section }}>
+      {/* The bar holds Start and the log-in line, taller than the standard bar, so the last group clears it. */}
+      <View style={{ paddingHorizontal: gutter, paddingTop: stack.section, paddingBottom: signedIn ? 0 : space[12], gap: stack.section }}>
         <Settle i={1} style={{ gap: stack.group }}>
           {en.account.benefits.map(([title, line], i) => (
             <Row key={title} style={{ gap: space[4], alignItems: "flex-start" }}>

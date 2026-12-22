@@ -86,10 +86,13 @@ export function ArenaCard({ arena: a, saved, onSave, onOpen }: { arena: Arena; s
       <View style={{ gap: stack.pair, paddingHorizontal: space[2], paddingBottom: space[2] }}>
         <Row style={{ justifyContent: "space-between", gap: space[4] }}>
           <T v="titleM" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
-          <Row style={{ gap: space[1] }} accessibilityLabel={en.arena.rating(rating(a.rating.avg), a.rating.count)}>
-            <Icon name="star" size={16} />
-            <T v="label">{rating(a.rating.avg)}</T>
-          </Row>
+          {/* No reviews yet (a new arena, the owner's Review step): no stars rather than "0.0". */}
+          {a.rating.count > 0 && (
+            <Row style={{ gap: space[1] }} accessibilityLabel={en.arena.rating(rating(a.rating.avg), a.rating.count)}>
+              <Icon name="star" size={16} />
+              <T v="label">{rating(a.rating.avg)}</T>
+            </Row>
+          )}
         </Row>
         <Meta a={a} />
       </View>

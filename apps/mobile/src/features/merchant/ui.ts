@@ -45,6 +45,12 @@ export function setFlag(key: string, value: string | null) {
 }
 export const COACH_KEY = "arena.merchant.coach.v1";
 export const KYC_DRAFT_KEY = "arena.merchant.kyc.v1";
+/** The owner's arenas added or edited on this phone, and the ones they hid (see arenas.ts). */
+export const ARENAS_KEY = "arena.merchant.arenas.v1";
+/** The one autosaved draft of a new arena: its step and values. */
+export const ARENA_DRAFT_KEY = "arena.merchant.arenaDraft.v1";
+/** The new owner's business from M02 (name, venue type, address), so the pill and the chooser say their name. */
+export const OWNER_KEY = "arena.merchant.owner.v1";
 
 /**
  * The merchant demo runs on the showcase evening (5:20 pm), because the fixtures say who is live, late and played at
@@ -57,6 +63,8 @@ function pinnedNow(): number {
 }
 
 const PINNED = pinnedNow();
+/** The same pinned clock outside React (when a check finished, say). */
+export const merchantNowIso = () => new Date(PINNED).toISOString();
 
 /** The clock the merchant screens share: the pinned showcase evening (read once, at load). */
 export function useMerchantNow(): number {

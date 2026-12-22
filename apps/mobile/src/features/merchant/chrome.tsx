@@ -11,13 +11,17 @@ import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { Icon, IconButton, ModePill, Press, Row, T, Toast, c, dur, ease, gutter, layout, radius, space } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
+import { endNewOwner } from "./arenas";
 import { arenaLabel } from "./data";
 import { useMerchantUi, type Wipe } from "./ui";
 
 export const DUGOUT_TAB_HEIGHT = 60;
 
-/** The green header: back or the mode pill on the left, one action on the right, then whatever the screen puts under it. */
-export function DugoutHeader({ back, pill, title, right, children, style }: { back?: boolean; pill?: boolean; title?: string; right?: ReactNode; children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+/**
+ * The green header: back or the mode pill on the left, one action on the right, then whatever the screen puts under it.
+ * `onBack` takes over the back arrow (a stepped flow goes to its previous step first).
+ */
+export function DugoutHeader({ back, onBack, pill, title, right, children, style }: { back?: boolean; onBack?: () => void; pill?: boolean; title?: string; right?: ReactNode; children?: ReactNode; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const arenaId = useApp((s) => s.merchantArenaId);
@@ -25,7 +29,7 @@ export function DugoutHeader({ back, pill, title, right, children, style }: { ba
   return (
     <View style={[{ backgroundColor: c.merchant.chrome, paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: space[6], gap: space[5] }, style]}>
       <Row style={{ minHeight: 44, gap: space[3] }}>
-        {back && <IconButton icon="back" label={en.actions.back} tone="plain" color={c.merchant.chromeText} onPress={() => (router.canGoBack() ? router.back() : router.replace("/today"))} />}
+        {back && <IconButton icon="back" label={en.actions.back} tone="plain" color={c.merchant.chromeText} onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/today")))} />}
         {pill && <ModePill arena={arenaLabel(arenaId)} onPress={() => openChooser(true)} />}
         {title && !pill ? <T v="titleM" numberOfLines={1} style={{ flex: 1, color: c.merchant.chromeText }}>{title}</T> : <View style={{ flex: 1 }} />}
         {right}
@@ -42,9 +46,11 @@ export function DugoutHeader({ back, pill, title, right, children, style }: { ba
  * room). `reveal` scrolls a block of the content (y and height from its onLayout, in the content's coordinates) up
  * above the bar whenever its `key` changes (QA 22 Dec 2026: the hour row sat under Add booking's bar).
  */
-export function DugoutScreen({ header, children, scroll = true, bottom = "tabs", footer, gutters = true, reveal }: {
+export function DugoutScreen({ header, children, scroll = true, bottom = "tabs", footer, gutters = true, reveal, scrollKey }: {
   header: ReactNode; children: ReactNode; scroll?: boolean; bottom?: "tabs" | "bar" | "none"; footer?: ReactNode; gutters?: boolean;
   reveal?: { key: string; y: number; height: number };
+  /** A stepped flow's step: when it changes, the next step starts at the top. */
+  scrollKey?: string;
 }) {
   const insets = useSafeAreaInsets();
   const [footH, setFootH] = useState(0);
@@ -54,6 +60,7 @@ export function DugoutScreen({ header, children, scroll = true, bottom = "tabs",
   const barPad = footer && footH ? footH + space[6] : layout.bottomActionBarHeight + insets.bottom + space[6];
   const padBottom = bottom === "tabs" ? space[8] : bottom === "bar" ? barPad : insets.bottom + space[6];
   const pad = { paddingHorizontal: gutters ? gutter : 0, paddingTop: space[6], paddingBottom: padBottom };
+  useEffect(() => { if (scrollKey !== undefined) scroller.current?.scrollTo({ y: 0, animated: false }); }, [scrollKey]);
   const revealKey = reveal?.key;
   const first = useRef(revealKey);
   useEffect(() => {
@@ -117,14 +124,14 @@ export function DugoutTabBar({ value, onChange, badge }: { value: DugoutTab; onC
   );
 }
 
-/** The one toast, above the tab bar. Six seconds when it offers Undo, four otherwise. */
-export function ToastHost({ aboveTabs = true }: { aboveTabs?: boolean }) {
+/** The one toast, above the tab bar. Six seconds when it offers Undo, four otherwise. `lift` clears a bottom action bar. */
+export function ToastHost({ aboveTabs = true, lift = 0 }: { aboveTabs?: boolean; lift?: number }) {
   const insets = useSafeAreaInsets();
   const toast = useMerchantUi((s) => s.toast);
   const hide = useMerchantUi((s) => s.hideToast);
   if (!toast) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: "absolute", left: gutter, right: gutter, bottom: insets.bottom + (aboveTabs ? DUGOUT_TAB_HEIGHT : 0) + space[4] }}>
+    <View pointerEvents="box-none" style={{ position: "absolute", left: gutter, right: gutter, bottom: insets.bottom + (aboveTabs ? DUGOUT_TAB_HEIGHT : 0) + lift + space[4] }}>
       <Toast key={toast.id} tone={toast.tone} undoLabel={en.owner.undo} onUndo={toast.undo ? () => { toast.undo?.(); hide(); } : undefined} onDismiss={hide}>{toast.message}</Toast>
     </View>
   );
@@ -166,12 +173,16 @@ export function ModeWipe({ wipe, onCovered, onDone }: { wipe: Wipe; onCovered: (
   );
 }
 
-/** Plays the wipe the store asked for, then clears it. Rendered once at the merchant layout. */
+/**
+ * Plays the wipe the store asked for, then clears it. Rendered once at the merchant layout. Under the cover, a switch to
+ * player also ends the new owner's state (no scenario switch is left in the UI, owner 22 Dec 2026, 13:42), so merchant
+ * mode next time is the demo owner's full day.
+ */
 export function WipeHost({ onCovered }: { onCovered: (w: Wipe) => void }) {
   const wipe = useMerchantUi((s) => s.wipe);
   const start = useMerchantUi((s) => s.startWipe);
   if (!wipe) return null;
-  return <ModeWipe wipe={wipe} onCovered={() => onCovered(wipe)} onDone={() => start(null)} />;
+  return <ModeWipe wipe={wipe} onCovered={() => { if (wipe.to === "player") endNewOwner(); onCovered(wipe); }} onDone={() => start(null)} />;
 }
 
 /** The green cover merchant Today arrives under after a switch: the pin for a beat, then the day fades in. */

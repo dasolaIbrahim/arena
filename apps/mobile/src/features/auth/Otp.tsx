@@ -1,4 +1,6 @@
 // P03 Enter the code: six cells, a resend countdown, a shake when it's wrong, a quiet check when it's right.
+// An owner (`role=owner`, the owner start) skips the player-only location and preferences: a new one goes on to the
+// business details (M02), a returning one lands in merchant mode on Today.
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -10,6 +12,8 @@ import { font } from "@arena/tokens";
 import { Button, Icon, OtpField, Press, Row, T, buzz, c, space } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/store";
+import { endNewOwner } from "@/features/merchant/arenas";
+import { ownerId } from "@/features/merchant/data";
 import { AuthFrame } from "./AuthFrame";
 import { afterAuth, param } from "./session";
 
@@ -17,7 +21,8 @@ const RESEND_SECONDS = 42;
 
 export function Otp() {
   const router = useRouter();
-  const p = useLocalSearchParams<{ phone?: string; returnTo?: string; mode?: string }>();
+  const p = useLocalSearchParams<{ phone?: string; returnTo?: string; mode?: string; role?: string }>();
+  const owner = param(p.role) === "owner";
   const phone = param(p.phone) ?? "";
   const returnTo = param(p.returnTo) || undefined;
   /** Logging in: the code is the whole proof, so a returning player skips location and preferences. */
@@ -48,7 +53,16 @@ export function Otp() {
       buzz("success");
       setTimeout(() => {
         useApp.getState().setSession(session);
-        if (login) router.replace(afterAuth(returnTo));
+        if (owner) {
+          // An owner has met ARENA already: no walkthrough on the next open.
+          useApp.getState().markWalkthroughSeen();
+          if (login) {
+            // An existing owner account: the demo owner's day, in merchant mode, under the green arrival cover.
+            endNewOwner();
+            useApp.getState().setMode("merchant", ownerId);
+            router.replace({ pathname: "/today", params: { switched: "1" } });
+          } else router.replace({ pathname: "/merchant-signup", params: { start: "1", phone } });
+        } else if (login) router.replace(afterAuth(returnTo));
         else router.push({ pathname: "/location", params: { returnTo: returnTo ?? "" } });
       }, 400);
     },
@@ -63,7 +77,7 @@ export function Otp() {
 
   return (
     <AuthFrame
-      step={login ? undefined : 2}
+      step={login || owner ? undefined : 2}
       title={en.auth.codeTitle}
       lede={
         <Row style={{ gap: space[2], flexWrap: "wrap" }}>

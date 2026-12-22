@@ -23,6 +23,7 @@ import { NotificationsKit } from "./kit/Notifications";
 import { SponsoredKit } from "./kit/Sponsored";
 import { BracketKit } from "./kit/Bracket";
 import { OrganiseKit } from "./kit/Organise";
+import { OwnerSetupKit } from "./kit/OwnerSetup";
 
 const { A, BOOKINGS, DAYS, NOW, PRICE, TODAY, TONIGHT, at, slotsFor } = showcase;
 const NOW_MS = NOW.getTime();
@@ -409,7 +410,7 @@ export function KitchenSink() {
           const all: Record<PhoneSection, ReactNode> = {
             icons: <Icons />, buttons: <Buttons />, inputs: <Inputs />, choices: <Choices />, status: <Feedback />, empty: <EmptyStatesKit />, arenas: <Arenas />,
             sponsored: <SponsoredKit />, booking: <Booking />, tickets: <Tickets />, chrome: <Chrome onSheet={() => setSheet(true)} />,
-            notifications: <NotificationsKit />, owner: <Owner />, community: <Community />,
+            notifications: <NotificationsKit />, owner: <><Owner /><OwnerSetupKit /></>, community: <Community />,
           };
           return only ? all[only] : PHONE_SECTIONS.map((k) => <Fragment key={k}>{all[k]}</Fragment>);
         })()}

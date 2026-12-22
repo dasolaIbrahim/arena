@@ -1,4 +1,4 @@
-# Merchant mode (mobile): 10 screens. "Dugout" chrome
+# Merchant mode (mobile): 12 screens. "Dugout" chrome
 
 Every merchant screen has a dark-green (#0F3B2B) header and tab bar, chalk text, and the **mode pill** "Merchant · Legends Court ▾". Content surfaces follow the theme. Buttons are large (56 pt). Most actions take one tap, and come with Undo.
 
@@ -9,21 +9,31 @@ Every merchant screen has a dark-green (#0F3B2B) header and tab bar, chalk text,
 - First time only: a 3-card coach mark ("This is your Today view", "＋ to log walk-ins and phone bookings", "Switch back any time in More").
 
 ### M02 Merchant sign-up & KYC
+Nothing an owner fills in waits for review (owner, 22 Dec 2026: "arena owners doesnt need initiator and authorizer.. so creating arena or anyother form doesnt require sending for review"). Every check is instant, so finishing means done.
+
 A stepper with 4 steps:
 1. **Business:** name, venue type, phone, email, business address.
-2. **NIN:** 11-digit input with format help. Shows "Checking with NIMC…" then the result (match / no match, with a "What to do" line).
-3. **ID photo:** camera with an overlay frame and capture tips. Accepts JPEG or PNG. Shows a preview and a quality check ("Too blurry, try again").
-4. **Review & submit.**
+2. **NIN:** 11-digit input with format help. Checked with NIMC on the spot: "Checking with NIMC…" then the result (match / no match, with a "What to do" line). No match is fixed right here.
+3. **ID photo:** camera with an overlay frame and capture tips. Accepts JPEG or PNG. Shows a preview and an instant quality check ("Too blurry, try again").
+4. **Check your details** → **Finish**. Finishing verifies the owner at once; there is no "we're reviewing" step.
 
-States: save draft, resume later, upload failed (retry), P (camera denied).
+States: save draft, resume later, upload failed (retry), offline (Finish waits for the connection, with the reason), P (camera denied).
 
-### M03 Verification status
-A status hero with the pin and a badge:
-- **Pending:** "We're reviewing your details · usually within 1 working day".
-- **Approved:** "You're verified", plus a CTA: **Get the verification badge** (benefits: publish tournaments without approval, a Verified label on your arena; price, validity) → Paystack.
-- **Rejected:** shows the reason (e.g. "Your ID photo was unclear") and **Fix and resubmit**.
+**Owner start** (from a fresh install, P27 → Start): sign up with phone and code (owners skip Location and Preferences) → Business → NIN → ID photo → **Your first arena** (Add arena below, live the moment it's published) → Today with the M01 coach marks, showing that arena live and the empty-day state with Share your link. P27 also has a quiet "Have an owner account? Log in": code → merchant mode → Today. Each step has a back path, loading, error with retry, offline, and a saved draft. In the prototype a new owner runs on the "New owner, one new arena" scenario; the Scenarios sheet in More brings back the full demo day.
+
+### M03 Verification
+A result screen, not a waiting room. The pin with a badge:
+- **Verified:** as soon as the NIN and ID photo checks pass. "Your NIN and ID photo checked out", plus a CTA: **Get the verification badge** (benefit: a Verified label on every arena you list; price, validity) → Paystack.
+- **Needs a fix:** only when the instant NIN or photo check fails. Shows the reason (e.g. "Your ID photo was unclear") and **Fix it now**; fixing it verifies at once.
+- No pending state anywhere: not on this screen, not in More's verification row, not in the Scenarios list.
 
 Also shows a badge validity bar and renewal date.
+
+### Add arena (`/add-arena`, edit `/add-arena?id=`)
+Dugout chrome with step progress. Six steps: **The basics** (name, sport, surface, indoor) · **Where it is** (area, address, a movable pin) · **Photos** (picker grid, cover, reorder by hold or arrows) · **Hours and price** (opening hours, weekday and weekend price per hour, booking lengths, buffer) · **Rules** (payment mode and cancellation, each with a worked naira example) · **Review** (the public arena card as players see it). Each step is checked before the next; every change autosaves a draft. The last button is **Publish arena**: the arena is live at once (Active, bookable, in search), and the done state says "Pitch A is live" with **Share link** and **See it as players do**. Edit opens on the summary, with Save changes (Undo) and Show to players.
+
+### Your arenas (`/my-arenas`)
+Every arena the owner has: photo, name, area, and status as symbol + word (**Active** · **Hidden**, Hidden = the owner hid it). A draft not yet published sits on top. Tap an arena to edit it; one **Add arena** action. Reached from More (first row), the arena chooser ("Add an arena" at the end) and Today's ＋.
 
 ### M04 Today (merchant home)
 - **Top:** date + summary chips: "14 bookings · 3 live now · 2 to confirm · ₦142,000 today" (number roll).

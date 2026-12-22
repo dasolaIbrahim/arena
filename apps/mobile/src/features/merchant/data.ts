@@ -1,6 +1,6 @@
 // TODO(api): the ApiClient (packages/api/src/client.ts) has no owner endpoints yet. The backend must add these, and
 // this file then becomes thin calls on `api().merchant`:
-//   GET    /merchant/arenas                         ownerArenas()
+//   GET    /merchant/arenas                         ownerArenas()            (Your arenas and Add arena: arenas.ts)
 //   GET    /merchant/bookings?date=YYYY-MM-DD       todayBookings(): { bookings: OwnerBooking[], blocks: ArenaBlock[], takings: Money }
 //   GET    /merchant/bookings/:id                   ownerBooking(id)
 //   POST   /merchant/bookings/:id/arrival           confirmArrival(id)
@@ -22,7 +22,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApiError, type Money, type RealtimeEvent } from "@arena/api";
 import {
-  OWNER, OWNER_ARENAS, OWNER_BLOCKS, OWNER_BOOKINGS, OWNER_NOTIFICATIONS, arenaSummary, badgeFromToday, earnings as earningsOf, is, paymentLinkFor,
+  OWNER, OWNER_ARENAS, OWNER_BLOCKS, OWNER_BOOKINGS, OWNER_NOTIFICATIONS, arenaSummary, badgeFromToday, earnings as earningsOf, is, onScenarios, paymentLinkFor,
   priceBreakdown, verification as verificationOf, type ArenaBlock, type Earnings, type MerchantNotification, type OwnerBooking, type PaymentLink, type Verification,
 } from "@arena/mocks";
 import { en } from "@arena/copy";
@@ -30,6 +30,8 @@ import { naira } from "@arena/format";
 import type { LaneBlock, LaneStatus } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query";
+import { allMyArenas, bookableArenas, currentOwnerName, isNewOwner, ownerProfile } from "./arenas";
+import { merchantNowIso } from "./ui";
 
 // ── Session state (the mock's database)
 const state = {
@@ -39,6 +41,7 @@ const state = {
   links: new Map<string, PaymentLink>(),
   badge: undefined as Verification["badge"],
   kycSubmitted: false,
+  kycAt: undefined as string | undefined,
   blockedPlayers: new Set<string>(),
 };
 
@@ -57,7 +60,7 @@ const queuedIfOffline = <T extends { queued?: boolean }>(x: T): T => {
 };
 
 const arenaOf = (id: string) => {
-  const a = OWNER_ARENAS.find((x) => x.id === id);
+  const a = bookableArenas().find((x) => x.id === id);
   if (!a) throw new ApiError("not_found");
   return a;
 };
@@ -67,30 +70,43 @@ const bookingOf = (id: string) => {
   return b;
 };
 
-/** The pill's words: the venue, or the one arena the owner chose to run. */
-export const arenaLabel = (merchantArenaId: string | null) => OWNER_ARENAS.find((a) => a.id === merchantArenaId)?.name ?? OWNER.name;
+/** The pill's words: the venue, or the one arena the owner chose to run (one they just added too, in review). */
+export const arenaLabel = (merchantArenaId: string | null) => allMyArenas().find((a) => a.id === merchantArenaId)?.name ?? currentOwnerName();
 export const ownerId = OWNER.id;
-export const ownerName = OWNER.name;
+/** The business: the demo owner's, or a new owner's from M02. A live binding, kept current as the scenario or the profile changes. */
+export let ownerName = currentOwnerName();
+export const refreshOwnerName = () => { ownerName = currentOwnerName(); };
+onScenarios(refreshOwnerName);
+/** A new owner from the owner start (scenario merchant_new): nothing booked, nothing earned, no alerts yet. */
+const emptyDay = () => is("empty_everything") || isNewOwner();
 
 // ── Reads
+/** The owner's arenas: the demo pitches with this phone's edits, and any published on this phone (live at once). */
 export async function ownerArenas() {
-  return net(() => OWNER_ARENAS.map((a) => structuredClone(a)));
+  return net(() => bookableArenas());
 }
 
 export interface TodayData { bookings: OwnerBooking[]; blocks: ArenaBlock[]; takings: Money }
 export async function todayBookings(): Promise<TodayData> {
   return net(() => {
-    if (is("empty_everything")) return { bookings: [], blocks: [], takings: { amount: 0, currency: "NGN" } };
+    if (emptyDay()) return { bookings: [], blocks: [], takings: { amount: 0, currency: "NGN" } };
     const bookings = [...state.bookings.values()].map((b) => structuredClone(b));
     return { bookings, blocks: [...state.blocks], takings: earningsOf(bookings).today };
   });
 }
 export const ownerBooking = (id: string) => net(() => structuredClone(bookingOf(id)));
 export const earnings = (): Promise<Earnings> =>
-  net(() => (is("empty_everything") ? { ...earningsOf([]), days: earningsOf([]).days.map((d) => ({ ...d, amount: { amount: 0, currency: "NGN" as const } })), week: { amount: 0, currency: "NGN" }, pendingPayout: { amount: 0, currency: "NGN" }, paidOut: { amount: 0, currency: "NGN" }, transactions: [] } : earningsOf([...state.bookings.values()])));
-export const notifications = (): Promise<MerchantNotification[]> => net(() => (is("empty_everything") ? [] : state.notifications.map((n) => ({ ...n }))));
+  net(() => (emptyDay() ? { ...earningsOf([]), days: earningsOf([]).days.map((d) => ({ ...d, amount: { amount: 0, currency: "NGN" as const } })), week: { amount: 0, currency: "NGN" }, pendingPayout: { amount: 0, currency: "NGN" }, paidOut: { amount: 0, currency: "NGN" }, transactions: [] } : earningsOf([...state.bookings.values()])));
+export const notifications = (): Promise<MerchantNotification[]> => net(() => (emptyDay() ? [] : state.notifications.map((n) => ({ ...n }))));
 export const verification = (): Promise<Verification> =>
-  net(() => ({ ...verificationOf({ unverified: is("merchant_unverified") && !state.kycSubmitted, pending: is("merchant_pending") || state.kycSubmitted, rejected: is("merchant_rejected") }), badge: state.badge }));
+  // Checked on the spot (owner, 22 Dec 2026, 13:33: nothing waits for review): finished sign-up means verified; "Needs a
+  // fix" only when the instant NIN or photo check failed. No pending state.
+  net(() => {
+    const v = verificationOf({ unverified: is("merchant_unverified") && !state.kycSubmitted && !isNewOwner(), rejected: is("merchant_rejected") && !state.kycSubmitted });
+    // Checked on the spot: the time is when this owner finished, not the fixture's.
+    const checkedAt = state.kycAt ?? (isNewOwner() ? ownerProfile()?.checkedAt : undefined);
+    return { ...v, ...(checkedAt && v.status === "approved" ? { submittedAt: checkedAt } : {}), badge: state.badge };
+  });
 export const paymentLink = (bookingId: string) => net(() => state.links.get(bookingId) ?? null);
 
 // ── Writes
@@ -153,7 +169,8 @@ export const isBlocked = (playerId: string) => state.blockedPlayers.has(playerId
 /** A walk-in: the arena goes live everywhere (the real markInUse) and the owner's day gets a block for it. */
 export async function walkIn(arenaId: string, minutes: number, name: string, now: number) {
   const a = arenaOf(arenaId);
-  if (!is("offline")) await api().merchant.markInUse(arenaId, minutes);
+  // An arena published on this phone isn't in the mock API yet: its walk-in lives in the owner's day only.
+  if (!is("offline") && OWNER_ARENAS.some((x) => x.id === arenaId)) await api().merchant.markInUse(arenaId, minutes);
   else await wait(300);
   const start = new Date(now).toISOString();
   const end = new Date(now + minutes * 60_000).toISOString();
@@ -246,7 +263,7 @@ export async function markRead(id: string) {
 
 export interface KycDraft { name: string; type: string; phone: string; email: string; address: string; nin: string; photo: boolean }
 export async function submitKyc(_draft: KycDraft) {
-  return net(() => { state.kycSubmitted = true; return true; }, true);
+  return net(() => { state.kycSubmitted = true; state.kycAt = merchantNowIso(); return true; }, true);
 }
 export async function buyBadge() {
   await wait(1500);
@@ -264,7 +281,7 @@ export function applyArenaEvent(e: RealtimeEvent) {
   // A game already on here (a confirmed arrival sends this same event): no extra walk-in.
   const busy = here.some((b) => !ENDED.has(b.status) && (b.status === "live" || !!b.checkIn.confirmedByOwnerAt || !!b.checkIn.checkedInAt));
   if (e.state === "live" && e.liveUntil && !busy) {
-    const a = OWNER_ARENAS.find((x) => x.id === e.arenaId);
+    const a = bookableArenas().find((x) => x.id === e.arenaId);
     if (!a) return;
     const now = Date.now();
     const start = new Date(now).toISOString();
