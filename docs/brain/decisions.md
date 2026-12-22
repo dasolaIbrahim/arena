@@ -38,7 +38,7 @@ What this means for the build: one typed `ApiClient` contract (zod schemas) in `
 | Decision | Their words |
 |---|---|
 | Browse before sign-up. Welcome's button becomes "Find a game"; the phone number is asked at the first booking, check-in, join or post | chose "Yes, browse first" |
-| Player accounts are phone + OTP only, then first name. No password. Email optional later in Profile | chose "Phone + OTP only" |
+| ~~Player accounts are phone + OTP only, then first name. No password. Email optional later in Profile~~ **Replaced 22 Dec 2026, 14:10:** "sign up flows for both users should have different options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP" (then about 14:21, "social media (fb, x, IG, Tiktok)", and about 14:54, Google before Apple and a phone number or email in one field). See the 22 Dec entries below | chose "Phone + OTP only" (18 Dec) |
 | Ask badge is grey, as in Logo Book R2 | chose "Grey" |
 | **The arena is the bookable unit.** A player books the whole arena, always. No courts, no court picker. An owner with three pitches lists three arenas (they can share an address and an owner). This changes BRD v1.1's "arena contains courts" model and must be confirmed with the BRD's author; the studio proceeds with it from Phase 1 | "Arena is a bookable unit " → asked to clarify → chose "Book the whole arena, always" |
 | "Sweet" app: study both Sweat and Sweatcoin | "both " |
@@ -355,3 +355,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 22 Dec 2026, 15:11: depth is detail, not shadow
 - Owner, on the thicker, heavily shaded games medal: "wheen i say depth i dont mean shadows.. i mean the details in each award.. the shadows shouldnt be too much so it doent look weird or too much".
 - So shading goes back to the first look (straight-on, a light contact shadow, no dark rim shadow) and the richness moves into the object: a two-step rim profile with a hairline inner ring and a finely reeded edge on the top tier, the icon as a raised inlay with its complete glyph detail, a fine matte grain and a gentle dome on the face. Still four parts, still matte, still brand colours per category.
+
+## 22 Dec 2026, 15:12: the awards' visual rules
+- Owner: "award: visual rules... focal point, supporting element, element of surprise, balance heierchy etc, and finishing touches".
+- The rules, as the studio reads them, inside the four parts: **focal point**, the icon or numeral, largest and highest-contrast, at the optical centre, 45–50% of the face; **supporting elements** in descending weight: the rim band, the hairline inner ring, the tier mark on the edge; **element of surprise**, one per category and small, always the lit Signal dot or a Signal line, so the surprise is the brand (games: the pitch's centre spot; habits: the calendar's tick; explore: the pin's dot where the logo has it; squad: the lead figure's head; tournaments: the trophy node as a Chalk inlay on the Signal face; accolades: a Signal line under the star); **balance and hierarchy**: equal margins, one band width across the set, one dominant colour and two tones at most beside the accent; **finishing touches**: the satin edge highlight, the fine matte grain, crisp bevels, the hairline ring, a light short shadow. These rules go into docs/brain/design.md's awards section when the renders land.
