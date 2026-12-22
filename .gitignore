@@ -40,6 +40,7 @@ npm-debug.log*
 
 # App-site export (scripts/build-app-site.mjs)
 dist-app
+dist-retired
 
 # Studio-only outreach material (not part of the product; stays local)
 outreach/

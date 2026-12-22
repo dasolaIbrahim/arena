@@ -1,0 +1,244 @@
+/* The hub: Black canvas, the kick-off circle and halfway line behind the title (court lines are the brand's only
+   illustration, in the quiet divider tone), then one card per audience. */
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: var(--space-16) var(--layout-screen-gutter) var(--space-12);
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+}
+
+.lines {
+  position: absolute;
+  top: -230px;
+  left: 50%;
+  width: 800px;
+  height: 800px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-line-divider);
+  stroke-width: 1.5;
+}
+.spot {
+  fill: var(--color-line-divider);
+  stroke: none;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: rise var(--duration-reveal) var(--easing-brand) both;
+}
+.logo {
+  margin-bottom: var(--space-12);
+}
+.title {
+  margin: 0;
+  font-family: var(--type-display-xl-family);
+  font-size: var(--type-display-xl-size);
+  line-height: var(--type-display-xl-line);
+  font-weight: var(--type-display-xl-weight);
+  letter-spacing: var(--type-display-xl-tracking);
+  text-transform: var(--type-display-xl-case);
+}
+.line {
+  margin: var(--space-3) 0 0;
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+.doors {
+  position: relative;
+  list-style: none;
+  margin: var(--space-16) auto 0;
+  padding: 0;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+.item {
+  animation: rise var(--duration-reveal) var(--easing-brand) both;
+}
+
+.door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.door:hover {
+  transform: translateY(-4px);
+}
+.door:active {
+  transform: scale(0.98);
+}
+.door:focus-visible {
+  outline: 2px solid var(--color-line-focus);
+  outline-offset: 4px;
+}
+
+/* The screen, shown as the device it runs on: a phone standing in the middle, or a browser window leaning off the edge. */
+.stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+.shot {
+  position: absolute;
+  display: block;
+  top: var(--space-8);
+  object-fit: cover;
+  object-position: top;
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.45);
+  transition: transform var(--duration-reveal) var(--easing-brand);
+}
+.stage[data-kind="phone"] .shot {
+  left: 50%;
+  width: 46%;
+  aspect-ratio: 780 / 1400;
+  margin-left: -23%;
+  border-radius: var(--radius-lg);
+}
+.stage[data-kind="web"] .shot {
+  left: var(--space-8);
+  width: 120%;
+  aspect-ratio: 1800 / 1125;
+  border-radius: var(--radius-md) 0 0 0;
+}
+.door:hover .shot {
+  transform: translateY(-8px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-8);
+}
+.what {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  color: var(--color-text-secondary);
+}
+.who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--type-title-l-size);
+  line-height: var(--type-title-l-line);
+  font-weight: var(--type-title-l-weight);
+}
+.open {
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.door:hover .open {
+  transform: translate(2px, -2px);
+  color: var(--color-text-primary);
+}
+.blurb {
+  text-wrap: pretty;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--color-text-secondary);
+}
+
+/* The two-tone foot, after the owner's example: a Signal third on Pitch; on hover the Signal runs the whole width. */
+.bar {
+  position: relative;
+  margin-top: auto;
+  height: 4px;
+  background: var(--palette-pitch);
+}
+.barLive {
+  position: absolute;
+  inset: 0;
+  background: var(--palette-signal);
+  transform: scaleX(0.3333);
+  transform-origin: left;
+  transition: transform var(--duration-reveal) var(--easing-brand);
+}
+.door:hover .barLive,
+.door:focus-visible .barLive {
+  transform: scaleX(1);
+}
+
+.foot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-12);
+}
+.footLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-3);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  transition: color var(--duration-change) var(--easing-brand);
+}
+.footLink:hover {
+  color: var(--color-text-primary);
+}
+.footLink:focus-visible {
+  outline: 2px solid var(--color-line-focus);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding-top: var(--space-12);
+  }
+  .title {
+    font-size: var(--type-display-l-size);
+    line-height: var(--type-display-l-line);
+    letter-spacing: var(--type-display-l-tracking);
+  }
+  .doors {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+    margin-top: var(--space-12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .item {
+    animation: none;
+  }
+  .door,
+  .shot,
+  .open,
+  .barLive {
+    transition: none;
+  }
+}

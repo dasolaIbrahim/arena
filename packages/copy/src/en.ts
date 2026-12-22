@@ -1138,6 +1138,17 @@ export const en = {
     welcomeLabel: "Welcome to ARENA",
   },
 
+  // The hub at the root of arena-design-system.netlify.app (owner, 22 Dec 2026, 11:52): one card per audience, each opens in a new tab.
+  hub: {
+    title: "Pick your side",
+    line: "Three prototypes. Each opens in a new tab.",
+    newTab: "opens in a new tab",
+    players: { who: "Players", what: "Phone app", line: "Find a pitch, book a slot, follow tournaments." },
+    ownerPhone: { who: "Arena owners", what: "Phone app", line: "Today's bookings, check-ins and payouts." },
+    ownerWeb: { who: "Arena owners", what: "Web dashboard", line: "Arenas, calendar, tournaments and reports." },
+    designSystem: "Floodlight design system",
+  },
+
   // The owner's web dashboard, the Dugout on a laptop (Phase 8, W01–W16). Same voice as the phone: short, plain, warm.
   merchantWeb: {
     nav: {
