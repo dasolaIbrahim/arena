@@ -41,7 +41,7 @@ export function WriteReviewScreen({ bookingId }: { bookingId: string }) {
         <TopBar onBack="router" />
         <Async q={q} skeleton={<RowsSkeleton rows={2} />}>
           {(b) => {
-            if (!played(b)) return <EmptyState title={en.live.review} body={en.live.notYet} action={en.actions.back} onAction={goBack} />;
+            if (!played(b)) return <EmptyState title={en.emptyStates.review.title} body={en.live.notYet} action={en.actions.back} onAction={goBack} />;
             if (done) {
               return (
                 <Settle style={{ gap: stack.block, paddingTop: space[6] }}>

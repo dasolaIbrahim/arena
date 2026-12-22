@@ -1,0 +1,9 @@
+/* The dashboard's empty states on Floodlight: each in a panel on the canvas, as the dashboard shows them. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-8) var(--space-6); }
+.case, .arts { margin: 0; display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.panel { display: grid; align-content: center; min-height: 100%; border-radius: var(--radius-lg); background: var(--color-surface-base); }
+.case { grid-template-rows: 1fr auto; }
+.cap { color: var(--color-text-secondary); }
+.artList { list-style: none; margin: 0; padding: var(--space-8) var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-10); border-radius: var(--radius-lg); background: var(--color-surface-base); }
+.art { display: grid; gap: var(--space-3); }
+.artLines { width: calc(var(--space-16) * 2); }

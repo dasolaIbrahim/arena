@@ -33,7 +33,7 @@ export function PaymentLink({ bookingId }: { bookingId: string }) {
   if (!bookingId) {
     return (
       <DugoutScreen header={header} bottom="bar" footer={<Button onPress={() => router.replace("/today")}>{en.merchant.payLink.toToday}</Button>}>
-        <EmptyState title={en.merchant.payLink.noBooking} body={en.merchant.payLink.noBookingBody} />
+        <EmptyState art="court" title={en.merchant.payLink.noBooking} body={en.merchant.payLink.noBookingBody} />
       </DugoutScreen>
     );
   }

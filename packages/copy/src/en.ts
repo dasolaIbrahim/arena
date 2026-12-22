@@ -1227,6 +1227,36 @@ export const en = {
     website: "See what ARENA does",
   },
 
+  // Empty states, one for every screen that can be empty (team meeting, 20 Dec 2026: "add more empty-state designs to the
+  // design system"): a reason, a short line at most, one way forward. Screens that already had good words keep them.
+  emptyStates: {
+    caughtUp: "You're all caught up",
+    search: { title: (q: string) => `Nothing matches "${q}"`, body: "Try another area or sport." },
+    tournamentsNear: { body: "We'll tell you when one opens." },
+    fixtures: { body: "They're drawn when sign-ups close." },
+    teams: { title: "No teams yet", body: "Add them, or send the link." },
+    review: { title: "No game here yet" },
+    saved: { title: "Nothing saved yet", body: "Tap the heart on any arena." },
+    payments: { title: "No payments yet", body: "Your first booking shows up here." },
+    myReviews: { title: "No reviews yet", body: "Review an arena after you play." },
+    arenaReviews: "No reviews yet. Be the first after you play.",
+    profileTeams: "No teams yet",
+    needsYou: { title: "Nothing needs you", body: "Nothing late, nothing unpaid." },
+    noArenas: { title: "No arenas yet", body: "List your first pitch to start." },
+    payouts: { title: "No payouts yet", body: "The first lands after an online booking." },
+    chat: { title: "No messages yet", body: "Ask us anything." },
+    playerSearch: { title: "No player matches", body: "Try another name or number." },
+  },
+
+  // Sponsored places (team meeting, 20 Dec 2026: "Sponsored venues must be clearly labeled"): paid listings move, unpaid
+  // ones stay still, and every paid one says so, first on the line under its name (docs/screens/sponsored.md).
+  sponsored: {
+    label: "Sponsored",
+    /** The one action a business picks; the offer line is the business's own words. */
+    action: { book: "Book a slot", offer: "See the offer", site: "Visit their site" },
+    a11y: (name: string, offer: string, action: string) => `Sponsored, ${name}, ${offer}, ${action}`,
+  },
+
   // The hub at the root of arena-design-system.netlify.app (owner, 22 Dec 2026, 11:52): one card per audience, each opens in a new tab.
   hub: {
     title: "Pick your side",

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
 import { STATUS_LABEL, StatusSymbol, type Status } from "@arena/brand";
-import type { IconName } from "@arena/icons";
+import { EMPTY_ART, EMPTY_ART_BOX, type EmptyArt, type IconName } from "@arena/icons";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
 import { Button, IconButton } from "./Button";
@@ -77,21 +77,24 @@ export function Toast({ tone = "success", children, undoLabel, onUndo, onDismiss
   );
 }
 
-/** One stroke of court lines, the brand's empty-state drawing. */
-function CourtLines() {
+export type { EmptyArt };
+
+/** One empty-state drawing (@arena/icons EMPTY_ART), in the quiet line tone. */
+export function EmptyArtLines({ art = "pitch", className }: { art?: EmptyArt; className?: string }) {
+  const a = EMPTY_ART[art];
   return (
-    <svg className={s.court} viewBox="0 0 160 104" aria-hidden="true">
-      <path d="M10 4h140a6 6 0 0 1 6 6v84a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6zM80 4v96M4 34h22v36H4M156 34h-22v36h22" />
-      <circle cx="80" cy="52" r="14" />
+    <svg className={cx(s.court, className)} viewBox={`0 0 ${EMPTY_ART_BOX.width} ${EMPTY_ART_BOX.height}`} aria-hidden="true">
+      <path d={a.d} />
+      {a.circle && <circle {...a.circle} />}
     </svg>
   );
 }
 
-/** Court-line drawing, a title, one sentence, one action. */
-export function EmptyState({ title, body, action, onAction, actionVariant = "secondary" }: { title: string; body?: string; action?: string; onAction?: () => void; actionVariant?: "go" | "secondary" }) {
+/** A drawing in court lines, the reason, at most one way forward. `art` picks the drawing (default: the pitch). */
+export function EmptyState({ title, body, action, onAction, actionVariant = "secondary", art = "pitch" }: { title: string; body?: string; action?: string; onAction?: () => void; actionVariant?: "go" | "secondary"; art?: EmptyArt }) {
   return (
     <div className={s.empty}>
-      <CourtLines />
+      <EmptyArtLines art={art} />
       <div className={s.emptyText}>
         <h3 className="t-title-m">{title}</h3>
         {body && <p className={cx("t-body", s.secondary)}>{body}</p>}

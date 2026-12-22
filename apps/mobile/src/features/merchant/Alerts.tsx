@@ -52,7 +52,7 @@ export function Alerts() {
       ) : q.isError ? (
         <EmptyState title={en.errors[(q.error as { code?: keyof typeof en.errors } | null)?.code ?? "server_error"]} action={en.actions.retry} onAction={() => void q.refetch()} />
       ) : !q.data || q.data.length === 0 ? (
-        <EmptyState title={en.merchant.alerts.empty} />
+        <EmptyState art="court" title={en.emptyStates.caughtUp} />
       ) : (
         <Rows inset={40}>
           {q.data.map((n) => {

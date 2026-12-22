@@ -132,10 +132,8 @@ export function Times({ id }: { id: string }) {
         ) : code ? (
           <EmptyState title={en.errors[code]} action={en.actions.retry} onAction={() => void avail.refetch()} />
         ) : free.length === 0 && !conflict ? (
-          <View style={{ gap: stack.item, paddingTop: space[4] }}>
-            <T v="body" tone="secondary">{en.core.times.noneOn(day(`${date}T12:00:00+01:00`))}</T>
-            {nextDay && <Row><Chip icon="calendar" onPress={() => pickDate(nextDay.date)}>{en.core.times.tryDay(day(`${nextDay.date}T12:00:00+01:00`))}</Chip></Row>}
-          </View>
+          <EmptyState art="court" title={en.core.times.noneOn(day(`${date}T12:00:00+01:00`))}
+            action={nextDay ? en.core.times.tryDay(day(`${nextDay.date}T12:00:00+01:00`)) : undefined} onAction={nextDay ? () => pickDate(nextDay.date) : undefined} />
         ) : (
           <View style={{ gap: stack.group }}>
             <Animated.View key={`${date}-${duration}`} entering={FadeIn.duration(dur.change).easing(ease).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(dur.feedback)}>

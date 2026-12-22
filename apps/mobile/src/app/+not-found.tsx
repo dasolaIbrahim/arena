@@ -15,7 +15,7 @@ export default function NotFound() {
     <Screen scroll={false} bottom="none">
       <Rise style={{ flex: 1, justifyContent: "center" }}>
         <View accessibilityRole="alert">
-          <EmptyState title={en.notFound.title} body={en.notFound.body} />
+          <EmptyState art="pin" title={en.notFound.title} body={en.notFound.body} />
         </View>
       </Rise>
       <Button onPress={() => router.replace("/")}>{merchant ? en.notFound.today : en.notFound.home}</Button>

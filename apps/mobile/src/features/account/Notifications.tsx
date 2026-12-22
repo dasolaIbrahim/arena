@@ -48,7 +48,7 @@ export function NotificationsScreen() {
       <TopBar onBack="router" right={<IconButton icon="settings" label={en.account.preferences} tone="plain" onPress={() => router.push(href("/profile"))} />} />
       <Headline>{en.account.notifications}</Headline>
       <Async q={q} skeleton={<RowsSkeleton rows={4} />}
-        empty={(list) => list.some((n) => !cleared.includes(n.id)) ? null : <EmptyState title={en.empty.caughtUp} />}>
+        empty={(list) => list.some((n) => !cleared.includes(n.id)) ? null : <EmptyState art="court" title={en.emptyStates.caughtUp} />}>
         {(list) => {
           const live = list.filter((n) => !cleared.includes(n.id));
           const groups = [

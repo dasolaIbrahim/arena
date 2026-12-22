@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from "react-native-reanimated";
-import type { IconName } from "@arena/icons";
+import { EMPTY_ART, EMPTY_ART_BOX, ICON_STROKE, type EmptyArt, type IconName } from "@arena/icons";
 import { STATUS_LABEL, StatusSymbol, svgA11y, type Status } from "@arena/brand/native";
 import { c, dur, ease, radius, space, stack } from "./theme";
 import { Icon, Press, Row, T } from "./primitives";
@@ -81,21 +81,29 @@ export function Toast({ tone = "success", children, undoLabel, onUndo, onDismiss
   );
 }
 
-/** One stroke of court lines: the empty pitch. */
-export function CourtLines({ width = 160, color = c.line.strong }: { width?: number; color?: string }) {
+export type { EmptyArt };
+
+/** One empty-state drawing (@arena/icons EMPTY_ART), in the quiet line tone. */
+export function EmptyArtLines({ art = "pitch", width = EMPTY_ART_BOX.width, color = c.line.strong }: { art?: EmptyArt; width?: number; color?: string }) {
+  const a = EMPTY_ART[art];
   return (
-    <Svg width={width} height={(width * 104) / 160} viewBox="0 0 160 104" {...svgA11y()}>
-      <Path d="M10 4h140a6 6 0 0 1 6 6v84a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6zM80 4v96M4 34h22v36H4M156 34h-22v36h22" stroke={color} strokeWidth={1.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Circle cx={80} cy={52} r={14} stroke={color} strokeWidth={1.75} fill="none" />
+    <Svg width={width} height={(width * EMPTY_ART_BOX.height) / EMPTY_ART_BOX.width} viewBox={`0 0 ${EMPTY_ART_BOX.width} ${EMPTY_ART_BOX.height}`} {...svgA11y()}>
+      <Path d={a.d} stroke={color} strokeWidth={ICON_STROKE} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {a.circle && <Circle {...a.circle} stroke={color} strokeWidth={ICON_STROKE} fill="none" />}
     </Svg>
   );
 }
 
-/** Court lines, a title, one sentence, one action. */
-export function EmptyState({ title, body, action, onAction, actionVariant = "secondary" }: { title: string; body?: string; action?: string; onAction?: () => void; actionVariant?: "go" | "secondary" }) {
+/** One stroke of court lines: the empty pitch. */
+export function CourtLines({ width = 160, color = c.line.strong }: { width?: number; color?: string }) {
+  return <EmptyArtLines art="pitch" width={width} color={color} />;
+}
+
+/** A drawing in court lines, the reason, at most one way forward. `art` picks the drawing (default: the pitch). */
+export function EmptyState({ title, body, action, onAction, actionVariant = "secondary", art = "pitch" }: { title: string; body?: string; action?: string; onAction?: () => void; actionVariant?: "go" | "secondary"; art?: EmptyArt }) {
   return (
     <View style={{ alignItems: "center", gap: space[6], paddingVertical: space[10], paddingHorizontal: space[6] }}>
-      <CourtLines />
+      <EmptyArtLines art={art} />
       <View style={{ alignItems: "center", gap: space[2] }}>
         <T v="titleM" style={{ textAlign: "center" }}>{title}</T>
         {body && <T v="body" tone="secondary" style={{ textAlign: "center" }}>{body}</T>}

@@ -256,25 +256,29 @@ export function ArenaDetail({ id }: { id: string }) {
 
                 <View style={{ gap: stack.item }}>
                   <Label>{en.core.arena.reviews}</Label>
-                  <Row style={{ gap: space[3], alignItems: "baseline" }}>
-                    <T v="titleM" style={{ fontVariant: ["tabular-nums"] }}>{fmtRating(a.rating.avg)}</T>
-                    <RatingStars value={a.rating.avg} label={en.arena.rating(fmtRating(a.rating.avg), a.rating.count)} />
-                    <T v="caption" tone="secondary">{en.arena.rating(fmtRating(a.rating.avg), a.rating.count).split(" · ")[1]}</T>
-                  </Row>
-                  <Rows pad={space[4]}>
-                    {reviews(a).map((r) => (
-                      <View key={r.name} style={{ gap: stack.pair }}>
-                        <Row style={{ justifyContent: "space-between" }}>
-                          <T v="bodyStrong">{r.name}</T>
-                          <T v="caption" tone="secondary">{r.when}</T>
-                        </Row>
-                        <T v="body" tone="secondary">{r.text}</T>
-                      </View>
-                    ))}
-                  </Rows>
-                  <Press onPress={() => setAllReviews(true)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
-                    <T v="label" tone="link">{en.core.arena.seeAllReviews(a.rating.count)}</T>
-                  </Press>
+                  {a.rating.count === 0 ? <T v="body" tone="secondary">{en.emptyStates.arenaReviews}</T> : (
+                    <>
+                      <Row style={{ gap: space[3], alignItems: "baseline" }}>
+                        <T v="titleM" style={{ fontVariant: ["tabular-nums"] }}>{fmtRating(a.rating.avg)}</T>
+                        <RatingStars value={a.rating.avg} label={en.arena.rating(fmtRating(a.rating.avg), a.rating.count)} />
+                        <T v="caption" tone="secondary">{en.arena.rating(fmtRating(a.rating.avg), a.rating.count).split(" · ")[1]}</T>
+                      </Row>
+                      <Rows pad={space[4]}>
+                        {reviews(a).map((r) => (
+                          <View key={r.name} style={{ gap: stack.pair }}>
+                            <Row style={{ justifyContent: "space-between" }}>
+                              <T v="bodyStrong">{r.name}</T>
+                              <T v="caption" tone="secondary">{r.when}</T>
+                            </Row>
+                            <T v="body" tone="secondary">{r.text}</T>
+                          </View>
+                        ))}
+                      </Rows>
+                      <Press onPress={() => setAllReviews(true)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
+                        <T v="label" tone="link">{en.core.arena.seeAllReviews(a.rating.count)}</T>
+                      </Press>
+                    </>
+                  )}
                 </View>
               </>
             )}

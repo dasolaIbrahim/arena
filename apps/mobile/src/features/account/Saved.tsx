@@ -28,7 +28,7 @@ export function SavedScreen() {
         <TopBar onBack="router" />
         <Headline>{en.account.saved}</Headline>
         <Async q={q} skeleton={<RowsSkeleton rows={3} height={64} />}
-          empty={(page) => saved.some((id) => page.items.some((a) => a.id === id)) ? null : <EmptyState title={en.account.saved} body={en.account.savedEmpty} action={en.empty.bookingsAction} onAction={() => router.push("/explore")} />}>
+          empty={(page) => saved.some((id) => page.items.some((a) => a.id === id)) ? null : <EmptyState art="pin" title={en.emptyStates.saved.title} body={en.emptyStates.saved.body} action={en.empty.bookingsAction} onAction={() => router.push("/explore")} />}>
           {(page) => {
             const list = saved.map((id) => page.items.find((a) => a.id === id)).filter((a): a is Arena => !!a);
             return (

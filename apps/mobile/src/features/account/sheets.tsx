@@ -9,7 +9,7 @@ import { en } from "@arena/copy";
 import { arenaName, dateShort, naira, phone } from "@arena/format";
 import { ARENAS, MY_REVIEWS, type ReviewFixture } from "@arena/mocks";
 import type { IconName } from "@arena/icons";
-import { BottomSheet, Icon, Press, RatingStars, Row, Rows, Skeleton, T, c, space, stack } from "@arena/ui-native";
+import { BottomSheet, EmptyState, Icon, Press, RatingStars, Row, Rows, Skeleton, T, c, space, stack } from "@arena/ui-native";
 import { listBookings } from "@/features/bookings/data";
 
 export type AccountSheetName = "personal" | "payments" | "reviews" | "help" | "terms";
@@ -68,7 +68,7 @@ function Payments({ open }: { open: boolean }) {
   const q = useQuery({ queryKey: ["payments", "player"], queryFn: async () => [...(await listBookings("upcoming")), ...(await listBookings("past"))], enabled: open });
   if (q.isPending) return <View style={{ gap: space[3] }}>{[0, 1, 2].map((i) => <Skeleton key={i} width="100%" height={44} />)}</View>;
   const items = [...(q.data ?? [])].sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
-  if (!items.length) return <T v="body" tone="secondary">{en.core.payments.empty}</T>;
+  if (!items.length) return <EmptyState title={en.emptyStates.payments.title} body={en.emptyStates.payments.body} />;
   const note = (b: Booking) => (b.refund ? en.core.payments.refunded : !b.paid && b.paymentMode !== "prepay" ? en.core.payments.atVenue : undefined);
   return (
     <Rows>
@@ -110,9 +110,9 @@ export function AccountSheet({ which, onClose, user }: { which: AccountSheetName
           </View>
         )}
         {which === "payments" && <Payments open={open} />}
-        {which === "reviews" && (
+        {which === "reviews" && (MY_REVIEWS.length ? (
           <ReviewList items={MY_REVIEWS.map((r) => { const a = ARENAS.find((x) => x.id === r.arenaId); return { ...r, sub: a ? arenaName(a) : r.name }; })} />
-        )}
+        ) : <EmptyState title={en.emptyStates.myReviews.title} body={en.emptyStates.myReviews.body} />)}
         {which === "help" && (
           <Rows>
             <Link icon="chat" label={en.core.help.whatsapp} value={en.core.help.whatsappValue} onPress={() => void Linking.openURL(`https://wa.me/${SUPPORT.whatsapp}?text=${encodeURIComponent(en.core.help.whatsappMessage)}`)} />

@@ -177,3 +177,9 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Six screens** (Overview, Arenas, Availability, Policies, Bookings, Payouts) read through `apps/web/features/merchant/data.ts`; W03, W04, W08–W16 open "Coming in the next batch" until 5b lands. Shots in `studio/shots/phase8/`, critique in `studio/critiques/batch5a-merchant-web.md`.
 - **Rules applied:** surfaces step up in tone, no outlines; KPI numerals 24 px; one Signal button per screen; glass only on the palette, popover menus and the unsaved-changes bar; status is a symbol and a word; booking sources are block patterns (plain · dashed bar · solid bar · hatched), never colour alone; blocks sit above the now line so a name is never struck through.
 - **Open:** buffer hatching on the week grid (left out on purpose, the buffer runs between bookings), a notifications bell (waits for W11), half-hour drags and resize handles on the scheduler.
+
+## Empty states, every screen (22 Dec 2026; team meeting action item, 20 Dec: "add more empty-state designs to the design system")
+- **One pattern:** a drawing in court lines (quiet `line.strong`, icon stroke), the reason (sentence case, about six words, no full stop), at most one short line, at most one way forward. Signal only when it is the screen's one main action.
+- **Five drawings** in `@arena/icons` (`EMPTY_ART`), shared by web and phone through `EmptyState`'s `art` prop (default `pitch`): pitch (games, posts, reviews, money) · court (free hours, today, caught up) · pin (arenas, saved, not found) · map (no match, no arenas here) · bracket (tournaments, teams, fixtures). Never a character, a ball or a fill.
+- Inside a section of a full page (arena reviews, Profile teams) the empty is one quiet line, not a drawing.
+- Floodlight: phone kit "Empty states" (Players · Arena owners) and a web "Empty states" group. Inventory and open gaps: `studio/critiques/empty-states-2026-12-22.md`.

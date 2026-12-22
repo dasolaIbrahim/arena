@@ -69,6 +69,7 @@ export function ProfileScreen() {
           <SectionLabel>{en.menu.teams}</SectionLabel>
           <Group>
             {user.teams.map((t) => <GroupRow key={t.id} label={t.name} value={en.core.checkout.players(t.members)} />)}
+            {user.teams.length === 0 && <GroupRow label={en.emptyStates.profileTeams} tone="secondary" />}
             <GroupRow label={en.account.personal} onPress={() => setSheet("personal")} />
           </Group>
         </Settle>
