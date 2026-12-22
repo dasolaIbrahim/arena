@@ -144,6 +144,10 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
 export function SideDrawer({ open, onClose, title, children, footer, closeLabel = "Close", wide }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; wide?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   const previous = useRef<HTMLElement | null>(null);
+  // The latest onClose, read at the key press: an inline handler changes every render, and focus must move only when
+  // the drawer opens or closes, never on a parent's re-render (it stole focus from a field on each keystroke).
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
     if (!open) {
       previous.current?.focus();
@@ -152,10 +156,10 @@ export function SideDrawer({ open, onClose, title, children, footer, closeLabel 
     }
     previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open]);
   return (
     <div className={cx(s.drawerRoot, open && s.drawerRootOpen)} aria-hidden={!open} inert={!open}>
       <div className={s.drawerScrim} onClick={onClose} aria-hidden="true" />
