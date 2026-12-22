@@ -225,3 +225,9 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Expand:** a ghost "Expand" above every bracket and results list (arena detail, Your tournaments, P29). It opens a full-height sheet: rounds as columns, both axes scroll, your team's games a step up, and Share beside Close.
 - **New parts (kit, Community, "Organise"):** Stepper, ChoiceRow, FixtureRow, InviteLink, BracketSheet. Fields in any sheet now sit on the raised tone.
 - **Shots:** `studio/shots/mini-tournaments-2026-12-22/` (01 to 56).
+
+## Push notifications, iOS and Android alike (22 Dec 2026, from the 20 Dec team meeting)
+- **The rule:** neither system draws our badge in text, so the **title starts with the status word**, in the app's own pill words ("Booked · Fri, 6 pm", "Available at 10 am", "Check-in is open", "Late · 15 min"), about 20 characters so Android doesn't cut it beside a picture. The **status symbol rides on the push picture**: the arena photo, square, the badge at the top right where the live dot sits on the pin, on a ring of Black. iOS shows it as the attachment thumbnail, Android as the large icon; both put it at the end, so the four parts (icon, title, line, picture) sit in the same places.
+- **Android icon:** the Live Pin as a white silhouette (`apps/mobile/assets/notification/`, built by `packages/brand/scripts/build-notification-icon.mjs`), accent Signal. Android 12+ fills the circle with Signal and cuts the pin out in the card's colour (AOSP source). **The launcher picks the dot colour; we can only turn dots off per channel** (Near you has them off).
+- Results carry no symbol (a result isn't a status); owners' Late uses the amber alert, as Today does. Times keep a no-break space ("7 pm").
+- Copy in `en.push`; kit section `apps/mobile/src/dev/kit/Notifications.tsx`; research and the Expo config in `docs/research/notifications.md`; exports for the team in `studio/exports/notifications-2026-12-22/`.

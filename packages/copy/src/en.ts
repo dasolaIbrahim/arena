@@ -1369,6 +1369,21 @@ export const en = {
     a11y: (name: string, offer: string, action: string) => `Sponsored, ${name}, ${offer}, ${action}`,
   },
 
+  // Push notifications, the same on iOS and Android (team meeting, 20 Dec 2026; docs/research/notifications.md).
+  // Neither system draws our badge in text, so the title starts with the status word, as the app's pills do, and the
+  // symbol rides on the photo the push carries. Titles stay near 20 characters: Android cuts them beside a picture.
+  push: {
+    kickoff: { status: "booked" as const, title: (at: string) => `Booked · ${at}`, body: (min: number, venue: string) => `Kick-off in ${min} min at ${venue}. Leave now and you’ll make it` },
+    lockedIn: { status: "booked" as const, title: (when: string) => `Booked · ${when}`, body: (venue: string) => `Your slot is locked in at ${venue}. See you there` },
+    freeNear: { status: "available" as const, title: (at: string) => `Available at ${at}`, body: (venue: string, away: string) => `Your court is free at ${venue}, ${away} away. Tap to book it` },
+    checkIn: { status: "available" as const, title: "Check-in is open", body: (arena: string, at: string) => `${arena}, ${at}. Check in when you get there` },
+    result: { title: (score: string) => `You won ${score}`, body: (team: string, next: string) => `${team} are through. ${next}` },
+    linkPaid: { status: "booked" as const, title: (amount: string) => `Booked · ${amount}`, body: (name: string, arena: string, at: string) => `${name} paid by link for ${arena}, ${at}` },
+    late: { title: (mins: number) => `Late · ${mins} min`, body: (name: string, arena: string, at: string) => `${name} hasn’t checked in for ${arena}, ${at}` },
+    // Android channels: the names people see in Settings.
+    channels: { games: "Your games", nearby: "Near you", tournaments: "Tournaments", owners: "For arena owners" },
+  },
+
   // The hub at the root of arena-design-system.netlify.app (owner, 22 Dec 2026, 11:52): one card per audience, each opens in a new tab.
   hub: {
     title: "Pick your side",
