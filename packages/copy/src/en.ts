@@ -1153,6 +1153,10 @@ export const en = {
     next: "Continue",
     continuePhone: "Continue with phone",
     haveAccount: "I have an account",
+    // The welcome's two ways in (team meeting, 20 Dec 2026: "update the onboarding options to 'sign up' and 'continue as
+    // a guest'"). A guest browses; sign-up comes when they book. Log in stays one tap away on Sign up.
+    signUp: "Sign up",
+    guest: "Continue as a guest",
     sharedWith: (team: string) => `Shared with ${team}`,
     scene: (i: number, n: number, headline: string, line: string) => `Scene ${i} of ${n}. ${headline}. ${line}`,
     welcomeLabel: "Welcome to ARENA",
@@ -1228,7 +1232,7 @@ export const en = {
     title: "Pick your side",
     line: "Each opens in a new tab.",
     newTab: "opens in a new tab",
-    players: { who: "Players", what: "Phone app", line: "Find a pitch, book a slot, follow tournaments." },
+    players: { who: "Players", what: "Phone app", line: "From the first open: the walkthrough, then sign-up." },
     ownerPhone: { who: "Arena owners", what: "Phone app", line: "Today's bookings, check-ins and payouts." },
     ownerWeb: { who: "Arena owners", what: "Web dashboard", line: "Arenas, calendar, tournaments and reports." },
     website: { who: "The public site", what: "Website", line: "What ARENA is, for players and arena owners." },

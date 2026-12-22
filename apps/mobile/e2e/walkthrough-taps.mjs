@@ -46,12 +46,12 @@ for (const engine of engines) {
       // Four Continues reach Welcome in about 2 s: autoplay alone would take 13 s.
       for (const n of [2, 3, 4]) { await press(/^Continue$/); await p.waitForTimeout(500); check((await scene(p)).startsWith(`Scene ${n} of 4`), `Continue → scene ${n}`); }
       await press(/^Continue$/); await p.waitForTimeout(800); check(!(await scene(p)).startsWith("Scene"), "Continue → Welcome");
-      await press("Continue with phone"); await p.waitForTimeout(1500); check(new URL(p.url()).pathname === "/sign-up", "Continue with phone → /sign-up");
+      await press("Sign up"); await p.waitForTimeout(1500); check(new URL(p.url()).pathname === "/sign-up", "Sign up → /sign-up");
       await p.goto(`${BASE}/walkthrough`);
       await p.getByRole("button", { name: "Skip" }).first().waitFor({ timeout: 90_000 });
       await p.waitForTimeout(2600);
       await press("Skip"); await p.waitForTimeout(800); check(!(await scene(p)).startsWith("Scene"), "Skip → Welcome");
-      await press("I have an account"); await p.waitForTimeout(1500); check(new URL(p.url()).pathname === "/log-in", "I have an account → /log-in");
+      await press("Continue as a guest"); await p.waitForTimeout(1500); check(new URL(p.url()).pathname === "/home", "Continue as a guest → /home");
       // A swipe still scrubs between scenes: drag right to left across the stage.
       await p.goto(`${BASE}/walkthrough`);
       await p.getByRole("button", { name: "Skip" }).first().waitFor({ timeout: 90_000 });

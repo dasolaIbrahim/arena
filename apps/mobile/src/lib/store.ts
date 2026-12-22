@@ -33,8 +33,23 @@ type AppState = Persisted & {
 const KEY = "arena.app.v1";
 const DEFAULTS: Persisted = { session: null, seenWalkthrough: false, mode: "player", merchantArenaId: null, location: "unknown", area: "Ikeja", homeOpen: false };
 
+/**
+ * ?fresh opens the app as a brand-new user (owner, 22 Dec 2026, 13:11: "this flow should start from the very begining,
+ * fresh user"): every saved arena.* key goes once, then the address drops ?fresh. The exported site does this in an
+ * inline script before the bundle (scripts/app-shell.mjs); this covers the dev server.
+ */
+function freshStart() {
+  if (typeof location === "undefined" || typeof localStorage === "undefined" || typeof history === "undefined") return;
+  const u = new URL(location.href);
+  if (!u.searchParams.has("fresh")) return;
+  Object.keys(localStorage).filter((k) => k.startsWith("arena.")).forEach((k) => localStorage.removeItem(k));
+  u.searchParams.delete("fresh");
+  history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+}
+
 function load(): Persisted {
   try {
+    freshStart();
     if (typeof localStorage === "undefined") return DEFAULTS;
     const raw = localStorage.getItem(KEY);
     return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Persisted>) } : DEFAULTS;

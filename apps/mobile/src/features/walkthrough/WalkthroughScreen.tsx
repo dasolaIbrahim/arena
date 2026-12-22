@@ -102,7 +102,8 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
   const resume = useCallback(() => playFrom(progress.get()), [playFrom, progress]);
   const skip = useCallback(() => { cancelAnimation(progress); markSeen(); crossfadeTo(SCENES); }, [progress, markSeen, crossfadeTo]);
   const finish = useCallback(() => { markSeen(); router.push("/sign-up"); }, [markSeen, router]);
-  const logIn = useCallback(() => { markSeen(); router.push("/log-in"); }, [markSeen, router]);
+  // A guest goes straight to Home and browses; sign-up waits until they book (Phase 0 gate).
+  const guest = useCallback(() => { markSeen(); router.replace("/home"); }, [markSeen, router]);
 
   useEffect(() => { if (welcome) markSeen(); }, [welcome, markSeen]);
 
@@ -199,11 +200,11 @@ export function WalkthroughScreen({ frozen, splashAt }: { frozen?: number; splas
                 <Button variant="secondary" focusable={!welcome} onPress={next}>{en.walkthrough.next}</Button>
               </Animated.View>
               <Animated.View style={[StyleSheet.absoluteFill, showW]} pointerEvents={welcome ? "auto" : "none"} aria-hidden={!welcome}>
-                <Button variant="go" focusable={welcome} onPress={finish}>{en.walkthrough.continuePhone}</Button>
+                <Button variant="go" focusable={welcome} onPress={finish}>{en.walkthrough.signUp}</Button>
               </Animated.View>
             </View>
             <Animated.View style={showW} pointerEvents={welcome ? "auto" : "none"} aria-hidden={!welcome}>
-              <Button variant="ghost" size="m" focusable={welcome} onPress={logIn}>{en.walkthrough.haveAccount}</Button>
+              <Button variant="ghost" size="m" focusable={welcome} onPress={guest}>{en.walkthrough.guest}</Button>
             </Animated.View>
           </View>
         </Glass>

@@ -76,7 +76,11 @@ export function finishAppShell({ root, dir, base = "" }) {
   const chunkPreload = `<script>(function(){var m=${JSON.stringify(firstScreen)},b=${JSON.stringify(base)},s={};try{s=JSON.parse(localStorage.getItem("arena.app.v1")||"{}")||{}}catch(e){}var p=location.pathname.slice(b.length).replace(/\\/+$/,""),k=p==="/home"?"player":p==="/today"?"merchant":s.seenWalkthrough?(s.mode==="merchant"?"merchant":"player"):"onboarding";var l0=p===""||p==="/"?m.index:[];l0.concat(m[k]).forEach(function(h){var l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;l.fetchPriority="low";document.head.appendChild(l)})})();</script>`;
 
   if (!html.includes("</head>")) throw new Error("index.html: no </head>");
-  html = html.replace("</head>", `  ${fontLinks.join("\n  ")}\n  ${chunkPreload}\n</head>`);
+  // ?fresh opens the app as a brand-new user (owner, 22 Dec 2026, 13:11: "this flow should start from the very begining,
+  // fresh user, walkthrough screen then onboarding flow"): every saved arena.* key goes, once, before the preload reads
+  // the saved state or the bundle starts; the address drops ?fresh so a reload mid-flow keeps the user's progress.
+  const freshStart = `<script>(function(){try{var u=new URL(location.href);if(!u.searchParams.has("fresh"))return;Object.keys(localStorage).forEach(function(k){if(k.indexOf("arena.")===0)localStorage.removeItem(k)});u.searchParams.delete("fresh");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}})();</script>`;
+  html = html.replace("</head>", `  ${fontLinks.join("\n  ")}\n  ${freshStart}\n  ${chunkPreload}\n</head>`);
   if (!html.includes('id="arena-splash"')) throw new Error("the splash did not make it into index.html");
   writeFileSync(indexPath, html);
 

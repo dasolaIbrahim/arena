@@ -8,6 +8,8 @@ import s from "./hub.module.css";
 // links to each of the cards representing the users, upon click the link should open in a new tab"). The root of
 // arena-design-system.netlify.app: one card per audience, each the one link for it. The phone app lives under /phone
 // on the same site (scripts/build-design-site.mjs), the owner's web dashboard under /m.
+// Players start fresh (owner, 13:11: "this flow should start from the very begining, fresh user, walkthrough screen then
+// onboarding flow"): ?fresh clears the saved state once, so the walkthrough and sign-up come first.
 export const metadata: Metadata = {
   title: "ARENA · Prototypes",
   robots: { index: false, follow: false },
@@ -18,7 +20,7 @@ const t = en.hub;
 type Door = { key: string; href: string; shot: string; alt: string; kind: "phone" | "web"; who: string; what: string; line: string };
 
 const DOORS: Door[] = [
-  { key: "players", href: "/phone/home", shot: "/hub/players.jpg", alt: "The player app's Home", kind: "phone", ...t.players },
+  { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", alt: "The walkthrough's first scene", kind: "phone", ...t.players },
   { key: "owner-phone", href: "/phone/today", shot: "/hub/merchant-phone.jpg", alt: "The arena owner's Today", kind: "phone", ...t.ownerPhone },
   { key: "owner-web", href: "/m/", shot: "/hub/merchant-web.jpg", alt: "The owner's web dashboard", kind: "web", ...t.ownerWeb },
   // Owner, 12:46: "add 2 more cards for website and coming soon page .. and one empty card to balance the layout";
