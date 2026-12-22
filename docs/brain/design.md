@@ -111,6 +111,17 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Netlify's free plan pins a 202 × 64 "Powered by Netlify" frame bottom-right on phones. `BadgeRoom` in the root layout measures it and adds its height to the bottom safe-area inset on phone-width browsers; every bottom-anchored piece (tab bars, Screen padding, sheets, toasts, bottom bars) already reads that inset, so they all rise by 64. Nothing is hidden; on a paid plan the frame is gone and so is the room.
 - Found on the way: the Menu's body used a raw `entering` animation, which on the web left it absolutely positioned (the quirk `rise.tsx` documents), so the Menu's scroll height ignored it. It uses `Rise` now.
 
+## Tournament stats (19 Dec 14:55 request, built 22 Dec 2026)
+- One screen, `/tournaments/[id]/stats`: the word "Stats" over the tournament name, then a segmented control Table · Players · Teams. Each segment is one list, full width, dividers only between rows, numbers in tabular figures. No cards inside cards.
+- **Table** is the same `StandingsTable` as the detail page, now tappable (a row opens the team's sheet). Your team's row steps up in tone instead of getting an outline.
+- **Players** has chips for the metric: Goals (Points for basketball and volleyball), Assists, Clean sheets (football only), Player of the match. Rank · name with the team under it · the number. Ties share a rank. The signed-in player reads "Tobi Adeyemi · You".
+- **Teams** reads position · name · "4 won · 1 drawn · 2 lost" · five form dots (win = Signal dot, draw = grey dot, loss = ring; the row carries a spoken label, so colour never stands alone). Your team's second line starts "Your team ·" so the name never truncates.
+- **Team sheet** (bottom sheet, inside the phone frame on the web): "Captain · Tobi", Standings "3rd · 13 pts", Played "7 · 4 won · 1 drawn · 2 lost", Goals "17 scored · 11 conceded" (Sets for padel and tennis), Form, then the squad with one short line each ("5 goals · 4 assists"; keepers "3 clean sheets").
+- **Where it surfaces:** the tournament detail gets Top scorers (three rows, "9 goals") and "All stats"; Your tournaments gets a Stats tab (standings line, played, goals or sets, form, "Your numbers", an All stats button); Profile gets a Tournaments row ("2 played · 4 goals", or the wins when there are any) that opens Your tournaments.
+- **Edges:** padel and tennis are pairs, so no player metrics; the screen shows Teams only. A knockout with no standings skips Table. Before the first game: a pitch outline and "Stats appear once the games start". Team records are derived from finished matches when a tournament has no authored standings (`features/tournaments/stats.ts`).
+- **Menu (22 Dec 10:32):** Tournaments is the trophy icon, second in the quick row after Book; the Tournaments list row and the "Join a game" icon are gone, so the row stays at four.
+- Still open: real numbers from the API, basketball points per player, and a season view across tournaments.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.

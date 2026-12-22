@@ -182,3 +182,19 @@ Done 08:05. Home and Explore's list load arenas page by page as you scroll (8 at
 - About 14:12: "this hompage for merchants is too busy" (the merchant Today with three pitches' lanes). Today leads with what needs the owner, then one row per pitch, then the next three games; the hour-by-hour lanes stay behind "See the full day". The merchant demo is pinned to the showcase evening (5:20 pm) so the fixtures read true.
 - About 14:30: "there should be a login screen for general users interface". Players get Log in beside Sign up: the same phone and code (the locked Phase 0 decision; no passwords), no step bar, straight back to where they were. The two screens link to each other; the walkthrough's "I have an account" opens Log in.
 - About 14:42: "on my phone, the powered by netlify is showing on the main menu, so i cant see the rest of the nenu and click". The badge is Netlify's free-plan mark; we do not hide it. The app leaves room for it on phones (the bottom safe area grows by its height while it is on the page). A paid Netlify plan removes the badge, and the room with it; that is the owner's call.
+
+## 22 Dec 2026
+
+Work resumed at 09:00 when the weekly usage limit reset (it had paused everything at 19 Dec 14:55).
+
+### Carried from 19 Dec 14:55 · "on general users interface.. add things like standings, player stats, team stats etc for tournaments"
+Every tournament now has a Stats screen with three views: Table (the standings, your team's row stepped up in tone), Players (a ranked list by Goals or Points, Assists, Clean sheets for football, Player of the match; ties share a rank; "· You" after the signed-in player) and Teams (position, record, five form dots; tap a team for its sheet: captain, standings line, played, goals or sets, form, squad). The tournament screen shows the top three scorers with an "All stats" row; Your tournaments gets a Stats tab with your team's line and your own numbers; Profile gets a Tournaments row. Pairs sports (padel, tennis) have no player metrics, so they show Teams only; a tournament with no games yet says "Stats appear once the games start". Numbers are mock data until the API lands. Live 22 Dec 11:36 (ae989f9).
+
+### 10:25 · "spawn multiple agent"
+Agents run in parallel wherever their files do not collide, one writer per area: the merchant web build (batch 5a), a first-load performance pass on the phone app, and a read-only QA audit of the live app started together; the tournament stats were built directly in the main session.
+
+### 10:32 · "On the general user's interface, add the tournament as a icon on the main menu"
+Tournaments is the second round icon in the Menu's quick row (trophy), after Book. The Tournaments list row (added 19 Dec 09:56) and the "Join a game" icon were removed so the row stays at four and nothing is listed twice.
+
+### 10:40 · "also uuse ollamma on my system"
+Local Ollama models (qwen2.5:14b, qwen2.5-coder:14b, qwen3:14b, gemma3:12b) take every bounded task they can: copy reviews against the voice rules, first drafts of brain and critique notes, fixture data, summaries. Used from this pass on (the stats copy review found the plural and "Sets" label fixes; the design note below started as its draft) and written into every new agent brief. Earlier rule, same intent: 14 to 15 Dec in the memory notes.
