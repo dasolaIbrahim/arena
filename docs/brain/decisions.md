@@ -347,3 +347,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 22 Dec 2026, about 14:58: every award in a brand colour, one per category
 - Owner: "for arena, all the badges should be in our brand colors, each categroy per shape and brand color".
 - So the tier palette (orange, blue, gold) goes. Each category has one shape and one brand colour: games a hexagon in Pitch, habits a capsule in Mint, explore the Live Pin outline in Chalk, squad a shield in Night, tournaments a circle in Signal, accolades a rounded square in Stone. The icon is Chalk on the dark faces and Black on the light ones. A tier shows only in the outline band, a lighter step of the same colour family. Locked stays the dim cast.
+
+## 22 Dec 2026, 15:07: the awards' direction approved; more depth
+- Owner, on the sheet of six shapes in brand colours (flat matte faces, floodlit): "nice... but give it more depth". So the shapes, the colours per category, the four-part rule and the matte finish are approved; the objects get thickness: a slab about twice as thick, seen at a slight tilt so the side wall shows, the face a step below the rim with a soft shadow inside the rim, the icon and numerals carved deeper, a stronger key light with a gradient down the walls and a longer soft contact shadow. Still no chrome or gloss.
+- The studio's call, open to the owner: count milestones in one family (10 · 25 · 50 · 100 games) carry the number in Sora ExtraBold as their centre glyph instead of the family icon, so four medals in a row are told apart.
