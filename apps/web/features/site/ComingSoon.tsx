@@ -38,10 +38,7 @@ export function ComingSoon() {
               {t.soon}
             </span>
           </p>
-          <a className={c.website} href="/website/">
-            {t.website}
-            <Icon name="chevron" size={16} />
-          </a>
+          {/* The link to /website/ is off while the website is (owner, 22 Dec 2026, 13:42: "delete the public site for now"). */}
         </div>
       </div>
     </main>

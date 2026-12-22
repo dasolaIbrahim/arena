@@ -23,9 +23,9 @@ const DOORS: Door[] = [
   { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", alt: "The walkthrough's first scene", kind: "phone", ...t.players },
   { key: "owner-phone", href: "/phone/today", shot: "/hub/merchant-phone.jpg", alt: "The arena owner's Today", kind: "phone", ...t.ownerPhone },
   { key: "owner-web", href: "/m/", shot: "/hub/merchant-web.jpg", alt: "The owner's web dashboard", kind: "web", ...t.ownerWeb },
-  // Owner, 12:46: "add 2 more cards for website and coming soon page .. and one empty card to balance the layout";
-  // 12:48: "stick with the size of the current cards".
-  { key: "website", href: "/website/", shot: "/hub/website.jpg", alt: "The ARENA website", kind: "web", ...t.website },
+  // Owner, 12:46: "add 2 more cards for website and coming soon page"; 12:48: "stick with the size of the current cards".
+  // 13:42: "delete the public site for now": the Website card and /website/ are off (features/site keeps its sections,
+  // which coming soon shares). Four cards make two rows of two at the same size, so the balancing blank card went too.
   { key: "coming-soon", href: "/coming-soon/", shot: "/hub/coming-soon.jpg", alt: "The coming-soon page", kind: "web", ...t.comingSoon },
 ];
 
@@ -66,18 +66,6 @@ export default function Hub() {
             </a>
           </li>
         ))}
-        {/* The empty sixth card: it only balances the two rows of three, so it carries a pitch drawn in court lines and
-            nothing to read or press. Hidden in one column. */}
-        <li className={s.blank} aria-hidden style={{ animationDelay: `${120 + DOORS.length * 80}ms` }}>
-          <svg className={s.pitch} viewBox="0 0 200 128" focusable="false">
-            <rect x="1" y="1" width="198" height="126" rx="6" />
-            <line x1="100" y1="1" x2="100" y2="127" />
-            <circle cx="100" cy="64" r="20" />
-            <circle cx="100" cy="64" r="2" className={s.pitchSpot} />
-            <rect x="1" y="34" width="28" height="60" />
-            <rect x="171" y="34" width="28" height="60" />
-          </svg>
-        </li>
       </ul>
 
       <footer className={s.foot}>
