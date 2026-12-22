@@ -343,3 +343,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 22 Dec 2026, about 14:54: Google before Apple; phone or email in the one field
 - Owner: "for signups, google before apple.. also for the phone input user should be able to switch between the phone or to email within the input".
 - So on every chooser Google is first, Apple second, then Facebook · X · Instagram · TikTok, then the phone row. The number field holds a small Phone · Email switch at its trailing edge: the label, keyboard and check follow it, typing an @ in phone mode switches to email by itself, and an email with a password signs up, logs in and resets the password everywhere a phone number does (the reset link is emailed instead of texted). The API's sign-up, log-in and reset take a phone number or an email address (`SignInId` in `packages/api`).
+
+## 22 Dec 2026, about 14:58: every award in a brand colour, one per category
+- Owner: "for arena, all the badges should be in our brand colors, each categroy per shape and brand color".
+- So the tier palette (orange, blue, gold) goes. Each category has one shape and one brand colour: games a hexagon in Pitch, habits a capsule in Mint, explore the Live Pin outline in Chalk, squad a shield in Night, tournaments a circle in Signal, accolades a rounded square in Stone. The icon is Chalk on the dark faces and Black on the light ones. A tier shows only in the outline band, a lighter step of the same colour family. Locked stays the dim cast.
