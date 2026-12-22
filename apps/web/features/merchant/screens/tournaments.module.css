@@ -1,0 +1,52 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+.skeletonRows { display: grid; gap: var(--layout-stack-block); }
+.group { display: grid; gap: var(--space-3); }
+.list { list-style: none; margin: 0; padding: var(--space-2); display: grid; }
+.list > li + li { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+
+/* One tournament per row: what and where on the left, how full in the middle, the status, the way in. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 180px auto;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: calc(var(--layout-row-min-height) + var(--space-4));
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition: background-color var(--duration-feedback) var(--easing-brand);
+}
+.row:hover { background: var(--color-surface-raised); }
+.row:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+.row:hover .chev { transform: translateX(var(--space-1)); }
+.main { display: grid; gap: var(--layout-stack-pair); min-width: 0; }
+.main > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teams { display: grid; gap: var(--space-2); }
+.meter { display: block; width: 100%; max-width: 160px; height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-line-default); overflow: hidden; }
+.meterFill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--color-text-primary); transform-origin: left center; transition: transform var(--duration-enter) var(--easing-brand); }
+.state { display: flex; }
+.chev { transition: transform var(--duration-feedback) var(--easing-brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .row, .chev, .meterFill { transition: none; }
+}
+@media (max-width: 1023px) {
+  .row { grid-template-columns: minmax(0, 1fr) 160px auto; }
+  .state { grid-column: 1; grid-row: 2; }
+  .teams { grid-column: 2; grid-row: 1 / span 2; }
+  .chev { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (max-width: 767px) {
+  .main > * { white-space: normal; text-wrap: balance; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); }
+  .main { grid-column: 1; grid-row: 1; }
+  .teams { grid-column: 1; grid-row: 2; }
+  .state { grid-column: 1; grid-row: 3; }
+  .chev { grid-column: 2; grid-row: 1 / span 3; }
+}
+/* Phone width: the title takes the full line, the action sits under it. */
+@media (max-width: 767px) {
+  .page > header { flex-wrap: wrap; row-gap: var(--space-4); }
+  .page > header > :first-child { flex: 1 1 100%; }
+}

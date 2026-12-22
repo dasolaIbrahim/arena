@@ -1,0 +1,148 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+
+/* The steps on the left, the step in hand on the right at a reading width. */
+.layout { display: grid; grid-template-columns: 220px minmax(0, 680px); gap: var(--space-6) var(--layout-stack-section); align-items: start; }
+.rail { position: sticky; top: var(--space-6); display: grid; gap: var(--space-1); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand), color var(--duration-feedback) var(--easing-brand);
+}
+.step:hover:not(:disabled) { background: var(--color-surface-base); color: var(--color-text-primary); }
+.step:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.step:disabled { color: var(--color-text-tertiary); cursor: default; }
+.stepOn { background: var(--color-surface-selected); color: var(--color-text-primary); }
+.stepOn:hover:not(:disabled) { background: var(--color-surface-selected); }
+.stepMark {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  transition: background-color var(--duration-change) var(--easing-brand), box-shadow var(--duration-change) var(--easing-brand);
+}
+.stepMarkOn { background: var(--color-text-primary); color: var(--color-text-inverse); box-shadow: none; }
+.stepDone { background: var(--color-surface-raised); color: var(--color-text-primary); box-shadow: none; }
+.progressBar { display: none; }
+
+.body { position: relative; display: grid; gap: var(--layout-stack-block); min-width: 0; }
+.stepBody { display: grid; gap: var(--layout-stack-group); animation: stepIn var(--duration-change) var(--easing-brand); }
+.stepBack { animation-name: stepBack; }
+@keyframes stepIn { from { opacity: 0; transform: translateX(var(--space-3)); } }
+@keyframes stepBack { from { opacity: 0; transform: translateX(calc(-1 * var(--space-3))); } }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-6); box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Fields */
+.fields { display: grid; gap: var(--layout-stack-group); color-scheme: dark; }
+.fieldset { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.fieldset legend { padding: 0; margin-bottom: var(--space-2); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.when { display: grid; gap: var(--space-3); }
+.whenLabel { color: var(--color-text-primary); }
+.note { margin: 0; }
+.error { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-feedback-error); }
+
+/* Radio cards: a quiet step up in tone when chosen, a tick in the corner. */
+.choices3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.choices3:focus { outline: none; }
+.choice {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-height: calc(var(--space-20) + var(--space-2));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-change) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.choice:hover { background: var(--color-surface-raised); }
+.choice:active { transform: scale(0.99); }
+.choice:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.choiceOn { background: var(--color-surface-raised); }
+.choiceHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tick { display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--border-strong) var(--color-line-strong); color: var(--color-text-inverse); flex: none; transition: background-color var(--duration-change) var(--easing-brand); }
+.tickOn { background: var(--color-text-primary); box-shadow: none; }
+
+/* Rules: a text area in the field's shape. */
+.textField { display: grid; gap: var(--space-2); }
+.textarea {
+  min-height: calc(var(--space-20) + var(--space-16));
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  resize: vertical;
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.textarea::placeholder { color: var(--color-text-tertiary); }
+.textarea:focus { outline: none; box-shadow: 0 0 0 2px var(--color-line-focus); }
+.textFieldInvalid .textarea { box-shadow: inset 0 0 0 var(--border-hairline) var(--color-feedback-error); }
+.upload { display: grid; justify-items: start; gap: var(--space-2); }
+.fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fileChip { display: inline-flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-1) 0 var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-base); }
+
+/* Fee: what the owner keeps, beside the field. */
+.feeField { display: grid; gap: var(--space-3); }
+.keep { display: grid; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
+
+/* Bracket preview */
+.league { display: grid; gap: var(--space-4); }
+.leagueDay { display: grid; gap: var(--space-2); }
+.previewList { list-style: none; margin: 0; padding: 0; display: grid; }
+.previewRow { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); min-height: var(--layout-tap-target-min); }
+.previewRow + .previewRow { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.vs { color: var(--color-text-tertiary); }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+.groupCard { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-base); }
+.groupSlots { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+
+/* Review: one group per step, label and value in two columns, a way back to each step. */
+/* One surface; a divider between the groups only. */
+.review { display: grid; padding: 0 var(--layout-card-padding); border-radius: var(--radius-lg); background: var(--color-surface-base); }
+.reviewGroup { display: grid; gap: var(--space-1); padding: var(--space-5) 0; }
+.reviewGroup + .reviewGroup { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.reviewHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.reviewHead h3 { margin: 0; }
+.reviewRows { margin: 0; display: grid; }
+.reviewRow { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-2) 0; }
+.reviewRow dd { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stepBody { animation: none; }
+  .step, .stepMark, .choice, .tick, .textarea { transition: none; }
+}
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .progressBar { display: block; }
+}
+@media (max-width: 767px) {
+  .choices3 { grid-template-columns: minmax(0, 1fr); }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .reviewRow { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+}
+/* Phone width: the title takes the full line, the action sits under it. */
+@media (max-width: 767px) {
+  .page > header { flex-wrap: wrap; row-gap: var(--space-4); }
+  .page > header > :first-child { flex: 1 1 100%; }
+}

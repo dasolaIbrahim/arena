@@ -1,0 +1,123 @@
+.page { display: grid; gap: var(--layout-stack-block); }
+.headBlock { display: grid; gap: var(--space-3); }
+.headBlock > header { margin-bottom: 0; }
+.back { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; min-height: var(--layout-tap-target-min); margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-2)); color: var(--color-text-secondary); text-decoration: none; border-radius: var(--radius-sm); transition: color var(--duration-feedback) var(--easing-brand); }
+.back:hover { color: var(--color-text-primary); }
+.back:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+
+/* Tabs: words on the canvas, the chosen one in chalk with a short bar under it; one quiet line groups them. */
+.tabs { display: flex; gap: var(--space-2); overflow-x: auto; box-shadow: inset 0 -1px 0 var(--color-line-divider); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--layout-tap-target-min) + var(--space-1));
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.tab::after { content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: 0; height: 2px; border-radius: var(--radius-pill); background: var(--color-text-primary); transform: scaleX(0); transition: transform var(--duration-change) var(--easing-brand); }
+.tab:hover { color: var(--color-text-primary); }
+.tab:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+.tabOn { color: var(--color-text-primary); }
+.tabOn::after { transform: scaleX(1); }
+.tabCount { color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.panel { animation: panelIn var(--duration-change) var(--easing-brand); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(var(--space-1)); } }
+
+.stack { display: grid; gap: var(--layout-stack-group); }
+.summary { margin: 0; }
+.note { margin: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Teams */
+.teamCell { display: grid; gap: var(--space-1); }
+.badge { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.rowActions { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+
+/* Fixtures: the list at a reading width; a league adds its table beside it. */
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--layout-stack-group); align-items: start; }
+/* A league: the table keeps a fixed width so every name fits; the fixtures take the rest. */
+.leagueSplit { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: var(--layout-stack-group); align-items: start; }
+.narrow { max-width: 880px; }
+.fixturesPanel { display: grid; gap: var(--space-4); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.rounds { display: grid; gap: var(--layout-stack-block); }
+.round { display: grid; gap: var(--space-1); }
+.fixtureList { list-style: none; margin: 0; padding: 0; display: grid; }
+.tablePanel { position: sticky; top: calc(var(--space-16) + var(--space-6)); display: grid; gap: var(--space-2); }
+
+/* Bracket */
+.bracketBody { margin-top: var(--space-3); }
+.groupGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); }
+.groupPanel { display: grid; gap: var(--space-2); }
+.drawerBody { display: grid; gap: var(--layout-stack-group); }
+
+/* Announcements */
+.composer { display: grid; gap: var(--space-4); }
+.textField { display: grid; gap: var(--space-2); }
+.textarea {
+  min-height: calc(var(--space-20) + var(--space-10));
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  resize: vertical;
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.textarea::placeholder { color: var(--color-text-tertiary); }
+.textarea:focus { outline: none; box-shadow: 0 0 0 2px var(--color-line-focus); }
+.textMeta { display: flex; justify-content: space-between; gap: var(--space-4); }
+.composerFoot { display: flex; justify-content: flex-end; }
+.sentPanel { display: grid; gap: var(--space-2); }
+.sentList { list-style: none; margin: 0; padding: 0; display: grid; }
+.sent { display: grid; gap: var(--space-1); padding: var(--space-4) 0; }
+.sent + .sent { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+
+/* Analytics: one series in chalk, today's bar full, the spots as a quiet line. */
+.chartPanel { display: grid; gap: var(--space-4); }
+.chart { margin: 0; display: grid; gap: var(--space-2); }
+.plot { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: var(--space-2); height: 200px; padding-top: var(--space-6); }
+/* Each day's bar carries its count above it, so the chart reads without a hover; today is the lit one. */
+.barCol { position: relative; height: 100%; }
+.bar { position: absolute; inset: 0; display: block; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: var(--color-text-tertiary); transform-origin: bottom center; animation: grow var(--duration-reveal) var(--easing-brand) both; }
+.barNow { background: var(--color-text-primary); }
+.barValue { position: absolute; left: 0; right: 0; margin-bottom: var(--space-1); text-align: center; font-variant-numeric: tabular-nums; animation: valueIn var(--duration-reveal) var(--easing-brand) both; }
+.barValueNow { color: var(--color-text-primary); }
+@keyframes valueIn { from { opacity: 0; } }
+@keyframes grow { from { transform: scaleY(0); } }
+.capacity { position: absolute; left: 0; right: 0; height: 0; border-top: var(--border-hairline) dashed var(--color-line-strong); }
+.capacity > span { position: absolute; left: 0; bottom: var(--space-1); }
+.axis { display: flex; justify-content: space-between; }
+.moneyPanel { display: grid; gap: var(--space-3); }
+.money { margin: 0; display: grid; }
+.moneyRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; }
+.moneyRow dd { margin: 0; font-variant-numeric: tabular-nums; }
+.moneyTotal { box-shadow: inset 0 1px 0 var(--color-line-divider); padding-top: var(--space-4); }
+
+.hold { display: grid; justify-items: center; padding-top: var(--space-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .bar, .barValue { animation: none; }
+  .tab, .tab::after, .back, .textarea { transition: none; }
+}
+/* Narrower: the league table goes first, the fixtures under it. */
+@media (max-width: 1439px) {
+  .leagueSplit { grid-template-columns: minmax(0, 1fr); }
+  .tablePanel { position: static; order: -1; }
+}
+@media (max-width: 1279px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+/* Phone width: the title takes the full line, the status and actions sit under it. */
+@media (max-width: 767px) {
+  .headBlock > header { flex-wrap: wrap; row-gap: var(--space-4); }
+  .headBlock > header > :first-child { flex: 1 1 100%; }
+}

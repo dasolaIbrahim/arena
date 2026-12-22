@@ -1,0 +1,140 @@
+/* Shared tournament pieces: status, form dots, the league table, fixture rows, the score editor, the bracket. */
+
+/* Status: a symbol and a word, never colour alone. */
+.status { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; color: var(--color-text-primary); }
+.statusQuiet { color: var(--color-text-secondary); }
+.live { color: var(--color-status-live-fg); }
+.placeholder { color: var(--color-text-tertiary); }
+
+/* Form: win = Signal dot, draw = grey dot, loss = ring (the player app's rule). */
+.form { display: inline-flex; align-items: center; gap: var(--space-1); }
+.dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); flex: none; }
+.dotWin { background: var(--color-status-live-dot); }
+.dotDraw { background: var(--color-text-tertiary); }
+.dotLoss { box-shadow: inset 0 0 0 var(--border-strong) var(--color-line-strong); }
+.formNone { color: var(--color-text-tertiary); }
+
+/* The league table: the number columns narrow and right-aligned, the team takes the rest; dividers group the rows. */
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.table th, .table td { height: calc(var(--space-12) + var(--space-2)); padding: 0 var(--space-2); text-align: right; font-weight: inherit; }
+.table thead th { height: var(--space-10); color: var(--color-text-secondary); box-shadow: inset 0 -1px 0 var(--color-line-divider); }
+.table tbody tr + tr > * { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.num { width: var(--space-6); font-variant-numeric: tabular-nums; }
+.wide { width: var(--space-10); }
+.pts { width: var(--space-8); }
+.table th.num, .table td.num { padding: 0; }
+.pos { width: var(--space-6); text-align: left !important; padding-left: 0 !important; }
+.teamCol { text-align: left !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
+.formCol { width: var(--space-16); text-align: right; padding-right: 0 !important; }
+.table thead .teamCol { color: var(--color-text-secondary); }
+/* A row that just moved: a quiet tone that fades (opacity only, on a layer under the cells). */
+.flash > * { position: relative; }
+.flash > *::before { content: ""; position: absolute; inset: 0; background: var(--color-surface-selected); opacity: 0; animation: flashIn var(--duration-change) var(--easing-brand) both, flashOut var(--duration-reveal) var(--easing-brand) calc(var(--duration-reveal) * 3) forwards; pointer-events: none; z-index: -1; }
+.flash { isolation: isolate; }
+@keyframes flashIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flashOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* Fixtures: time · team – score – team · state and the action. */
+.fixture {
+  display: grid;
+  grid-template-columns: calc(var(--space-16) + var(--space-4)) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--layout-row-min-height);
+  padding: var(--space-3) 0;
+}
+.fixture + .fixture { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.fixtureEditing { padding: var(--space-4) 0; }
+.fixtureTime { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fixtureWhen { display: grid; gap: var(--space-1); }
+.fixtureTeams { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--space-20) + var(--space-6)) minmax(0, 1fr); align-items: center; gap: var(--space-3); min-width: 0; }
+/* Names wrap onto a second line rather than lose letters. */
+.sideA { text-align: right; text-wrap: balance; overflow-wrap: anywhere; }
+.sideB { text-wrap: balance; overflow-wrap: anywhere; }
+.score { display: grid; place-items: center; height: var(--space-10); border-radius: var(--radius-sm); background: var(--color-surface-raised); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scoreLive { background: var(--color-surface-selected); }
+.scoreEnter { padding: 0 var(--space-2); white-space: nowrap; }
+.scoreButton { width: 100%; padding: 0; border: 0; color: var(--color-text-primary); font: inherit; cursor: pointer; transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand); }
+.scoreButton:hover { background: var(--color-surface-selected); }
+.scoreButton:active { transform: scale(var(--press-scale)); }
+.scoreButton:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.vs { color: var(--color-text-tertiary); }
+.fixtureOpen .sideA, .fixtureOpen .sideB { color: var(--color-text-tertiary); }
+
+/* The score editor: two big numbers, then the actions. */
+.editor { display: grid; gap: var(--space-4); min-width: 0; animation: settle var(--duration-change) var(--easing-brand); }
+.editorScores { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: var(--space-3); max-width: 520px; }
+.scoreField { display: grid; gap: var(--space-2); min-width: 0; }
+.scoreField:first-child { justify-items: end; text-align: right; }
+.scoreName { color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.scoreInput {
+  width: calc(var(--space-16) + var(--space-2));
+  height: calc(var(--space-12) + var(--space-2));
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.scoreDash { display: grid; place-items: center; height: calc(var(--space-12) + var(--space-2)); }
+.scoreInput:focus { outline: none; box-shadow: 0 0 0 2px var(--color-line-focus); }
+.through { display: grid; gap: var(--space-2); }
+.throughChoices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.editorError { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-feedback-warning); }
+.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); max-width: 520px; }
+.editorStacked .editorScores, .editorStacked .editorActions { max-width: none; }
+@keyframes settle { from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))); } }
+
+/* The bracket: each round's column is as tall as the first, so every match sits midway between the two feeding it. */
+.bracketScroll { overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; border-radius: var(--radius-sm); }
+.bracketScroll:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.bracket { --gap: var(--space-8); display: grid; grid-template-columns: repeat(var(--rounds), minmax(220px, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gap); row-gap: var(--space-4); min-width: min-content; }
+/* The preview in the stepper: narrower columns so a 16-team draw fits the form's width. */
+.bracketCompact { --gap: var(--space-6); grid-template-columns: repeat(var(--rounds), minmax(132px, 1fr)); }
+.roundHead { grid-row: 1; }
+.round { grid-row: 2; display: flex; flex-direction: column; }
+.slot { position: relative; flex: 1; display: flex; align-items: center; padding: var(--space-2) 0; }
+.slot > * { width: 100%; }
+/* Connectors in the quiet strong line: out of each match, down or up to the pair's middle, into the next match. */
+.roundFeeds .slot::after { content: ""; position: absolute; left: 100%; width: calc(var(--gap) / 2); top: 50%; height: 50%; border-top: var(--border-hairline) solid var(--color-line-strong); border-right: var(--border-hairline) solid var(--color-line-strong); }
+.roundFeeds .slot:nth-child(even)::after { top: 0; border-top: 0; border-bottom: var(--border-hairline) solid var(--color-line-strong); }
+.roundFed .slot::before { content: ""; position: absolute; right: 100%; width: calc(var(--gap) / 2); top: 50%; border-top: var(--border-hairline) solid var(--color-line-strong); }
+
+.bMatch { display: grid; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text-primary); text-align: left; font: inherit; }
+.bOpenable { cursor: pointer; transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand); }
+.bOpenable:hover { background: var(--color-surface-selected); }
+.bOpenable:active { transform: scale(var(--press-scale)); }
+.bOpenable:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 2px; }
+.bLive { background: var(--color-surface-selected); }
+.bSide { display: flex; align-items: center; gap: var(--space-2); min-height: var(--layout-tap-target-min); padding: 0 var(--space-4); }
+.bSide + .bSide { box-shadow: inset 0 1px 0 var(--color-line-divider); }
+.bCompact .bSide { min-height: var(--space-10); padding: 0 var(--space-3); }
+.bLost { color: var(--color-text-secondary); }
+.bName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bScore { font-variant-numeric: tabular-nums; }
+
+/* The full window: the canvas, a quiet head, and the draw scrolling both ways at full size. */
+.full { position: fixed; inset: 0; z-index: var(--z-sheet); display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--color-surface-canvas); animation: fullIn var(--duration-change) var(--easing-brand); }
+.fullHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); padding: var(--space-4) var(--layout-screen-gutter); box-shadow: inset 0 -1px 0 var(--color-line-divider); }
+.fullText { display: grid; gap: var(--space-1); min-width: 0; }
+.fullTitle, .fullLine { margin: 0; }
+.fullActions { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.fullBody { overflow: auto; padding: var(--space-8) var(--layout-screen-gutter) var(--space-12); }
+.fullBody:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: -2px; }
+.bracketScrollFull { overflow: visible; padding-bottom: 0; }
+.bracketScrollFull .bracket { grid-template-columns: repeat(var(--rounds), minmax(240px, 1fr)); }
+@keyframes fullIn { from { opacity: 0; transform: scale(0.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .full { animation: none; }
+  .editor, .flash > *::before { animation: none; }
+  .bOpenable, .scoreInput, .scoreButton { transition: none; }
+}
+@media (max-width: 767px) {
+  .fixture { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .fixtureEditing { grid-template-columns: minmax(0, 1fr); }
+  .formCol { display: none; }
+}
