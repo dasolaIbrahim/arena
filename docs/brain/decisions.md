@@ -235,3 +235,6 @@ The hub gets a second row at the same card size: the website (spec PW3, never bu
 ### 12:56 · "delete old arena app site"
 arena-app-fae7.netlify.app is deleted on Netlify (12:56; Netlify answered 204, the address now returns 404). Links to it no longer work; the one link for players is arena-design-system.netlify.app/phone/home. The scripts that built and redirected it are gone; the phone app's splash and preloads live on in `scripts/app-shell.mjs`. The web dashboard's "Open the app" now goes to /phone/today on the same site.
 
+### 12:56 · "also general users can create and manage their own mini tournaments.. usecases includes coleagues in a workplace, group of friends, schools or colleges etc"
+Players can start and run a small tournament of their own. Defaults (until the owner says otherwise): a four-step start (who's playing: Workplace · Friends · School · College · Other, and a name; sport and format: League or Knockout, 3 to 16 teams; where and when: an ARENA arena or "decide later"; joining: invite only by default, free by default or a fee per team through ARENA), then an invite link for WhatsApp. The organiser adds teams, starts it (fixtures from a round robin or a knockout bracket), enters scores and the table follows; ending or cancelling asks first. Specs P28 and P29 in docs/screens/player.md. Being built from 13:02.
+

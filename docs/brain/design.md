@@ -145,6 +145,12 @@ The current truth of the UI, updated every time a design decision is iterated or
 - 12:46 and 12:48, owner: "add 2 more cards for website and coming soon page .. and one empty card to balance the layout" · "stick with the size of the current cards". A second row of three at the same size: Website ("The public site", /website/), Coming soon (/coming-soon/), and an empty card that carries only a pitch drawn in court lines, nothing to read or press (hidden in one column). The line under the title is now "Each opens in a new tab."
 - The screens are real captures of the prototypes (`apps/web/public/hub/`), taken 22 Dec 12:41; retake them when a first screen changes a lot.
 
+## Add arena on the web, in steps (22 Dec 2026, 12:22 request, built 13:06)
+- A steps rail on the left (a sticky card): a circle marker per step joined by a thin line, the step's name and one short line. The current step: a Signal marker and a Chalk name on a lighter tone; done steps show a check; a step that breaks later shows an alert and "1 thing to fix". Steps not reached can't be clicked. The draft state sits at the rail's foot.
+- One panel on the right: the step's title, its fields under quiet group headings, then Back · Save draft (quiet) · Continue (the one Signal button; Submit for review on the last step).
+- Under 900 px the rail becomes "Step 2 of 6 · Where it is" over a thin progress bar. "How players see it" (the live card) sits under the rail on tall windows and in full on Review.
+- Six steps: The basics · Where it is · Photos · Hours and price · Rules and policy · Review and submit. Editing an arena uses the same steps, can jump anywhere, and saves with Save changes.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.
