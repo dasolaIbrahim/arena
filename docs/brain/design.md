@@ -189,3 +189,22 @@ The current truth of the UI, updated every time a design decision is iterated or
 - The card takes the size of the card beside it: `card` = ArenaCard (Explore's list, third place), `square` = SquareArenaCard (Home's "Near you" shelf, second place), `social` = 4:5 with the lockup and one inverse pill. Never first, one per list, gone on a search or when filters rule it out.
 - The loop (`motion.sponsored`, 7 s, starts and ends on the poster): hold, the lines and offer clear, the photo pushes in 1 → 1.05, the kick-off (centre circle and halfway line, Chalk 24 %) draws on top to bottom, the offer rises in, the photo settles back. Three loops in view, then the poster; off screen it stops. Still with reduce motion, save-data or 2G, weak phones.
 - The label: "Sponsored" first on the line under the name ("Sponsored · Yaba · 2.8 km"), label 600 in secondary grey. Never a badge, never green, never animated.
+
+## The calendar fold on merchant Today (22 Dec 2026, 13:14 request, built 13:25)
+- **Order:** stats · divider · Needs you · **Calendar** · Right now · Next up.
+- **`Fold` (ui-native):** a surface.base card whose head is a single press.
+  - The head holds the title (bodyStrong), one caption line under it, and a chevron that turns 180° on transform (250 ms, the one easing, reduced motion respected).
+  - Folded, the preview sits inside the press, so the whole card opens it. Opened, the body replaces the preview.
+  - The parent's LinearTransition carries the height, and the preview and body cross-fade.
+- **`DayRibbon` (ui-native, lanes.tsx):** one 10 pt track per pitch (sunken), running from 6 am to 11 pm.
+  - Bookings are Mint bars. A held hour is a 4 pt bar in line.strong.
+  - The hours already gone are dimmed, and a 2 pt Signal mark shows now.
+  - The axis reads 6 am · 12 pm · 6 pm · 11 pm in tertiary caption.
+  - Pitch names appear above each track only when there is more than one pitch.
+  - It isn't interactive. Status lives in the lanes, with symbol and word.
+- **Kit:** Owner section, "Calendar · folded to a strip per pitch, opens to the lanes".
+
+## The welcome's two ways in (22 Dec 2026, from the 20 Dec meeting)
+- "Sign up" (go, the one main button) → /sign-up.
+- "Continue as a guest" (ghost) → Home.
+- "I have an account" is gone from the welcome. Log in is linked from Sign up.

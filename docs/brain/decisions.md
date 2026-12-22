@@ -238,3 +238,44 @@ arena-app-fae7.netlify.app is deleted on Netlify (12:56; Netlify answered 204, t
 ### 12:56 · "also general users can create and manage their own mini tournaments.. usecases includes coleagues in a workplace, group of friends, schools or colleges etc"
 Players can start and run a small tournament of their own. Defaults (until the owner says otherwise): a four-step start (who's playing: Workplace · Friends · School · College · Other, and a name; sport and format: League or Knockout, 3 to 16 teams; where and when: an ARENA arena or "decide later"; joining: invite only by default, free by default or a fee per team through ARENA), then an invite link for WhatsApp. The organiser adds teams, starts it (fixtures from a round robin or a knockout bracket), enters scores and the table follows; ending or cancelling asks first. Specs P28 and P29 in docs/screens/player.md. Being built from 13:02.
 
+
+### About 13:10 · the team meeting notes (Google Doc, two meetings, 20 Dec) · about 13:12 "do all the action items"
+Done by the lead:
+- **Logo gap.** The lockup gap went from the book's 0.56 C to **0.36 C** from the dot to the A, after comparing five options (0.56 · 0.44 · 0.36 · 0.28 · 0.2 C) at 64 and 28 px. Anything tighter crowds the dot into the A at header size. `LOCKUP.gapC` is shared, so web, native and the splash follow.
+- **Icon rules.** They're in `packages/icons/README.md`. The repo has no GitHub remote yet, so they're ready to push once one exists.
+- **Welcome options.** The welcome now offers **"Sign up"** and **"Continue as a guest"**. A guest browses Home, and sign-up comes when they book. Log in stays one tap away on Sign up.
+
+Done by builders:
+- **Empty states.** Every screen that can be empty has one, using five shared drawings (24 cases on the phone, 18 on the web).
+- **Bracket.** The web dashboard's bracket can be expanded and shared.
+
+Still building: notifications (research and designs), the sponsored format, and the phone's bracket.
+
+Noted with no change: the brand line is now "Find, book, play and share". Three topics were discussed, and each keeps the current choice until the owner decides:
+- a 300 ms motion maximum (ours stays at 150 · 250 · 400)
+- more search filters
+- more sign-in methods (phone + code stays)
+
+### 13:11 · "this flow should start from the very begining, fresh user, walkthrough screen then onboarding flow" (on the hub's Players card)
+The Players card opens `/phone/?fresh=1`. That clears every saved `arena.*` key once, before anything reads it: an inline script in the exported page (`scripts/app-shell.mjs`), and `store.ts` on the dev server. The address then drops `?fresh`, so a reload mid-flow keeps the user's progress. The card's picture is now the walkthrough's first scene. The owner cards will do the same once the owner start exists.
+
+### 13:14 · "on the arena merchant mobile UI, make the calender a beautifully designed accordion, make the calender arcodion come immediately after needs you"
+On merchant Today, the calendar sits right after Needs you, as a fold.
+- **Folded:** "Calendar", one line ("13 hours booked · next at 6 pm"), and a thin strip per pitch across the day.
+- **Opened:** the lanes, as before.
+- **The strip uses one tone for every booking** and a thinner bar for a held hour, because status is never colour alone. The symbols and words stay in the lanes.
+- The fold stays as the owner left it, like the stats.
+
+### 13:16 · "also the merchant onboarding flow for both mobile and web is no where to be found, also i cant fint add arena in merchant mobile ??"
+What I found:
+- **Phone:** the owner's sign-up existed (P27, then M02's four steps, then M03), but it was reachable only from the player Menu. The hub's owner card skipped it by opening Today.
+- **Web:** the dashboard had no sign-up.
+- **Phone:** there was no way to add an arena.
+
+Two builders are on it:
+- **Phone:**
+  - The owner start runs P27 → sign up or log in → business → NIN → ID photo → your first arena → in review → Today.
+  - Add arena is in steps, like the web, and opens from Today's ＋, More's "Your arenas" and the arena chooser.
+  - A new owner's Today shows their own arena in review, not someone else's day.
+- **Web:** the owner start lives at `/m/start/`, a focused page without the sidebar. When it finishes, Overview shows the setup list with real progress, and a new arena appears as "In review".
+- **Hub:** the owner cards will open these starts.
