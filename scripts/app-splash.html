@@ -1,6 +1,6 @@
 <!--
   The web splash: what the phone app's HTML shell shows from the first byte, before the JavaScript has arrived.
-  scripts/build-app-site.mjs reads this fragment, fills each double-braced name from tokens/tokens.json (the source
+  scripts/app-shell.mjs reads this fragment, fills each double-braced name from tokens/tokens.json (the source
   of @arena/tokens) and puts it after <div id="root"> in the exported index.html. apps/mobile/src/app/_layout.tsx
   fades it out once the fonts are in and the app has mounted, then removes it.
 

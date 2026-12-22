@@ -138,6 +138,13 @@ The current truth of the UI, updated every time a design decision is iterated or
 - `StatusBadge` gained a `pill` size (the symbol and label in a pill on raised).
 - "Your tournaments" is an accordion. Folded, a `StackedCard` (raised, two tucked edges below) carries the count, one status line, one big figure (scoreM) with a short aside, the team, and form dots once there are three results. Opened, `StackHeader` ("Your tournaments" and a Show less pill) and one row per tournament: sport tile, name, a mark and a two-line caption, chevron. Finished tournaments show a trophy mark, never the red Closed symbol.
 
+## The hub (22 Dec 2026, 11:52 request)
+- Black canvas. Behind the title, the kick-off: a centre circle, its spot and the halfway line in `line.divider` (court lines are the brand's only illustration). The Live Pin lockup, then "PICK YOUR SIDE" at display 56 (40 under 900 px), then one line in secondary.
+- Three equal cards (equal on purpose: a chooser between peers), radius 24 on surface base. Each shows its own screen as the device it runs on: a phone standing in the middle of a raised stage, or a browser window leaning off the right edge. Then "Phone app" or "Web dashboard" (label, secondary), the audience (title 24) with the open-in-new-tab arrow, one line in secondary, and a 4 px foot: a third Signal on Pitch, after the owner's example.
+- Motion: the title and cards rise in once on load (staggered 80 ms). On hover the card lifts 4 px, the screen rises 8 px, the arrow nudges, and the Signal runs the whole foot. All transform; none with reduced motion.
+- 12:46 and 12:48, owner: "add 2 more cards for website and coming soon page .. and one empty card to balance the layout" · "stick with the size of the current cards". A second row of three at the same size: Website ("The public site", /website/), Coming soon (/coming-soon/), and an empty card that carries only a pitch drawn in court lines, nothing to read or press (hidden in one column). The line under the title is now "Each opens in a new tab."
+- The screens are real captures of the prototypes (`apps/web/public/hub/`), taken 22 Dec 12:41; retake them when a first screen changes a lot.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.

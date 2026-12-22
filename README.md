@@ -50,15 +50,14 @@ the prototype still reads fixtures because the contract has no endpoint yet.
 | `packages/copy`, `packages/format` | Every UI string; money, time and distance formatting (`₦12,500`, `7 pm`, `2.1 km`) |
 | `docs/` | The brief, strategy, design system, motion, screen specs, brand book, build plan; `docs/brain/` is the project's memory |
 | `studio/` | Screenshots, critiques, gate reviews, briefs |
-| `scripts/` | `build-design-site.mjs` and `build-app-site.mjs` (static exports), `deploy-netlify.mjs`, screenshot and token helpers |
+| `scripts/` | `build-design-site.mjs` (the one static site: hub, design system, phone app under `/phone`, web dashboard under `/m`), `app-shell.mjs` (the phone app's splash and preloads), `deploy-netlify.mjs`, screenshot and token helpers |
 
 ## Deploy
 
-Both sites are static files on Netlify, published from a machine that holds a Netlify token in an env file outside the repo:
+One static site on Netlify (https://arena-design-system.netlify.app), published from a machine that holds a Netlify token in an env file outside the repo. Its root is the hub, one card per audience: players at `/phone/home`, arena owners at `/phone/today` and `/m/`.
 
 ```bash
 node scripts/build-design-site.mjs && node scripts/deploy-netlify.mjs --dir apps/web/out --name arena-design-system --env-file <path to .env>
-node scripts/build-app-site.mjs    && node scripts/deploy-netlify.mjs --dir apps/mobile/dist-app --name arena-app --site-file scripts/netlify-app-site.json --env-file <path to .env>
 ```
 
 ## Rules of the house

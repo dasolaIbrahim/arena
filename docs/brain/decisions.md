@@ -226,3 +226,12 @@ Standing rule. Every new or changed component goes into Floodlight the same day:
 ### 12:22 · "the add arena flow on web should be categorized into steps instead of endless scroll"
 With the owner's "Add awardee" example: a steps rail on the left (each step a name and one short line), the current step's form in a panel on the right, Back and Continue. The merchant web Add arena form (W03) is being built that way by the batch 5b arena-form agent.
 
+### 11:52 · "we have too much links for general users mobile app... delete the rest and consolidate into omne link … create a page like the one i attched … upon click the link should open in a new tab.. designed with arena worldclass branding"
+One site, one link per audience. The root of arena-design-system.netlify.app is a hub ("Pick your side"), after the owner's scholarship example (title, one line, a card per audience with a two-tone foot). Players → /phone/home, arena owners on the phone → /phone/today, arena owners on the web → /m/; each card opens a new tab. Floodlight keeps /design-system/ (a quiet link at the foot of the hub). The old app site, arena-app-fae7, is not deleted: every path on it redirects to the same path under /phone, so links already shared keep working. Deleting it waits for the owner's word. (0b997f2)
+
+### 12:46 · "add 2 more cards for website and coming soon page .. and one empty card to balance the layout" · 12:48 "stick with the size of the current cards"
+The hub gets a second row at the same card size: the website (spec PW3, never built until now; it lives at /website/ because / is the hub) and a coming-soon page (new: the page before launch, with a phone-number waitlist, demo only), then one empty card for balance. A builder agent makes both pages; the hub cards go live with them. The old app site arena-app-fae7 now redirects every path to the same path under /phone (12:50).
+
+### 12:56 · "delete old arena app site"
+arena-app-fae7.netlify.app is deleted on Netlify (12:56; Netlify answered 204, the address now returns 404). Links to it no longer work; the one link for players is arena-design-system.netlify.app/phone/home. The scripts that built and redirected it are gone; the phone app's splash and preloads live on in `scripts/app-shell.mjs`. The web dashboard's "Open the app" now goes to /phone/today on the same site.
+

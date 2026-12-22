@@ -21,7 +21,8 @@ import { MerchantUiProvider, useMerchantUi } from "./ui";
 import s from "./shell.module.css";
 
 const W = en.merchantWeb;
-const APP_URL = "https://arena-app-fae7.netlify.app";
+// The phone app is served under /phone on the same site (scripts/build-design-site.mjs); the owner's side opens on Today.
+const APP_URL = "/phone/today";
 
 export function Shell({ children }: { children: ReactNode }) {
   return (

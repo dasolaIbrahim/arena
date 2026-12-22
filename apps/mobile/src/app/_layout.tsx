@@ -63,7 +63,7 @@ function BadgeRoom({ children }: { children: ReactNode }) {
 
 /**
  * The web's splash. The exported HTML shell paints a static Live Pin on Black from the first byte
- * (scripts/app-splash.html, put there by scripts/build-app-site.mjs), so a first visit on a phone is never a blank
+ * (scripts/app-splash.html, put there by scripts/app-shell.mjs), so a first visit on a phone is never a blank
  * page while the bundles download. Once the fonts are in and the app has committed, it fades on the one easing
  * (opacity only) and leaves the DOM. Two frames first, so the app's own first paint lands underneath it.
  */

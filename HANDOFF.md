@@ -97,7 +97,7 @@ The web dashboard reads every owner screen through one adapter. Same style as th
 
 ## 6. Deploy
 
-Static files on Netlify, published from a machine with a Netlify token in an env file outside the repo (see README). The app site is the phone app's web build at the root (`scripts/build-app-site.mjs`); the design-system site is the web export plus the same app under `/phone` (`scripts/build-design-site.mjs`). For the stores: `npx expo prebuild` then EAS Build; the native folders are generated and git-ignored.
+Static files on Netlify, published from a machine with a Netlify token in an env file outside the repo (see README). One site, built by `scripts/build-design-site.mjs`: the hub at the root, the design system, the phone app under `/phone` (with the splash and preloads of `scripts/app-shell.mjs`) and the web dashboard under `/m`. The separate app site was deleted on 22 Dec 2026. For the stores: `npx expo prebuild` then EAS Build; the native folders are generated and git-ignored.
 
 ## 7. Known gaps
 

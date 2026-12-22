@@ -1,5 +1,5 @@
 // Finishes the phone app's web export for a first visit on a phone (22 Dec 2026: the live app was blank for 8-16 s on a
-// first visit). Used by build-design-site.mjs, which serves the app under /phone, and by build-app-site.mjs (site root).
+// first visit). Used by build-design-site.mjs, which serves the app under /phone.
 //   1. the splash from scripts/app-splash.html (the Live Pin on Black, dot pulsing), which the root layout fades out;
 //   2. <link rel="preload"> for the three Sora files, so the fonts download beside the bundles, not after them;
 //   3. <link rel="preload"> for the first screen's route chunks, picked in the shell from the address (/home, /today)
