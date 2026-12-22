@@ -23,3 +23,4 @@ export * from "./social";
 export * from "./rise";
 export * from "./photo";
 export * from "./sponsored";
+export * from "./game";

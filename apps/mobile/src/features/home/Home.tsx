@@ -28,10 +28,11 @@ import { MonthCard } from "./months";
 import { madeForYou } from "./posters";
 import { useRefetchOnScenario } from "./refetch";
 import { SponsoredSlot, isSponsored, itemKey, sponsoredFor, withSponsored } from "@/features/sponsored/Sponsored";
+import { HomeNudge } from "@/features/game/parts";
 
 const NEAR_KM = 5;
 const DAY = 864e5;
-type Section = "live" | "made" | "near" | "months" | "feature" | "tournaments";
+type Section = "live" | "made" | "near" | "months" | "nudge" | "feature" | "tournaments";
 
 /** One quiet row in a tone container: one strong line and a chevron (no next game yet, or not signed in). */
 function QuietRow({ line, onPress }: { line: string; onPress: () => void }) {
@@ -127,6 +128,8 @@ export function Home() {
     if (made.length) out.push("made");
     out.push("near");
     if (session && months.data?.length) out.push("months");
+    // One small card toward the next badge, after your months (owner, 22 Dec 2026: gamification; at most one card here).
+    if (session) out.push("nudge");
     if (feature) out.push("feature");
     if (tournaments.length) out.push("tournaments");
     return out;
@@ -217,6 +220,7 @@ export function Home() {
         <Shelf data={months.data} keyOf={(m) => m.month} itemWidth={tallWidth(shelfW)} render={(m) => <MonthCard m={m} index={months.data.indexOf(m)} onPress={() => router.push("/bookings")} />} />
       </View>
     );
+    if (item === "nudge") return <HomeNudge />;
     if (item === "feature" && feature) return (
       <View style={{ gap: stack.item }}>
         <ShelfTitle title={en.home.topRated} />

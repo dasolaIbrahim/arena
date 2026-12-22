@@ -1,5 +1,7 @@
 // P13 My bookings: Upcoming · Past. Upcoming groups Today / This week / Later; today's game is the full ticket with its
-// state action. Past rows carry what matters: write a review, the refund, or the strike and where its dispute stands.
+// state action. Past is the player's history: it opens with this week's rings and streak and the trophy shelf (owner,
+// 22 Dec 2026, about 14:31: "these stats should also be part of the history module"), then the past games, whose rows
+// carry what matters: write a review, the refund, or the strike and where its dispute stands.
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -9,6 +11,8 @@ import { en } from "@arena/copy";
 import { naira } from "@arena/format";
 import { BookingCard, Button, EmptyState, Icon, MatchdayTicket, Press, Row, SegmentedControl, T, c, space, stack } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
+import { HistoryProgress, ProgressSkeleton } from "@/features/game/parts";
+import { SectionHead } from "@/features/home/parts";
 import { Async, Group, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioNow, useScenarioParam } from "./lib";
 import { listBookings } from "./data";
 
@@ -39,10 +43,18 @@ export function BookingsScreen() {
       <View style={{ marginTop: stack.block }}>
         <Async
           q={q}
-          skeleton={<RowsSkeleton rows={3} height={88} />}
+          skeleton={seg === "past"
+            ? <View style={{ gap: stack.block }}><ProgressSkeleton /><RowsSkeleton rows={3} height={88} /></View>
+            : <RowsSkeleton rows={3} height={88} />}
           empty={(list) => list.length ? null : seg === "upcoming"
             ? <EmptyState title={en.bookings.noUpcoming} body={en.bookings.noUpcomingBody} action={en.empty.bookingsAction} onAction={() => router.push("/explore")} />
-            : <EmptyState title={en.bookings.noPast} body={en.bookings.noPastBody} />}
+            : (
+              // Nothing played yet: the week (at zero, with its nudge) above the empty state; no empty shelf.
+              <View style={{ gap: stack.block }}>
+                <HistoryProgress />
+                <EmptyState title={en.bookings.noPast} body={en.bookings.noPastBody} />
+              </View>
+            )}
         >
           {(list) => (seg === "upcoming" ? <Upcoming list={list} /> : <Past list={list} />)}
         </Async>
@@ -81,14 +93,19 @@ function Upcoming({ list }: { list: Booking[] }) {
   );
 }
 
+/** The history: the week and the shelf first (they scroll away with the list; nothing sticks), then the past games. */
 function Past({ list }: { list: Booking[] }) {
   const now = useScenarioNow();
   return (
-    <Settle i={0}>
-      <Group inset={CARD_INSET}>
-        {list.map((b) => <PastRow key={b.id} b={b} now={now} />)}
-      </Group>
-    </Settle>
+    <View style={{ gap: stack.block }}>
+      <Settle i={0}><HistoryProgress /></Settle>
+      <Settle i={1} style={{ gap: stack.item }}>
+        <SectionHead title={en.progress.history.title} />
+        <Group inset={CARD_INSET}>
+          {list.map((b) => <PastRow key={b.id} b={b} now={now} />)}
+        </Group>
+      </Settle>
+    </View>
   );
 }
 

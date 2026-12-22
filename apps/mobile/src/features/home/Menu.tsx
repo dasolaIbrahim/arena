@@ -14,6 +14,8 @@ import { href } from "@/features/auth/session";
 import { shareText, useGoBack } from "@/features/shared/actions";
 import { prefsSummary } from "@/features/auth/prefs";
 import { AccountSheet, type AccountSheetName } from "@/features/account/sheets";
+import { useProgress } from "@/features/game/data";
+import { MenuScoreLine } from "@/features/game/parts";
 
 const ROW_H = 52;
 
@@ -45,6 +47,8 @@ export function Menu() {
   const [sheet, setSheet] = useState<AccountSheetName | null>(null);
   const close = useGoBack();
   const user = session?.user;
+  // The player score under your name (owner, 22 Dec 2026: "payer score (like snap score)").
+  const progress = useProgress(!!session);
 
   const quick: readonly { label: string; icon: IconName; go: () => void }[] = [
     { label: en.menu.quick.book, icon: "plus", go: () => router.replace("/explore") },
@@ -74,7 +78,7 @@ export function Menu() {
           <Avatar name={user?.name || en.core.menu.signIn} src={user?.avatarUrl ? photoUri(user.avatarUrl) : undefined} size={56} />
           <View style={{ flex: 1, gap: stack.pair }}>
             <T v="titleM" numberOfLines={1}>{user?.name || en.core.menu.signIn}</T>
-            <T v="caption" tone="secondary">{user ? en.menu.profile : en.core.menu.signInHint}</T>
+            {user && progress.data ? <MenuScoreLine progress={progress.data} /> : <T v="caption" tone="secondary">{user ? en.menu.profile : en.core.menu.signInHint}</T>}
           </View>
           <Icon name="chevron" size={20} color={c.text.secondary} />
         </Press>
