@@ -122,6 +122,11 @@ The current truth of the UI, updated every time a design decision is iterated or
 - **Menu (22 Dec 10:32):** Tournaments is the trophy icon, second in the quick row after Book; the Tournaments list row and the "Join a game" icon are gone, so the row stays at four.
 - Still open: real numbers from the API, basketball points per player, and a season view across tournaments.
 
+## The web splash (22 Dec 2026, about 11:55)
+- A first visit on a phone used to be a blank page for about 21 s on a slow connection (Fast 3G, 4x CPU, iPhone profile). The HTML shell now paints the Live Pin (primary version: Chalk pin, Signal dot, on Black) from the first byte, at about 0.7 s. The dot pulses 1 → 1.3 over 800 ms every 2 s on the one easing; nothing moves under reduced motion. The root layout fades it out in 250 ms (opacity only) once Sora has loaded and the app has drawn, then removes it.
+- Every value comes from tokens.json at build time (`scripts/app-splash.html`, filled by `scripts/build-app-site.mjs`). The pin is drawn from the same 48-unit construction as `@arena/brand`.
+- Also in the shell: the three Sora files and the first screen's route chunks preload beside the bundles (the walkthrough, Home or merchant Today, chosen from the saved app state), and zod's 60 locales are cut from the web bundle. Home's header lands at 19.6 s on that profile instead of 23.3 s; the rest is vendor code (Reanimated, gesture handler, Expo Router, RN-web) parsing on a slow CPU. Hashed files are cached for a year.
+
 ## Motion
 - One easing `cubic-bezier(0.22, 1, 0.36, 1)`, 150 / 250 / 400 ms, no bounce. Press feedback: scale 0.97 on pointer-down.
 - **Logo reveal** (ed. 2 p 59): pin fades up 0-250 ms, wordmark slides in 500-750 ms, the dot lights at 1000 ms. Reduced motion: the logo whole, dot lit and still.

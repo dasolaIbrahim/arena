@@ -198,3 +198,6 @@ Tournaments is the second round icon in the Menu's quick row (trophy), after Boo
 
 ### 10:40 · "also uuse ollamma on my system"
 Local Ollama models (qwen2.5:14b, qwen2.5-coder:14b, qwen3:14b, gemma3:12b) take every bounded task they can: copy reviews against the voice rules, first drafts of brain and critique notes, fixture data, summaries. Used from this pass on (the stats copy review found the plural and "Sets" label fixes; the design note below started as its draft) and written into every new agent brief. Earlier rule, same intent: 14 to 15 Dec in the memory notes.
+
+### About 11:55 · First load on a phone (from the "spawn multiple agent" pass)
+The live app showed nothing for a long time on a first visit. It now shows the Live Pin on Black within a second and fades into the app; fonts and the first screen's code download in parallel, and hashed files stay cached. Measured on a throttled phone profile: blank 21 s became the pin at 0.7 s; Home 23.3 s became 19.6 s. No lazy loading was added (routes were already split). Live 22 Dec 11:58 (ce5f177).
