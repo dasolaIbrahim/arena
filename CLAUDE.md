@@ -38,7 +38,7 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 
 **Calm screens, whole product (owner, 18 Dec 2026):** "some of the screen is too busiy and not aesthetically pleasing and not well spaced out" … "apply for the entire product". Generous spacing, one thing per row, content cards at full width (one arena per row, like a photo feed), surfaces step up in tone instead of outlines, nothing that isn't needed. **Before designing each screen, load the `refactoring-ui` skill** ("always use refractoring ui skill before designing each screen") and check the render against it.
 
-**The bar (owner, 18 Dec 2026):** a world-class, beautiful UI with no AI slop, and **Apple design taste with a heavy impact on the UI**. Read `~/.claude/skills/.agents/skills/apple-design/SKILL.md` (hidden skill set) before composing any screen, and audit every screen against the unslop catalogue (`unslop-diagnose`) before a gate. The brand book still wins on brand: one easing, no bounce.
+**The bar (owner, 18 Dec 2026):** a world-class, beautiful UI with no AI slop, and **Apple design taste with a heavy impact on the UI**. Read `.claude/skills/apple-design/SKILL.md` before composing any screen, and audit every screen against the unslop catalogue (`unslop-diagnose`) before a gate. The brand book still wins on brand: one easing, no bounce.
 
 **References are cloned, not hinted at** (owner, 23 Dec 2026, 00:45, the website request: "clone everything (movements, mouse clicks, animations, background effect, hover, text reveal, gallery, layout etc)"; 07:11 to 07:15: "you are obviously not using it", "i had told you all the aesthetic and creativity rules long time ago"). When the owner sends references, open them live, study their motion and interactions, and reproduce the effects closely in our own code with ARENA's content and brand; canvas and WebGL are allowed. Still no gradients, glows, blur or scrims, and never their code, images, fonts or text. Name the reference behind each effect when showing the work.
 
@@ -66,6 +66,6 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 - Use the studio subagents in `.claude/agents/` for their roles, and the commands in `.claude/commands/`. **Run independent agents concurrently** (docs/13 §A).
 - **Use local Ollama models** for every bounded task they can handle, via the `local-worker` agent (docs/13 §B). Install Ollama in Phase 0 if it's missing (ask the user first).
 - Visual references: 66 client images in `references/inbox/`, with a first-pass catalogue in `references/CATALOG.md`.
-- Load the relevant installed **design skills** before each kind of work (see the skill routing in `MASTER_PROMPT.md`).
+- Load the relevant **design skills** before each kind of work: they're in the repo (`.claude/skills/`), and `docs/SKILL_MAP.md` says which to load when.
 - Commit in small, named steps: `feat(player): P10 time picker + states`.
 - **Update the design system as components are added** (owner, 22 Dec 2026: "always update the design system as we add new components"). Every new or changed component goes into the phone kit (`apps/mobile/src/dev/KitchenSink.tsx`) and its Floodlight page in the same piece of work, then rebuild and redeploy Floodlight.

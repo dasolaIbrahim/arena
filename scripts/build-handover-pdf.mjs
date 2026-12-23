@@ -93,7 +93,7 @@ function md(text, headingShift = 0, idPrefix = "") {
 const FONT = (w, f) => `@font-face{font-family:Sora;font-weight:${w};src:url('${pathToFileURL(resolve(homedir(), "Library/Fonts", f)).href}')}`;
 const CSS = `
 ${FONT(400, "Sora-Regular.ttf")}${FONT(600, "Sora-SemiBold.ttf")}${FONT(800, "Sora-ExtraBold.ttf")}
-:root{--black:#0A0B0A;--night:#0F3B2B;--pitch:#1F9D63;--signal:#22E27A;--chalk:#F3F1EA;--stone:#8A918D;--ink:#2A302C;--line:rgba(10,11,10,.12);--soft:#E8E6DE}
+:root{--black:#0A0B0A;--night:#0F3B2B;--pitch:#1F9D63;--signal:#22E27A;--chalk:#F3F1EA;--stone:#8A918D;--ink:#2A302C;--line:rgba(10,11,10,.12);--soft:#E8E6DE;--red:#B4261F}
 *{box-sizing:border-box}
 @page{size:A4;margin:22mm 18mm 20mm 18mm}
 html,body{margin:0;font-family:Sora,sans-serif;font-weight:400;font-size:10.5pt;line-height:1.55;color:var(--black);background:#fff;-webkit-font-smoothing:antialiased}
@@ -135,6 +135,9 @@ hr{border:0;border-top:1px solid var(--line);margin:16pt 0}
 a{color:var(--night);text-decoration:none;border-bottom:1px solid rgba(15,59,43,.3)}
 strong{font-weight:600}
 .note{background:var(--soft);border-radius:8pt;padding:10pt 12pt;margin:0 0 12pt}
+.warn{background:var(--red);color:#fff;border-radius:8pt;padding:12pt 14pt;margin:0 0 14pt;break-inside:avoid}
+.warn p{margin:0}
+.warn .warn-h{font-size:9pt;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4pt}
 .kicker{font-size:9pt;font-weight:600;color:var(--pitch);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6pt}
 `;
 
@@ -152,7 +155,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
 <section class="cover">${markSvg ? `<div class="mark">${markSvg}</div>` : ""}<h1>ARENA<br>Handover</h1><p class="sub">${esc(META.sub)}</p>
 <div class="meta"><div><b>${esc(META.from)}</b>${esc(META.fromLine)}</div><div><b>${esc(DATE)}</b>${esc(META.dateLine)}</div><div><b>${esc(META.site)}</b>${esc(META.siteLine)}</div></div></section>
 <section class="toc"><h2>Contents</h2><ol>${tocHtml}</ol></section>
-${parts.map((p) => `<section class="part">${p.kicker ? `<p class="kicker">${esc(p.kicker)}</p>` : ""}<h1 id="${p.id}">${esc(p.title)}</h1>${p.lead ? `<p class="note">${inline(p.lead)}</p>` : ""}${p.body.html}</section>`).join("\n")}
+${parts.map((p) => `<section class="part">${p.kicker ? `<p class="kicker">${esc(p.kicker)}</p>` : ""}<h1 id="${p.id}">${esc(p.title)}</h1>${p.warn ? `<div class="warn" role="note"><p class="warn-h">Please note</p><p>${inline(p.warn)}</p></div>` : ""}${p.lead ? `<p class="note">${inline(p.lead)}</p>` : ""}${p.body.html}</section>`).join("\n")}
 </body></html>`;
 
 if (HTML_OUT) writeFileSync(HTML_OUT, html);

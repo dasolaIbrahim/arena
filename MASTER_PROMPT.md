@@ -42,7 +42,7 @@ The original source documents are summarised in `docs/00_brief.md`: BRD v1.1 (bu
 Rituals (`.claude/commands/`): `/intake`, `/tiles`, `/screen <ID>`, `/critique <ID>`, `/qa <ID>`, `/usability <phase>`, `/gate <n>`.
 
 ## 3. Skill routing: use the installed design skills, in the best order
-First, **list the skills installed on this machine** (personal `~/.claude/skills` and project skills) and write `docs/SKILL_MAP.md` mapping each to a role and phase. The client has these installed (names may differ slightly; match them by description):
+**The skills ship with this repo, in `.claude/skills/`** (Claude Code loads them by itself), and `docs/SKILL_MAP.md` maps each to a role and phase, with its source and licence. If this machine has more (personal `~/.claude/skills`), add them to the map. The routing:
 
 | Skill (expected) | Load it when | Used by |
 |---|---|---|
@@ -70,7 +70,7 @@ Work autonomously inside a phase. **At each gate, stop**, run `/gate <n>` and wa
 
 - **Phase 0 · Intake:** run `/intake`. **In parallel**, it runs the reference synthesis of all 66 images (`references/SYNTHESIS.md`), the onboarding research (`docs/research/onboarding.md`), the Ollama setup and model pull, and the monorepo scaffold. It also builds the skill map. Ask the user one question only: whether the backend has an OpenAPI spec or shared types. → **GATE**
 - **Phase 1 · Direction:** run `/tiles` to build 3 style tiles (A faithful to Floodlight, B editorial and poster-led, C minimal and Apple-calm), all on the Live Pin brand and dark first. The client picks one. → **GATE**
-- **Phase 2 · Foundations:** monorepo, tokens pipeline, fonts (Archivo Expanded for display + Inter Tight for text, from `07_Final_Assets/fonts` or Google Fonts; tabular numerals), icons, the brand package (Logo, PinMark × 6 statuses, MapPin × 7 sports, app icon), every component in the `04` inventory with all states, Kitchen Sink (mobile + web), format and copy packages with tests, the mock ApiClient with the scenario switcher and fake realtime. → **GATE**
+- **Phase 2 · Foundations:** monorepo, tokens pipeline, fonts (Sora from Google Fonts: ExtraBold 800 capitals for display, 400 and 600 for text; tabular numerals), icons, the brand package (Logo, PinMark × 6 statuses, MapPin × 7 sports, app icon), every component in the `04` inventory with all states, Kitchen Sink (mobile + web), format and copy packages with tests, the mock ApiClient with the scenario switcher and fake realtime. → **GATE**
 - **Phase 3 · Splash + animated walkthrough** (mobile + web hero version). → **GATE** (screen recording)
 - **Phase 4 · Player core loop** P02–P12 → **GATE**
 - **Phase 5 · Player after booking** P13–P17, P23 → **GATE**

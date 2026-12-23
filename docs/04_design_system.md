@@ -2,7 +2,7 @@
 
 Tokens live in `tokens/tokens.json`. That file is the source of truth; this document explains how to use them. **Never hard-code a colour, size, radius or duration in a component.**
 
-> **18 Dec 2026:** the final brand book is folded in as `docs/15_brand_final.md`, and tokens are at v2. Where a line below disagrees with docs/15 (palette names, Inter Tight for text, the six type sizes, radii, one easing, "7 pm"), docs/15 wins.
+> **18 Dec 2026:** the final brand book is folded in as `docs/15_brand_final.md`, and tokens are at v2. Where a line below disagrees with docs/15 (palette names, Sora for display and text, the six type sizes, radii, one easing, "7 pm"), docs/15 wins.
 
 ## 1. Colour
 
@@ -37,11 +37,12 @@ Tokens live in `tokens/tokens.json`. That file is the source of truth; this docu
 
 Amber, grey and red hex values are a studio proposal that matches the logo book swatches; confirm them with the brand designer (see the open questions).
 
-## 2. Typography: Sora for display and text (owner, 18 Dec 2026; overrides Archivo Expanded + Inter Tight from the brand book pp 19-21; the wordmark is Sora ExtraBold too, drawn as outlines, owner 18 Dec 21:25)
+## 2. Typography: Sora for display and text (owner, 18 Dec 2026; brand book ed. 2, pp 25-28)
 
-- **Archivo Expanded** (Archivo at width 125), **weight 800 only, capitals always**, for headlines, scores, prices, distances and times. Type in sentence case and let the style set the caps. Never under 20 px, never body text or labels. Tracking −0.5% at 40 to 56 px, leading 1.0 to 1.08.
-- **Inter Tight** for everything you read: 400 text, 500 labels and buttons, 600 titles and emphasis. Sentence case everywhere. **Never** set body copy, buttons or list rows in Archivo.
-- **Six sizes, nothing in between:** 56 and 40 (display), 24 (titleL, 600), 20 (titleM 600 / lede 400), 17 (body, bodyStrong, button), 14 (label 500, caption 400). Scores in display at 56, 40 or 24.
+- **Display: Sora ExtraBold 800, capitals always**, for headlines, scores, prices, distances and times. Type in sentence case and let the style set the caps. Never under 20 px, never body text or labels. Only as big as its job: 24 for headlines, tickets and totals; 40 and 56 for posters and specimens. Tracking −0.5% at 40 to 56 px, leading 1.0 to 1.08.
+- **Text: Sora 400 and 600, no 500.** 400 for everything you read; 600 for names, labels, buttons, titles and emphasis. Sentence case everywhere. **Never** set body copy, buttons or list rows in the display style.
+- **The wordmark** is Sora ExtraBold drawn as outlines (owner, 18 Dec 21:25), never typed.
+- **Six sizes, nothing in between:** 56 and 40 (display), 24 (titleL, 600), 20 (titleM 600 / lede 400), 17 (body, bodyStrong, button), 14 (label 600, caption 400). Scores in display at 56, 40 or 24.
 - **Tabular numerals everywhere** for money, time, countdowns and counts.
 - On one card, use at most 3 sizes and 2 weights. Body text is 17, never below 14; caption (14) is for metadata only, never for a sentence the user must read to act.
 - No uppercase labels, no eyebrows. No full stop on a one-line headline, caption or button. 45 to 75 characters per line.
@@ -75,7 +76,7 @@ Amber, grey and red hex values are a studio proposal that matches the logo book 
 ## 6. The Live Pin (final) & status badges. Full spec: `docs/15_brand_final.md` §1, §4, §5; short version `brand/LOGO.md`
 
 - `<Logo variant="mark|wordmark|lockup|stacked" status?="live|available|booked|full|ask|closed" dot?="live|mono" />`
-  - Lockup: the pin + ARENA in Archivo Expanded 800 (the brand's outline file when it arrives), chalk on dark grounds, black on light. The Signal dot is always lit.
+  - Lockup: the pin + ARENA in Sora ExtraBold, drawn as outlines (`packages/brand/src/wordmark.ts`), chalk on dark grounds, black on light. The Signal dot is always lit.
   - A status badge takes the dot's place inside its cut. The pin itself never changes colour.
 - `<MapPin sport="football5|basketball|tennis|volleyball|padel|track|swimming" status=… selected? />`
   - A stadium-shaped head with the court cut through it (22 × 13 window, 1.6-unit lines) and the badge on the shoulder. 32 to 48 px; below 32, the plain mark.

@@ -67,7 +67,7 @@ Benchmarks: what to **take** and what to **avoid**.
 
 **Visual territory we're designing in: "Floodlight"** (see `02_strategy.md`)
 - Night stadium photography: black grounds and lit grass. Chalk lines painted on courts. Scoreboard numerals. Matchday tickets. Top-down court geometry.
-- Typographic voice: wide, heavy, poster-like headlines (Archivo Expanded, which matches the Match Day direction) against calm, readable UI text.
+- Typographic voice: wide, heavy, poster-like headlines (now Sora ExtraBold in capitals, which matches the Match Day direction) against calm, readable UI text.
 
 **Visual references from the client:** pending. They go in `references/inbox/`. Claude Code runs the intake protocol in `references/README.md` and writes `references/SYNTHESIS.md` **before** Phase 1.
 

@@ -70,7 +70,7 @@ All three use the Live Pin, dark first, the locked palette and the same four sam
 
 | Tile | The idea | Driven by |
 |---|---|---|
-| **A · Faithful Floodlight** | The docs as written, plus the line grammar above (dashed open, solid settled, lit now). Photo-above sheets, a lens dock, scoreboard numerals in Archivo Expanded | 13-18-09 · 13-20-27 · 13-14-01 · 13-07-05 · 13-22-55 · 13-23-40 · 12-02-12 |
+| **A · Faithful Floodlight** | The docs as written, plus the line grammar above (dashed open, solid settled, lit now). Photo-above sheets, a lens dock, scoreboard numerals in Sora ExtraBold | 13-18-09 · 13-20-27 · 13-14-01 · 13-07-05 · 13-22-55 · 13-23-40 · 12-02-12 |
 | **B · Editorial, poster-led** | Matchday turned up. Big wide headlines, ghost numerals, wide-tracked names, bracket-poster layouts, photo mosaics. Most energy, most risk to "one idea per screen" | 13-15-34 · 13-18-44 · 13-20-14 · 13-20-07 · 13-06-57 · 13-06-01 · 12-00-49 |
 | **C · Minimal, Apple-calm** | Monochrome restraint. One number per view, dot-matrix countdowns, generous space, almost no borders, green only when something is live | 13-05-42 · 13-25-55 · 13-21-44 · 13-21-52 · 13-22-08 · 13-26-29 · 13-21-10 |
 
@@ -300,7 +300,7 @@ Studio lean, to test in the tiles, not a decision: A's structure with C's restra
 - What it is: A workout app profile and schedule (iOS), dark with a warm top glow.
 - What the client likes: ★ (CATALOG) My bookings layout and type energy.
 - Steal (specific, transferable): Heavy uppercase titles (the name and each session) in 2 lines, poster style. Three stats in a row: small grey label above the value, hairlines between. A segmented control with counts in the labels ("upcoming (3)", "completed (12)"); the active segment is a chalk pill with dark text. List rows: square photo thumb (radius ~16) left, a 2-line title, a small duration chip, and a right-aligned date (white) over the time (grey).
-- Don't take: The condensed typeface (ARENA uses Archivo Expanded, which is wider, so keep arena names to 2 lines at titleL 24); the red "hard" chip (red = Closed only); the orange top glow.
+- Don't take: The condensed typeface (ARENA uses Sora, a wide geometric sans, so keep arena names to 2 lines at titleL 24); the red "hard" chip (red = Closed only); the orange top glow.
 - Maps to ARENA: P13 My bookings ("Upcoming (2) · Past (14)"); BookingCard with the date and time column on the right; the P25 stats row.
 - Token impact: none. The SegmentedControl thumb should use surface.inverse (chalk) to match the tab-bar lens.
 - CATALOG check: confirmed, with the typeface note.
@@ -365,14 +365,14 @@ Studio lean, to test in the tiles, not a decision: A's structure with C's restra
 - Steal (specific, transferable): Rows where the rank is a huge numeral (~120 px, about 1.6x the row height) at ~15% opacity, cropped by the row's left edge, with the avatar overlapping it. Period filter pills, the active one solid.
 - Don't take: Purple; anime avatars; star currency; the 3D podium.
 - Maps to ARENA: P19 final standings (top 8 rows); a tournament results share card (PW2); the "your row" in StandingsTable.
-- Token impact: Proposal: a decorative `scoreGhost` style (Archivo Expanded 800, ~96 pt, line.default colour), hidden from screen readers, with the real rank also shown as text.
+- Token impact: Proposal: a decorative `scoreGhost` style (Sora ExtraBold 800, ~96 pt, line.default colour), hidden from screen readers, with the real rank also shown as text.
 - CATALOG check: confirmed.
 
 ### REF-13-18-52 · Streamer dashboard in pixel type: balance and payout, labelled bars
 - What it is: A streaming creator dashboard (iOS), black with lime and a bitmap font.
 - What the client likes: No note; studio read below. (CATALOG: earnings tiles.)
 - Steal (specific, transferable): Balance and its action on one row: amount | count | Payout button. A bar chart with each value printed on top of its bar and no axis; bars fade toward the bottom. Goal cards with a thin progress bar and the target in words ("Get 1000 followers"). A square "Go live" button in the centre of the tab bar.
-- Don't take: Pixel type for text (Archivo only); pink and blue bars; all caps everywhere.
+- Don't take: Pixel type for text (Sora only); pink and blue bars; all caps everywhere.
 - Maps to ARENA: M09 Earnings ("₦142,000 this week · Payout Fri" with Withdraw on the same row); W14 Analytics direct bar labels; the merchant centre ＋ quick add (M06 Mark in use). The pixel numerals tie to the dot-matrix idea in 13-25-55: countdown digits only, if at all.
 - Token impact: none.
 - CATALOG check: confirmed.
@@ -401,7 +401,7 @@ Studio lean, to test in the tiles, not a decision: A's structure with C's restra
 - What it is: A presentation shot for a cricket tournament app (MTJF Cricket 2026), playoffs screen. A poster headline sits above a phone showing the qualifier and eliminator bracket. The back arrow, "Visit site" and expand buttons belong to the screenshot viewer, not the design.
 - What the client likes: ★ in CATALOG: the bracket, the LIVE match card and the "road to the final" storytelling.
 - Steal (specific, transferable): The first two matches sit side by side as cards. Each has an uppercase eyebrow with round, status and time ("QUALIFIER 1 · LIVE · 10 Nov · 5:45 PM"), team rows below, and scores right-aligned in tabular numerals. Connectors are 1 px dashed lines. Small outlined pill labels sit on the lines themselves ("LOSER", "WINNER", and a vertical "Q1 WINNER"), so the path explains itself with no legend. Unknown teams are dashed empty circles with placeholder text ("Q1 LOSER"), so a slot still to be decided looks empty, not broken. Only the final gets a filled band. In the headline, the last word is in the accent colour ("the final.").
-- Don't take: The gold and orange (live green only on the LIVE label and the winner's path, chalk lines everywhere else). The warm glow behind the phone (neon glow is banned). Team logos and the foundation's branding. The italic placeholder text (use Archivo regular in text.tertiary).
+- Don't take: The gold and orange (live green only on the LIVE label and the winner's path, chalk lines everywhere else). The warm glow behind the phone (neon glow is banned). Team logos and the foundation's branding. The italic placeholder text (use Sora 400 in text.tertiary).
 - Maps to ARENA: Bracket component in P20 My tournaments (Bracket tab), P19 Tournament detail (Ongoing state), W09 Manage tournament. 06b scene 4. PW2 tournament page and its OG image.
 - Token impact: Proposal: a dashed line pattern (1 px, 4 on, 4 off, line.strong) for undecided bracket paths. A path turns solid once its match is played.
 - CATALOG check: Confirmed. Add: undecided teams appear as dashed circles, and the path labels sit on the connectors as small pills. The "Grand final" band is an orange gradient, not gold.
@@ -409,7 +409,7 @@ Studio lean, to test in the tiles, not a decision: A's structure with C's restra
 ### REF-13-20-07 · WNBA Playoffs '24 bracket poster
 - What it is: A league social poster. Team logo tiles in the first round, empty filled slots for the semis and finals, on an orange-to-purple gradient.
 - What the client likes: No ★. CATALOG: poster bracket for OG and share images.
-- Steal (specific, transferable): Round names in heavy, wide uppercase, stacked over two lines above each column ("SEMI / FINALS"). That is Archivo Expanded 800 already. Faint basketball court markings are drawn behind the bracket at about 6 to 8% opacity. Court lines as a background texture is our Chalk & Pitch pillar exactly. Undecided slots are solid blocks, not outlines, so the poster reads as "still to play". Connectors are 2 px elbows.
+- Steal (specific, transferable): Round names in heavy, wide uppercase, stacked over two lines above each column ("SEMI / FINALS"). That is Sora ExtraBold 800 in capitals already. Faint basketball court markings are drawn behind the bracket at about 6 to 8% opacity. Court lines as a background texture is our Chalk & Pitch pillar exactly. Undecided slots are solid blocks, not outlines, so the poster reads as "still to play". Connectors are 2 px elbows.
 - Don't take: League logos, team logos and the sponsor mark (IP). The gradient. Orange slots (use ink.800 blocks with a chalk hairline).
 - Maps to ARENA: PW2 OG image (1200 × 630, "sport court illustration" is already in the spec). Background for 06b scene 4. The Bracket empty state before the draw.
 - Token impact: none (line.chalk at 8% already fits the court-marking texture).
@@ -439,7 +439,7 @@ Studio lean, to test in the tiles, not a decision: A's structure with C's restra
 - Steal (specific, transferable): Rank numerals at about 96 pt and about 12% opacity sit behind the left of each row, clipped by the row's edge. The number is texture first and data second. The avatar overlaps it. The ranks sheet has a handle and overlaps the podium base, so the top three stay in view. Period filters are pills (Daily · Weekly · Monthly).
 - Don't take: Purple. 3D podium blocks (3D is an anti-goal; use a flat three-step podium drawn in chalk lines). Anime avatars. The red winner name. The star currency.
 - Maps to ARENA: Tournament results and StandingsTable (P20 Standings and Results tabs). The optional "Top players at Legends Court" hook on P09. Rank on P25 Profile.
-- Token impact: Proposal: a `scoreGhost` style (Archivo Expanded 800, 96 pt, text.primary at 8 to 12%) for decorative rank numbers. Hidden from screen readers; the real rank is also shown as text.
+- Token impact: Proposal: a `scoreGhost` style (Sora ExtraBold 800, 96 pt, text.primary at 8 to 12%) for decorative rank numbers. Hidden from screen readers; the real rank is also shown as text.
 - CATALOG check: Confirmed.
 
 ### REF-13-20-49 · Streak onboarding and "New streak" celebration (three screens)
@@ -518,7 +518,7 @@ Studio lean, to test in the tiles, not a decision: A's structure with C's restra
 - What it is: A light travel-app sheet. A serif headline, one line under it, a row of photo thumbs, duration pills (1 h · 1.5 h · 2 h · More) and a black "Build my 1.5 h walk" button.
 - What the client likes: ★ in CATALOG: the duration selector.
 - Steal (specific, transferable): The CTA repeats the choice ("Build my 1.5 h walk"). Ours becomes "Book 1.5 h · ₦18,750". Duration pills are tall (about 56 pt), outlined when idle and solid when picked. The last pill, "More", opens a sheet. Only four choices on screen. A full-width pill CTA (about 64 pt) sits right under the choice.
-- Don't take: The serif headline (we use Archivo). Squircle photo thumbs with white strokes. The chatty voice ("I'll sneak in a few gems").
+- Don't take: The serif headline (we use Sora). Squircle photo thumbs with white strokes. The chatty voice ("I'll sneak in a few gems").
 - Maps to ARENA: P10 duration selector and CTA label. M06 Mark in use duration. P11 Checkout CTA label.
 - Token impact: none (Button L is 56).
 - CATALOG check: Confirmed.

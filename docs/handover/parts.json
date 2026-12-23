@@ -61,13 +61,13 @@
       "kicker": "Appendix A",
       "file": "docs/handover/master-prompt-original.md",
       "shift": 1,
-      "lead": "You don't need this to work on ARENA: the prototype in your hands is what it produced. It is here as the template for starting the next product from scratch, at studio level and without the AI-made look. This is the original, as pasted into Claude Code on 18 December 2026; the copy in the repository carries three amendments from the owner's decisions that day (the arena as the bookable unit, the final fonts, the final brand)."
+      "lead": "You don't need this to work on ARENA: the prototype in your hands is what it produced. It is here as the template for starting the next product from scratch, at studio level and without the AI-made look. This is the original, as pasted into Claude Code on 18 December 2026, with one correction: the typeface is Sora, the owner's final choice that day. The copy in the repository carries three amendments from the owner's decisions that day (the arena as the bookable unit, the final fonts, the final brand)."
     },
     {
       "title": "The ARENA Studio kit",
       "kicker": "Appendix B",
       "file": "docs/handover/kit.md",
-      "lead": "The folder the master prompt was pasted into. Copy its shape for the next product: the same files, filled with the new product's brief, brand and references."
+      "warn": "Don't use this kit again. It is what ARENA was built from, and the finished project is already on GitHub. It is here only so you can see what the owner gave Claude to build the solution. The kit itself was generated with Claude in the normal chat interface, from prompts in the owner's own words together with the project documentation."
     }
   ]
 }

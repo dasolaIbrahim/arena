@@ -1,0 +1,15 @@
+{
+ "source": "github.com/rampstackco/brand-identity",
+ "licence": "MIT",
+ "edits": "frontmatter name brand-identity -> rampstack-brand-identity only",
+ "notes": "markdown only; its logo-design includes monogram architectures, which the owner's brief bans: apply research/design/OWNER_TASTE.md rules on top",
+ "installed": "2026-11-20",
+ "installed_by": "orchestrator after independent review (scan + targeted reads); R5 vetting: research/skills/VETTING.md",
+ "installed_file_sha256": {
+  "LICENSE": "7957f4b291988f21be7cb75637d2efb6edd0369a95d3814cac7ef931f7f10b7c",
+  "README.md": "c7e7280acebdb3f39790349e22f032cfb6421f74e09c47a38db144385a416544",
+  "SKILL.md": "47bb7f6611e77ec843de1bba91f1d51706d0d77c1076ab457ca181365a38721c",
+  "references/contrast-and-accessibility.md": "180f2472fca45b4ac0cf17dd8c23dc2b1dcc2ee408cf908387e44b863b0b494c",
+  "references/identity-system-spec.md": "57c239004570288f85abf57b6ff14b621b6f2b26da339187479e420891abf168"
+ }
+}

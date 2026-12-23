@@ -25,6 +25,7 @@ Keep them current. Each new request goes into `TODO.md`, each decision into `dec
 
 - **Slash commands** (`.claude/commands/`): `/screen <ID>` takes a screen through the studio loop, `/critique <ID>` scores it on the rubric, `/qa <ID>` runs the checklist, `/usability` walks the personas through the flows, `/gate <N>` prepares a review.
 - **Roles** (`.claude/agents/`): creative director, design critic, design-systems engineer, frontend engineer, interaction designer, motion designer, QA and accessibility, UX researcher, UX writer, visual designer, and a local worker that hands tasks to Ollama.
+- **Skills** (`.claude/skills/`): the design skills the studio loads before each kind of work: frontend design, Apple design, the unslop passes, motion, brand, accessibility and code safety. `docs/SKILL_MAP.md` says which to load when, with each one's licence; the few that can't be published are listed there with where to get them.
 - **Local models**: with Ollama installed, `scripts/ollama.sh <model> "<prompt>" [files]` hands bounded tasks to a model on your machine: first drafts, proofreading, QA reads.
 - **Floodlight** (`/design-system`): every token and component. When you add or change a component, add it to both kitchen sinks and rebuild the site.
 

@@ -2,7 +2,7 @@ ARENA was not prompted screen by screen. It came out of a kit, a master prompt a
 
 ## Start with a kit
 
-Before Claude Code was opened, the owner prepared one folder:
+Before Claude Code was opened, the owner prepared one folder, generated with Claude in the normal chat interface from prompts in the owner's own words and the project documentation:
 
 - `MASTER_PROMPT.md`: the mission and the process.
 - `CLAUDE.md`: the project's memory, with its locked decisions and non-negotiables. Claude Code loads it by itself in every session.

@@ -25,13 +25,13 @@ Also here: `signal-green-primary.png` (the Signal swatch the owner sent with "us
 
 ## Rules you can read straight off the pictures
 - **Night is a ground for players.** Seven of the sixteen posters sit on Night with chalk type and chalk pins. It is not a merchant-only colour. (Raised at the Phase 1 gate against the kit's Dugout rule.)
-- **Pills are inverse surfaces.** On dark grounds a pill is Chalk with Black text; on light grounds Black with Chalk text. The badge leads, then Inter Tight 500 text; the pill is fully round; it sits over photos (top left or bottom centre), beside the lockup, or under a table. One pill per layout.
+- **Pills are inverse surfaces.** On dark grounds a pill is Chalk with Black text; on light grounds Black with Chalk text. The badge leads, then Sora 600 text; the pill is fully round; it sits over photos (top left or bottom centre), beside the lockup, or under a table. One pill per layout.
 - **The dot is the only Signal on the page** except in a Live badge. Headlines, pins and buttons are never Signal. The giant dot in posters 01, 04 and 09 is the dot of a giant pin or container, not decoration.
-- **Headlines**: Archivo Expanded 800 caps, two lines of 3 to 6 words, tight leading, left-aligned, bottom third. Support line one sentence, no full stop, Stone-grey on dark and dark grey on light.
-- **The footer is the app's voice**: the Night app-icon tile (hairline outline on dark), "ARENA" in Inter Tight 600 with "Find, book and play near you" under it in Stone, and the store badges as inverse pills.
+- **Headlines**: Sora ExtraBold 800 caps, two lines of 3 to 6 words, tight leading, left-aligned, bottom third. Support line one sentence, no full stop, Stone-grey on dark and dark grey on light.
+- **The footer is the app's voice**: the Night app-icon tile (hairline outline on dark), "ARENA" in Sora 600 with "Find, book and play near you" under it in Stone, and the store badges as inverse pills.
 - **Photos**: warm, real, Lagos; rounded rectangle (radius about 36 on the 1200 grid), the pin, the arch or the circle; never a sliver, never green-tinted.
 - **Lines**: court lines, brackets and map streets are the brand's illustration language. Thin, one colour, a lighter green on Night, dark green on Black, Mint on Chalk. No other illustration.
-- **The app's card (poster 08)** is the product's card: chalk surface on a dark photo, the status pill first, the name in Inter Tight 600, the meta line "Surulere, 2.1 km away, 8 playing" in Stone, radius about 16.
+- **The app's card (poster 08)** is the product's card: chalk surface on a dark photo, the status pill first, the name in Sora 600, the meta line "Surulere, 2.1 km away, 8 playing" in Stone, radius about 16.
 
 ## Where this feeds
 - `studio/tiles/brief.md`: every tile cites these by number alongside its inbox references; the map piece follows poster 02, the ticket piece follows poster 10, the card follows poster 08, the badge row follows poster 11.

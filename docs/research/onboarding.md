@@ -203,7 +203,7 @@ Ranked by how much each one helps a first-time player in Lagos, how well it fits
 
 ### Changes, in order
 1. **Welcome end state:** replace **Continue with phone** with **Find a game** (go). Keep **I have an account** (ghost). The brand line and the live ticker stay.
-2. **Add W1 "What do you play?"** after Welcome (idea 3). It has 8 court-line tiles, multi-select, a live count line, **Next**, and "Not now" at top right. Headline in Archivo Expanded, no body line.
+2. **Add W1 "What do you play?"** after Welcome (idea 3). It has 8 court-line tiles, multi-select, a live count line, **Next**, and "Not now" at top right. Headline in Sora ExtraBold capitals, no body line.
 3. **Add W2 "Where do you play?"** (idea 4). It has district chips and **Use my location**. This screen replaces P04 in the first run. Ask for location here and design for Approximate. Ask for precise location at the first check-in (P15), which is the only place the 200 m ring needs it.
 4. **End W2 with the radar payoff** (idea 1), then **Show me** → P05 Home, already filtered (idea 5). Prefetch the venue index and live counts while the splash plays. Never show an invented count, on the ticker or anywhere else. If the data isn't back, hide the number, as the O state already does.
 5. **Scene 2:** the person taps Court 2 · 7pm (idea 2). Delete the ghost finger. Add the 3 s fallback.

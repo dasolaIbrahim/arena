@@ -1,44 +1,68 @@
-# Skill map: installed skills → studio roles and phases
+# Skill map: which skill to load for which work
 
-Checked 18 Dec 2026 on the owner's Mac (personal skills in `~/.claude/skills`, the hidden set in `~/.claude/skills/.agents/skills`, plugin skills, and this project's `.claude/agents` and `.claude/commands`). When skills disagree, this order wins: locked decisions → PRD principles (60fps, low data, sunlight, one thumb, honest money) → docs/04 design system → skill advice.
+The design skills this project uses are in the repo, in **`.claude/skills/`**. Claude Code loads them by itself for anyone who opens the project, so there is nothing to install or look for. The few that can't be published here are listed at the end, with where to get them.
 
-## Expected skills (MASTER_PROMPT §3) and what we use for each
+**The rule (MASTER_PROMPT §3):** load the relevant skill(s) before each kind of work, and apply their checklists explicitly in critiques. When skills conflict, this order wins: locked decisions (`CLAUDE.md`) → PRD principles (60fps, low data, sunlight, one thumb, honest money) → design-system docs (`docs/04`, `docs/15`) → skill advice. Anything a skill suggests that the brand bans (gradients, glows, blur, bounce, a second typeface, decorative glass) loses.
 
-| Expected | Installed skill(s) | Load it when | Role | Phases |
-|---|---|---|---|---|
-| Frontend design | `frontend-design` · `distilled-aesthetics` · `impeccable-craft` | Any new UI: tiles, components, screens | visual-designer · frontend-engineer | 1-11 |
-| Apple design taste | `apple-design` (hidden set: `~/.claude/skills/.agents/skills/apple-design/SKILL.md`, read the file directly) · `hig-foundations` | Composition, navigation, materials (glass), springs, gestures, critique | creative-director · visual · motion | 1-11 |
-| Refactoring UI | `refactoring-ui` | Hierarchy, spacing, colour, depth; every critique | visual-designer · design-critic | 1-11 |
-| Unslop | `unslop` and its passes: `unslop-diagnose` · `unslop-direction` · `unslop-layout` · `unslop-surfaces` · `unslop-typography` · `unslop-color` · `unslop-navigation` · `unslop-dataviz` · `unslop-verify` · `unslop-principles` · `unslop-code` · `charles-unslop`; agents `unslop-auditor` · `unslop-critic` | Before every critique and gate (anti-generic pass); copy pass at the end of each phase | design-critic · creative-director | 1-11 |
-| Graphic design | `impeccable-craft` · `rampstack-brand-identity` · `rampstack-brand-style-guide` · `logo-designer` | Brand package, walkthrough frames, OG images, posters, typography | visual-designer | 2, 3, 10 |
-| Motion / animation UI | Hidden set: `animate` · `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` · `emil-design-eng`; plus `apple-design` (springs), `react-bits` (web motion patterns), `remotion-animation` (gate recordings / promo video only) | Walkthrough, signature moments, transitions, motion coverage checks | motion-designer | 2, 3, 4-11 |
-| Interaction design | No dedicated skill. Covered by `apple-design` (gestures, interruptible springs) · `hig-foundations` · `unslop-navigation` | Flows, gestures, states, feedback timing | interaction-designer | 1-9 |
-| Layout taste | `unslop-layout` · `unslop-principles` · `impeccable-craft` | Screen composition, web grids, admin density | visual-designer | 1-11 |
-| Creative director / design process / design team | No dedicated skill. Covered by `rampstack-brand-discovery` · `unslop-direction` · our `.claude/agents/creative-director.md` and `/critique` + `/gate` | Phase planning, critiques, gates | creative-director | all gates |
-| dataviz (built in) | `dataviz` · `unslop-dataviz` | Earnings, analytics, heatmaps, KPI tiles | visual · frontend | 7, 8, 9 |
-| Figma (built in) | `figma:figma-use` · `figma:figma-generate-design` · `figma:figma-generate-library` · `figma:figma-design-to-code` · `figma:figma-implement-motion` · `figma:figma-use-motion` | Optional: push key screens to the client's "Arena" file for review | visual-designer | optional at gates |
-| Accessibility | `accessibility-review` · `color-accessibility-audit` | Every /qa, contrast checks, glass legibility | qa-accessibility | 2-11 |
-| Code safety | `insecure-defaults` · `sharp-edges` · `/code-review` · `/simplify` | Before handoff; mock → http adapter | frontend-engineer | 11 |
-| Prototyping helpers | Hidden set: `prototype` · `pick-ui-library` | Quick spikes (e.g. the walkthrough stage) | frontend-engineer · motion | 2, 3 |
+## Which skill for which work
 
-**Missing (flagged):** no dedicated interaction-design, layout-taste or creative-director skill. The table above names what covers each. Nothing blocks Phase 1.
+| Work | Load | Used by | Phases |
+|---|---|---|---|
+| Frontend design: any new UI, tiles, components, screens | `frontend-design` · `impeccable-craft` | visual-designer · frontend-engineer | 1-11 |
+| Apple design taste: composition, navigation, materials (glass), springs, gestures | `apple-design` (read it before composing any screen) | creative-director · visual · motion | 1-11 |
+| Refactoring UI: hierarchy, spacing, colour, depth; every critique | `refactoring-ui` (not in the repo, see below) | visual-designer · design-critic | 1-11 |
+| Unslop: before every critique and gate | `unslop`, which runs its passes: `unslop-diagnose` · `unslop-direction` · `unslop-layout` · `unslop-surfaces` · `unslop-typography` · `unslop-color` · `unslop-navigation` · `unslop-dataviz` · `unslop-verify` · `unslop-code` · `unslop-figma` · `unslop-principles`; also `charles-unslop` | design-critic · creative-director | 1-11 |
+| Graphic design: brand package, walkthrough frames, share cards, posters, typography | `impeccable-craft` · `rampstack-brand-identity` · `rampstack-brand-style-guide` | visual-designer | 2, 3, 10 |
+| Motion and animation | `animate` · `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` · `emil-design-eng`; springs from `apple-design` | motion-designer | 3-11 |
+| Interaction design: flows, gestures, states, feedback timing | `apple-design` · `emil-design-eng` · `unslop-navigation` | interaction-designer | 1-9 |
+| Layout taste: screen composition, web grids, admin density | `unslop-layout` · `unslop-principles` · `impeccable-craft` | visual-designer | 1-11 |
+| Creative direction and design process: phase planning, critiques, gates | `rampstack-brand-discovery` · `unslop-direction`, with `.claude/agents/creative-director.md`, `/critique` and `/gate` | creative-director | every gate |
+| Data views: earnings, analytics, heatmaps, KPI tiles | `dataviz` (built into Claude Code) · `unslop-dataviz` | visual · frontend | 7-9 |
+| Figma review copies (optional) | the Figma plugin's skills: `figma:figma-use` · `figma:figma-generate-design` · `figma:figma-generate-library` · `figma:figma-design-to-code` · `figma:figma-implement-motion` | visual-designer | any |
+| Accessibility: every /qa, contrast, glass legibility | `accessibility-review` | qa-accessibility | 2-11 |
+| Code safety: before handoff, and when the mock API swaps to real endpoints | `insecure-defaults` · `sharp-edges`, plus `/code-review` and `/simplify` | frontend-engineer · backend | 11 |
+| Quick prototypes and library choices | `prototype` · `pick-ui-library` | frontend-engineer · motion | 2, 3 |
+
+## What's in `.claude/skills/`, and its licence
+
+| Skills | Source | Licence |
+|---|---|---|
+| `frontend-design` | Anthropic | Apache-2.0 (`LICENSE.txt`) |
+| `impeccable-craft` | trimmed from pbakaus/impeccable (instruction files only) | Apache-2.0 |
+| `accessibility-review` | anthropics/knowledge-work-plugins | Apache-2.0 |
+| `unslop` and its 12 `unslop-*` passes | Bogdan Petrescu | MIT (a `LICENSE` in each folder) |
+| `charles-unslop` | Charles Liu, adapted from heydamir/unslop by Damir Sokolovsky | MIT, with the CC BY 4.0 credit kept in its `SKILL.md` and `README.md` |
+| `rampstack-brand-identity` · `rampstack-brand-style-guide` · `rampstack-brand-discovery` | RampStack Co. | MIT |
+| `apple-design` · `animate` · `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` · `emil-design-eng` · `prototype` · `pick-ui-library` | Emil Kowalski, github.com/emilkowalski/skills | MIT |
+| `insecure-defaults` · `sharp-edges` | Trail of Bits | CC BY-SA 4.0: keep the credit, and changes to these two folders stay under the same licence |
+
+Keep each skill's licence file with it when you copy or edit it.
+
+## Not in the repo, and where to get them
+
+| Skill | Why it isn't here | Where to get it |
+|---|---|---|
+| `refactoring-ui` | It paraphrases a paid book, so it can't be published | The book *Refactoring UI* by Adam Wathan and Steve Schoger (refactoringui.com). The spacing, hierarchy and colour rules this project follows are already in `docs/04` and `CLAUDE.md` |
+| The rest of Emil Kowalski's set (`gestures`, `animate-expo`, `mobile-native` and more) | Not used yet | `npx skills@latest add emilkowalski/skills`, or in Claude Code `/plugin marketplace add emilkowalski/skills`, then `/plugin install emil@emilkowalski` (the repo's README) |
+| `hig-foundations` | No licence or source recorded | Apple's Human Interface Guidelines: developer.apple.com/design/human-interface-guidelines |
+| `color-accessibility-audit` | Its copy has no licence file | github.com/georgekhananaev/claude-skills-vault |
+| `react-bits` | No licence for the catalogue | The components themselves: github.com/DavidHDev/react-bits (check each one's licence) |
+| `distilled-aesthetics` | No licence, and it pushes gradients and glows, which the brand bans | Optional; the brand wins |
+| `logo-designer` · `remotion-animation` | No source recorded; the logo is final | Not needed |
 
 ## Project agents and rituals
-- Agents (`.claude/agents/`): creative-director · ux-researcher · interaction-designer · visual-designer · motion-designer · design-systems-engineer · frontend-engineer · ux-writer · qa-accessibility · design-critic · local-worker. They load when Claude Code starts inside this folder. A session started elsewhere uses general agents with the role file's text pasted in.
+- Agents (`.claude/agents/`): creative-director · ux-researcher · interaction-designer · visual-designer · motion-designer · design-systems-engineer · frontend-engineer · ux-writer · qa-accessibility · design-critic · local-worker. They load when Claude Code starts inside this folder.
 - Rituals (`.claude/commands/`): /intake · /tiles · /screen · /critique · /qa · /usability · /gate.
 
 ## Local models
-Ollama serves on `localhost:11434` from the binary bundled in another project (`…/Projects 4/billionaire-circuit/.ollama/bin/ollama serve`, running since 24 Nov, models stored in `billionaire-circuit/.ollama/models`). The `ollama` command isn't on PATH, so `scripts/ollama.sh` and `scripts/ollama-vision.sh` use the HTTP API, and models are pulled with `POST /api/pull`. Machine: Apple M4 Pro, 24 GB unified memory, so 12-14B models fit one at a time. If that server ever stops, start it from the same binary or install Ollama with Homebrew.
+Bounded tasks (reading, summaries, copy variants, fixtures, proofreading, lint checks) go to local Ollama models on `localhost:11434` through `scripts/ollama.sh` and the `local-worker` agent. Setup and the full rules are in `docs/13` §B (install Ollama from ollama.com; ask before installing anything).
 
-| Use | Model | Status |
-|---|---|---|
-| General reading, summaries, copy variants, DECISIONS drafts | `qwen2.5:14b` (9.0 GB) | installed |
-| Reasoning-heavy drafting (fixtures with rules, test plans) | `qwen3:14b` (9.3 GB) | installed |
-| Vision: reference descriptions, screenshot lint checks | `qwen2.5vl:7b` (UI-strong) · fallback `gemma3:12b` (8.2 GB, installed) | qwen2.5vl pulling 18 Dec |
-| Code: fixtures, test scaffolds, barrel files, prop tables | `qwen2.5-coder:14b` | pulling 18 Dec |
-| Small and fast: short copy variants, JSON fixtures, commit messages | `qwen2.5:3b` | pulling 18 Dec |
+| Use | Model |
+|---|---|
+| General reading, summaries, copy variants, decision drafts | `qwen2.5:14b` |
+| Reasoning-heavy drafting (fixtures with rules, test plans) | `qwen3:14b` |
+| Vision: reference descriptions, screenshot lint checks | `qwen2.5vl:7b`, or `gemma3:12b` |
+| Code: fixtures, test scaffolds, barrel files, prop tables | `qwen2.5-coder:14b` |
+| Small and fast: short copy variants, JSON fixtures, commit messages | `qwen2.5:3b` |
 
-Rules (docs/13 §B): local output is a draft. Validate it (zod, tsc, tests, review) before use. Design judgement, architecture, money logic, final copy and critiques stay with Claude. Two failures → Claude does it and notes it here.
-
-## Fallback log
-(none yet)
+Local output is a draft: validate it (zod, tsc, tests, review) before use. Design judgement, architecture, money logic, final copy and critiques stay with Claude.

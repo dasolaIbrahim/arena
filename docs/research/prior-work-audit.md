@@ -83,7 +83,7 @@ These apply everywhere, so the rows below only list what is specific to each scr
 - **Off-palette accents:** orange #FFB84D, blue #7CC4FF, lavender #BBA4FF on sport circles, avatars, stat tiles and icon discs.
 - **Coral #FF7A59 and red-brown cards #391D16** for strikes, lateness, distance and refunds. Red is for Closed and destructive confirms only; warnings are amber.
 - **Statuses off-system:** "Open", "Free now" and price pills instead of the six statuses. Full is an X. Live is a plain dot, not the target. No Live Pin, no shoulder badges. The logo is a football in a lime circle plus "Arena".
-- **Type:** one rounded geometric sans throughout. No Archivo, no Expanded, no tabular scoreboard numerals. So there is no Expanded misuse to fix, but the Matchday voice is missing.
+- **Type:** one rounded geometric sans throughout, with no heavy display capitals and no tabular scoreboard numerals, so the Matchday voice is missing.
 - **Chrome:** solid 4-tab bar (Home · Explore · Bookings · Feed), no glass, no floating pill. Merchant mode is neutral grey with white buttons, not Dugout green.
 - **Lists** use ", " between meta items ("2.4 km, ★ 4.8, from ₦60,000"). Ours use " · ".
 - **Imagery:** stock photos with Adidas, Nike and Puma marks, an Atlanta skyline, and a real company name ("Chevron Corporate Cup"). None of this can ship.

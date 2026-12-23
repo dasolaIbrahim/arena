@@ -24,7 +24,7 @@ If the backend repo already exists with `packages/shared` and its types: **impor
 
 ## Mobile stack
 - Expo Router (file-based, typed routes). React Native **New Architecture**.
-- **Reanimated** (worklets), **Gesture Handler**, **FlashList**, `expo-image` (thumbhash, caching), `react-native-svg`, `@gorhom/bottom-sheet`, `expo-haptics`, `expo-location`, `expo-camera` / `expo-image-picker`, `expo-calendar`, `expo-notifications` (local mocks), `expo-font` (Archivo static TTFs).
+- **Reanimated** (worklets), **Gesture Handler**, **FlashList**, `expo-image` (thumbhash, caching), `react-native-svg`, `@gorhom/bottom-sheet`, `expo-haptics`, `expo-location`, `expo-camera` / `expo-image-picker`, `expo-calendar`, `expo-notifications` (local mocks), `expo-font` with `@expo-google-fonts/sora` (static 400, 600, 800).
 - Map: a `MapView` adapter → `react-native-maps` with custom JSON styles for the prototype (Chalk and Night). Keep the API small (`markers`, `clusters`, `camera`, `onMarkerPress`) so Mapbox can replace it.
 - Data: **TanStack Query** (cache persisted with MMKV for offline tickets), **Zustand** for UI state (mode, theme, scenario).
 - Styling: `StyleSheet` + a `useTheme()` hook from `packages/tokens`. No runtime CSS-in-JS.

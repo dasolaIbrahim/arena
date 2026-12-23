@@ -21,7 +21,7 @@ A single animated **stage** (the top ~62% of the screen) holds one continuous wo
 │                              │
 ├──────────────────────────────┤
 │ FIND A GAME                  │  ← label (scene eyebrow, live green dot)
-│ Find a game near you.        │  ← displayL, Archivo Expanded
+│ Find a game near you.        │  ← displayL, Sora ExtraBold
 │ See who's playing right now  │  ← body, secondary
 │ and arenas you can book.     │
 │                              │

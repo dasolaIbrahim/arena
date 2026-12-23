@@ -1,0 +1,13 @@
+{
+ "source": "rampstackco/claude-skills commit 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b (copied earlier into the owner's 'Youtube channels/.github/skills', see BRAND-DESIGN-SKILLS-PROVENANCE.md there)",
+ "licence": "MIT (LICENSE included)",
+ "edits": "frontmatter name brand-style-guide -> rampstack-brand-style-guide only",
+ "installed": "2026-11-20",
+ "review": "independent scan 2026-11-20: no hidden chars, no hosts, no risky patterns; markdown only",
+ "installed_file_sha256": {
+  "LICENSE": "7957f4b291988f21be7cb75637d2efb6edd0369a95d3814cac7ef931f7f10b7c",
+  "SKILL.md": "12d835abc6b8ba010e231ed841160477de651eaa7fd1f12e2695fe8b1e1820d3",
+  "references/maintenance-playbook.md": "03911db7a3b797ef69c160a72ec99c84cab866cf19cd87f2dd46e0dab5eba2d3",
+  "references/style-guide-template.md": "e7e67c874d4495f6a558437cc06a05ac6f5e060ebf5c089e5f718fc498a10006"
+ }
+}

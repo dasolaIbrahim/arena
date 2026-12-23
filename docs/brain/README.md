@@ -18,7 +18,7 @@ A sports-arena booking app for Lagos, dark mode only (owner, 18 Dec). Players fi
 | 66 client references and the catalogue | `references/inbox/`, `references/CATALOG.md`, `references/SYNTHESIS.md` |
 | Prior design round: 53 "floodlight-dark" screens (also in the client's Drive folder) | `references/prior-design/floodlight-dark/` |
 | Research | `docs/research/` (onboarding, prior-work audit) |
-| Skills and local models map | `docs/SKILL_MAP.md` |
+| Design skills (in the repo), which to load when, and local models | `.claude/skills/`, `docs/SKILL_MAP.md` |
 | Studio assumptions log | `docs/DECISIONS.md` |
 | Studio rituals and roles | `.claude/commands/`, `.claude/agents/` |
 | Shots, critiques, usability, gate reviews | `studio/` |

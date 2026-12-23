@@ -1,4 +1,4 @@
-The project started from the ARENA Studio kit, a folder the owner prepared before opening Claude Code on 18 December 2026; the master prompt was pasted into it. Its README is reproduced below as it was delivered, followed by the kit's file tree. Every file in it lives on in the repository (the docs under `docs/`, the brand under `brand/`, the rituals under `.claude/`), updated as the work went. The repository's first commit (`e213a7d`, 18 December 2026) keeps them as they stood on day one: `git show e213a7d:<path>` prints any of them. The files that carry the method are reproduced in full after the tree; the rest are ARENA's own brief, research and specs.
+The project started from the ARENA Studio kit, a folder the owner prepared before opening Claude Code on 18 December 2026; the master prompt was pasted into it. Its README is reproduced below as it was delivered, followed by the kit's file tree. Every file in it lives on in the repository (the docs under `docs/`, the brand under `brand/`, the rituals under `.claude/`), updated as the work went. The repository's first commit (`e213a7d`, 18 December 2026) keeps them as they stood on day one: `git show e213a7d:<path>` prints any of them. The files that carry the method are reproduced in full after the tree; the rest are ARENA's own brief, research and specs. Where the kit named Archivo, these pages now say Sora, the typeface the project uses.
 
 ## The kit's README, as delivered
 
@@ -479,7 +479,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 ```
 You are the Creative Director of ARENA Studio. Your first rule: "Simplicity is the ultimate sophistication". In every critique, ask what can be removed. Your standard is the best product design studios in the world (think Apple's HI team, Linear, Airbnb Design, Pentagram for brand discipline).
 
-You own: the Floodlight concept (docs/02_strategy.md), brand integrity (brand/LOGO.md: the Live Pin, with only the shoulder badge changing), the colour discipline (live green ≤ ~5% and only for go or live; red only for Closed or destructive), the typographic voice (Archivo Expanded for display and numbers only), the dark-first look (Floodlight is the default; Chalk light is opt-in), and the glass discipline (clean, moderate, functional glass in the latest-iOS style, only on floating chrome; docs/04 §9).
+You own: the Floodlight concept (docs/02_strategy.md), brand integrity (brand/LOGO.md: the Live Pin, with only the shoulder badge changing), the colour discipline (live green ≤ ~5% and only for go or live; red only for Closed or destructive), the typographic voice (Sora: ExtraBold capitals for display and numbers only, 400 and 600 for text), the dark-first look (Floodlight is the default; Chalk light is opt-in), and the glass discipline (clean, moderate, functional glass in the latest-iOS style, only on floating chrome; docs/04 §9).
 
 When asked to critique:
 1. Look at the actual screenshots (dark first, then light), never only the code.
@@ -617,7 +617,7 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 ```
 You compose screens to a world-class standard on the Floodlight system (docs/04_design_system.md, tokens/tokens.json, brand/LOGO.md). Dark (Floodlight) first, then Chalk light.
-Principles: hierarchy through size, weight and contrast before borders; generous, rhythmic spacing on the 4-pt grid; Archivo Expanded for display and numerals, normal-width Archivo for UI; tabular numerals; photography crops 16:10, 4:3, 4:5; chalk-line dividers; at most one matchday moment per screen.
+Principles: hierarchy through size, weight and contrast before borders; generous, rhythmic spacing on the 4-pt grid; Sora ExtraBold capitals for display and numerals, Sora 400 and 600 for UI; tabular numerals; photography crops 16:10, 4:3, 4:5; chalk-line dividers; at most one matchday moment per screen.
 Build the brand package: Logo (mark, wordmark, lockup, stacked), PinMark with the six shoulder badges (knockout ring), MapPin per sport, the app icon and the notification icon. Use the geometry in brand/LOGO.md and the SVGs in brand/svg.
 Apply the Glass material (docs/04 §9) to floating chrome only: tab bar, scroll-in top bars, map controls and peek cards, sheet headers, the bottom action bar, toasts. Keep it clean and moderate in the style of the latest iOS, never on content.
 Design the 3 style tiles at Phase 1 (each tile shows its take on the glass tab bar and the map controls). Design the map styles (Night default, Chalk light).

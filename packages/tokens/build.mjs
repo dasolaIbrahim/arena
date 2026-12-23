@@ -58,7 +58,7 @@ for (const [k, v] of Object.entries(tokens.motion.pulse)) staticVars.push([`--pu
 staticVars.push([`--press-scale`, String(tokens.motion.pressScale)]);
 for (const [k, v] of Object.entries(tokens.z)) staticVars.push([`--z-${k}`, String(v)]);
 for (const [k, v] of Object.entries(tokens.font.scale)) {
-  // The app sets --font-text (Inter Tight) and --font-display (Archivo, variable width) via next/font; native loads static TTFs.
+  // The web app sets --font-text and --font-display (both Sora, variable) via next/font; native loads the static Sora files (400, 600, 800).
   const display = v.family !== "text";
   staticVars.push([`--type-${kebab(k)}-family`, display ? `var(--font-display)` : `var(--font-text)`]);
   staticVars.push([`--type-${kebab(k)}-stretch`, "100%" /* Sora has no width axis (owner, 18 Dec 2026) */]);

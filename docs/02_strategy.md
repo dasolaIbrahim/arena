@@ -9,7 +9,7 @@ ARENA's interface should feel like walking up to a well-kept court under floodli
 ### Three pillars
 1. **Chalk & Pitch (structure).** Layouts are drawn like court markings: generous, symmetrical and precise. Dividers are thin "chalk lines". Section headers sit on painted-line rules. Empty states are drawn in single-stroke court lines.
 2. **The Light (signal).** Live green (#22E27A) is the floodlight. It appears **only** when you can act or play: a primary action, a Live status, your confirmed game. Everything else stays in black, chalk and dark green. If more than ~5% of a screen is live green, it's wrong.
-3. **Matchday (energy).** Poster typography (Archivo Expanded, heavy), scoreboard numerals for time, money and countdowns, and ticket metaphors for bookings. Used in moments, not everywhere: at most one "matchday" element per screen.
+3. **Matchday (energy).** Poster typography (Sora ExtraBold in capitals), scoreboard numerals for time, money and countdowns, and ticket metaphors for bookings. Used in moments, not everywhere: at most one "matchday" element per screen.
 
 ### Signature elements (what makes ARENA recognisable)
 | Element | Where | Notes |
