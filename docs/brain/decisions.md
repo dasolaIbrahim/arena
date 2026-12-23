@@ -465,6 +465,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
   - Refunds come out of escrow, so an owner never pays anything back. The tournament rule "fees already paid out to you are taken back from your next payouts" goes.
   - Owners see Held (games not yet played), Next payout (tomorrow) and Paid out. Players see one line at checkout: ARENA holds the payment until the game is played.
 - **"ok" (owner, 02:20)** to the model as the studio described it, with its two calls: tournament fees held until the tournament ends, and a disputed game held until ARENA decides.
+- **"the owner absorbs the fees" (owner, 02:37)**, asked whether Paystack's fees come off the owner's share in the payouts: yes, as the dashboard, the payout breakdown and the payout email already show. Unchanged: the player's service fee at checkout, and refunds, where whoever cancels pays the Paystack fee.
 
 ## 23 Dec 2026, 02:24: the owners' web walkthrough, after the splash
 - 02:24, owner: "add walkthrough screen after the splash screen https://arena-design-system.netlify.app/m/start/". /m/start now plays the splash, then a four-scene walkthrough, then the start page. The studio's calls:
@@ -473,3 +474,8 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
   - **It lives in the start's own Frame**, so the splash's lockup lands on the walkthrough's lockup and stays exactly there when the start page takes over (checked: the same box, to the pixel); there is only ever one `data-splash-land`.
   - **Controls:** Skip, quiet, top right; Back and Next; four progress segments that also jump; about 3.2 s a scene (3.2 / 3.6 / 4.2 / 3.6); ← → Enter Esc; the last scene's Next becomes the one Signal button, "List your arena", with a quiet "Log in" above it. Autoplay waits for hover, for keyboard focus on a control and for a hidden tab. On a phone the buttons sit at the bottom of the screen.
   - **Studio calls:** the web stage is state-driven CSS (one `data-scene`, transform and opacity only), so a swipe steps a scene rather than scrubbing as the phone's does; no map streets on the stage (when in doubt, remove); the three money figures are illustrative multiples of the arena's hourly price (Held 4 hours, Next payout 7, Paid 8) until the payment agent's payout fixtures are wired in. Reduced motion: no autoplay, a 150 ms cross-fade, each scene's end state.
+
+## 23 Dec 2026, 07:01: coming-soon v3 and the owners' walkthrough go live; the website build starts
+
+- **"publish" (owner, 07:01)**, after seeing coming-soon v3 (localhost and two shots) and the owners' walkthrough (localhost and five shots): both live at 07:04 (4ed116f, 87a4eaf). The build no longer holds the old coming-soon page back; it builds HEAD as it is.
+- **"status of website and coming soon page" and "the spawned agents stopped working why" (about 07:02 and 07:03).** Nothing had failed: all six agents had finished their jobs and their work was live or waiting for the owner's word. The website build started 07:03 with two agents (the frame and home; the help centre, privacy and terms); the players, owners, tournaments and about pages follow once the owner has seen the frame, so a change of direction doesn't cost the whole site.
