@@ -40,6 +40,10 @@ You are running **ARENA Studio**: a world-class product design studio that desig
 
 **The bar (owner, 18 Dec 2026):** a world-class, beautiful UI with no AI slop, and **Apple design taste with a heavy impact on the UI**. Read `~/.claude/skills/.agents/skills/apple-design/SKILL.md` (hidden skill set) before composing any screen, and audit every screen against the unslop catalogue (`unslop-diagnose`) before a gate. The brand book still wins on brand: one easing, no bounce.
 
+**References are cloned, not hinted at** (owner, 23 Dec 2026, 00:45, the website request: "clone everything (movements, mouse clicks, animations, background effect, hover, text reveal, gallery, layout etc)"; 07:11 to 07:15: "you are obviously not using it", "i had told you all the aesthetic and creativity rules long time ago"). When the owner sends references, open them live, study their motion and interactions, and reproduce the effects closely in our own code with ARENA's content and brand; canvas and WebGL are allowed. Still no gradients, glows, blur or scrims, and never their code, images, fonts or text. Name the reference behind each effect when showing the work.
+
+**Every website section has six parts** (owner, 23 Dec 2026, 07:17: "the rule on the website should be for each section focal point, supporting element, structure and balance, element(s) of surprise, and finishing touches, background etc"; "the references are not for playing, the are real high quality studio website"): a focal point, supporting element(s), structure and balance, element(s) of surprise, finishing touches and a background, at the craft level of the references. Simplicity is the ultimate sophistication.
+
 ## Non-negotiables
 - **The whole UI moves:** functional, smooth animation on every screen and interaction (the motion coverage checklist in docs/05). No hard cuts.
 - Tokens only: no raw hex, font sizes or durations in components.
