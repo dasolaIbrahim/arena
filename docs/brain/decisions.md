@@ -556,3 +556,5 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 - **Owner, about 11:14:** "The padding for each batch is too tight/small making it look weird" (the hero's Live, 7 pm and Booked pills). The padding is set in em: about 0.3em on the icon side, 0.42em after the word and 0.16em between.
 - **Owner, about 11:16:** "increase the spacing between each menu" (the menu page's rows), and "add a switch to the landing page hero also" (the Players hero's switch, among the home headline's words).
 - **Owner, about 11:19:** "the rest of the display texts accross the rest of the landing page of arena website should also have some interesting elements". Every display headline on the home page takes the hero's grammar: one or two inline elements that mean something (a pill with a real figure, a chip, the switch, the live dot), never decoration.
+
+- **Owner, about 11:35:** "perfect", with the live coming-soon link. The floodlight loader (the bar and count, the pitch drawing in, the lights striking on at 100%) is approved as it is live from c4b807a.
