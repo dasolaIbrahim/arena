@@ -3,7 +3,7 @@
 // alone, one screen on Black, its motion cloned from the owner's references in ARENA's code and brand (no copied code,
 // images, fonts or text; no gradients, glows, blur or scrims).
 //   The top: the lockup (the loader's lockup lands on it) and the Coming soon pill.
-//   The hero, one focal point: the owner's line as the headline, FIND, BOOK, / PLAY AND / SHARE LOCAL / SPORT.; under it
+//   The hero, one focal point: the owner's line as the headline, FIND, BOOK, / PLAY AND SHARE / LOCAL SPORT.; under it
 //   the line and the waitlist, on Black. On the right (under the words on a phone), the brand book's floodlit court at
 //   night in the Arch (NightArch.tsx), with the app playing Find · Book · Play · Share on a solid card cut into its
 //   lower corner.
@@ -43,7 +43,7 @@ export function ComingSoon() {
       <main className={cx(c.wrap, c.hero)}>
         <div className={c.copy}>
           <h1 id="hero-title" className={c.h1}>
-            {/* The same four lines at every width; the spaces keep the words apart for anything that reads the text. */}
+            {/* The same three lines at every width (owner: "3 lines max"); the spaces keep the words apart for anything that reads the text. */}
             {t.headline.map((line, i) => (
               <Fragment key={line}>
                 {i > 0 && <br />}

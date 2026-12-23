@@ -131,10 +131,10 @@
 
 /* ---- The hero: the words and the form on the left, on Black; the night photo and the app on the right ---- */
 .hero {
-  /* The right side is half the hero, 520 to 600 wide. The app keeps its own width (320: the stage's cards need about
-     290); the arch takes the rest, plus the 100 px the app's card cuts into it. */
+  /* The right side is half the hero, 520 to 600 wide. The app keeps its own width (340: the ticket's top line, time
+     and day, needs about 292 inside its card); the arch takes the rest, plus the 100 px the app's card cuts into it. */
   --visual-w: clamp(calc(var(--space-20) * 6.5), 50%, calc(var(--space-20) * 7.5));
-  --stage-w: calc(var(--space-20) * 4);
+  --stage-w: calc(var(--space-20) * 4 + var(--space-5));
   --cut: calc(var(--space-20) + var(--space-5));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--visual-w);
@@ -150,16 +150,16 @@
   justify-items: start;
   min-width: 0;
 }
-/* The headline, the owner's words in four measured lines at every width, stacked like a poster. It rises into place as
-   one block, the way hoopss and outset bring in theirs. Its widest line, SHARE LOCAL, is 7.31 em wide in Sora ExtraBold,
-   so the size is the column over 7.4: 72 at most (the owner's ceiling), 46 at 390. Older browsers without container
-   units take the clamp. */
+/* The headline, the owner's words in three lines at every width (owner, 23 Dec 2026: "3 lines max"), stacked like a
+   poster. It rises into place as one block, the way hoopss and outset bring in theirs. Its widest line, PLAY AND SHARE
+   (8.85 em), sets the size: the column over 9.1 em, never above 72 (the owner's ceiling). Older browsers without
+   container units take the clamp. */
 .h1 {
   --rise: var(--space-12);
   font-family: var(--font-display), system-ui, sans-serif;
   font-weight: var(--type-display-xl-weight);
   font-size: clamp(calc(var(--type-display-l-size) + var(--space-1)), 5vw, var(--display-hero));
-  font-size: min(var(--display-hero), 100cqi / 7.4);
+  font-size: min(var(--display-hero), 100cqi / 9.1);
   line-height: 1;
   letter-spacing: -0.015em;
   text-transform: uppercase;

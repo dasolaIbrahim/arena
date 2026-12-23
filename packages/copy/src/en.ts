@@ -1538,8 +1538,8 @@ export const en = {
     home: "ARENA, home",
     status: "Coming soon",
     skip: "Skip to the waitlist",
-    /** The headline (owner, 23 Dec 2026, 07:11), in the same four lines at every width, a poster's stack. */
-    headline: ["Find, book,", "play and", "share local", "sport."],
+    /** The headline (owner, 23 Dec 2026, 07:11), in three lines at every width (owner, 08:20: "3 lines max"). */
+    headline: ["Find, book,", "play and share", "local sport."],
     line: "Lights on in Lagos soon. We'll email you the day we open.",
     form: {
       label: "Email",

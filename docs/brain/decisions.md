@@ -524,3 +524,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
   - Visual cards (owner, 07:43) carry the money section: a bare icon, a title, and real sums that roll. The audit (unslop) took out the tinted tiles behind the icons, the Paystack line that repeated its chips, and a marquee size 6 px off the section titles.
   - The website is noindex until launch.
 - **Open for the owner:** real Lagos photographs (the brand book's stand in); the Lenis glide; 32 px depth; share images (not built: a capture route and one step in the share-image script); the Players, Owners, Tournaments and About pages (the menu shows the 404 for them until they exist).
+
+## 23 Dec 2026, 08:20: the coming-soon headline in three lines at most
+- **Owner, about 08:20**, of v4's four-line headline: "the character length for the display text is too long.. 3 lines max".
+- **Done:** FIND, BOOK, / PLAY AND SHARE / LOCAL SPORT. at every width, sized to its widest line (8.85 em): 59 px at 1440, 38 at 390, 34 at 360. The rule holds for the website's display text too: three lines at most.

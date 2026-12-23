@@ -7,6 +7,25 @@
   border-radius: var(--radius-xl);
   background: var(--color-surface-base);
   contain: strict;
+  container-type: inline-size;
+}
+
+/* On the narrowest phones (a stage of 330 or less) the ticket drops its end time and tightens a little, so the day and
+   the live line keep their room and nothing is cut at the card's edge. */
+@container (max-width: 330px) {
+  .when > :last-child {
+    display: none;
+  }
+  .ticketBody {
+    padding-inline: var(--space-4);
+  }
+  .checkIn {
+    gap: var(--space-2);
+  }
+  .holdRing {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
 }
 
 .layer {
