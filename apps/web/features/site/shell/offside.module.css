@@ -1,0 +1,137 @@
+/* The 404: a full screen, the headline at poster scale on the left; on the right, the offside line drawn down the pitch
+   (scaleY, transform only) and the Live Pin standing just past it. */
+.page {
+  --gutter: var(--layout-screen-gutter);
+  display: grid;
+  min-height: calc(100dvh - var(--space-16) - var(--space-2));
+  align-items: center;
+  padding-block: var(--space-12) var(--space-20);
+}
+@media (min-width: 48rem) {
+  .page { --gutter: var(--space-10); }
+}
+.inner {
+  display: grid;
+  gap: var(--space-12);
+  width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
+  margin-inline: auto;
+}
+@media (min-width: 64rem) {
+  .inner {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: stretch;
+  }
+}
+.copy {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+}
+.h1 {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: var(--type-display-xl-weight);
+  font-size: clamp(var(--type-display-xl-size), 8.2vw, calc(var(--type-display-xl-size) * 2.15));
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.line {
+  margin: var(--space-6) 0 0;
+  max-width: 32ch;
+  color: var(--color-text-secondary);
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  font-weight: var(--type-lede-weight);
+  animation: rise var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--duration-feedback) * 1.5);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-10);
+  animation: rise var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--duration-feedback) * 2);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--space-12) + var(--space-2));
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-go-bg);
+  color: var(--color-action-go-fg);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.go:hover { background: var(--color-action-go-pressed); }
+.go:active { transform: scale(var(--press-scale)); }
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-target-min);
+  color: var(--color-text-primary);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+}
+.linkIcon {
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.link:hover .linkIcon,
+.link:focus-visible .linkIcon {
+  transform: translate3d(var(--space-1), 0, 0);
+}
+.go:focus-visible,
+.link:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+  border-radius: var(--radius-pill);
+}
+
+/* The pitch beside it: a chalk line drawn top to bottom, the pin stepping in just past it. */
+.pitch {
+  position: relative;
+  display: none;
+  min-height: calc(var(--space-20) * 5);
+}
+@media (min-width: 64rem) {
+  .pitch { display: block; }
+}
+.offsideLine {
+  position: absolute;
+  inset-block: 0;
+  left: 30%;
+  width: var(--border-strong);
+  background: var(--color-line-strong);
+  transform-origin: top center;
+  animation: drawDown var(--duration-enter) var(--easing-brand) both;
+  animation-delay: var(--duration-feedback);
+}
+.pin {
+  position: absolute;
+  top: 50%;
+  left: calc(30% + var(--space-10));
+  color: var(--color-text-primary);
+  animation: pinIn var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--duration-enter) + var(--duration-change));
+}
+@keyframes drawDown {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+@keyframes pinIn {
+  from { opacity: 0; transform: translate3d(calc(var(--space-6) * -1), -50%, 0); }
+  to { opacity: 1; transform: translate3d(0, -50%, 0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, var(--space-4), 0); }
+  to { opacity: 1; transform: none; }
+}

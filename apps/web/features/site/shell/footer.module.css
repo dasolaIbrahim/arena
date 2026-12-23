@@ -1,0 +1,138 @@
+/* The footer (direction §6). Its ground is Surface base, one step up from the page, so the page's rounded edge reads as
+   a sheet lifting away. */
+.footer {
+  --gutter: var(--layout-screen-gutter);
+  position: relative;
+  z-index: 0;
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  padding-block: var(--space-16) var(--space-6);
+}
+@media (min-width: 48rem) {
+  .footer { --gutter: var(--space-10); }
+}
+/* The curtain: only where the whole footer fits on screen, so nothing of it is ever out of reach. */
+@media (min-width: 48rem) and (min-height: 50rem) {
+  .footer {
+    position: sticky;
+    bottom: 0;
+  }
+}
+.inner {
+  display: grid;
+  gap: var(--space-12);
+  width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
+  margin-inline: auto;
+}
+.top {
+  display: grid;
+  gap: var(--space-10);
+}
+@media (min-width: 64rem) {
+  .top { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+.line {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--type-display-m-size);
+  line-height: var(--type-display-m-line);
+  font-weight: var(--type-display-xl-weight);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+@media (min-width: 48rem) {
+  .columns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.column {
+  min-width: 0;
+}
+.colTitle {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  color: var(--color-text-primary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-xs);
+}
+.link:focus-visible,
+.logo:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+
+/* ---- The big lockup ---- */
+.logo {
+  display: block;
+  color: var(--color-text-primary);
+  border-radius: var(--radius-md);
+}
+.logoSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pin {
+  will-change: transform, opacity;
+}
+.lift {
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.lift > g {
+  will-change: transform;
+}
+/* The dot: dark until the lockup is all there, then Signal with one pulse (1 → 1.3, the pulse token). */
+.dot {
+  fill: var(--color-line-strong);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill var(--duration-change) var(--easing-brand);
+}
+.dot[data-lit] {
+  fill: var(--color-brand-live);
+  animation: pulse var(--duration-pulse) var(--easing-brand) both;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(var(--pulse-scale-to)); }
+  100% { transform: scale(1); }
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.legal p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot[data-lit] { animation: none; }
+  .lift { transition: none; }
+}

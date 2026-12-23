@@ -2132,7 +2132,7 @@ export const en = {
     ownerWeb: { who: "Arena owners", what: "Web dashboard", line: "From sign-up to your first arena, then the dashboard." },
     admin: { who: "ARENA team", what: "Admin portal", line: "Moderation, disputes, payments, people and reports." },
     // Not built yet (owner, 23 Dec 2026: "website card should come before coming soon page"): a card with no link until /website/ ships.
-    website: { who: "Website", what: "Public site", line: "In design now." },
+    website: { who: "Website", what: "Public site", line: "The home, the menu and the help centre." },
     comingSoon: { who: "Coming soon", what: "Launch page", line: "The page before launch, with a waitlist." },
     // The last card (owner, 23 Dec 2026: "add the push notification prototype to the last card").
     push: { who: "Players and owners", what: "Push notifications", line: "Every alert as it lands on the phone." },

@@ -621,6 +621,8 @@ URL `/website/help/` · SEO title: Help · ARENA · Description: Guides for ever
 
 Steps · Tips · Related guides · "On screen" · Step 2 of 5 · 5 steps · Next guide · Previous guide · STILL STUCK: Talk to a person. [Talk to us] · Open it in the app (a waitlist link until the app is in the stores)
 
+**Added by the help build (23 Dec 2026), all in `site.ts`:** `help.search.clear` "Clear search" · `help.breadcrumb` "Breadcrumb" and "Help" · `help.guide.openScreen` "Open the screen" · `help.guide.newTab` "Opens in a new tab" · `help.guide.seoTitle` and `seoDescription` (a guide's page title is "<title> · Help · ARENA") · `help.groupInfo.<group>.seo` (Player help · ARENA, Owner help · ARENA) · `legal.draft` "A draft, waiting for a legal review" (the one line on Privacy and Terms) · `legal.contents` "On this page" · (07:43, for the guide cards) `help.topics.<group>.<slug>`, the label above each guide's title, a word or two in sentence case ("Booking", "Payouts", "Fair play") · `help.groupInfo.<group>.label` ("Player app", "Owner dashboard"). **Not drawn, on purpose:** "Open it in the app" (it would promise an app that is not in the stores, and each step opens the prototype), the WhatsApp button (no number in any source; it appears when `contact.whatsappNumber` is set), the "Short steps, with the screen beside each one" line under "Pick your guide" (the screens open in the prototype), and every "To confirm" and "To write" note.
+
 ## Guides · Players (15)
 
 ### Get started with ARENA

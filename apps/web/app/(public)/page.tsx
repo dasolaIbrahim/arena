@@ -30,12 +30,13 @@ type Door = Words & { key: string; href?: string; shot?: string; kind?: "phone" 
 // 23 Dec: "add one more row ... website card should come before coming soon page, the last 2 empty cards one should contain the design
 // system and the last one should be left empty for now": Website (no link yet) before Coming soon, the design system eighth, the ninth empty.
 // 23 Dec, 01:32: "the last card should me imail templates, for all email templates scenerios": the ninth is the email templates (/emails/).
+// 23 Dec, 08:05: the website's frame and home are built, so its card opens /website/ in a new tab, with its shot.
 const DOORS: Door[] = [
   { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", kind: "phone", ...t.players },
   { key: "owner-phone", href: "/phone/become-a-merchant?fresh=1", shot: "/hub/merchant-phone.jpg", kind: "phone", ...t.ownerPhone },
   { key: "owner-web", href: "/m/start/?fresh=1", shot: "/hub/merchant-web.jpg", kind: "web", ...t.ownerWeb },
   { key: "admin", href: "/admin/?fresh=1", shot: "/hub/admin.jpg", kind: "web", ...t.admin },
-  { key: "website", href: undefined, shot: undefined, ...t.website },
+  { key: "website", href: "/website/", shot: "/hub/website.jpg", kind: "web", ...t.website },
   { key: "coming-soon", href: "/coming-soon/", shot: "/hub/coming-soon.jpg", kind: "web", ...t.comingSoon },
   { key: "push", href: "/push/", shot: "/hub/push.jpg", kind: "web", ...t.push },
   { key: "design-system", href: "/design-system/", shot: "/hub/design-system.jpg", kind: "web", ...t.designSystem },

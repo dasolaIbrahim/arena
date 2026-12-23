@@ -78,6 +78,14 @@ export const site = {
   links,
   cta,
   contact,
+  /** The phone prototype, open to everyone (owner, 23 Dec 2026, 01:26: "yes" to a "Try it in your browser" link to /phone). */
+  tryIt: { label: "Try it in your browser", short: "Try it", to: "/phone/", newTab: "opens in a new tab" },
+  /** The frame every page sits in: the skip link, the header, the page change. */
+  shell: {
+    skip: "Skip to content", home: "ARENA home", pages: "Pages", footer: "Site links", current: "This page",
+    /** The moving list's own pause button (WCAG 2.2.2) and the photo cursor's word. */
+    pause: "Pause the moving list", play: "Play the moving list", view: "View",
+  },
   /** Inline lists are written with " · " between items (owner, 18 Dec 2026). */
   inline: (items: readonly string[]) => items.join(" · "),
   /** /website/help/players/book-a-slot/ */
@@ -248,6 +256,8 @@ export const site = {
         { title: "Refund first", line: "The exact naira back, before you cancel." },
         { title: "Paystack", line: "Card, bank transfer or USSD." },
       ],
+      /** The Paystack card's three ways to pay, as chips (its line, split). */
+      items: ["Card", "Bank transfer", "USSD"],
       screens: [
         sc("/phone/checkout", "Checkout: the price breakdown and What if I cancel?"),
         sc("/phone/booking/booking_hoops/cancel", "Cancel: You paid, Arena price back, You'll get back"),
@@ -625,6 +635,12 @@ export const site = {
     },
   } satisfies Page<"hero" | "purpose" | "lagos" | "fair" | "groups" | "contact" | "cta">,
 
+  // ── The one quiet line the privacy and terms pages carry until a lawyer has read them (owner's call, 23 Dec 2026). ──
+  legal: {
+    draft: "A draft, waiting for a legal review",
+    contents: "On this page",
+  },
+
   // ── Privacy: /website/privacy/ ── NEEDS A LAWYER'S REVIEW BEFORE LAUNCH. Plain facts from the product only. ──
   privacy: {
     url: links.privacy,
@@ -774,20 +790,63 @@ export const site = {
       label: "Search help",
       empty: (q: string) => `Nothing matches "${q}". Try another word.`,
       results: (n: number) => (n === 1 ? "1 guide" : `${n} guides`),
+      clear: "Clear search",
     },
+    breadcrumb: { label: "Breadcrumb", root: "Help" },
+    /** The label on each guide's card, above its title: what it is about, in a word or two. */
+    topics: {
+      players: {
+        "getting-started": "Get started",
+        "find-an-arena": "Explore",
+        "book-a-slot": "Booking",
+        "pay-and-refunds": "Payments",
+        "bookings-and-check-in": "Your games",
+        "strikes-and-disputes": "Fair play",
+        "teams": "Squads",
+        "tournaments": "Compete",
+        "mini-tournaments": "Organise",
+        "awards-and-player-card": "Rewards",
+        "live-feed": "Community",
+        "sharing": "Sharing",
+        "referrals": "Invites",
+        "notifications": "Alerts",
+        "your-account": "Settings",
+      },
+      owners: {
+        "getting-started": "Get started",
+        "add-an-arena": "Arenas",
+        "prices-and-hours": "Prices",
+        "rules": "Rules",
+        "bookings-and-calendar": "Bookings",
+        "phone-bookings": "Walk-ins",
+        "payments-and-payouts": "Payouts",
+        "tournaments": "Events",
+        "live-feed-and-reviews": "Community",
+        "analytics": "Numbers",
+        "verified-badge": "Trust",
+        "phone-and-web": "Dashboard",
+        "referrals": "Invites",
+        "notifications": "Alerts",
+        "your-account": "Settings",
+      },
+    } as Record<"players" | "owners", Record<string, string>>,
     groupInfo: {
       players: {
         slug: "players",
         title: "Players",
+        label: "Player app",
         line: "Find, book, play and share.",
         url: links.helpPlayers,
+        seo: { title: "Player help · ARENA", description: "Guides for players: find an arena, book a slot, pay, check in and share. Step by step." },
         screens: [sc("/phone/home", "Home")],
       },
       owners: {
         slug: "owners",
         title: "Arena owners",
+        label: "Owner dashboard",
         line: "Run your arenas, bookings and payouts.",
         url: links.helpOwners,
+        seo: { title: "Owner help · ARENA", description: "Guides for arena owners: list an arena, set prices, take bookings and get paid. Step by step." },
         screens: [sc("/phone/today", "Today"), sc("/m/", "Overview")],
       },
     },
@@ -805,6 +864,10 @@ export const site = {
       previous: "Previous guide",
       stillStuck: { headline: "Still stuck", line: "Talk to a person.", button: "Talk to us", to: links.help },
       openApp: "Open it in the app",
+      openScreen: "Open the screen",
+      newTab: "Opens in a new tab",
+      seoTitle: (title: string) => `${title} · Help · ARENA`,
+      seoDescription: (summary: string) => `${summary}. Step by step.`,
     },
   },
 

@@ -1,0 +1,89 @@
+/* Privacy and terms. The page frame, type and pill are the help centre's (../help/help.module.css); this is what is
+   only here: the facts as rows, and the one quiet draft line. Tokens only. */
+
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-hairline) solid var(--color-line-divider);
+}
+.fact {
+  display: grid;
+  gap: var(--layout-stack-pair);
+  padding: var(--space-5) 0;
+  border-bottom: var(--border-hairline) solid var(--color-line-divider);
+}
+.factTitle {
+  margin: 0;
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line);
+  font-weight: var(--type-body-strong-weight);
+}
+.factLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.draft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+
+/* ---- On this page: from a laptop up, for pages with four sections or more ---- */
+.onlyWide {
+  display: none;
+}
+@media (min-width: 900px) {
+  .onlyWide {
+    display: block;
+  }
+}
+.index ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indexLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  padding-left: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.indexLink::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-2) auto var(--space-2) 0;
+  width: var(--border-focus);
+  background: var(--color-text-primary);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.indexLink:hover,
+.indexLink[data-active] {
+  color: var(--color-text-primary);
+}
+.indexLink[data-active]::before {
+  transform: scaleY(1);
+}
+.indexLink:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: calc(var(--space-1) * -1);
+  border-radius: var(--radius-xs);
+}
+.section {
+  scroll-margin-top: var(--space-12);
+}

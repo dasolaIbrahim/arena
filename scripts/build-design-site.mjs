@@ -78,6 +78,8 @@ writeFileSync(
     "/s/:kind/:id/story.png  /s/:kind/story.png  200",
     "/s/:kind/:id/*          /s/:kind/           200",
     "/s/:kind/:id            /s/:kind/           200",
+    // A /website/ address the build never drew is offside: the site's own 404 page, with a 404 status.
+    "/website/*              /website/404/index.html  404",
     "",
   ].join("\n"),
 );
@@ -88,7 +90,7 @@ writeFileSync(
   ["/*", "  X-Robots-Tag: noindex, nofollow", "/phone/_expo/static/*", "  Cache-Control: public, max-age=31536000, immutable", "/phone/assets/*", "  Cache-Control: public, max-age=31536000, immutable", ""].join("\n"),
 );
 
-for (const p of ["index.html", "hub/players.jpg", "hub/emails.jpg", "emails/index.html", "m/index.html", "design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "brand-book/index.html", "brand-book/video/arena_launch_film.mp4", "phone/index.html", "s/arena/index.html", "s/arena/og.png", "s/arena/arena_01/index.html", "s/arena/arena_01/og.png", "s/arena/arena_01/story.png", "s/invite/TOBI284/index.html", "s/invite/TOBI284/og.png"]) {
+for (const p of ["index.html", "hub/players.jpg", "hub/emails.jpg", "emails/index.html", "website/index.html", "website/404/index.html", "hub/website.jpg", "m/index.html", "design-system/index.html", "design-system/foundations/index.html", "design-system/phone/index.html", "design-system/web/index.html", "design-system/brand/index.html", "brand-book/index.html", "brand-book/video/arena_launch_film.mp4", "phone/index.html", "s/arena/index.html", "s/arena/og.png", "s/arena/arena_01/index.html", "s/arena/arena_01/og.png", "s/arena/arena_01/story.png", "s/invite/TOBI284/index.html", "s/invite/TOBI284/og.png"]) {
   if (!existsSync(join(out, p))) throw new Error(`missing ${p}`);
 }
 console.log(`\nDesign-system site ready in ${out}`);

@@ -1,0 +1,887 @@
+/* The help centre: index, group lists, guides. Tokens only. One easing, 150 / 250 / 400 ms, transform and opacity. No
+   gradients, glows or scrims: depth is a step in tone, grouping is a hairline. Calm: the page title is the only big type. */
+
+/* ---- The page: one column of blocks, 24 gutter, 1200 wide; 80 between blocks on a laptop, 48 on a phone ---- */
+.page {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--layout-stack-section);
+  width: 100%;
+  max-width: calc(var(--layout-web-max-content) + var(--layout-screen-gutter) * 2);
+  margin: 0 auto;
+  padding: var(--space-12) var(--layout-screen-gutter) var(--space-16);
+}
+@media (min-width: 900px) {
+  .page {
+    gap: var(--space-20);
+    padding-top: var(--space-20);
+    padding-bottom: var(--space-20);
+  }
+}
+
+/* A heading column and a content column (the heading side stays in view while the content scrolls). */
+.split {
+  display: grid;
+  gap: var(--layout-stack-block);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--layout-screen-gutter);
+  }
+  .rail {
+    grid-column: 1 / span 5;
+  }
+  .stick {
+    position: sticky;
+    top: var(--space-12);
+  }
+  .main {
+    grid-column: 7 / span 6;
+  }
+}
+.rail,
+.main {
+  display: grid;
+  gap: var(--layout-stack-block);
+  min-width: 0;
+}
+.railHead {
+  display: grid;
+  gap: var(--layout-stack-group);
+}
+.main > section,
+.after > section {
+  display: grid;
+  gap: var(--layout-stack-group);
+}
+.after {
+  display: grid;
+  gap: var(--layout-stack-section);
+}
+
+/* ---- Type ---- */
+.title,
+.titleXl {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: var(--type-display-l-weight);
+  font-size: var(--type-display-l-size);
+  line-height: var(--type-display-l-line);
+  letter-spacing: var(--type-display-l-tracking);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .titleXl {
+    font-size: var(--type-display-xl-size);
+    line-height: var(--type-display-xl-line);
+    letter-spacing: var(--type-display-xl-tracking);
+  }
+}
+.lede {
+  max-width: calc(var(--space-20) * 7);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+}
+.meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: var(--type-display-m-weight);
+  font-size: var(--type-display-m-size);
+  line-height: var(--type-display-m-line);
+  letter-spacing: var(--type-display-m-tracking);
+  text-transform: uppercase;
+}
+.sectionLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.sectionHead {
+  display: grid;
+  gap: var(--layout-stack-pair);
+}
+.section {
+  display: grid;
+  gap: var(--layout-stack-block);
+}
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--layout-stack-block);
+}
+
+/* ---- Breadcrumb: Help / Players / Book a slot ---- */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.crumbs a:hover {
+  color: var(--color-text-primary);
+}
+.crumbs a:focus-visible,
+.back:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: calc(var(--space-1) * -1);
+  border-radius: var(--radius-xs);
+}
+.crumbs [aria-current="page"] {
+  color: var(--color-text-primary);
+}
+.slash {
+  padding: 0 var(--space-2);
+  color: var(--color-text-tertiary);
+}
+
+/* ---- Search: a 56 px field, a count that says what it found, results that rise 30 ms apart ---- */
+.search {
+  display: grid;
+  gap: var(--layout-stack-item);
+  max-width: calc(var(--space-20) * 9);
+}
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: calc(var(--space-12) + var(--space-2));
+  padding: 0 var(--space-2) 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  transition: box-shadow var(--duration-feedback) var(--easing-brand);
+}
+.field:focus-within {
+  box-shadow: 0 0 0 var(--border-focus) var(--color-line-focus);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  appearance: none;
+}
+.input::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 1;
+}
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  appearance: none;
+  display: none;
+}
+.clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.clear:hover {
+  background: var(--color-surface-selected);
+  color: var(--color-text-primary);
+}
+.clear:active {
+  transform: scale(var(--press-scale));
+}
+.clear:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: calc(var(--border-focus) * -1);
+}
+.status {
+  min-height: var(--type-body-line);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-secondary);
+}
+.results {
+  max-width: calc(var(--space-20) * 9);
+}
+.head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--layout-stack-block);
+}
+
+/* ---- The court: one pitch in hairlines, to the right of the title and the search. A wide laptop and up only. ---- */
+.court {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .court {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: 0;
+    width: calc(var(--space-20) * 5);
+    aspect-ratio: 400 / 274;
+    transform: translate3d(0, -50%, 0);
+    pointer-events: none;
+  }
+}
+.courtSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.courtLine {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: var(--border-strong);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--duration-change) + var(--i, 0) * var(--duration-feedback) / 2);
+}
+.courtSpot {
+  fill: var(--color-line-strong);
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---- Rows: a guide, one thing per row. Hover (and focus): the hairline fills left to right, the words shift 12 px,
+   the arrow comes in. Touch has no hover, so there the arrow just stays. ---- */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-hairline) solid var(--color-line-divider);
+}
+.rowItem {
+  border-bottom: var(--border-hairline) solid var(--color-line-divider);
+}
+.rise {
+  animation: rise var(--duration-change) var(--easing-brand) both;
+  animation-delay: calc(min(var(--i, 0), 5) * var(--duration-feedback) / 5);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, var(--space-2), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "title meta arrow"
+    "summary meta arrow";
+  column-gap: var(--layout-stack-group);
+  row-gap: var(--layout-stack-pair);
+  align-items: center;
+  min-height: var(--layout-row-min-height);
+  padding: var(--space-5) 0;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rowTitle {
+  grid-area: title;
+  margin: 0;
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line);
+  font-weight: var(--type-body-strong-weight);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.rowSummary {
+  grid-area: summary;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-body-weight);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.rowMeta {
+  grid-area: meta;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+}
+.rowArrow {
+  grid-area: arrow;
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-change) var(--easing-brand), opacity var(--duration-change) var(--easing-brand), color var(--duration-feedback) var(--easing-brand);
+}
+.rowLine {
+  position: absolute;
+  inset: auto 0 calc(var(--border-hairline) * -1) 0;
+  height: var(--border-hairline);
+  background: var(--color-text-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-change) var(--easing-brand);
+  pointer-events: none;
+}
+.row:active .rowTitle {
+  transform: scale(var(--press-scale));
+  transform-origin: left center;
+}
+.row:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: calc(var(--space-1) * -1);
+  border-radius: var(--radius-xs);
+}
+/* With an icon (the search results): a narrow column for it, aligned with the title's first line. */
+.rowIcon {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "glyph title meta arrow"
+    "glyph summary meta arrow";
+}
+.rowGlyph {
+  grid-area: glyph;
+  align-self: start;
+  margin-top: var(--space-0_5);
+  color: var(--color-text-secondary);
+}
+@media (hover: hover) {
+  .rowArrow {
+    opacity: 0;
+    transform: translate3d(calc(var(--space-2) * -1), 0, 0);
+  }
+}
+@media (hover: hover) {
+  .row:hover .rowLine,
+  .row:focus-visible .rowLine {
+    transform: scaleX(1);
+  }
+  .row:hover .rowTitle,
+  .row:hover .rowSummary,
+  .row:focus-visible .rowTitle,
+  .row:focus-visible .rowSummary {
+    transform: translate3d(var(--space-3), 0, 0);
+  }
+  .row:hover .rowArrow,
+  .row:focus-visible .rowArrow {
+    opacity: 1;
+    color: var(--color-text-primary);
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title arrow"
+      "summary arrow"
+      "meta arrow";
+    align-items: start;
+  }
+  .rowIcon {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "glyph title arrow"
+      "glyph summary arrow"
+      "glyph meta arrow";
+  }
+  .rowArrow {
+    align-self: center;
+  }
+}
+
+/* ---- Cards: a guide (or a group) as a picture and its words. The picture is a capture of our own screen on a Night
+   ground, framed by the card; words sit under it, never on it. A step in tone is the only depth: no outline, no shadow.
+   Hover and focus, from gymix.framer.ai's "Blog Card": the picture grows to 1.05 inside its frame over 400 ms (the frame
+   never moves), the label rolls up a line, the arrow slides 4 px. Press: 0.97. ---- */
+.cards {
+  display: grid;
+  gap: var(--layout-stack-group);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* The two groups stay two across, however wide: a chooser between peers. */
+  .cards.cardsTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cardItem {
+  display: grid;
+  min-width: 0;
+}
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+.card:active {
+  transform: scale(var(--press-scale));
+}
+.card:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+.cardPicture,
+.pagerThumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-panel);
+}
+.cardImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-enter) var(--easing-brand);
+}
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack-item);
+  padding: 0 var(--space-3) var(--space-3);
+}
+.cardLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--type-title-m-size);
+  line-height: var(--type-title-m-line);
+  font-weight: var(--type-title-m-weight);
+  letter-spacing: var(--type-title-m-tracking);
+  text-wrap: balance;
+}
+.card[data-size="l"] .cardTitle {
+  font-size: var(--type-title-l-size);
+  line-height: var(--type-title-l-line);
+  font-weight: var(--type-title-l-weight);
+  letter-spacing: var(--type-title-l-tracking);
+}
+.cardLine {
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-body-weight);
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--layout-stack-group);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+.cardCount {
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.cardArrow,
+.pagerArrow,
+.pagerArrowBack {
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+@media (hover: hover) {
+  .card:hover .cardImg,
+  .pagerCard:hover .cardImg {
+    transform: scale(1.05);
+  }
+  .card:hover .cardArrow,
+  .pagerCard:hover .pagerArrow {
+    transform: translate3d(var(--space-1), 0, 0);
+  }
+  .pagerCard:hover .pagerArrowBack {
+    transform: translate3d(calc(var(--space-1) * -1), 0, 0);
+  }
+}
+/* Focus gets what hover gets. [data-state] holds a card in that look for the kit (the label rolls on a real hover only). */
+.card:is(:focus-visible, [data-state]) .cardImg,
+.pagerCard:focus-visible .cardImg {
+  transform: scale(1.05);
+}
+.card:is(:focus-visible, [data-state]) .cardArrow,
+.pagerCard:focus-visible .pagerArrow {
+  transform: translate3d(var(--space-1), 0, 0);
+}
+.card[data-state="focus"] {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+.pagerCard:focus-visible .pagerArrowBack {
+  transform: translate3d(calc(var(--space-1) * -1), 0, 0);
+}
+
+/* ---- Steps: numbered, because the order is the point ---- */
+.steps {
+  display: grid;
+  gap: var(--layout-stack-block);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr);
+  column-gap: var(--space-2);
+  align-items: start;
+}
+.stepNo {
+  color: var(--color-text-secondary);
+  transition: color var(--duration-feedback) var(--easing-brand);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: var(--type-display-m-weight);
+  font-size: var(--type-display-m-size);
+  line-height: var(--type-title-m-line);
+  font-variant-numeric: tabular-nums;
+}
+.step[data-active] .stepNo {
+  color: var(--color-text-primary);
+}
+.stepBody {
+  display: grid;
+  gap: var(--layout-stack-pair);
+  min-width: 0;
+}
+.stepText {
+  margin: 0;
+  font-size: var(--type-title-m-size);
+  line-height: var(--type-title-m-line);
+  font-weight: var(--type-title-m-weight);
+  text-wrap: pretty;
+}
+.stepShows {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-body-weight);
+}
+.stepLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: var(--layout-tap-target-min);
+  margin-top: calc((var(--layout-tap-target-min) - var(--type-label-line)) / -2);
+  padding-right: var(--space-3);
+  color: var(--color-text-primary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: var(--space-1);
+  transition: text-decoration-color var(--duration-feedback) var(--easing-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+.stepLink:hover {
+  text-decoration-color: var(--color-text-primary);
+}
+.stepLink:active {
+  transform: scale(var(--press-scale));
+  transform-origin: left center;
+}
+.stepLink:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: calc(var(--space-1) * -1);
+  border-radius: var(--radius-xs);
+}
+.stepLinkIcon {
+  color: var(--color-text-secondary);
+}
+
+/* ---- Tips: a step up in tone, one tip per line ---- */
+.tips {
+  display: grid;
+  gap: var(--layout-stack-item);
+  margin: 0;
+  padding: var(--space-6);
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+.tips li {
+  margin: 0;
+}
+
+/* ---- Previous and next: a small card, the picture beside its words ---- */
+.pager {
+  display: grid;
+  gap: var(--layout-stack-group);
+}
+@media (min-width: 640px) {
+  .pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pager > .pagerNext:first-child {
+    grid-column: 2;
+  }
+}
+.pagerCard {
+  display: grid;
+  grid-template-columns: calc(var(--space-20) + var(--space-8)) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+.pagerCard:active {
+  transform: scale(var(--press-scale));
+}
+.pagerCard:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+.pagerThumb {
+  border-radius: var(--radius-xs);
+}
+.pagerText {
+  display: grid;
+  gap: var(--layout-stack-pair);
+  min-width: 0;
+}
+.pagerLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.pagerTitle {
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line);
+  font-weight: var(--type-body-strong-weight);
+  text-wrap: balance;
+}
+
+/* ---- Back to the group ---- */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--layout-tap-target-min);
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.back:hover {
+  color: var(--color-text-primary);
+}
+
+/* ---- The band at the foot: Talk to a person ---- */
+.band {
+  display: grid;
+  gap: var(--layout-stack-group);
+  align-items: center;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.bandNight {
+  background: var(--color-surface-panel);
+  color: var(--color-text-on-panel);
+}
+@media (min-width: 760px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--layout-stack-section);
+    padding: var(--space-10);
+  }
+}
+.bandText {
+  display: grid;
+  gap: var(--layout-stack-pair);
+}
+.bandLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.bandNight .bandLine {
+  color: var(--color-text-on-panel-muted);
+}
+.bandActions {
+  display: grid;
+  gap: var(--layout-stack-pair);
+  justify-items: start;
+}
+.contactLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  overflow-wrap: anywhere;
+}
+.bandNight .contactLine {
+  color: var(--color-text-on-panel-muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--layout-stack-item);
+}
+
+/* A pill link: Chalk, the way a button is on Night or a raised ground. Never Signal (that is the page's one main button). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--space-12);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-body-strong-weight);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+.pill:hover {
+  background: var(--color-line-inverse);
+}
+.pill:active {
+  transform: scale(var(--press-scale));
+}
+.pill:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+
+/* ---- Progress: a 2 px Chalk line along the top, as far as the page has been read. Information, so it stays with reduced motion. ---- */
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: var(--border-focus);
+  background: var(--color-text-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .courtLine { animation: none; stroke-dashoffset: 0; }
+  .card,
+  .pagerCard,
+  .rowTitle,
+  .rowSummary,
+  .rowArrow,
+  .rowLine { transition-duration: var(--duration-feedback); }
+  .rowArrow { transform: none; }
+  .row:hover .rowTitle,
+  .row:hover .rowSummary,
+  .row:focus-visible .rowTitle,
+  .row:focus-visible .rowSummary { transform: none; }
+  .cardImg,
+  .cardArrow,
+  .pagerArrow,
+  .pagerArrowBack { transition: none; }
+  .card:hover .cardImg,
+  .card:is(:focus-visible, [data-state]) .cardImg,
+  .pagerCard:hover .cardImg,
+  .pagerCard:focus-visible .cardImg,
+  .card:hover .cardArrow,
+  .card:is(:focus-visible, [data-state]) .cardArrow,
+  .pagerCard:hover .pagerArrow,
+  .pagerCard:focus-visible .pagerArrow,
+  .pagerCard:hover .pagerArrowBack,
+  .pagerCard:focus-visible .pagerArrowBack { transform: none; }
+}

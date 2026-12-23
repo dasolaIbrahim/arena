@@ -2,11 +2,28 @@
 
 Studio art direction, 23 Dec 2026, for the builders of `/website/*`, `/website/help/*` and the menu page. Read `inspiration.md` for where each pattern comes from and what it measured. Copy and the page list are in `content.md`; this file does not rename any page. Where this file and a skill disagree with the brand book or the owner's rules, the brand and the owner win (dots between list items, a Black canvas with Signal green, capitals for display, no gradients, one easing).
 
-**Status.** Direction, not code. Nothing here is built. Anything marked **Question** is for the owner; the build goes ahead on the stated default.
+**Status (23 Dec 2026, 08:15).** The frame (header, menu, the bank, footer, loader, 404) and the home page are built at `/website/`, and the help agent has built the help centre, privacy and terms inside that frame. §0.1 is the section rule every page follows. §19 says what was built, which reference each effect was cloned from, and where the build now differs from this file; where §19 and an older section disagree, §19 wins. Anything marked **Question** is for the owner; the build goes ahead on the stated default.
 
 ## 0 · The brief in one paragraph
 
 An official ARENA website that feels like a night game at a floodlit pitch in Lagos: black, quiet, real, then something switches on. Loader screens, one page per user group, a full-screen menu page instead of a top nav, a big animated logo in the footer, and motion everywhere (transitions, hover, click, text reveal), all smooth, all on the brand's single easing. A help centre with a guide per feature, grouped by user group. A separate coming-soon page (another agent) stays the front door until launch.
+
+## 0.1 · The section rule: six parts in every section
+
+The owner, 23 Dec 2026, 07:17: "the rule on the website should be for each section focal point, supporting element, structure and balance, element(s) of surprise, and finishing touches, background etc", and "simplicity is the ultimate sophistication". With it: "the references are not for playing, the are real high quality studio website with beautiful layouts, background effects, movements, transitions, animations etc".
+
+Every section of every page is designed as these six parts before it is built. The header, the menu, the footer, the loader and the page change count as sections. Each part is traced to a named reference from `inspiration.md` or to the brand book, and the reference's move is cloned closely (its timing, distance and order) in our own code, with ARENA's words, tokens and photos.
+
+| Part | What it is | How to check it on the render |
+|---|---|---|
+| Focal point | The one thing the eye lands on first: a headline, a photo, a sum, a button | Squint: one element wins, and it is the one meant to |
+| Supporting element(s) | What explains or backs the focal point: a line, a list, a screen, a caption | Take one away and the section loses meaning; add another and it competes |
+| Structure and balance | The grid and the weights: columns, alignment, the space between groups | Edges sit on the 1200 content box; more space between groups than inside them |
+| Element(s) of surprise | One move that rewards looking: a reveal, a scrub, a hover, a click | It comes from a named reference and carries content (a status, a price, a screen), never decoration |
+| Finishing touches | Focus rings, press scale, label rolls, hairlines, alt text, the reduced-motion path | Keyboard, touch and reduced motion reach the same content |
+| Background | What the section sits on: Black, Surface base, one Night panel, or a brand-book photo in a brand frame | No gradient, glow, blur, scrim, beam, or dot, halftone, pixel, LED or particle field; words never sit on a photo |
+
+Simplicity first: one focal point, one surprise and one action per section. A part that cannot be traced to a reference or to the brand book is left out. When the work is shown, each section's six parts are listed with their sources (§19.3 has the frame and the home).
 
 ## 1 · The signature
 
@@ -22,6 +39,8 @@ An official ARENA website that feels like a night game at a floodlit pitch in La
 - Lagos sport is played at night under floodlights; the product's whole point is "there's a game on, now"; Signal green means live and nothing else.
 - It needs no glow and no gradient, which the owner banned. Light is shown by contrast and by the photo itself (real players under real floodlights), never by a halo.
 - Most pages of the 46 inspirations say "premium" with blur and gradient. This one says "live" with a dot and a bank of solid lamps, and cannot be mistaken for a template.
+
+> **Built differently, 23 Dec (§19.2, points 3 and 5).** The night-map stage is not on the website: the hero is a poster headline over a floodlit court with the Live Pin landing on it, and the six statuses light on the courts from above as their words paint in. Each of the bank's columns is two solid lamps, Night leading and Black 60 ms behind.
 
 **The supporting shape: the bank.** Six solid Black columns, side by side, are the site's transition shape: they cover and uncover the page, and they open the menu. Six is the token's maximum stagger (`stagger.list`: 30 ms, at most 6 items), so the bank is the token made visible, a row of lamps coming on one by one. Page transition, menu and the loader's exit all use it, so the visitor learns one move.
 
@@ -92,6 +111,7 @@ Every effect above has a calmer twin. `prefers-reduced-motion: reduce` means: **
 - **Lines are the only illustration:** court lines, streets, brackets, at hairline weight, drawn with `DrawIn`.
 - **One texture, the mown stripes.** Alternating bands of two close solid tones, 96 px tall, like a cut pitch, used only behind the hero's lower edge and in the footer. Never a gradient, never a grain layer.
 - **Glass** only on floating chrome: the Menu pill and the header's "Get the app" pill may use the one `<Glass>` component. The menu page, cards, forms and the footer are solid.
+- **Now, 23 Dec (§19.2, points 2 and 11):** the pictures are the brand book's own night photographs in the poster rectangle, the Arch and the Pin; no mown stripes and no Glass (blur is out), so the header takes a solid ground once the page moves; no dot, halftone, pixel, LED or particle field.
 
 ## 4 · Loaders
 
@@ -183,6 +203,8 @@ The scrub value goes through the critically damped smoothing, so there is no jit
 
 Why not the View Transitions API: its default is a cross-fade, and a shaped wipe needs `clip-path`, which we do not animate.
 
+**Built, 23 Dec (§19.2 point 5):** there is no `TransitionLink`; one click listener in `features/site/shell/Transition.tsx` takes every internal `/website` link, and the bank is two-toned.
+
 ### 7.2 Text reveal
 
 - **Hero and section headlines:** `TextReveal` (exists): each line rises out of its own mask, `duration.enter`, 75 ms apart. Hero on load, others on view.
@@ -225,9 +247,12 @@ Off, entirely, for touch (`pointer: coarse`), for reduced motion, and while a ke
 
 Black, Night bands, the mown stripes (two places), court lines drawn on. The night map in the hero is the one rich background and it is a drawing. No video, no WebGL, no particles.
 
+**Replaced, 23 Dec (owner, 07:11 and 07:44; §19.2 point 2):** no night map, beams or mown stripes, and no dot, halftone, pixel, LED or particle field in any strength. The rich grounds are the brand book's night photographs in the brand's frames, moving only with the scroll (±16 px); words never sit on a photo and there are no scrims. Canvas and WebGL are allowed where they earn their weight; none is used yet.
+
 ## 8 · Page by page (headlines and sections are in `content.md`)
 
 - **Home.** Hero (the pinned stage, lights-on climax) · From phone to pitch (pinned phone, four steps) · Green means it's on (the six statuses, symbol + label, one Live dot) · Play tonight (Pin container photo) · Fill your arena (Night panel with the real `/m/` screen) · Join or start a tournament (bracket line art drawn on) · Whatever you play (the sports marquee) · See what you pay (the refund dial) · Tap the green dot (waitlist button) · footer.
+  - **Built, 23 Dec:** §19.2 point 8 has the order as built and what changed (the hero photo, the status board on the courts, visual cards for the money).
 - **Players.** The same hero language, smaller; find, book, pay (Paystack), check in, team, **See your refund first** (the dial from the owner's experiment: the best idea in that file), tournaments, invite, questions (accordion), call to action.
 - **Arena owners.** Seventeen sections in `content.md`: group them into four stage-sets (Run it · Get paid · Grow · Trust) so the page has a rhythm: one sticky phone or dashboard frame per set, and the owner-side motion language is the same but with the Night ground. The sponsored loop (`motion.sponsored`) can be shown once as the "Promote your arena" demo: paid listings move, unpaid stay still.
 - **Tournaments.** Brackets drawn with `DrawIn`; a spots-left meter (`scaleX`, linear); join and host paths.
@@ -588,10 +613,91 @@ The site is a static export on Netlify and runs on mid-range Android over mobile
 4. **Parallax travel up to 32 px.** The brand says motion moves "a few pixels". 32 px is a site-only extension, scroll-linked only. Confirm or we cap at 16.
 5. **The prototype on the public site.** The screens in the galleries are real captures of the working prototype. Do you want a "Try it in your browser" door to `/phone/` on the public site, or only for review?
 
+**Answered, 01:26:** 1, yes (the home headline runs 56 to 118 px) · 5, yes (Try it in your browser, in the header and the menu). Still open: 2, 3 and 4 (built at 16 px).
+
 ## 18 · What this file assumed (so it can be checked)
 
 - The loader is the brand reveal, not a chalk-line pin. This departs from the content draft on purpose (§4.1).
 - The signature moment is the pins' status changing from Available (an open Pitch ring) to Live (the Signal badge), in order of distance. The logo's own dot is never shown unlit: before the reveal it is absent, then it comes on.
-- No Lenis; no video; no WebGL; no grain; no gradients; no Chalk band; no theme switch on the website.
+- No Lenis; no video; no WebGL; no grain; no gradients; no Chalk band; no theme switch on the website. **Changed 23 Dec:** canvas and WebGL are allowed where they earn their weight (the owner's clone rule); none is used yet.
 - The text-line stagger is 75 ms (what `features/site/motion` already uses); lists use the token's 30 ms. If the owner wants one number, 30 ms is the token and the site would move to it.
 - Numbers on the site are real or absent. The home "live" count appears only from the realtime feed; in the prototype the page carries no count.
+
+## 19 · What was built (23 Dec 2026) and where it now differs
+
+The frame and the home were built on 23 Dec between 00:45 and 08:15, after the owner's notes of 07:11 to 07:44: the references cloned closely, six parts in every section (§0.1), and no dot, halftone, pixel, LED or particle backgrounds. Local: `/website/` (`?splash=1` replays the loader, `?splash=0` skips it), any unknown `/website/…` address for the 404, `/kitchen-sink#website` for the parts. Where this section and an older one disagree, this one wins.
+
+### 19.1 Where it lives
+
+- **Routes:** `apps/web/app/website/`: `layout.tsx` (the frame), `page.tsx` (the home), `not-found.tsx`, and `[...missing]/page.tsx`, which the static export writes as `website/404/index.html`; Netlify serves it for every unknown `/website/*` with a 404 status (`scripts/build-design-site.mjs`).
+- **Frame:** `apps/web/features/site/shell/`: `WebsiteShell`, `Transition` (the bank and every internal link), `Header`, `Menu`, `Footer`, `FooterLogo` with `glyphs.ts`, `Offside` (the 404), `pages.ts`.
+- **Home:** `apps/web/features/site/home/`: `Home`, `HowSteps`, `StatusBoard`, `ScreenRise`, `Bracket`, `Rolling`.
+- **Motion parts** added to `apps/web/features/site/motion/`: `Chars`, `LabelRoll`, `Reveal`, `ScrollDepth`, `Frame`, `Cursor`, and `tiles.ts`, which lists the brand book's photos at 480 to 1920 px, served from `public/website/photos/`.
+- **Screens:** `public/website/screens/`: find, book, play and share at 390 and 780 px from the phone captures of 22 Dec; the owners' dashboard at 960 and 1600.
+- **Words:** `packages/copy/src/site.ts` (`home`, `menu`, `footer`, and the new `tryIt`, `shell` and `home.money.items`).
+- **Kit:** the kitchen sink's Website section (`apps/web/app/kitchen-sink/Website.tsx`). **Hub:** the Website card opens `/website/` in a new tab, with `public/hub/website.jpg`.
+
+### 19.2 Where the build differs from §1 to §18
+
+1. **References are cloned, not hinted at** (owner, 07:11 to 07:20). Each effect in §19.4 copies a measured move from a named reference. §18's "no WebGL" is lifted: canvas and WebGL are allowed where they earn their weight, and none is used yet.
+2. **Backgrounds (§3, §7.7).** No night-map stage, no floodlight beams (`Ground` is not used on the website), no mown stripes, no Glass, and no dot, halftone, pixel, LED or particle field in any strength (owner, 07:11: "low quality"; 07:44: "looks like AI slop"). The rich grounds are the brand book's own night photographs, in the brand's frames: the poster rectangle (hero, live board), the Arch (players) and the Pin (the closing call). Words never sit on a photo; there are no scrims. Otherwise Black, Surface base for inset bands, and one Night panel.
+3. **The signature (§1).** The hero is a poster headline above a wide floodlit court, and the Live Pin drops onto the lit court with one pulse; the city lighting up on the map is not on the website. "Lights on" now runs through three things that carry content: the pin landing in the hero, the six statuses lighting on the courts from above as their words paint in, and the footer's dot lit last.
+4. **Display size (§3, §17 question 1).** The owner said yes at 01:26. The home headline is `clamp(56px, 8.2vw, 120px)`: 118 px at 1440, 84 at 1024, 56 at 390. Section headlines run 40 to 80. Everything else stays on the six sizes.
+5. **The bank (§4.2, §7.1).** Each of the six columns is two solid lamps, Night leading and Black 60 ms behind (joyful-studies' two-layer wipe). They rise from the side of whatever was clicked, 30 ms apart and 250 ms each; the Pin and the page's name show while the page is covered; the route changes and the scroll resets underneath; the bank carries on up once the new page has painted (460 ms each way). Every internal `/website` link uses it through one click listener, so no page needs a `TransitionLink`.
+6. **The menu (§5).** As planned, and the page names rise letter by letter (milastone), the Menu pill's two lines cross into a close mark, and the strip carries "Try it in your browser". Rows and type shrink on short windows, so the menu never scrolls at 1024 × 768 or 390 × 667.
+7. **The footer (§6).** As planned: the sticky curtain, the scrubbed lockup, the dot last, letters lifting under the pointer, the Back to top link. The curtain runs on windows at least 768 px wide and 800 px tall; elsewhere the footer scrolls in and the lockup rises as it comes into view. No court-line drawing behind it.
+8. **The home (§8, §13.1),** in order: the hero; From phone to pitch (a pinned phone, four real screens); Green means it's on (the status board on the courts from above); Play tonight (an Arch photo with the View cursor); Fill your arena (a Night panel, the real owners' dashboard laying itself flat); Join or start a tournament (the bracket drawn round by round to the champion's Pin); Whatever you play (the sports marquee with its pause button); See what you pay (three visual cards, owner 07:43: the price of a ₦12,500 slot, the refund preview, Paystack's ways to pay; the interactive refund dial stays for the Players page); Tap the green dot (a 160 px Signal circle beside a Pin-framed photo). No statement paint yet.
+9. **Depth (§2.4, §17 question 4).** Built at the brand's ±16 px with a settle from 1.06; 32 only if the owner confirms.
+10. **Try it in your browser (§17 question 5).** The owner said yes at 01:26. It sits in the header from 1024 px and in the menu at every size, opens `/phone/` in a new tab and says so.
+11. **Photos (§3).** The brand book's night photographs stand in until real Lagos arenas are shot (`TODO(photos)` in the code); the `/tiles` set is not used on the website.
+
+### 19.3 Six parts per section
+
+| Section | Focal point | Supporting | Structure and balance | Surprise | Finishing touches | Background | From |
+|---|---|---|---|---|---|---|---|
+| Loader | The lockup at 64 px | The Signal dot lighting at 1000 ms | Centred, then it lands on the header's lockup: one lockup on screen throughout | The hand-off onto the header, then the hero lines and photo rise | Once per visit; `?splash=1` and `?splash=0`; focus to the h1; page motion waits until it is gone | Black | Brand book ed. 2 p 59 (the sequence); the dark loader sheet before the page of omny and joyful-studies |
+| Header | The lockup, 32 px | Try it in your browser (from 1024 px), the Signal Get the app pill, the Menu pill | One 72 px bar on the content width; lockup left, actions right | Leaves on the way down, returns on the way up; labels roll; the Menu pill's lines cross into a close mark | The skip link first; Get the app shows only once the page's own main button is out of view; 44 px targets; the new-tab note for screen readers | None at the top; solid Black and a hairline once the page has moved | sherbet, nightfold, okayish (floating header, colour step); oko, agenciex, janeb (label roll); milastone (menu pill) |
+| Menu | Six page names in capitals, 24 to 56 px by window | A hint under each; the current page's dot; Pick your side; a strip with help, Try it and Get the app | 7 / 5 columns: rows left, a Night panel right; one column on phones | The bank rises from the menu's side, then each name rises letter by letter; the panel's photo follows the row in focus | A dialog: focus starts on the first row and stays inside, Escape closes, the page behind is inert; the other rows step back to Stone | Black; the Night panel with the brand book's photos | milastone (per-letter menu, menu pill); bungee (big staggered links); sherbet, nightfold (colour-step hover); joyful-studies (the bank) |
+| Page change | Six columns of solid lamps | The Pin and the page's name | Six equal columns, full screen, staggered from the clicked side | Two tones, Night leading and Black 60 ms behind; it lifts as soon as the new page paints | The scroll resets under cover; focus to the new h1; the title announced; modified clicks, new tabs and same-page anchors pass through; reduced motion makes it instant | Night and Black | joyful-studies (two-layer wipe, the name on the cover); hoopss (a page switched behind a moving wall) |
+| Footer | The lockup across the full width | The line, every page in columns, Email us, the legal line | Columns over the lockup over the legal line; it sits under the page's rounded foot | The page slides off it; the pin fades up, the five letters climb out of their line one after another, the Signal dot lights last; a letter lifts under the pointer | The lockup is the Back to top link; real links that work without JavaScript; reduced motion: standing and lit | Surface base | joyful-studies, spinn (curtain footer); cursr, spinn, joyful-studies, courtiva, oko (full-width wordmark rising into view); agenciex (the word in pieces) |
+| Hero | THERE'S A GAME NEAR YOU, 118 px (56 on phones) | The line; Get the app (Signal); See how it works | 8 / 4 headline and aside above a 21:9 photo (16:9 on tablets, 4:5 on phones) | The lines rise out of their masks; the Live Pin drops onto the lit court with one pulse | Magnetic and ripple on the button; the photo loads first, 640 to 1920 px | Black; the brand book's floodlit court in the poster frame, depth 0.10, nothing written on it | courtiva (136 px capitals, lines rising 56 px); rotating-face (140 px capitals); varlon, oko, joyful-studies (rises of 54 to 60 px); nightfold (depth layers) |
+| From phone to pitch | The phone with the real screen of the step in view | Four steps: number, title, line, a hairline that fills | 7 / 5 with the phone pinned on laptops; each step carries its own screen on phones | The screen slides to the next as each step crosses the middle of the window; the number lights | Real captures of the prototype; alt text per screen; no slide with reduced motion | Surface base band | sabi-yoga, sarofinance, bewildered-pentagon (a product block held while the copy scrolls) |
+| Green means it's on | The courts from above, with status pins | The six statuses, symbol and word | 7 / 5: photo and legend | Each word lights Stone to Chalk as it scrolls up, and its pin drops onto its court, both ways | Every status is symbol and word; the pins measured onto the courts; all lit with reduced motion | Black; the brand book's aerial courts in a rounded panel | halvorne, oko, negativesplit (scroll-painted words), with ARENA's own map pins |
+| Play tonight | The Arch photo, a hoop at night | Headline, line, the For players pill | 5 / 7: photo left, copy right | The View cursor over the photo; the photo drifts at depth 0.25 and grows to 1.04 inside its fixed frame | The photo link is out of the tab order (the pill is the link); label roll | Black; the Arch frame (places) | extended-moment, cursr (label cursor); nightfold (depth); joyful-studies (the pill fills Chalk) |
+| Fill your arena | The real owners' dashboard | Headline, line, the For arena owners pill | One Night panel: heading and aside, then the screen full width | The screen lies back 14° and 48 px low, and lays itself flat as it scrolls in | Alt text from the copy; 960 and 1600 px; flat with reduced motion | Night (the page's one Night ground) | loop-launch, getpixl (product reveals) |
+| Tournaments | The bracket | Headline, line, pill | Copy left, bracket right | The lines draw round by round from where each game came from; the winner's path is Chalk; the Pin rises at the end and its dot lights | Drawn already with reduced motion or without JavaScript | Black | The brand's line illustration (§3) and the dot lit last (§1) |
+| Whatever you play | The moving row of sport pins and names | Headline and line | Full-width track under a head on the content width | Each sport's own court-from-above pin and name pass slowly at the hero's display size, one lap in 90 s | Its own pause button (WCAG 2.2.2); still with reduced motion | Black | okayish, spinn (slow marquees) |
+| See what you pay | The main card's total, ₦12,875 | The refund card (you get back ₦6,144) and the Paystack card (Card · Bank transfer · USSD) | One tall card beside two stacked | The sums roll up digit by digit, rightmost first, the first time they show | A bare Stone icon and a title on each card (no tinted tile); tabular figures; real numbers from the prototype's rules; each sum read once by assistive tech | Surface base band; raised cards | milastone, spinn (counters); docs/05 §10 (rolling digits); the owner's visual cards (07:43) |
+| Tap the green dot | The 160 px Signal circle, Join the waitlist | TAP THE GREEN DOT and the note | Copy and the dot left, the Pin-framed photo right | The circle leans to the pointer and ripples on press; the Pin frame drifts with the scroll | The header's Signal pill stays away while this is on screen | Black; the brand's Pin frame (once per layout) | Brand book (the Pin frame, Signal for the one main button); the site's Magnetic and Ripple (§7.5) |
+| 404 | THAT PAGE IS OFFSIDE | One line; Go to Home (Signal); Open the help centre | Copy left, the pitch right | The offside line draws down the pitch, and the Live Pin steps in just past it | A noindex title; served with a 404 status | Black; a hairline pitch | The brand's line illustration; ARENA's own joke |
+
+### 19.4 Effects and their references
+
+| Effect | Where | Cloned from (measured live, 23 Dec) | Ours |
+|---|---|---|---|
+| Two-layer wipe | Page changes, the menu | joyful-studies (a lime sheet, then a near-black fill behind it) | Six columns, Night then Black 60 ms behind, 30 ms apart, 250 ms each |
+| The destination's name on the cover | Page changes | joyful-studies | The Pin at 64 and the name in capitals at 24 |
+| Label roll | Every text button, pill and link | oko (22 px, about 360 ms), nightfold, agenciex, janeb, negativesplit, spinn, fitflow | One line, 250 ms, the one easing |
+| Menu pill lines crossing into a close mark | Header | milastone | 250 ms |
+| Names rising letter by letter | Menu | milastone (per letter); bungee (big links, about 55 ms apart) | 12.5 ms a letter, rows 30 ms apart, 400 ms each |
+| The other rows stepping back | Menu | sherbet, nightfold (a solid colour step on hover) | Stone, 150 ms |
+| Floating header, solid after scroll | Header | sherbet, nightfold, okayish | Leaves after 80 px down, back on any scroll up |
+| Pill filling Chalk under the pointer | Home pills | joyful-studies (its nav pill fills white, about 360 ms) | 250 ms |
+| Headline lines rising out of masks | Every headline | courtiva (56 px), varlon (60), oko (59), joyful-studies (54), milastone (49) | 75 ms apart, 400 ms |
+| Depth by layer | Hero, players, closing call | nightfold (layers named 0.10, 0.25, 0.45) | ±16 px, settle 1.06 to 1 |
+| A product block held while the copy scrolls | From phone to pitch | sabi-yoga, sarofinance, bewildered-pentagon | The phone pinned; screens slide past, on, next |
+| Words painted by the scroll | Green means it's on | halvorne, oko, negativesplit | Stone to Chalk, a solid step; pins drop as words light |
+| A screen laying itself flat | Fill your arena | loop-launch, getpixl | 14° and 48 px to flat, scroll-linked |
+| Rolling counters | See what you pay | milastone ("100"), spinn ("95 rpm") | Digit strips, rightmost first |
+| Slow marquee | Whatever you play | okayish (14 px/s), spinn (26 to 43 px/s) | One lap in 90 s, with a pause button |
+| Label cursor | Play tonight photo | extended-moment (a word in a pill that follows), cursr | A 72 px Chalk disc with "View", critically damped |
+| Curtain footer | Footer | joyful-studies, spinn | Sticky under the page from 768 × 800 |
+| Full-width wordmark rising | Footer | cursr, spinn, joyful-studies, courtiva, oko | Pin first, letters 0.06 apart on the scrub, dot last |
+| The word in pieces under the pointer | Footer | agenciex | The letter lifts 12 px, its neighbours 5 |
+
+### 19.5 Still open
+
+- Questions 2 (real photography), 3 (the Lenis glide) and 4 (32 px depth).
+- **Share images:** not built. `scripts/build-share-images.mjs` renders the app's `/share-card` route into `out/s/<kind>/<id>/og.png`; the website needs a 1200 × 630 capture route per page and one step in that script.
+- `/website/` is noindex until launch; the coming-soon page stays the front door.
+- Players, Owners, Tournaments and About are in the menu and footer and show the 404 until they are built.

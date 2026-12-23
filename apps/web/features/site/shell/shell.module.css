@@ -1,0 +1,380 @@
+/* The website's frame (docs/website/direction.md §4, §5, §7): the skip link, the header, the page with its curtain edge
+   and the bank. Tokens only, one easing, transform and opacity only. No blur, glow, gradient or scrim: a ground is a
+   solid tone, a cover is a solid lamp. */
+
+.site {
+  --gutter: var(--layout-screen-gutter);
+  --bar-h: calc(var(--space-16) + var(--space-2));
+  --step: calc(var(--duration-feedback) / 5);
+  position: relative;
+  min-height: 100dvh;
+  /* Behind the page's rounded bottom corners: the footer's ground. */
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+}
+@media (min-width: 48rem) {
+  .site { --gutter: var(--space-10); }
+}
+
+/* ---- Skip link: off screen until it has focus ---- */
+.skip {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: calc(var(--z-modal) + 1);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  text-decoration: none;
+  transform: translate3d(0, calc(-100% - var(--space-6)), 0);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.skip:focus {
+  transform: none;
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+}
+
+/* ---- The page: a sheet over the footer. It clears the header and ends on rounded corners (the curtain edge) ---- */
+.main {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 100dvh;
+  padding-top: var(--bar-h);
+  background: var(--color-surface-canvas);
+  border-end-start-radius: var(--radius-xl);
+  border-end-end-radius: var(--radius-xl);
+  outline: none;
+}
+/* The shell moves focus to the new page's heading for screen readers; it is never a tab stop, so it draws no ring. */
+.main :global(h1[tabindex="-1"]:focus) {
+  outline: none;
+}
+
+/* While the bank covers the page, or the first-visit splash plays, the page's own entrances wait at their first frame,
+   and run as the page is uncovered, so a headline always rises in view. */
+:global(html[data-bank="cover"]) .main :global(*),
+:global([data-splash-stage][data-splash-gate="play"][data-splash="play"]) .main :global(*) {
+  animation-play-state: paused !important;
+}
+
+/* ---- Header: the lockup and two pills; it leaves on the way down and comes back on the way up ---- */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-toast);
+  pointer-events: none;
+  transition: transform var(--duration-enter) var(--easing-brand);
+}
+.header[data-hidden] {
+  transform: translate3d(0, -100%, 0);
+}
+/* Once the page has moved, a solid ground with a hairline sits behind the bar (no blur, no fade to clear). */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface-canvas);
+  border-bottom: var(--border-hairline) solid var(--color-line-divider);
+  opacity: 0;
+  transition: opacity var(--duration-change) var(--easing-brand);
+}
+.header[data-scrolled]::before {
+  opacity: 1;
+}
+.header[data-menu]::before {
+  opacity: 0;
+}
+/* The menu's own bar, drawn in the same place, takes over once the menu is in. */
+.header[data-menu-in] {
+  visibility: hidden;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
+  height: var(--bar-h);
+  margin-inline: auto;
+}
+.bar > * {
+  pointer-events: auto;
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-xs);
+}
+.home:focus-visible,
+.try:focus-visible,
+.getApp:focus-visible,
+.menuButton:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* "Try it in your browser": a quiet text link with the label roll (oko, agenciex, janeb) and the new-tab arrow. */
+.try {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-target-min);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  text-decoration: none;
+  transition: color var(--duration-feedback) var(--easing-brand), opacity var(--duration-change) var(--easing-brand);
+}
+.try:hover,
+.try:focus-visible {
+  color: var(--color-text-primary);
+}
+.tryIcon {
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.try:hover .tryIcon,
+.try:focus-visible .tryIcon {
+  transform: translate3d(var(--space-0_5), calc(var(--space-0_5) * -1), 0);
+}
+@media (min-width: 64rem) {
+  .try { display: inline-flex; }
+}
+
+/* "Get the app": the Signal pill, only while the page's own main button is out of view (one Signal per view). */
+.getApp {
+  display: none;
+  align-items: center;
+  height: var(--layout-tap-target-min);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-go-bg);
+  color: var(--color-action-go-fg);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, calc(var(--space-2) * -1), 0);
+  transition:
+    opacity var(--duration-change) var(--easing-brand),
+    transform var(--duration-change) var(--easing-brand),
+    visibility 0s linear var(--duration-change),
+    background-color var(--duration-feedback) var(--easing-brand);
+}
+.getApp[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.getApp:hover {
+  background: var(--color-action-go-pressed);
+}
+.getApp:active {
+  transform: scale(var(--press-scale));
+}
+@media (min-width: 30rem) {
+  .getApp { display: inline-flex; }
+}
+/* While the menu opens over the page, the bar keeps only the lockup and the button that closes it. */
+.header[data-menu] .try,
+.header[data-menu] .getApp {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
+/* The Menu pill: two hairlines that cross into a close mark (milastone's menu pill), the label rolls Menu → Close. */
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--layout-tap-target-min);
+  padding-inline: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.menuButton:hover {
+  background: var(--color-surface-selected);
+}
+.menuButton:active {
+  transform: scale(var(--press-scale));
+}
+.lines {
+  position: relative;
+  display: block;
+  width: var(--space-4);
+  height: var(--space-3);
+}
+.lines > span {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--space-0_5);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.lines > span:first-child { top: var(--space-0_5); }
+.lines > span:last-child { bottom: var(--space-0_5); }
+[aria-expanded="true"] > .lines > span:first-child {
+  transform: translate3d(0, calc(var(--space-3) / 4), 0) rotate(45deg);
+}
+[aria-expanded="true"] > .lines > span:last-child {
+  transform: translate3d(0, calc(var(--space-3) / -4), 0) rotate(-45deg);
+}
+.menuLabel {
+  display: inline-grid;
+  height: var(--type-label-line);
+  overflow: hidden;
+}
+.menuLabel > span {
+  grid-area: 1 / 1;
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.menuLabel > span:last-child {
+  transform: translate3d(0, 105%, 0);
+}
+[aria-expanded="true"] > .menuLabel > span:first-child {
+  transform: translate3d(0, -105%, 0);
+}
+[aria-expanded="true"] > .menuLabel > span:last-child {
+  transform: none;
+}
+
+/* ---- The bank: six columns, each two solid lamps, Night leading and Black one tail behind (joyful-studies' two-layer
+   page wipe, in ARENA's two darks). Cover: up from the bottom. Lift: on up and away. Down: back the way it came. ---- */
+.bank {
+  --tail: calc(var(--step) * 2);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+.bank:not([data-state="idle"]) {
+  visibility: visible;
+  pointer-events: auto;
+}
+.column {
+  --o: var(--k);
+  position: relative;
+}
+.bank[data-from="right"] .column {
+  --o: calc(5 - var(--k));
+}
+.column::before,
+.column::after {
+  content: "";
+  position: absolute;
+  /* One pixel over the next column, so no seam shows between lamps at fractional widths. */
+  inset: 0 calc(var(--border-hairline) * -1) 0 0;
+  transform: translate3d(0, 101%, 0);
+}
+.column::before { background: var(--color-surface-panel); }
+.column::after { background: var(--color-surface-canvas); }
+
+.bank[data-state="cover"] .column::before,
+.bank[data-state="cover"] .column::after {
+  transform: none;
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.bank[data-state="cover"] .column::before { transition-delay: calc(var(--o) * var(--step)); }
+.bank[data-state="cover"] .column::after { transition-delay: calc(var(--o) * var(--step) + var(--tail)); }
+
+.bank[data-state="lift"] .column::before,
+.bank[data-state="lift"] .column::after {
+  transform: translate3d(0, -101%, 0);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.bank[data-state="lift"] .column::after { transition-delay: calc(var(--o) * var(--step)); }
+.bank[data-state="lift"] .column::before { transition-delay: calc(var(--o) * var(--step) + var(--tail)); }
+
+.bank[data-state="down"] .column::before,
+.bank[data-state="down"] .column::after {
+  transform: translate3d(0, 101%, 0);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.bank[data-state="down"] .column::after { transition-delay: calc(var(--o) * var(--step)); }
+.bank[data-state="down"] .column::before { transition-delay: calc(var(--o) * var(--step) + var(--tail)); }
+
+/* Between pages: the small Live Pin and the page's name, centred on the lamps. */
+.bankLabel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+  opacity: 0;
+  transform: translate3d(0, var(--space-2), 0);
+  transition: opacity var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.bankLabel[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.bankName {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--type-display-m-size);
+  line-height: var(--type-display-m-line);
+  font-weight: var(--type-display-xl-weight);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* The polite announcer for a new page's title. */
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header { transition: none; }
+  .header[data-hidden] { transform: none; }
+}
+
+/* The kit's bank: the same lamps inside a box. */
+.bank[data-contained] {
+  position: absolute;
+  z-index: 1;
+}
