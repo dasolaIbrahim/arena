@@ -4,14 +4,15 @@
 // it posts with fetch to "/" and shows the joined state only when Netlify answers ok. Without JavaScript the browser
 // posts the form itself. States: idle, invalid (says what to fix), sending, joined, error (says what to do), and
 // "already on the list" on a return visit, from this browser's storage, with the email partly hidden.
-// The look (23 Dec 2026): one pill, the email field with the Signal button inside it (stacked on a phone), the optional
-// role as two small chips, one quiet line. The button's label rolls on hover; a press rings out in Signal.
+// The look (v3, 23 Dec 2026, v1's form polished): the email field and the one Signal button side by side (stacked on a
+// phone), the quiet line under them, where an error takes its place, then the optional role as two chips. The button
+// leans toward the pointer, its label rolls on hover, and a press rings out in Signal. The logic is unchanged.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { StatusSymbol } from "@arena/brand";
 import { en } from "@arena/copy";
 import { motion as tokens } from "@arena/tokens";
 import { Button, Icon, cx } from "@arena/ui-web";
-import { Ripple } from "./motion";
+import { Magnetic, Ripple } from "./motion";
 import c from "./waitlist.module.css";
 
 const t = en.comingSoon.form;
@@ -154,37 +155,46 @@ export function Waitlist({ source, align = "start" }: { source: "hero" | "close"
       </p>
 
       <label htmlFor={`${id}-email`} className={c.hidden}>{t.label}</label>
-      <div className={cx(c.pill, invalid && c.pillInvalid)}>
-        <input
-          ref={input}
-          id={`${id}-email`}
-          name="email"
-          className={cx("t-body", c.input)}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          placeholder={t.placeholder}
-          value={email}
-          readOnly={sending}
-          aria-invalid={invalid || undefined}
-          aria-describedby={`${id}-note`}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if ((invalid || failed) && EMAIL.test(e.target.value.trim())) setState({ kind: "idle" });
-          }}
-        />
-        <Ripple className={c.joinWrap}>
-          <Button variant="go" type="submit" loading={sending} className={c.join}>
-            <span className={c.roll}>
-              <span className={c.rollText}>{t.join}</span>
-              <span className={c.rollText} aria-hidden="true">{t.join}</span>
-            </span>
-          </Button>
-        </Ripple>
+      <div className={c.row}>
+        <div className={cx(c.field, invalid && c.fieldInvalid)}>
+          <input
+            ref={input}
+            id={`${id}-email`}
+            name="email"
+            className={cx("t-body", c.input)}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            placeholder={t.placeholder}
+            value={email}
+            readOnly={sending}
+            aria-invalid={invalid || undefined}
+            aria-describedby={`${id}-note`}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if ((invalid || failed) && EMAIL.test(e.target.value.trim())) setState({ kind: "idle" });
+            }}
+          />
+        </div>
+        <Magnetic pull={0.16} className={c.joinWrap}>
+          <Ripple className={c.joinRing}>
+            <Button variant="go" type="submit" loading={sending} className={c.join}>
+              <span className={c.roll}>
+                <span className={c.rollText}>{t.join}</span>
+                <span className={c.rollText} aria-hidden="true">{t.join}</span>
+              </span>
+            </Button>
+          </Ripple>
+        </Magnetic>
       </div>
+
+      <p id={`${id}-note`} className={cx("t-caption", c.note, (invalid || failed) && c.noteError)} aria-live="polite">
+        {(invalid || failed) && <Icon name="alert" size={16} />}
+        <span key={message}>{message}</span>
+      </p>
 
       <fieldset className={c.roles} disabled={sending}>
         <legend className={cx("t-caption", c.legend)}>{t.roleLabel}</legend>
@@ -208,11 +218,6 @@ export function Waitlist({ source, align = "start" }: { source: "hero" | "close"
           ))}
         </div>
       </fieldset>
-
-      <p id={`${id}-note`} className={cx("t-caption", c.note, (invalid || failed) && c.noteError)} aria-live="polite">
-        {(invalid || failed) && <Icon name="alert" size={16} />}
-        <span key={message}>{message}</span>
-      </p>
     </form>
   );
 }

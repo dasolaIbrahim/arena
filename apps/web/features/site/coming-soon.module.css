@@ -1,31 +1,45 @@
-/* The page before launch: ARENA's own posters, alive. Black canvas; Night and Chalk as poster grounds; Signal only on
-   the dot, the one button and live signals. No gradients: solid tones and hard-edged shapes. Tokens only.
-   Two sections: the hero (one screen) and everything else (two posters, a marquee, the footer). */
+/* The page before launch, v3 (23 Dec 2026): v1's hero alone, one screen on Black. The top (the lockup and the Coming
+   soon pill), the hero (the words and the waitlist on the left, the app on the right), the foot (the moving list on a
+   chalk touchline). Behind it, two floodlight beams in flat tones. Signal only on the one button and the logo's dot.
+   No gradients, glows, fades or masks: depth is solid tone steps and hairlines. Tokens only. */
 
 .page {
-  /* Poster scale for the hero's headline. A studio call: the app's display sizes stop at 56, but the brand's posters
-     set the headline at about a tenth of the poster's width. One property, so it can be capped at 56
-     (var(--type-display-xl-size)) if the owner says so. */
-  --display-poster: clamp(var(--type-display-xl-size), 7.5vw, calc(var(--type-display-l-size) * 3));
-  /* The load sequence's step: 60 ms. */
+  /* The headline (owner, 23 Dec 2026: "a bit bigger" than v1's 56, then "96px is too big"): 48 on a phone, 5 % of the
+     window between, 72 at most. One property, so it can move in one place. */
+  --display-hero: clamp(calc(var(--type-display-l-size) + var(--space-2)), 5vw, calc(var(--type-display-xl-size) + var(--space-4)));
+  /* The load sequence's step (60 ms), and when it starts: at once, or as the loader hands over (below). */
   --beat: calc(var(--duration-enter) * 0.15);
-  /* The page's width: the web content width plus a little, so the hero's words and pin both get room. */
-  --page-max: calc(var(--layout-web-max-content) + var(--space-20) + var(--space-8));
-  --content: min(calc(100vw - 2 * var(--layout-screen-gutter)), var(--page-max));
+  --seq-at: 0ms;
+  /* The pointer, -0.5 to 0.5 across the window (Ground.tsx), and how far the beams lean with it. */
+  --gx: 0;
+  --gy: 0;
+  --beam-lean: 1.5deg;
   position: relative;
-  overflow-x: clip;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 100svh;
+  overflow-x: clip;
   background: var(--color-surface-canvas);
   color: var(--color-text-primary);
 }
-.page h1,
-.page h2,
-.page p {
+/* The loader plays first (SplashStage's gate, set before the first paint): the sequence waits for its hand-over, the dot
+   lit plus half its pulse (splash.module.css). A skip brings it forward (Ground.tsx). */
+:global([data-splash-gate="play"]) .page {
+  --seq-at: calc(var(--duration-reveal) + var(--duration-enter) / 2);
+}
+/* Zero-specificity resets, so each part's own spacing wins. */
+:where(.page) h1,
+:where(.page) p {
   margin: 0;
+}
+.page ::selection {
+  background: var(--color-surface-selected);
 }
 .wrap {
   width: 100%;
-  max-width: calc(var(--page-max) + 2 * var(--layout-screen-gutter));
+  max-width: calc(var(--layout-web-max-content) + 2 * var(--layout-screen-gutter));
   margin-inline: auto;
   padding-inline: var(--layout-screen-gutter);
 }
@@ -48,316 +62,175 @@
   outline-offset: var(--space-1);
 }
 
-/* ---- The top bar: the lockup, and the status as the brand's inverse pill with the lit dot ---- */
-.top {
+/* ---- The ground: two floodlights. Each beam is three nested wedges of one flat tone, so the light falls off in hard
+   steps (a poster's light, not a gradient); where the beams cross, the steps add up. ---- */
+.ground {
   position: absolute;
-  inset: 0 0 auto;
-  z-index: var(--z-sticky);
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.beam {
+  transform-box: view-box;
+  transform-origin: var(--ox) -40%;
+  transform: rotate(calc(var(--gx) * var(--beam-lean)));
+  transition: transform var(--duration-enter) var(--easing-brand);
+  animation: lightOn var(--duration-change) var(--easing-brand) calc(var(--seq-at) + var(--i, 0) * var(--beat)) both;
+}
+.beam polygon {
+  fill: var(--color-line-divider);
+  fill-opacity: 0.34;
+}
+
+/* ---- The top: the lockup and the status ---- */
+.top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   padding-block: var(--space-6);
 }
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  border-radius: var(--radius-xs);
+  color: inherit;
+  animation: fade var(--duration-enter) var(--easing-brand) var(--seq-at) both;
+}
+.lockup:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+/* Under the pointer the logo's dot pulses once, the brand's pulse (1 → 1.3 and back). */
+.lockup svg:first-child > g > circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (hover: hover) {
+  .lockup:hover svg:first-child > g > circle {
+    animation: pulse var(--duration-pulse) var(--easing-brand);
+  }
+}
+
+/* The status: a quiet pill. Under the pointer it steps up a tone and the clock's hands go round once. */
 .status {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: calc(var(--space-8) + var(--space-1));
   padding: 0 var(--space-4) 0 var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-inverse);
-  color: var(--color-text-inverse);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  animation: fade var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 4) both;
 }
-.statusDot {
-  width: calc(var(--space-2) + var(--space-0_5));
-  height: calc(var(--space-2) + var(--space-0_5));
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-live);
+.status::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-surface-selected);
+  opacity: 0;
+  transition: opacity var(--duration-feedback) var(--easing-brand);
+}
+.clock path:last-child {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+@media (hover: hover) {
+  .status:hover::before {
+    opacity: 1;
+  }
+  .status:hover .clock path:last-child {
+    animation: hands var(--duration-enter) var(--easing-brand);
+  }
 }
 
-/* ---- 1 · The hero: the pin on the right (on top on a phone), the words and the form bottom left ---- */
+/* ---- The hero: the words and the form on the left, the app on the right ---- */
 .hero {
-  --pin-w: min(calc(var(--content) * 0.42), calc((100svh - var(--space-20) * 3 - var(--space-6)) * 38.75 / 45.25), calc(var(--space-20) * 7));
+  /* The app's width: as wide as the window's height leaves room for (the stage is 390 × 500, plus its steps and
+     caption), between 360 and 480. */
+  --preview-w: clamp(calc(var(--space-20) * 4.5), calc((100svh - var(--space-20) * 4 - var(--space-3)) * 0.78), calc(var(--space-20) * 6));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: var(--space-16);
-  min-height: max(calc(var(--space-20) * 9), 100svh);
-  padding-top: calc(var(--space-20) + var(--space-8));
-  padding-bottom: var(--space-16);
+  grid-template-columns: minmax(0, 1fr) var(--preview-w);
+  align-items: center;
+  align-content: center;
+  column-gap: var(--space-20);
+  padding-block: var(--space-6) var(--space-10);
 }
-.heroWords {
+.copy {
   display: grid;
-  gap: var(--space-6);
+  justify-items: start;
   min-width: 0;
 }
 .h1 {
   --text-stagger: var(--beat);
-  --text-from: calc(var(--beat) * 7.5);
+  --text-from: calc(var(--seq-at) + var(--beat) * 2);
   font-family: var(--font-display), system-ui, sans-serif;
   font-weight: var(--type-display-xl-weight);
-  font-size: var(--display-poster);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: var(--display-hero);
+  line-height: 1;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
 }
+/* The loader hands focus to the headline for screen readers; it is never a tab stop, so it shows no ring. */
+.h1:focus {
+  outline: none;
+}
 .lede {
-  max-width: 30em;
+  margin-top: var(--space-6);
   color: var(--color-text-secondary);
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  font-weight: var(--type-lede-weight);
+  text-wrap: pretty;
+  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 6) both;
 }
 .sentence {
   display: block;
 }
-.heroForm {
-  margin-top: var(--space-2);
-  scroll-margin-block: var(--space-20);
+.form {
+  width: 100%;
+  margin-top: var(--space-10);
+  scroll-margin-block: var(--space-12);
+  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 8) both;
 }
-.heroPin {
-  width: var(--pin-w);
-}
-
-/* The one load, "lights on" (about 1.2 s): the pin grows in, the photo settles, the dot switches on and pulses a few
-   times at the brand's rhythm, the headline rises line by line, then the line and the form. */
-.heroPin {
-  animation: pinIn var(--duration-enter) var(--easing-brand) both;
-}
-.heroPhoto {
-  transform-origin: 50% 40%;
-  animation: settle var(--duration-enter) var(--easing-brand) calc(var(--beat) * 1.5) both;
-}
-.heroDot {
-  transform-origin: center;
-  animation:
-    dotOn var(--duration-change) var(--easing-brand) calc(var(--beat) * 6.5) both,
-    pulse var(--duration-pulse-every) var(--easing-brand) calc(var(--beat) * 20) 3;
-}
-.lede {
-  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--beat) * 10) both;
-}
-.heroForm {
-  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--beat) * 11) both;
-}
-.status {
-  animation: fade var(--duration-enter) var(--easing-brand) calc(var(--beat) * 11) both;
-}
-@keyframes pinIn {
-  from { opacity: 0; transform: scale(0.92); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes settle {
-  from { transform: scale(1.12); }
-  to { transform: none; }
-}
-@keyframes dotOn {
-  from { transform: scale(0); }
-  to { transform: none; }
-}
-/* The brand's pulse: 1 → 1.3 and back in 800 ms, once every 2 s. */
-@keyframes pulse {
-  0%, 40%, 100% { transform: scale(1); }
-  20% { transform: scale(var(--pulse-scale-to, 1.3)); }
-}
-@keyframes rise {
-  from { opacity: 0; transform: translate3d(0, var(--space-4), 0); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.preview {
+  justify-self: end;
+  width: var(--preview-w);
+  animation: arrive var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 5) both;
 }
 
-/* ---- 2 · Everything else: two posters, the marquee, then the footer, on one run of Black ---- */
-.rest {
-  display: grid;
-  gap: var(--space-20);
-  padding-top: var(--space-20);
-}
-.posters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
-  gap: 0 var(--layout-screen-gutter);
-}
-.poster {
-  --poster-pad: var(--space-8);
-  grid-row: span 3;
-  display: grid;
-  grid-template-rows: subgrid;
-  row-gap: 0;
-  overflow: hidden;
-  padding: 0 var(--poster-pad) var(--poster-pad);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-canvas);
-  color: var(--color-text-primary);
-  transition: transform var(--duration-enter) var(--easing-brand);
-}
-.poster[data-ground="night"] {
-  background: var(--color-brand-night);
-}
-/* The picture runs to the poster's top and sides, as poster 02's map is the poster's ground. */
-.picture {
+/* ---- The foot: the sports and the areas, slowly, along a chalk touchline that draws itself in ---- */
+.foot {
   position: relative;
-  overflow: hidden;
-  margin-inline: calc(var(--poster-pad) * -1);
+  padding-block: var(--space-5) var(--space-6);
 }
-.pictureInner {
-  height: 100%;
-  transition: transform var(--duration-enter) var(--easing-brand);
-}
-/* The map needs a box to draw in; the lanes bring their own height. Side by side, the two share one row. */
-.poster[data-ground="night"] .picture {
-  height: calc(var(--space-20) * 7);
-}
-.poster[data-ground="night"] .pictureInner {
+.foot::before {
+  content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: var(--layout-screen-gutter);
+  left: var(--layout-screen-gutter);
+  height: var(--border-hairline);
+  background: var(--color-line-chalk);
+  transform-origin: left center;
+  animation: draw var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat)) both;
 }
-@media (hover: hover) {
-  .poster:hover {
-    transform: translate3d(0, calc(var(--space-1) * -1), 0);
-  }
-  .poster:hover .pictureInner {
-    transform: scale(1.03);
-  }
-}
-.posterWords {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding-top: var(--space-8);
-}
-.posterTitle {
-  max-width: 14ch;
-}
-.posterTitle span {
-  text-wrap: balance;
-}
-.posterLine {
-  max-width: 34em;
-  color: var(--color-text-secondary);
-  text-wrap: pretty;
-}
-.poster[data-ground="night"] .posterLine,
-.poster[data-ground="night"] .posterMeta {
-  color: var(--color-text-on-panel-muted);
-}
-/* The footer row: the button, the sample note, the pause; on a narrow poster the note drops under the other two. */
-.posterFoot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "go meta control";
-  align-items: center;
-  column-gap: var(--space-4);
-  padding-top: var(--space-6);
-}
-.footGo {
-  grid-area: go;
-  justify-self: start;
-}
-.posterMeta {
-  grid-area: meta;
-  text-align: right;
-  color: var(--color-text-secondary);
-}
-/* (A poster can't be a size container: containment would stop it being a subgrid, and the two posters' rows would
-   no longer line up. So the narrow footer row follows the viewport: posters side by side but under about 520 px wide,
-   or stacked on a phone.) */
-@media (min-width: 861px) and (max-width: 1112px), (max-width: 568px) {
-  .posterFoot {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "go control" "meta meta";
-  }
-  .posterMeta {
-    text-align: left;
-  }
-}
-.toForm {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--layout-tap-target-min);
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-thickness: var(--border-hairline);
-  text-underline-offset: var(--space-1_5);
-  transition: text-underline-offset var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
-}
-.toForm:hover {
-  text-underline-offset: var(--space-1);
-  text-decoration-thickness: var(--border-focus);
-}
-.toForm:active {
-  transform: scale(var(--press-scale));
-}
-.toForm:focus-visible,
-.storyToggle:focus-visible {
-  outline: var(--border-focus) solid var(--color-line-focus);
-  outline-offset: var(--space-1);
-  border-radius: var(--radius-xs);
-}
-.storyToggle {
-  grid-area: control;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--layout-tap-target-min);
-  height: var(--layout-tap-target-min);
-  margin-right: calc(var(--space-2) * -1);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-on-panel-muted);
-  cursor: pointer;
-  transition: color var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
-}
-.storyToggle:hover {
-  color: var(--color-text-primary);
-  background: var(--color-surface-selected);
-}
-.storyToggle:active {
-  transform: scale(var(--press-scale));
-}
-
-/* The players' picture: the walkthrough stage drawn straight on the Night ground, as poster 02 draws its map. */
-.story,
-.storyFade {
-  position: absolute;
-  inset: 0;
-}
-.poster .stage {
-  position: absolute;
-  inset: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-/* The owners' picture: their day as lanes, two arenas when the poster is wide enough, one when it isn't. */
-.day {
-  container-type: inline-size;
-  height: 100%;
-  background: var(--color-surface-sunken);
-}
-/* Edge to edge in the poster, so the lanes lose their own rounded box. */
-.dayWide > div,
-.dayNarrow > div {
-  border-radius: 0;
-}
-.dayNarrow {
-  display: none;
-}
-@container (max-width: 400px) {
-  .dayWide { display: none; }
-  .dayNarrow { display: block; }
-}
-/* A booking arrives: each block the lanes draw (they are placed by their inline top) rises and fades in on arrival. */
-.day div[style*="top"] {
-  animation: rise var(--duration-enter) var(--easing-brand) both;
-}
-
-/* ---- The marquee: the sports with their pins, then the areas, slowly ---- */
 .marquee {
   --marquee-gap: var(--space-8);
-  padding-block: var(--space-2);
+  animation: fade var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 10) both;
 }
 .sport,
 .area {
@@ -370,112 +243,94 @@
   color: var(--color-text-secondary);
 }
 
-/* ---- The footer: the lockup at the width of the page, then one quiet row ---- */
-.footer {
-  display: grid;
-  gap: var(--space-8);
-  padding-top: var(--space-20);
-  padding-bottom: var(--space-8);
+@keyframes lightOn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.footRow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--color-text-secondary);
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.footLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--layout-tap-target-min);
-  margin-block: calc((var(--layout-tap-target-min) - var(--type-label-line)) / -2);
-  color: var(--color-text-primary);
-  text-decoration: none;
-  transition: color var(--duration-feedback) var(--easing-brand);
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, var(--space-4), 0); }
+  to { opacity: 1; transform: none; }
 }
-.footLink:hover {
-  color: var(--color-brand-live);
+@keyframes arrive {
+  from { opacity: 0; transform: translate3d(0, var(--space-6), 0) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
-.footLink:focus-visible {
-  outline: var(--border-focus) solid var(--color-line-focus);
-  outline-offset: var(--space-1);
-  border-radius: var(--radius-xs);
+@keyframes draw {
+  from { transform: scaleX(0); }
+  to { transform: none; }
 }
-
-/* The posters' 56 where a poster is at least about 560 px wide; 40 on narrower ones. */
-@media (min-width: 1200px), (min-width: 608px) and (max-width: 860px) {
-  .poster .posterTitle {
-    font-size: var(--type-display-xl-size);
-    line-height: var(--type-display-xl-line);
-    letter-spacing: var(--type-display-xl-tracking);
-  }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(var(--pulse-scale-to)); }
+}
+@keyframes hands {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* ---- Narrower screens ---- */
 @media (max-width: 1100px) {
-  .poster {
-    --poster-pad: var(--space-6);
+  .hero {
+    column-gap: var(--space-12);
   }
 }
-@media (max-width: 860px) {
+/* One column: the words and the form, then the app, then the foot. The page grows with its content. */
+@media (max-width: 900px) {
+  .page {
+    grid-template-rows: auto auto auto;
+  }
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    align-content: end;
-    row-gap: var(--space-10);
-    padding-top: calc(var(--space-20) + var(--space-2));
-    padding-bottom: var(--space-12);
+    row-gap: var(--space-16);
+    padding-block: var(--space-8) var(--space-16);
   }
-  .heroPin {
-    order: -1;
-    justify-self: end;
-    width: min(60vw, calc(var(--space-20) * 4));
-  }
-  .posters {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--layout-screen-gutter);
-  }
-  .poster[data-ground="night"] .picture {
-    height: auto;
-    aspect-ratio: 4 / 5;
+  .preview {
+    justify-self: start;
+    width: min(100%, calc(var(--space-20) * 5.5));
   }
 }
 @media (max-width: 520px) {
-  .poster {
-    --poster-pad: var(--space-5);
+  .top {
+    padding-block: var(--space-4);
   }
-  .rest {
-    gap: var(--space-16);
-    padding-top: var(--space-12);
+  .hero {
+    row-gap: var(--space-12);
+    padding-block: var(--space-6) var(--space-12);
   }
-  .footer {
-    padding-top: var(--space-16);
+  .lede {
+    margin-top: var(--space-5);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
   }
-  .footRow {
-    flex-direction: column;
+  .form {
+    margin-top: var(--space-8);
+  }
+  .preview {
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroPin,
-  .heroPhoto,
-  .heroDot,
-  .lede,
-  .heroForm,
+  .beam,
+  .lockup,
   .status,
-  .day div[style*="top"] {
+  .lede,
+  .form,
+  .preview,
+  .foot::before,
+  .marquee {
     animation: none;
   }
-  .poster,
-  .pictureInner {
+  .beam {
     transition: none;
-  }
-  .poster:hover,
-  .poster:hover .pictureInner,
-  .toForm:active,
-  .storyToggle:active {
     transform: none;
+  }
+  .lockup:hover svg:first-child > g > circle,
+  .status:hover .clock path:last-child {
+    animation: none;
   }
 }

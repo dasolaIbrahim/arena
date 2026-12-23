@@ -1,5 +1,5 @@
-/* The app preview (AppPreview.tsx): the night map, four steps with a progress line each, a pause control. Kept for
-   the website; moved out of the coming-soon page's stylesheet (23 Dec 2026) so it stands alone. Tokens only. */
+/* The app preview (AppPreview.tsx): the night map, four steps with a progress line each, a pause control. Its own
+   stylesheet, so the website can use it too. The map lifts and leans under the pointer (Tilt). Tokens only. */
 
 .preview {
   display: grid;

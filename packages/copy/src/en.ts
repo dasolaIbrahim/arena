@@ -1540,9 +1540,7 @@ export const en = {
     skip: "Skip to the waitlist",
     /** The headline, one line per row; each row rises into place. */
     headline: ["Lights on", "in Lagos", "soon"],
-    line: "Find, book and play near you. We'll email you the day we open.",
-    /** The photo inside the pin (brand poster 01's grammar). */
-    photo: "A player on a floodlit pitch at night",
+    line: "Find, book, play and share local sport. We'll email you the day we open.",
     form: {
       label: "Email",
       placeholder: "you@example.com",
@@ -1565,20 +1563,7 @@ export const en = {
       pause: "Pause the preview",
       play: "Play the preview",
     },
-    /** Section 2: one poster per user group, headline in lines, the line's items joined with " · ". */
-    players: {
-      title: ["There's a game", "on near you"],
-      items: ["Find an arena near you", "Book a slot", "Pay with Paystack", "Share your card"],
-    },
-    owners: {
-      title: ["Your arena,", "live at once"],
-      items: ["List your arena", "Take bookings and payments", "Run tournaments", "Checked by NIN on the spot"],
-      panel: "Today at your arenas",
-      sample: "Sample bookings",
-      booked: "Booked",
-    },
-    /** The poster buttons: they take you up to the one form. */
-    toForm: "Join the waitlist",
+    /** The page's foot: the sports and the areas, moving slowly along the touchline. */
     marquee: {
       label: "Sports and areas on ARENA",
       pause: "Pause the moving list",
@@ -1593,12 +1578,6 @@ export const en = {
         { q: "How do arena owners join?", a: "List your arena in the app. We check your NIN with NIMC on the spot and your arena goes live at once." },
         { q: "Which sports are on ARENA?", a: "5-a-side, 11-a-side, basketball, tennis, volleyball, padel, track and swimming." },
       ],
-    },
-    footer: {
-      contact: "help@arena.ng",
-      stores: "App Store · Google Play",
-      soon: "Coming soon",
-      rights: "© 2026 ARENA · Lagos",
     },
   },
 

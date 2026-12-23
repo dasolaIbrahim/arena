@@ -1,25 +1,12 @@
-/* Motion pieces for the website. Tokens only: one easing, 150 / 250 / 400 ms, transform and opacity (and the court
-   lines' stroke-dashoffset). Every piece has a reduced-motion path at the bottom. */
+/* Motion pieces for the website. Tokens only: one easing, 150 / 250 / 400 ms, transform and opacity. Every piece has a
+   reduced-motion path at the bottom. */
 
-.reveal,
-.text,
-.draw {
+.text {
   --stagger: calc(var(--duration-feedback) / 2);
 }
 /* A headline can set its own step and start: --text-stagger (the gap between lines) and --text-from (when line one moves). */
 .text {
   --stagger: var(--text-stagger, calc(var(--duration-feedback) / 2));
-}
-
-/* ---- Reveal: rises 16 px and fades in; a row staggers by --i ---- */
-.reveal[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translate3d(0, var(--space-4), 0);
-}
-.reveal[data-reveal="shown"] {
-  transition:
-    opacity var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger)),
-    transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
 }
 
 /* ---- TextReveal: each line rises out of its own mask ---- */
@@ -57,21 +44,17 @@
   display: flex;
 }
 
-/* ---- DrawIn ---- */
-.draw {
-  fill: none;
-  stroke: var(--draw-stroke, var(--color-line-divider));
-  stroke-width: var(--border-hairline);
+/* ---- Tilt: a surface lifts a step and leans toward the pointer (--tilt-x and --tilt-y run from -0.5 to 0.5) ---- */
+.tilt {
+  transform: perspective(calc(var(--space-20) * 15)) translate3d(0, 0, 0);
+  transition: transform var(--duration-change) var(--easing-brand);
 }
-.draw * {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-.draw[data-reveal="hidden"] * {
-  stroke-dashoffset: 1;
-}
-.draw[data-reveal="shown"] * {
-  transition: stroke-dashoffset var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
+.tilt[data-tilt] {
+  transform:
+    perspective(calc(var(--space-20) * 15))
+    translate3d(0, calc(var(--space-1) * -1), 0)
+    rotateX(calc(var(--tilt-y, 0) * var(--tilt-lean) * -1))
+    rotateY(calc(var(--tilt-x, 0) * var(--tilt-lean)));
 }
 
 /* ---- Ripple: a Signal ring grows from where the control was pressed and fades as it goes ---- */
@@ -118,7 +101,8 @@
 }
 .marquee:hover .marqueeTrack,
 .marquee:focus-within .marqueeTrack,
-.marquee[data-paused] .marqueeTrack {
+.marquee[data-paused] .marqueeTrack,
+.marquee[data-offscreen] .marqueeTrack {
   animation-play-state: paused;
 }
 .marqueeGroup {
@@ -138,14 +122,14 @@
   height: var(--layout-tap-target-min);
   border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-secondary);
+  /* Drawn like the app preview's pause above it, so the page's two pause buttons read as one control. */
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
   cursor: pointer;
-  transition: color var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
 }
 .marqueeToggle:hover {
-  color: var(--color-text-primary);
-  background: var(--color-surface-base);
+  background: var(--color-surface-raised);
 }
 .marqueeToggle:active {
   transform: scale(var(--press-scale));
@@ -167,14 +151,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal[data-reveal],
-  .onView[data-reveal] .line,
-  .draw[data-reveal] * { transition: none; }
+  .onView[data-reveal] .line { transition: none; }
   .onLoad .line {
     animation: fade var(--duration-feedback) var(--easing-brand) both;
     animation-delay: 0ms;
   }
-  .magnetic { transition: none; transform: none !important; }
+  .magnetic,
+  .tilt { transition: none; transform: none !important; }
 }
 @keyframes fade {
   from { opacity: 0; }

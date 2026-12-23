@@ -1,8 +1,9 @@
 "use client";
 // The hero's short product animation: Find · Book · Play · Share on the night map, the same stage as the app's
 // walkthrough (Stage.tsx) driven by one `progress` value (0 → 4). Here the value plays itself, about 2.3 s a scene,
-// twice, then rests on its last frame. It starts after the page's load sequence, stops while it is off screen or
-// paused, and a step jumps to its scene. Reduced motion: no playing at all; a still frame per step, cross-faded fast.
+// twice, then rests on its last frame. It starts a beat after the preview has arrived (its entrance is the last step of
+// the page's load sequence), stops while it is off screen or paused, and a step jumps to its scene. Under the pointer the
+// map lifts and leans a little (Tilt). Reduced motion: no playing at all; a still frame per step, cross-faded fast.
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { en } from "@arena/copy";
@@ -11,7 +12,7 @@ import { cx } from "@arena/ui-web";
 import { lin } from "./anim";
 import { Stage } from "./Stage";
 import { COPY_AT, END_FRAME, sceneAt } from "./scenes";
-import { useReduceMotion } from "./motion";
+import { Tilt, useReduceMotion } from "./motion";
 import c from "./app-preview.module.css";
 
 const t = en.comingSoon.preview;
@@ -23,19 +24,20 @@ const SCENE_MS = 2300;
 const LOOPS = 2;
 /** The pause on the last frame before it starts over. */
 const HOLD_MS = 2400;
-/** Wait for the headline and the form to arrive before the map starts. */
-const START_AFTER_MS = 900;
+/** A beat between the preview arriving and the map starting. */
+const START_AFTER_MS = tokens.duration.enter;
 /** A step jumps to the moment its scene begins. */
 const SCENE_START = [0, 1, 2, 3] as const;
 
 const EASE = [...tokens.easing.brand] as [number, number, number, number];
 
-export function AppPreview() {
+export function AppPreview({ className }: { className?: string }) {
   const reduce = useReduceMotion();
   const p = useMotionValue(0);
   const fade = useMotionValue(1);
   const box = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
+  const [arrived, setArrived] = useState(false);
   const [mode, setMode] = useState<"playing" | "paused" | "rest">("playing");
   const [nonce, setNonce] = useState(0);
   const [still, setStill] = useState(0);
@@ -45,6 +47,23 @@ export function AppPreview() {
   const pending = useRef<number | undefined>(undefined);
 
   useMotionValueEvent(p, "change", (v) => setScene(Math.min(3, sceneAt(v))));
+
+  // The story waits for the preview to arrive: its entrance is a CSS animation on the figure, held back while the loader
+  // plays. No entrance, no wait.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let alive = true;
+    const done = () => {
+      if (alive) setArrived(true);
+    };
+    const own = el.getAnimations();
+    if (!own.length) done();
+    else Promise.all(own.map((a) => a.finished)).then(done, done);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Only play while it is on screen.
   useEffect(() => {
@@ -81,7 +100,7 @@ export function AppPreview() {
 
   // The story plays itself.
   useEffect(() => {
-    if (reduce || mode !== "playing" || !inView) return;
+    if (reduce || mode !== "playing" || !inView || !arrived) return;
     let alive = true;
     let ctl: AnimationPlaybackControls | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -119,7 +138,7 @@ export function AppPreview() {
     };
     // `dip` only reads motion values, so it never changes what the effect does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduce, mode, inView, nonce, p, fade]);
+  }, [reduce, mode, inView, arrived, nonce, p, fade]);
 
   const jump = (i: number) => {
     if (reduce) return setStill(i);
@@ -140,10 +159,12 @@ export function AppPreview() {
 
   const on = reduce ? still : scene;
   return (
-    <figure ref={box} className={c.preview}>
-      <motion.div className={c.stageWrap} style={{ opacity: fade }}>
-        <Stage p={p} className={c.stage} />
-      </motion.div>
+    <figure ref={box} className={cx(c.preview, className)}>
+      <Tilt className={c.tilt}>
+        <motion.div className={c.stageWrap} style={{ opacity: fade }}>
+          <Stage p={p} className={c.stage} />
+        </motion.div>
+      </Tilt>
       <div className={c.controls}>
         <nav className={c.steps} aria-label={t.steps}>
           {STEPS.map((name, i) => (

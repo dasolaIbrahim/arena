@@ -1,9 +1,10 @@
-/* The waitlist form: one pill holding the email field and the one Signal button, the optional role as two small chips,
-   one quiet line. On a phone the pill opens into a rounded block, the field over the button. Tokens only. */
+/* The waitlist form (v3): the email field and the one Signal button side by side, the quiet line under them, then the
+   optional role as two chips. On a phone the button goes under the field, full width. Tokens only. Hovers move only
+   transform and opacity: a tone step is an overlay that fades in, never a repainted background. */
 
 .form {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
   max-width: calc(var(--space-20) * 7);
   text-align: left;
@@ -26,28 +27,48 @@
   border: 0;
 }
 
-/* The pill: a step up from the canvas, no outline at rest; a hairline under the pointer, the focus ring on the field. */
-.pill {
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The field: two tones up from the canvas (it sits in the floodlight's steps, so one tone wouldn't hold), no outline at
+   rest; under the pointer a hairline fades in (a lighter tone would drop the placeholder under AA); focused, the Signal
+   ring. The button's height, so the two read as one row. */
+.field {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  height: var(--space-16);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-6);
+  height: calc(var(--space-12) + var(--space-2));
+  padding: 0 var(--space-6);
   border-radius: var(--radius-pill);
   background: var(--color-surface-raised);
-  transition: box-shadow var(--duration-feedback) var(--easing-brand);
 }
-.pill:hover {
+.field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong);
+  opacity: 0;
+  transition: opacity var(--duration-feedback) var(--easing-brand);
 }
-.pill:has(.input:focus-visible) {
+@media (hover: hover) {
+  .field:hover::before {
+    opacity: 1;
+  }
+}
+.field:focus-within {
   box-shadow: 0 0 0 var(--border-focus) var(--color-line-focus);
 }
-.pillInvalid,
-.pillInvalid:hover {
+.fieldInvalid {
   box-shadow: inset 0 0 0 var(--border-hairline) var(--color-feedback-error);
 }
-.pillInvalid:has(.input:focus-visible) {
+.fieldInvalid:focus-within {
   box-shadow: 0 0 0 var(--border-focus) var(--color-feedback-error);
 }
 .input {
@@ -60,18 +81,25 @@
   background: transparent;
   color: var(--color-text-primary);
   font-family: inherit;
+  caret-color: var(--color-brand-live);
 }
 .input::placeholder {
   color: var(--color-text-tertiary);
 }
+.input::selection {
+  background: var(--color-surface-selected);
+}
 
-.joinWrap {
+/* The one button. It leans toward the pointer (Magnetic), its label rolls up and the same words rise behind it, and a
+   press rings out in Signal (Ripple). */
+.joinWrap,
+.joinRing {
   flex: none;
 }
 .join {
+  padding: 0 var(--space-6);
   overflow: hidden;
 }
-/* The label rolls: the words slide up out of their line and the same words rise in behind them. Transform only. */
 .roll {
   display: grid;
   overflow: hidden;
@@ -87,75 +115,7 @@
   }
 }
 
-/* The optional role: a quiet question and two chips; the chosen one shows a tick as well as its tone. */
-.roles {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.legend {
-  float: left;
-  padding: 0;
-  color: var(--color-text-secondary);
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.chip {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-.chip input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.chipFace {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1_5);
-  min-height: var(--layout-tap-target-min);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-base);
-  color: var(--color-text-primary);
-  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
-}
-.chipTick {
-  display: none;
-}
-.chip:hover .chipFace {
-  background: var(--color-surface-raised);
-}
-.chip:active .chipFace {
-  transform: scale(var(--press-scale));
-}
-.chip input:checked + .chipFace {
-  background: var(--color-surface-selected);
-}
-.chip input:checked + .chipFace .chipTick {
-  display: block;
-}
-.chip input:focus-visible + .chipFace {
-  outline: var(--border-focus) solid var(--color-line-focus);
-  outline-offset: var(--space-0_5);
-}
-.chip input:disabled + .chipFace {
-  color: var(--color-text-disabled);
-}
-
+/* The line under the row: the promise at rest, the problem and its fix when something's wrong. */
 .note {
   display: flex;
   align-items: center;
@@ -174,7 +134,98 @@
   color: var(--color-feedback-error);
 }
 
-/* Joined: the pill's place, held by a calm confirmation. */
+/* The optional role: its own group, a quiet question over two chips; the chosen one shows a tick as well as its tone. */
+.roles {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chipFace {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  transition: transform var(--duration-feedback) var(--easing-brand);
+}
+.chipFace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-surface-selected);
+  opacity: 0;
+  transition: opacity var(--duration-feedback) var(--easing-brand);
+}
+.chipTick {
+  display: none;
+}
+@media (hover: hover) {
+  .chip:hover .chipFace {
+    transform: translate3d(0, calc(var(--space-0_5) * -1), 0);
+  }
+  .chip:hover .chipFace::before {
+    opacity: 1;
+  }
+}
+.chip:active .chipFace {
+  transform: scale(var(--press-scale));
+}
+.chip input:checked + .chipFace {
+  padding-left: var(--space-4);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+.chip input:checked + .chipFace::before {
+  opacity: 0;
+}
+.chip input:checked + .chipFace .chipTick {
+  display: block;
+  animation: tick var(--duration-change) var(--easing-brand) both;
+}
+.chip input:focus-visible + .chipFace {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+}
+.chip input:disabled + .chipFace {
+  color: var(--color-text-disabled);
+}
+
+/* Joined: the row's place, held by a calm confirmation. */
 .joined {
   display: grid;
   justify-items: start;
@@ -213,8 +264,6 @@
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
   font-weight: var(--type-label-weight);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
   cursor: pointer;
   transition: color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
 }
@@ -244,23 +293,18 @@
   from { opacity: 0; transform: translate3d(0, var(--space-2), 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
+@keyframes tick {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
 
-/* A phone: the field over the button, in one rounded block. */
+/* A phone: the field over the button, both full width, so neither squeezes the other. */
 @media (max-width: 520px) {
-  .pill {
-    flex-direction: column;
-    align-items: stretch;
-    height: auto;
-    padding: var(--space-1);
-    gap: var(--space-1);
-    border-radius: var(--radius-xl);
-  }
-  .input {
-    flex: none;
-    height: var(--space-12);
-    padding: 0 var(--space-5);
+  .row {
+    grid-template-columns: minmax(0, 1fr);
   }
   .joinWrap,
+  .joinRing,
   .join {
     width: 100%;
   }
@@ -268,6 +312,9 @@
 @media (prefers-reduced-motion: reduce) {
   .joined { animation: fade var(--duration-feedback) var(--easing-brand) both; }
   .rollText { transition: none; }
-  .join:hover .rollText { transform: none; }
-  .chip:active .chipFace, .change:active { transform: none; }
+  .join:hover:not(:disabled) .rollText { transform: none; }
+  .chip:hover .chipFace,
+  .chip:active .chipFace,
+  .change:active { transform: none; }
+  .chip input:checked + .chipFace .chipTick { animation: none; }
 }
