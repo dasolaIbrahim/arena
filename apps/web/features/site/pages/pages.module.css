@@ -1141,76 +1141,21 @@
    The heading held on the left (bungee's two columns); six rows, each the dark tile, the name in capitals and one line.
    Names rise letter by letter as each row comes in (bungee's big links; milastone per letter, 12.5 ms apart, rows 75 ms
    apart); under the pointer the row stays lit and the others step back to Stone (sherbet, nightfold), 150 ms. */
-.values {
+/* The four values as the home's number cards (owner, 23 Dec 2026, 12:59): the shell is home.module.css's .stat; the
+   name sizes itself to its card (--fit from parts' fit()), so "Competitive" fits a 4-up card. */
+/* Two across from about 900 px of content (words need wider cards than figures), one on phones. */
+.valueGrid {
   display: grid;
-  gap: var(--space-12);
-}
-@media (min-width: 64rem) {
-  .values {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-16);
-    align-items: start;
-  }
-  .valuesHead {
-    position: sticky;
-    top: var(--top);
-  }
-}
-.valueList {
-  container-type: inline-size;
-  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-20) * 5.5)), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
   padding: 0;
   list-style: none;
 }
-.value {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--space-5);
-  row-gap: var(--space-1);
-  padding-block: var(--space-6);
-  border-top: var(--border-hairline) solid var(--color-line-chalk);
-}
-.value:last-child { border-bottom: var(--border-hairline) solid var(--color-line-chalk); }
-.valueTile {
-  grid-row: 1 / span 2;
-  align-self: start;
-  display: grid;
-  place-items: center;
-  width: var(--space-12);
-  height: var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  color: var(--color-text-primary);
-}
-.valueName {
-  margin: 0;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: var(--type-display-xl-weight);
-  font-size: clamp(var(--type-display-m-size), 6.4cqi, var(--type-display-l-size));
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  color: var(--color-text-on-panel);
-  transition: color var(--duration-feedback) var(--easing-brand);
-}
-.valueChars > span {
-  overflow: hidden;
-  vertical-align: bottom;
-}
-.valueChar {
-  transition: transform var(--duration-enter) var(--easing-brand);
-  transition-delay: calc(var(--i, 0) * var(--duration-feedback) / 2 + var(--c, 0) * var(--duration-feedback) / 12);
-}
-.value[data-reveal="hidden"] .valueChar { transform: translate3d(0, 110%, 0); }
-.valueLine {
-  margin: 0;
-  color: var(--color-text-on-panel-muted);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-}
-@media (hover: hover) {
-  .valueList:hover .value:not(:hover) .valueName { color: var(--color-text-on-panel-muted); }
+.valueCard { container-type: inline-size; }
+.valueCard .valueName {
+  font-size: min(clamp(var(--type-display-l-size), 5.2vw, calc(var(--type-display-xl-size) * 1.36)), calc(92cqi / var(--fit, 6)));
+  letter-spacing: -0.02em;
 }
 
 /* ---- About: bungee's moving strip ---- */

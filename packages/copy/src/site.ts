@@ -699,19 +699,17 @@ export const site = {
       line: "Every pitch and court near you, one tap from a\u00a0game.",
       screens: [sc("/phone/explore", "The\u00a0map: every arena near you, the\u00a0live ones lit")],
     },
-    /** Core values (owner, 23 Dec 2026, 10:49: "add core values to\u00a0about us page"), only from what ARENA already says:
-     *  docs/02's experience principles (money is never a surprise, one primary action, fair by design) and the locked
-     *  decisions in CLAUDE.md (paid online when booked, held in escrow and paid out daily, no review for owners). */
+    /** Core values (owner, 23 Dec 2026, 10:49: "add core values to\u00a0about us page"; 12:59: "core values should
+     *  be 4.. based on arena brand attribites"): four of the brand book's five feels (docs/15 p 4: Live · Trusted ·
+     *  Communal · Competitive · Effortless), each with a line that is a locked decision, not a claim. */
     values: {
-      headline: "The\u00a0rules we play by",
-      line: "What ARENA runs on.",
+      headline: "What we stand for",
+      line: "Four things, on\u00a0every screen and every pitch.",
       cards: [
-        { title: "No\u00a0surprises", line: "The\u00a0exact price and refund, before you pay." },
-        { title: "Paid online", line: "Every booking, through Paystack, when it's made." },
-        { title: "Held until played", line: "Owners are paid every day, after the\u00a0game." },
-        { title: "Live at\u00a0once", line: "What an\u00a0owner adds goes live straight away." },
-        { title: "One clear action", line: "One main button on\u00a0every screen." },
-        { title: "Fair by\u00a0design", line: "Strikes and refunds show the\u00a0evidence." },
+        { title: "Live", line: "Every arena's status, live, so\u00a0you know what's on\u00a0tonight." },
+        { title: "Trusted", line: "The\u00a0exact price and refund before you pay. Owners paid every day." },
+        { title: "Communal", line: "Your team, your area, and the\u00a0games you share." },
+        { title: "Competitive", line: "Leagues and knockouts, from the\u00a0office league to\u00a0the school cup." },
       ],
       screens: [],
     },

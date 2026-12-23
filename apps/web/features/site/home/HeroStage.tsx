@@ -30,9 +30,10 @@ import h from "./home.module.css";
 
 /** How closely the stage follows the scroll (s): a light settle, never a lag you can see. */
 const FOLLOW_S = 0.08;
-/** One lap of the ring (s): okayish's slow turn. */
-const LAP_S = 40;
-/** How fast a flung ring settles back to its turn, or to rest when the switch is off (s): critically damped. */
+/** One lap of the ring (s): okayish's turn, quick enough to read as turning (owner, 23 Dec 2026, 12:55: "the icons are
+ *  supposed to be rotating"; 40 s read as still). */
+const LAP_S = 24;
+/** How fast a flung ring settles back to its turn, or to rest when the switch is turned off (s): critically damped. */
 const SETTLE_S = 0.6;
 /** Depth: a tile at the back is this much of its front size. */
 const BACK = 0.62;
@@ -143,7 +144,8 @@ export function HeroStage({ said, rows, note, line, actions, screen }: {
   const turning = useRef(false);
   const wake = useRef<() => void>(() => {});
   const introAt = useRef(0);
-  useEffect(() => { turning.current = on && !reduce; wake.current(); }, [on, reduce]);
+  // The ring turns from the first frame; only a visitor turning the switch off stops it (the pause control, WCAG 2.2.2).
+  useEffect(() => { turning.current = !reduce && (on || !seen); wake.current(); }, [on, seen, reduce]);
 
   useEffect(() => {
     const sec = section.current, st = stage.current, ph = phone.current, cp = copy.current;

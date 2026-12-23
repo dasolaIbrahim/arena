@@ -1,6 +1,6 @@
 "use client";
 // About, /website/about/ (content.md "About", direction §21.4). janeb's hero with the pin pill; the purpose as janeb's
-// mixed-weight statement; the rules we play by (core values, on the Night panel); Lagos in bungee's moving strip of
+// mixed-weight statement; four values as the home's number cards; Lagos in bungee's moving strip of
 // shaped windows; how we play fair, in three cards with the prototype's own numbers; janeb's project cards for the two
 // sides; janeb's contact pill; the green dot.
 import { useState, type CSSProperties } from "react";
@@ -9,10 +9,11 @@ import { naira } from "@arena/format";
 import { priceBreakdown, refundPreview } from "@arena/mocks";
 import type { IconName } from "@arena/icons";
 import { Icon, cx } from "@arena/ui-web";
-import { Chars, Frame, Marquee, Reveal, TextReveal, useReveal, type PictureName } from "../motion";
+import { Frame, Marquee, Reveal, TextReveal, useReveal, type PictureName } from "../motion";
 import { AboutHero } from "./Heroes";
 import { Closing, Head, Phone, fit, shows, twoLines } from "./parts";
 import p from "./pages.module.css";
+import h from "../home/home.module.css";
 
 const A = site.about;
 const C = site.pagesUi.about.contact;
@@ -33,33 +34,40 @@ const STRIP: ReadonlyArray<{ tile: PictureName; shape: "arch" | "rounded"; ratio
 
 /** One glyph per value, each on the dark tile (one tone: the raised surface, the Chalk glyph). */
 // No surprises · Paid online · Held until played · Live at once (the lights come on) · One clear action (the one dot) · Fair by design.
-const VALUE_ICONS: readonly IconName[] = ["eye", "card", "clock", "floodlights", "live", "verified"];
+/** The four values as the home's number cards ("Booking rules, in numbers"), so About speaks the way the home does
+ *  (owner, 23 Dec 2026, 12:59: "the core value section is ugly... core values should be 4.. based on arena brand
+ *  attribites"): the name big at the foot, its line at the top, an ARENA glyph in the corner making one move as the card
+ *  comes in; the grounds step Night · Chalk · raised · Mint. The names are the brand book's feels (docs/15 p 4). */
+const VALUE_TONES = ["night", "chalk", "raised", "mint"] as const;
+const VALUE_GLYPHS: readonly { icon: IconName; move: "turn" | "drop" | "back" }[] = [
+  { icon: "live", move: "turn" },
+  { icon: "verified", move: "drop" },
+  { icon: "team", move: "back" },
+  { icon: "tournaments", move: "drop" },
+];
 
-/** A value: the tile, the name rising letter by letter as the row comes in (bungee's big links; milastone per letter),
- *  and its one line. Under the pointer the row stays lit and the others step back to Stone (sherbet, nightfold). */
-function ValueRow({ title, line, icon, index }: { title: string; line: string; icon: IconName; index: number }) {
+function ValueCard({ title, line, index, size }: { title: string; line: string; index: number; size: CSSProperties }) {
   const [ref, state] = useReveal<HTMLLIElement>();
+  const g = VALUE_GLYPHS[index % VALUE_GLYPHS.length]!;
   return (
-    <li ref={ref} className={p.value} data-reveal={state} style={{ "--i": index } as CSSProperties}>
-      <span className={p.valueTile} aria-hidden="true"><Icon name={icon} size={24} /></span>
-      <h3 className={p.valueName}>
-        <span className="sr-only">{title}</span>
-        <Chars text={title} className={p.valueChars} charClassName={p.valueChar} />
-      </h3>
-      <p className={p.valueLine}>{line}</p>
+    <li ref={ref} className={cx(h.stat, p.valueCard)} data-tone={VALUE_TONES[index % VALUE_TONES.length]} data-reveal={state} style={{ "--i": index, ...size } as CSSProperties}>
+      <span className={h.statLabel}>{line}</span>
+      <span className={cx(h.statFigure, p.valueName)}>{title}</span>
+      <span className={h.statGlyph} data-glyph={g.move} aria-hidden="true"><Icon name={g.icon} size={32} /></span>
     </li>
   );
 }
 
-/** The rules we play by: ARENA's core values, from its own principles and locked decisions (owner, 23 Dec 2026). */
 export function Values() {
   const V = A.values;
+  // One size for all four names: the one that fits the longest ("Competitive") in its card.
+  const size = fit(V.cards.map((c) => c.title));
   return (
-    <section className={cx(p.section, p.night)} aria-labelledby="values-title">
-      <div className={cx(p.wrap, p.values)}>
-        <div className={p.valuesHead}><Head id="values-title" sec={V} /></div>
-        <ul className={p.valueList}>
-          {V.cards.map((c, i) => <ValueRow key={c.title} title={c.title} line={c.line} icon={VALUE_ICONS[i] ?? "check"} index={i} />)}
+    <section className={p.section} aria-labelledby="values-title">
+      <div className={p.wrap}>
+        <Head id="values-title" sec={V} center />
+        <ul className={p.valueGrid}>
+          {V.cards.map((c, i) => <ValueCard key={c.title} title={c.title} line={c.line} index={i} size={size} />)}
         </ul>
       </div>
     </section>
