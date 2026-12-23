@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Sport } from "@arena/api";
 import { en } from "@arena/copy";
 import type { Tournament } from "@arena/mocks";
-import { Button, Chip, EmptyState, Row, TournamentCard, buzz, dur, ease, gutter, photoUri, space, stack } from "@arena/ui-native";
+import { Button, Chip, EmptyState, Row, TournamentCard, buzz, dur, ease, gutter, photoUri, space, stack, useScreenPx } from "@arena/ui-native";
 import { Screen } from "@/features/shared/Screen";
 import { useNote } from "@/features/shared/actions";
 import { Async, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
@@ -23,6 +23,8 @@ const section = (t: Tournament) => (t.status === "ongoing" ? "now" : t.status ==
 
 export function TournamentsScreen() {
   useScenarioParam();
+  // Cards are the screen less the gutters: the 960 webp, not the full jpg, on a 3x phone.
+  const px = useScreenPx() - 2 * gutter;
   const router = useRouter();
   const [sport, setSport] = useState<Sport | "all">("all");
   const [mineOpen, setMineOpen] = useState(false);
@@ -72,7 +74,7 @@ export function TournamentsScreen() {
                         const photo = arenaOf(t)?.photo;
                         return (
                           <TournamentCard key={t.id} name={t.name} sport={t.sport} dates={datesLine(t)} fee={feeLabel(t)}
-                            taken={t.teamsTaken} total={t.teamsTotal} status={cardStatus(t)} photo={photo ? { uri: photoUri(photo.url), alt: photo.alt, thumbhash: photo.thumbhash } : undefined}
+                            taken={t.teamsTaken} total={t.teamsTotal} status={cardStatus(t)} photo={photo ? { uri: photoUri(photo.url, px), alt: photo.alt, thumbhash: photo.thumbhash } : undefined}
                             onOpen={() => router.push(href(`/tournaments/${t.id}`))} />
                         );
                       })}

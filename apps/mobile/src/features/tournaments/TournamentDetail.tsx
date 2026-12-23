@@ -1,7 +1,8 @@
 // P19 Tournament detail: the photo, the name and who runs it, the facts in one group, how many spots are left, the rules
 // folded away, who's in, and the one action for its state: join, wait for a spot, see your fixtures, or the result.
 import { useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { SPORT_ICON } from "@arena/icons";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +11,7 @@ import { en } from "@arena/copy";
 import { arenaName, naira } from "@arena/format";
 import { ME, type Tournament } from "@arena/mocks";
 import type { Status } from "@arena/brand/native";
-import { AvatarStack, Banner, BottomSheet, Bracket, Button, buzz, c, EmptyState, Icon, imageFade, Input, LiveScore, photoUri, Press, radius, Row, space, SpotsMeter, stack, StandingsTable, StatusBadge, T } from "@arena/ui-native";
+import { AvatarStack, Banner, BottomSheet, Bracket, Button, buzz, c, EmptyState, Icon, imageFade, Input, LiveScore, photoUri, Press, radius, Row, space, SpotsMeter, stack, StandingsTable, StatusBadge, T, gutter, useScreenPx } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, Shell, href, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, datesLine, formatLine, getTournament, joinedAs, liveMatch, spotsLabel, useTournamentsLocal } from "./data";
@@ -45,6 +46,8 @@ export function TournamentDetailScreen({ id }: { id: string }) {
 }
 
 function Detail({ t }: { t: Tournament }) {
+  // The photo box is the screen's width less the gutters: ask for the 480 or 960 webp, not the full jpg (owner, 23 Dec 2026, 01:27: "each tournament card opens an empty image").
+  const px = useScreenPx() - 2 * gutter;
   const router = useRouter();
   const need = useRequireSession();
   const joined = useTournamentsLocal((s) => s.joined);
@@ -98,8 +101,10 @@ function Detail({ t }: { t: Tournament }) {
         <Settle i={0} style={{ gap: stack.group }}>
           {/* A player-run one with no arena yet has no photo to show, so the name leads. */}
           {(arena || !own) && (
-            <View style={{ aspectRatio: 16 / 10, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base }}>
-              {arena?.photo && <Image source={photoUri(arena.photo.url)} accessibilityLabel={arena.photo.alt} style={{ flex: 1 }} contentFit="cover" transition={imageFade()} />}
+            <View style={{ aspectRatio: 16 / 10, borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface.base, alignItems: "center", justifyContent: "center" }}>
+              {/* The sport's mark holds the box while the photo loads, or when there is none, so it never opens blank. */}
+              <Icon name={SPORT_ICON[t.sport]} size={32} color={c.text.tertiary} />
+              {arena?.photo && <Image source={photoUri(arena.photo.url, px)} accessibilityLabel={arena.photo.alt} style={StyleSheet.absoluteFill} contentFit="cover" transition={imageFade()} placeholder={arena.photo.thumbhash ? { thumbhash: arena.photo.thumbhash } : undefined} />}
             </View>
           )}
           <View style={{ gap: stack.pair }}>
