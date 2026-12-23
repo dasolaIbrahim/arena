@@ -5,8 +5,12 @@
 import type { Photo, Sport } from "@arena/api";
 import { ARENAS } from "./fixtures";
 
-/** Where a sponsored card may go. One card at most per shelf or list, and never in first place. */
-export type SponsoredPlacement = "home.near" | "explore.list";
+/**
+ * Where a sponsored card may go. One card at most per shelf or list, and never in first place. `home.board` is the
+ * exception that is its own place: Home's Sponsored section, the pitch-side board, where up to four paid arenas take
+ * turns in one card slot (docs/screens/sponsored.md §10). Its arenas are never the paid card in "Near you".
+ */
+export type SponsoredPlacement = "home.near" | "explore.list" | "home.board";
 /** The action the business picks from a fixed list, so the words stay in the app's voice (en.sponsored.action). */
 export type SponsoredAction = "book" | "offer" | "site";
 
@@ -34,7 +38,9 @@ export interface SponsoredListing {
 
 const arena = (id: string) => ARENAS.find((a) => a.id === id)!;
 
-// Two businesses on the demo: one in Home's "Near you" shelf, one in Explore's list. Photos are the arenas' own.
+// Two businesses on the demo in the shelves (one in Home's "Near you", one in Explore's list), and three on Home's
+// pitch-side board. Photos are the arenas' own. The board's three are other arenas than the two above, so no arena is
+// paid twice on one screen, and none is the Top rated arena, which sits one section away.
 export const SPONSORED: readonly SponsoredListing[] = [
   {
     id: "sp_yaba",
@@ -59,6 +65,45 @@ export const SPONSORED: readonly SponsoredListing[] = [
     offer: "Rackets free on weeknights",
     action: "book",
     placements: ["explore.list"],
+    starts: "2026-12-15T00:00:00+01:00",
+    ends: "2027-01-15T23:59:00+01:00",
+  },
+  {
+    id: "sp_lekki",
+    business: "Lekki Sports Park",
+    target: { kind: "arena", arenaId: "arena_08" },
+    area: arena("arena_08").area,
+    sport: "football5",
+    photo: { url: "/tiles/day-touch.jpg", alt: "A five-a-side pitch at Lekki Sports Park in daylight" },
+    offer: "Free water for the whole team",
+    action: "book",
+    placements: ["home.board"],
+    starts: "2026-12-15T00:00:00+01:00",
+    ends: "2027-01-15T23:59:00+01:00",
+  },
+  {
+    id: "sp_legends",
+    business: "Legends Court",
+    target: { kind: "arena", arenaId: "arena_01" },
+    area: arena("arena_01").area,
+    sport: "football5",
+    photo: { url: "/tiles/night-run.jpg", alt: "Players running on the floodlit pitch at Legends Court" },
+    offer: "Night games, first half hour free",
+    action: "offer",
+    placements: ["home.board"],
+    starts: "2026-12-15T00:00:00+01:00",
+    ends: "2027-01-15T23:59:00+01:00",
+  },
+  {
+    id: "sp_magodo",
+    business: "Magodo Sports Club",
+    target: { kind: "arena", arenaId: "arena_21" },
+    area: arena("arena_21").area,
+    sport: "football5",
+    photo: { url: "/tiles/turf-calm.jpg", alt: "The turf at Magodo Sports Club, still and empty" },
+    offer: "Bibs and balls free on Saturdays",
+    action: "book",
+    placements: ["home.board"],
     starts: "2026-12-15T00:00:00+01:00",
     ends: "2027-01-15T23:59:00+01:00",
   },

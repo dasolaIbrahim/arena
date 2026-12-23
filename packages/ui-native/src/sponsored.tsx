@@ -59,9 +59,9 @@ export function useSponsoredStill(forced?: boolean) {
   return !!forced || reduce || budget;
 }
 
-/** At least half the card in view, and the app in front. The web asks the browser; native checks once a second. */
-type ViewRef = ComponentRef<typeof View>;
-function useOnScreen(ref: RefObject<ViewRef | null>, enabled: boolean) {
+/** At least half the card in view, and the app in front. The web asks the browser; native checks once a second. Also the pitch-side board's (Home's Sponsored section). */
+export type ViewRef = ComponentRef<typeof View>;
+export function useOnScreen(ref: RefObject<ViewRef | null>, enabled: boolean) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!enabled) return;

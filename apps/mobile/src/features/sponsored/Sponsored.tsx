@@ -38,6 +38,19 @@ export function withSponsored(items: readonly Arena[], listing: SponsoredListing
   return [...rest.slice(0, at), { kind: "sponsored", listing }, ...rest.slice(at)];
 }
 
+/** How many paid arenas the board turns through: the dots and the pause button share the title's row with the title. */
+export const BOARD_MAX = 4;
+
+/**
+ * The paid arenas for Home's Sponsored board (placement `home.board`), in running order. The board shows arenas, so a
+ * listing that opens a business's own page has no card here. `fits` is what the player asked for (a sport chip). The
+ * arena that is the paid card in "Near you" (`near`) never turns up on the board: one arena is paid once on a screen.
+ */
+export function sponsoredBoard(fits: (l: SponsoredListing) => boolean = () => true, near?: SponsoredListing) {
+  const taken = near && sponsoredArena(near)?.id;
+  return SPONSORED.filter((l) => l.placements.includes("home.board") && l.target.kind === "arena" && fits(l) && l.target.arenaId !== taken).slice(0, BOARD_MAX);
+}
+
 /** A listing as a card in the list it sits in: opens the arena, or the business's own page. */
 export function SponsoredSlot({ listing: l, shape }: { listing: SponsoredListing; shape: "card" | "square" }) {
   const router = useRouter();

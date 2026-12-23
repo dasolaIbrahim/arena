@@ -4,7 +4,7 @@
 // full-width feature (top rated), set like a brand poster. In every one the words sit under the photo on the card's own
 // surface (owner, 22 Dec 2026: "no gradient layout anywhere please"; the posters put the headline under the picture).
 import { useState, type ReactNode } from "react";
-import { FlatList, View, type LayoutChangeEvent } from "react-native";
+import { FlatList, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import type { Arena } from "@arena/api";
 import { en, statusLine } from "@arena/copy";
@@ -36,9 +36,10 @@ export const squareWidth = (w: number) => Math.round((w - space[3]) * 0.47);
 const ShelfGap = () => <View style={{ width: space[3] }} />;
 
 /** A shelf's title, sentence case, with a chevron when it leads somewhere (Apple's "Recently Played ›"). */
-export function ShelfTitle({ title, onMore }: { title: string; onMore?: () => void }) {
+export function ShelfTitle({ title, onMore, trailing }: { title: string; onMore?: () => void; trailing?: ReactNode }) {
   const text = <T v="titleM" accessibilityRole="header">{title}</T>;
-  if (!onMore) return <Row style={{ minHeight: 44 }}>{text}</Row>;
+  // `trailing` is for controls that belong to the shelf itself (the Sponsored board's dots and pause), at the far end.
+  if (!onMore) return <Row style={{ minHeight: 44, justifyContent: "space-between" }}>{text}{trailing}</Row>;
   return (
     <Press onPress={onMore} accessibilityRole="link" accessibilityLabel={`${title}, ${en.home.seeAll}`} style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: space[1], minHeight: 44 }}>
       {text}
@@ -153,27 +154,54 @@ export function SquareSkeleton() {
   );
 }
 
+/** The paid line on a feature card: the business's own offer and its one action (docs/screens/sponsored.md). */
+export interface FeatureSponsor { offer: string; action: string }
+
 /**
- * The feature (Apple's "Best of"): one arena at full width, set like a brand poster: the photo (4:3) with its status,
- * then its name in display capitals at 40 under the picture on the card's own surface, rating and where under that
- * (owner, 22 Dec 2026: no scrim, no gradient anywhere).
+ * The inside of the feature: the photo (4:3) with its status, then its name in display capitals at 40 under the picture
+ * on the card's own surface, rating and where under that (owner, 22 Dec 2026: no scrim, no gradient anywhere). A paid
+ * arena (the Sponsored board, owner 23 Dec 2026) is the same card with "Sponsored" leading the line under the name and
+ * the business's offer and action on a line of their own. No frame and no press of its own, so the board can slide
+ * several inside one window; `FeatureArenaCard` frames and presses one.
  */
-export function FeatureArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
+export function FeatureArenaFace({ arena: a, sponsor, style, onLayout }: { arena: Arena; sponsor?: FeatureSponsor; style?: StyleProp<ViewStyle>; onLayout?: (e: LayoutChangeEvent) => void }) {
+  const where = [a.area, a.distanceKm !== undefined ? km(a.distanceKm) : undefined].filter(Boolean).join(" · ");
   return (
-    <Press onPress={onOpen} accessibilityLabel={`${arenaName(a)}, ${en.arena.rating(rating(a.rating.avg), a.rating.count)}`}
-      style={{ borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+    <View onLayout={onLayout} style={[{ backgroundColor: c.surface.raised }, style]}>
       <View style={{ aspectRatio: 4 / 3, backgroundColor: c.surface.base }}>
         <Picture photo={a.photo} />
         <View style={{ position: "absolute", top: space[4], left: space[4] }}><PhotoStatus arena={a} /></View>
       </View>
-      <View style={{ padding: space[5], gap: stack.pair }}>
+      <View style={{ flexGrow: 1, padding: space[5], gap: stack.pair }}>
         <T v="displayL" numberOfLines={2}>{venue(a)}</T>
         <Row style={{ gap: space[2] }}>
+          {/* The label comes first on the line under the name, in the same quiet words as every paid card. */}
+          {sponsor && <T v="label" tone="secondary">{en.sponsored.label}</T>}
+          {sponsor && <T v="caption" tone="secondary">·</T>}
           <Icon name="star" size={16} />
           <T v="label">{rating(a.rating.avg)}</T>
-          <T v="caption" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>{`· ${pitchAndArea(a)}`}</T>
+          <T v="caption" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>{`· ${sponsor ? where : pitchAndArea(a)}`}</T>
         </Row>
+        {sponsor && (
+          <Row style={{ gap: space[4], justifyContent: "space-between", paddingTop: space[2] }}>
+            <T v="body" numberOfLines={2} style={{ flex: 1 }}>{sponsor.offer}</T>
+            <Row style={{ gap: space[1] }}>
+              <T v="label">{sponsor.action}</T>
+              <Icon name="chevron" size={16} color={c.text.secondary} />
+            </Row>
+          </Row>
+        )}
       </View>
+    </View>
+  );
+}
+
+/** The feature (Apple's "Best of"): one arena at full width, set like a brand poster (see `FeatureArenaFace`). */
+export function FeatureArenaCard({ arena: a, onOpen }: { arena: Arena; onOpen: () => void }) {
+  return (
+    <Press onPress={onOpen} accessibilityLabel={`${arenaName(a)}, ${en.arena.rating(rating(a.rating.avg), a.rating.count)}`}
+      style={{ borderRadius: radius.lg, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.surface.raised }}>
+      <FeatureArenaFace arena={a} />
     </Press>
   );
 }

@@ -70,6 +70,9 @@ export const ICONS = {
   menu: [dot(7.5, 7.5, 2.25), dot(16.5, 7.5, 2.25), dot(7.5, 16.5, 2.25), dot(16.5, 16.5, 2.25)],
   back: [p("M14.5 5.5 8 12l6.5 6.5")],
   chevron: [p("M9.5 6l6 6-6 6")],
+  // Stop and start what moves by itself (the Sponsored board, 23 Dec 2026): two bars, and a triangle with its point to the right.
+  pause: [p("M9 5.5v13M15 5.5v13")],
+  play: [p("M8.5 5.5v13l10-6.5z")],
   // Opens the thing the card is about (the next game on Home).
   open: [p("M7 17 17 7M9 7h8v8")],
   down: [p("M6 9.5l6 6 6-6")],

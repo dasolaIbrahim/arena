@@ -28,12 +28,13 @@ import { FeatureArenaCard, Shelf, ShelfSkeleton, ShelfTitle, SquareArenaCard, Sq
 import { MonthCard } from "./months";
 import { madeForYou } from "./posters";
 import { useRefetchOnScenario } from "./refetch";
-import { SponsoredSlot, isSponsored, itemKey, sponsoredFor, withSponsored } from "@/features/sponsored/Sponsored";
+import { SponsoredSlot, isSponsored, itemKey, sponsoredArena, sponsoredBoard, sponsoredFor, withSponsored } from "@/features/sponsored/Sponsored";
+import { SponsoredBoard, SponsoredBoardSkeleton, type BoardItem } from "@/features/sponsored/SponsoredBoard";
 import { HomeNudge } from "@/features/game/parts";
 
 const NEAR_KM = 5;
 const DAY = 864e5;
-type Section = "live" | "made" | "near" | "months" | "nudge" | "feature" | "tournaments";
+type Section = "live" | "made" | "board" | "near" | "months" | "nudge" | "feature" | "tournaments";
 
 /** One quiet row in a tone container: one strong line and a chevron (no next game yet, or not signed in). */
 function QuietRow({ line, onPress }: { line: string; onPress: () => void }) {
@@ -91,7 +92,17 @@ export function Home() {
   // The gallery's own picks from every arena near you (the sport, if one is picked, narrows them too).
   const near = useMemo(() => (nearby.data?.items ?? []).filter((a) => !sport || a.sport === sport), [nearby.data, sport]);
   // One paid card in the "Near you" shelf, second, never first (team meeting, 20 Dec 2026; docs/screens/sponsored.md).
-  const nearShelf = useMemo(() => withSponsored(feed.items ?? [], sponsoredFor("home.near", (l) => !sport || l.sport === sport), 1), [feed.items, sport]);
+  const nearPaid = useMemo(() => sponsoredFor("home.near", (l) => !sport || l.sport === sport), [sport]);
+  const nearShelf = useMemo(() => withSponsored(feed.items ?? [], nearPaid, 1), [feed.items, nearPaid]);
+  // The Sponsored board, after Made for you (owner, 23 Dec 2026): paid arenas that fit the sport you picked, never the one
+  // that is the paid card in Near you. With none, the section is not there.
+  const boardPlan = useMemo(() => sponsoredBoard((l) => !sport || l.sport === sport, nearPaid), [sport, nearPaid]);
+  const board = useMemo<BoardItem[]>(() => boardPlan.flatMap((listing) => {
+    // The arena as the feed knows it (live status, distance), else the fixture's own.
+    const to = listing.target;
+    const a = (to.kind === "arena" ? near.find((x) => x.id === to.arenaId) : undefined) ?? sponsoredArena(listing);
+    return a?.photo ? [{ listing, arena: a }] : [];
+  }), [boardPlan, near]);
   const live = useMemo(() => near.filter((a) => a.status === "live").slice(0, 10), [near]);
   const feature = useMemo(() => [...near].filter((a) => a.photo && a.status !== "closed")
     .sort((a, b) => b.rating.avg - a.rating.avg || b.rating.count - a.rating.count)[0], [near]);
@@ -130,6 +141,8 @@ export function Home() {
     // touch (owner: "both sections should not come after each other").
     if (live.length) out.push("live");
     if (made.length) out.push("made");
+    // Pending: the section holds its place with a skeleton; loaded with no arena to show, it is not there.
+    if (boardPlan.length && (nearby.isPending || board.length)) out.push("board");
     out.push("near");
     if (session && months.data?.length) out.push("months");
     // One small card toward the next badge, after your months (owner, 22 Dec 2026: gamification; at most one card here).
@@ -137,7 +150,7 @@ export function Home() {
     if (feature) out.push("feature");
     if (tournaments.length) out.push("tournaments");
     return out;
-  }, [feed.items, made.length, live.length, session, months.data?.length, feature, tournaments.length]);
+  }, [feed.items, made.length, live.length, boardPlan.length, board.length, nearby.isPending, session, months.data?.length, feature, tournaments.length]);
 
   const code = feed.error instanceof ApiError ? feed.error.code : feed.error ? "server_error" : undefined;
   const offline = (sc.has("offline") || code === "offline") && !!feed.data;
@@ -200,6 +213,13 @@ export function Home() {
       <Settle i={index + 1} style={{ gap: stack.item }}>
         <ShelfTitle title={en.home.madeForYou} />
         <Shelf data={made} keyOf={(m) => m.key} itemWidth={posterWidth(shelfW)} render={(m) => m.node} />
+      </Settle>
+    );
+    if (item === "board") return (
+      <Settle i={index + 1}>
+        {nearby.isPending
+          ? <SponsoredBoardSkeleton title={en.home.sponsored} />
+          : <SponsoredBoard key={board.map((b) => b.listing.id).join()} items={board} title={en.home.sponsored} onOpen={openArena} />}
       </Settle>
     );
     if (item === "live") return (

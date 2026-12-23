@@ -60,7 +60,7 @@ The stage, from the bottom layer up:
 
 ## 5. Placement
 
-- **At most one** sponsored card per shelf or list, endless lists included.
+- **At most one** sponsored card per shelf or list, endless lists included. (Home's Sponsored board, §10, is its own section: up to four paid arenas turning in one slot, never the one in "Near you".)
 - **Never first.** It goes after the first real result at the earliest: **second in a shelf** (Home's "Near you", where two cards show at once) and **third in a list** (Explore's list).
 - A list needs that many real results first. A short or empty list shows no sponsored card, and a sponsored card never stands alone.
 - **It must fit what the player asked for.** A sport chip or filter that rules out the listing removes it (a padel listing leaves a football-only list). A text search shows no sponsored card. The map shows no sponsored card.
@@ -112,7 +112,7 @@ A real clip is optional. The drawn loop over a photo is the default, and it cost
   video?: { url: string; bytes: number; seconds: number };
   offer: string;
   action: "book" | "offer" | "site";
-  placements: ("home.near" | "explore.list")[];
+  placements: ("home.near" | "explore.list" | "home.board")[];
   starts: string; // ISO, Lagos time
   ends: string;
 }
@@ -148,3 +148,17 @@ Also exported:
 - `SponsoredLine`: the label line on its own.
 - `useSponsoredStill(forced?)`: true when a card should hold its poster.
 - `SponsoredSlot` (in the app): builds the card from a `SponsoredListing` and sends the tap.
+
+## 10. The board: Home's Sponsored section
+
+Owner, 23 Dec 2026: "add a sponsored section just like the top rated section, the sponsored should have its own unique animation.. let it come after made for you". Built the same day. Component: `SponsoredBoard` in `apps/mobile/src/features/sponsored/SponsoredBoard.tsx`, on the Top rated card's own face (`FeatureArenaFace` in `features/home/gallery.tsx`). Timing: `motion.board` in `tokens/tokens.json` (the hold) and the 400 ms `enter` duration (the roll). Copy: `en.home.sponsored`, `en.sponsored.board`. Fixtures: three `home.board` listings in `fixtures.sponsored.ts`. Phone kit: the Sponsored section; it feeds Floodlight's Phone components → Sponsored.
+
+- **What it is.** The Top rated card (4:3 photo with its status, the name in display capitals on the card's own surface), one full-width slot. Paid arenas take turns in it, the way stadium perimeter boards turn. Up to four. A paid arena shows the Top rated line with "Sponsored" first (`Sponsored · ★ 4.7 · Lekki Phase 1 · 15 km`), then the business's offer and its action on a line of their own. No scrim, no gradient.
+- **Placement.** Right after "Made for you" (after "Live now" when there is no Made for you). Section title "Sponsored" in the shelf-title style. With no sponsored arena, or none that fits the sport picked, it is not there; while the arenas load it is a skeleton in the card's shape. One board, so one more paid place beside "Near you"'s one, and **an arena on the board is never the paid card in "Near you"** on the same screen.
+- **The motion.** One linear clock runs through the cards once; the parts are drawn from it on the brand easing, on the UI thread, transform and opacity only.
+  - Hold 4 s (`motion.board.dwell`). A hairline under the title fills over the hold (a translateX under a clip, never a width) and drains as the card rolls.
+  - Roll 400 ms: the card in view rolls up out of the clipped window as the next rolls in from below, translateY plus opacity.
+  - By hand: the cards follow the finger sideways; on release a critically damped spring carries the release velocity to the next card (pulled about a third of the way, or flicked) or back.
+- **When it stops (WCAG 2.2.2).** It goes **once round** (about 13 s for three) and rests on the card it started on. It pauses while a finger is on it or the pointer is over it, while a control has keyboard focus, while it is off screen (half the card, as the sponsored card checks), while another screen is on top and while the app is in the background. A **Pause** button (Play after it) stops it, and a swipe or a dot takes it over for good; Play goes once round again from the card on show. Screen readers hear the card, "2 of 3", and the dots are buttons ("Show 2 of 3, Legends Court"); nothing is announced as it turns.
+- **Reduce motion, save-data, a weak phone:** no auto-advance and no hairline or Pause. A swipe past a short way, or a dot, changes the card with a 150 ms cross-fade and no travel.
+- **Tap:** the whole card opens the arena on show. A drag that ends on the card does not open it.

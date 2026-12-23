@@ -69,6 +69,8 @@ export const en = {
     showLess: "Show less",
     showMore: "Opens your game, what\u2019s free and your strikes",
     topRated: "Top rated near you",
+    // The pitch-side board (owner, 23 Dec 2026): paid arenas, one full-width card that turns like a perimeter board.
+    sponsored: "Sponsored",
     nextGameNone: "Nothing booked",
     nextGameFind: "Find a slot near you",
     glanceWidget: (parts: string[]) => parts.join(". "),
@@ -1576,6 +1578,18 @@ export const en = {
     /** The one action a business picks; the offer line is the business's own words. */
     action: { book: "Book a slot", offer: "See the offer", site: "Visit their site" },
     a11y: (name: string, offer: string, action: string) => `Sponsored, ${name}, ${offer}, ${action}`,
+    /** The pitch-side board on Home: one card slot where paid arenas take turns (docs/screens/sponsored.md §10). */
+    board: {
+      region: "Sponsored arenas",
+      /** The dot for one arena; tells which of how many it is. */
+      show: (n: number, total: number, name: string) => `Show ${n} of ${total}, ${name}`,
+      /** The position, read with the card: "2 of 3". */
+      count: (n: number, total: number) => `${n} of ${total}`,
+      pause: "Pause",
+      play: "Play",
+      /** The screen-reader hint: the board turns by itself once through, and can be moved by hand. */
+      hint: "Swipe or use the dots to see the others",
+    },
   },
 
   // Push notifications, the same on iOS and Android (team meeting, 20 Dec 2026; docs/research/notifications.md).
