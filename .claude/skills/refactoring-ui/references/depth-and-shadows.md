@@ -1,0 +1,74 @@
+# Depth and shadows
+
+- **Use shadows to simulate light direction.** Apply a lighter top edge and a darker bottom edge to emulate a light source shining from above. This mimics natural lighting and helps create a sense of depth and realism in UI elements.
+  - Apply: Use a top border or inset box shadow with a slight vertical offset for the lighter edge, and a small dark box shadow with a slight vertical offset for the darker edge. Keep blur radius low (1–2 pixels).
+  - Test: Check if the top edge appears lighter and the bottom edge darker, creating a subtle 3D effect.
+- **Use subtle shadows for depth without distraction.** Apply soft shadows with a small blur radius (e.g., 2px) and a slight offset (e.g., 0px 2px 4px rgba(0,0,0,0.1)) to create depth without overwhelming the design. Too much shadow can make the interface feel cluttered, while too little can make elements appear flat and unseparated.
+  - Apply: Use a shadow like `box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);` for cards or buttons to add subtle depth.
+  - Test: Ensure shadows are visible but not distracting and that elements feel separated without being too prominent.
+- **Use border radius to shape personality.** Use a small border radius (e.g., 4px) for a neutral look and a larger radius (e.g., 16px) for a playful feel. The amount of border radius subtly influences the perceived tone of the design, with larger radii feeling more approachable and fun.
+  - Apply: Apply small radii (4–8px) for professional interfaces and larger radii (16–24px) for more playful or modern designs.
+  - Test: Does the border radius match the intended personality of the interface?
+- **Create recessed wells with inset shadows.** Use a bottom inset shadow with a negative vertical offset to simulate a recessed well. This creates the illusion of depth by making the bottom edge appear slightly lighter and set back from the page.
+  - Apply: Apply `box-shadow: inset 0 -2px 2px hsla(0, 0%, 0%, 0.1);` to the bottom edge of the well component.
+  - Test: Ensure the well appears to be set back from the page surface and has a subtle highlight on the bottom edge.
+- **Use shadows to position elements on the z-axis.** Assign shadows based on where you want the element to sit on the z-axis, not just for aesthetics. This approach ensures that shadows serve a functional purpose, helping to establish hierarchy and depth logically.
+  - Apply: Use `box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);` for elements that should appear slightly above the background.
+  - Test: Verify that the shadow matches the intended elevation and that the element feels positioned correctly in space.
+- **Define a consistent shadow system.** Create a fixed set of 5 shadow styles for your design system to ensure consistency and speed up development. A consistent shadow system helps maintain visual harmony and makes it easier to apply elevation uniformly across the interface.
+  - Apply: Define 5 shadow styles (e.g., small, medium, large, extra large, and modal) and use them consistently.
+  - Test: Ensure all elements use the same shadow styles and that they match the defined system.
+- **Change shadows on interaction for feedback.** Reduce the shadow size when a button is clicked to simulate a pressed state and provide visual feedback. This gives users a tactile response, making the interface feel more responsive and interactive.
+  - Apply: Use `box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);` for the 'on click' state of a button.
+  - Test: Ensure the button appears to depress slightly when clicked, with a smaller shadow.
+- **Use Two Shadows for Realistic Depth.** Apply two shadows to elements—one larger and diffuse, and one smaller and darker—to simulate realistic lighting effects. Using two shadows allows for more control over depth and realism, mimicking how light interacts with objects in the real world.
+  - Apply: Use a larger shadow with a blur radius of 10px and a vertical offset of 5px, and a smaller, darker shadow with a blur radius of 2px and a vertical offset of 1px.
+  - Test: Check if the shadows look layered and realistic, with the larger shadow appearing more diffuse and the smaller one more defined.
+- **Adjust Shadow Intensity Based on Elevation.** Use more pronounced and darker shadows for lower elevations and more subtle, lighter shadows for higher elevations. This technique helps convey depth and hierarchy by making elements appear closer or further away based on shadow intensity.
+  - Apply: For lower elevation, use a shadow with blur radius 10px and color #333. For higher elevation, use a blur radius of 2px and color #ccc.
+  - Test: Ensure that the shadows change in intensity and color as the elevation of the element increases.
+- **Use color to create depth.** Use lighter or darker colors than the background to simulate elevation or depression. Color can be used as a tool to imply depth even in flat designs, helping users perceive layers and spatial relationships.
+  - Apply: Use a slightly lighter color for raised elements and a darker color for inset elements. Avoid using full shadows if maintaining a flat aesthetic.
+  - Test: Check if elements appear to float or sink based on their color relative to the background.
+- **Use Solid Shadows for Flat Depth.** Apply short, vertically offset shadows with no blur to elements in flat designs to create a subtle lift. This technique adds depth without breaking the flat design aesthetic, making elements appear slightly elevated.
+  - Apply: Use a vertical offset of 2px, a blur radius of 0px, and a shadow color that matches the background slightly darker.
+  - Test: Ensure the shadow is barely visible but still gives the element a slight lift from the background.
+- **Use sharp shadows for realistic depth.** Use sharp, well-defined shadows rather than overly blurred ones to mimic real-world shadows. Real-world shadows have clear edges, and using them in design helps maintain clarity and focus.
+  - Apply: Use a small blur radius (1–2 pixels) and avoid excessive softness.
+  - Test: Ensure the shadow has clear edges and doesn’t look overly diffused.
+- **Avoid overcomplicating shadows.** Keep shadows simple and avoid excessive tweaking to achieve photo-realistic effects. Overly detailed shadows can make the interface feel cluttered and distract from the content.
+  - Apply: Use subtle, well-placed shadows that enhance depth without overwhelming the design.
+  - Test: Ask if the shadows are enhancing the design or making it feel too busy.
+- **Reduce icon contrast to balance visual weight.** Lower the contrast of icons to make them less visually dominant when competing with other elements. Icons can be visually heavy even without bold weight. Reducing their contrast helps balance the visual hierarchy.
+  - Apply: Use a softer color for icons (e.g., hsl(206, 16%, 74%)) instead of high-contrast colors (e.g., hsl(206, 100%, 50%)).
+  - Test: Ensure the icon is not visually competing with the main content or other UI elements.
+- **Increase border contrast for better visibility.** Use a more visible border color to improve the clarity of UI elements without altering the overall design feel. Subtle borders can be too understated. Increasing their contrast improves visibility and clarity without disrupting the design.
+  - Apply: Use a darker border color (e.g., hsl(210, 29%, 95%)) instead of a very light one (e.g., hsl(206, 16%, 74%)).
+  - Test: Check if the border is clearly visible but still fits the design’s aesthetic.
+- **Use consistent border thickness for emphasis.** Use a 2px solid border with a slightly darker color to add visual weight without overpowering the design. A slightly thicker and darker border increases the visual prominence of UI elements, making them stand out more effectively while maintaining a soft aesthetic.
+  - Apply: Apply a 2px solid border with a color like hsl(218, 23%, 95%) to cards or other UI elements to enhance their presence.
+  - Test: Check if the border is noticeable but not distracting.
+- **Use Light and Shadow to Create Depth.** Use lighter shadows and brighter colors to make elements appear raised, and darker shadows and darker colors to make them appear inset. Shadows and highlights help the brain perceive depth, making interfaces more intuitive and visually engaging.
+  - Apply: For a raised card, use a light shadow like `box-shadow: 0 4px 8px rgba(0,0,0,0.1)` and a light background color like #F5F5F5.
+  - Test: Check if the element appears to float above or sit below the surface based on shadow and color contrast.
+- **Use inset shadows for raised buttons.** Apply a light inset shadow at the top and a dark shadow below to simulate a raised button. This mimics how light interacts with a physical object, creating a subtle 3D effect that makes the button feel clickable and elevated.
+  - Apply: Use `box-shadow: inset 0 2px 2px hsla(0, 0%, 0%, 0.1);` for the top and `box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);` for the bottom.
+  - Test: Check if the button appears lifted from the surface and has a clear top and bottom edge.
+- **Use small shadows for subtle elevation.** Apply a small, soft shadow with a tight blur radius to elements like buttons to indicate slight elevation. Small shadows help elements feel slightly raised without drawing too much attention, maintaining visual balance.
+  - Apply: Use `box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);` for subtle elevation on buttons or cards.
+  - Test: Verify that the element appears slightly lifted but not overly prominent.
+- **Use larger shadows for modal dialogs.** Apply a larger, more pronounced shadow to modal dialogs to draw attention and create a sense of prominence. Larger shadows help modal dialogs stand out and feel more important, guiding the user’s focus to the content.
+  - Apply: Use `box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);` for modal dialogs.
+  - Test: Check that the modal feels elevated and visually distinct from the background.
+- **Layer shadows for realistic depth.** Combine a large, soft shadow with a smaller, sharper shadow to create more realistic depth effects. Layering shadows allows for more nuanced and realistic elevation, mimicking how light interacts with real-world objects.
+  - Apply: Use `box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.2);` for complex elements.
+  - Test: Check that the shadow has both a soft base and a sharper highlight for depth.
+- **Add inner box shadows to prevent background bleed.** Apply a subtle inner box shadow to user-uploaded images to separate them from the background when colors are similar. When an image's background color is similar to the UI's, it can blend in and lose definition, making it hard to see.
+  - Apply: Use `box-shadow: inset 0 0 0 1px #ccc` on image containers to create a slight separation.
+  - Test: Place an image with a light background on a similar UI background and check if the shadow improves visibility.
+- **Add accent borders for visual flair.** Use colorful accent borders on cards, navigation items, or alerts to add visual interest and guide the user’s attention. Accent borders can make otherwise plain UI elements feel more dynamic and intentional without requiring complex graphics.
+  - Apply: Apply a border like `border-top: 4px solid #1a73e8` to cards or navigation items to add a pop of color.
+  - Test: Ensure the accent border is visible but not overwhelming and matches the overall color scheme.
+- **Use box shadows instead of borders for separation.** Use a box shadow with a slight offset and low opacity to separate elements visually, rather than using a border. Box shadows can provide visual separation without the visual weight of a border, making the design feel cleaner and more modern.
+  - Apply: Apply `box-shadow: 0 2px 6px rgba(0,0,0,0.1);` to a panel or card. Avoid using borders where possible.
+  - Test: Check if the shadow clearly defines the element without being too prominent or distracting.

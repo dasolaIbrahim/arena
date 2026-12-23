@@ -1,0 +1,146 @@
+# Typography
+
+- **Use a modular type scale for font sizes.** Define a type scale using a modular ratio (like 1.618) to ensure consistency and visual harmony in font sizes. Using arbitrary font sizes leads to inconsistency and makes the design feel unprofessional. A modular scale ensures proportional and harmonious sizing across the interface.
+  - Apply: Start with a base font size (e.g., 16px) and multiply by a ratio (e.g., 1.618) to generate a scale of font sizes for headings, body text, and other elements.
+  - Test: Check that all text elements use font sizes from the defined scale and that the hierarchy is clear.
+- **Add a subtle text shadow to improve readability on complex backgrounds.** Apply a subtle text shadow with a large blur radius to increase contrast without altering the background image too much. A text shadow can help text stand out on busy or complex backgrounds without needing to drastically reduce the image’s contrast.
+  - Apply: Use `text-shadow: 0 0 50px hsla(0, 0%, 0%, 0.4);` for a soft, glowing effect that improves readability.
+  - Test: Ensure the shadow doesn’t make the text look too blurred or distract from the content.
+- **Enable hyphenation with justified text.** Always enable hyphenation when justifying text. Justified text can look uneven without hyphenation, which helps distribute spacing evenly across lines.
+  - Apply: Use CSS `text-align: justify` and `hyphens: auto` for justified text.
+  - Test: Check if text lines are evenly spaced and not bunched up at the end.
+- **Avoid using labels when data is clear from context.** Present data without labels when the format or context makes the meaning clear, such as with email addresses or prices. Removing labels reduces visual clutter and allows for better emphasis on important information.
+  - Apply: Use formats like “3 bedrooms” instead of “Bedrooms: 3” or “12 left in stock” instead of “In stock: 12”.
+  - Test: Ensure the data is still clearly understood without labels.
+- **Combine labels and values for clarity.** Merge labels and values into a single unit to improve readability and styling flexibility. Combining labels and values reduces visual clutter and allows for more effective styling, making the information easier to scan.
+  - Apply: Instead of 'Bedrooms: 3', use '3 bedrooms'. This keeps the information concise and allows for consistent styling.
+  - Test: Check if the label is redundant. If it is, merge it with the value.
+- **De-emphasize labels to highlight data.** Make labels smaller, lighter, and less contrasting than the data they describe. Labels should support the data, not compete with it. De-emphasizing them helps the user focus on the important information.
+  - Apply: Use a smaller font size (e.g., 12px), lighter font weight (e.g., 300), and lower contrast (e.g., #888) for labels compared to the data (e.g., 18px, bold, #000).
+  - Test: Ensure the label is not as visually prominent as the data it describes.
+- **Avoid using 'em' units for type scales.** Use 'rem' or 'px' units instead of 'em' when defining a type scale to ensure predictable and consistent sizing. Em units are relative to the parent font size, which can lead to unpredictable results, especially in nested elements.
+  - Apply: Define all font sizes using 'rem' units (e.g., 1.5rem for headings) or fixed 'px' values (e.g., 24px) for better control and consistency.
+  - Test: Ensure that nested elements do not unexpectedly scale based on parent font sizes.
+- **Pick a neutral font for a professional look.** Use a neutral sans serif font like 'Freight Sans' for a clean and professional design. Neutral fonts help maintain a professional tone and allow other design elements to define the personality of the interface.
+  - Apply: Select a sans serif font with minimal serifs and apply it consistently for headings and body text.
+  - Test: Does the font feel neutral and professional without overpowering other design elements?
+- **Choose fonts with multiple weights and styles.** Select fonts that offer at least five different weights (e.g., light, regular, bold) and include italic styles for greater design flexibility. Fonts with more weights and styles are typically more carefully designed and allow for better visual hierarchy and emphasis in the interface.
+  - Apply: Use font directories like Google Fonts to filter for fonts with at least five weights and italic options. Examples include 'Acumin Pro' and 'Proxima Nova'.
+  - Test: Check that the selected font has enough weight variation to support headings, body text, and emphasis elements.
+- **Limit paragraph line length for readability.** Keep paragraph line lengths between 45 and 75 characters per line. Long lines of text can feel overwhelming and make reading more difficult, especially on smaller screens.
+  - Apply: Use `em` units for paragraph widths (e.g., `20-35em`) to ensure proper line length across different font sizes.
+  - Test: Read through a paragraph and see if your eyes naturally jump from one line to the next without confusion.
+- **Adjust line-height based on paragraph width.** Use a taller line-height for wider paragraphs to improve readability and prevent eye fatigue. Wider paragraphs require more vertical space between lines to help the reader track from one line to the next without confusion.
+  - Apply: For paragraphs 65–75 characters wide, use a line-height of 1.5 or higher (e.g., `line-height: 1.6;`).
+  - Test: Read through the paragraph and see if the lines feel too tight or too spaced out.
+- **Use subtle emphasis for links.** Style links with a slightly heavier font weight or a darker color instead of traditional blue and underline. Overusing traditional link styles can make the interface feel cluttered, especially when most elements are links.
+  - Apply: Use `font-weight: 600` or `color: #333` for links in non-paragraph contexts.
+  - Test: Ensure links are still clearly clickable without being visually overwhelming.
+- **Tighten letter-spacing for headlines.** Decrease letter-spacing for headline fonts to make them more condensed. Headline fonts are designed for larger sizes and wider spacing, so tightening them can improve visual balance in smaller contexts.
+  - Apply: Use `letter-spacing: -0.05em` or similar for headlines in fonts like Open Sans.
+  - Test: Check if the headline looks more compact and visually balanced.
+- **Increase letter-spacing for all-caps text.** Apply a letter-spacing of at least 0.05em to all-caps text to improve readability. All-caps text can appear cramped and hard to read without sufficient spacing between letters, especially in long phrases.
+  - Apply: Use CSS `letter-spacing: 0.05em;` on any heading or text that uses all uppercase letters.
+  - Test: Check if the text feels more open and easier to read after applying the spacing.
+- **Use bold weights for headings.** Use a bold font weight (700) for headings and a regular weight (400) for body text. Bold headings help establish hierarchy and draw the eye to important content, while regular weight is more comfortable for reading.
+  - Apply: In your CSS, define a heading style like `h2 { font-weight: 700; }` and body text like `p { font-weight: 400; }`.
+  - Test: Do the headings stand out clearly from the body text? If yes, your typography is effective.
+- **Typography influences personality.** Use typography to shape the personality of the design. Different fonts can convey different moods, such as elegance with serif or playfulness with rounded sans serif.
+  - Apply: Choose a serif font for elegance, a rounded sans serif for playfulness, or a neutral sans serif for simplicity.
+  - Test: Does the font choice match the intended personality of the design?
+- **Use semantic markup but avoid overemphasizing headings.** Use semantic heading tags like <h1> for titles, but avoid making them larger than necessary based on their role in the interface. Semantic markup improves accessibility, but overemphasizing headings can lead to inconsistent visual hierarchy in UIs.
+  - Apply: Use <h1> for page titles, but style them appropriately for the context, not just based on default browser styling.
+  - Test: Ensure headings are styled in a way that fits the interface, not just based on their tag.
+- **Balance weight and contrast.** Use contrast to de-emphasize heavy elements like icons. Icons are visually heavy, so reducing their contrast helps balance them with surrounding text.
+  - Apply: Use softer colors for icons to reduce their visual weight.
+  - Test: Compare the icon with surrounding text and ensure it doesn’t visually dominate.
+- **Use weight to compensate for contrast.** Increase the weight of low-contrast elements to make them more noticeable. Thin borders or text with low contrast can be hard to see, so increasing their weight improves visibility without harshness.
+  - Apply: Increase the width of a border or use a bolder font weight for low-contrast elements.
+  - Test: Check if the element is now more visible without being visually overwhelming.
+- **Relative sizing doesn’t scale well.** Avoid defining sizes based on relative units if they don’t scale appropriately across screen sizes. Relative units like em can cause unexpected sizing on smaller screens, leading to poor readability.
+  - Apply: Use fixed or responsive font sizes with media queries instead of relying on relative scaling.
+  - Test: Check if headlines become too large on small screens when using relative units like em.
+- **Adjust scaling relationships for different screen sizes.** Large elements should shrink faster than small ones on smaller screens to maintain visual balance. This prevents extreme size differences that can make the interface feel unbalanced or hard to read.
+  - Apply: Use media queries to adjust font sizes and padding independently for different screen sizes.
+  - Test: Compare the relative sizes of elements on large and small screens to ensure they feel balanced.
+- **Allow independent scaling of component parts.** Don’t force padding and font sizes to scale proportionally unless it feels natural. Independent scaling allows for more natural and readable designs across different contexts.
+  - Apply: Use fixed padding values for buttons and adjust them separately from font sizes when needed.
+  - Test: Check if buttons feel appropriately sized on different screen sizes without forced scaling.
+- **Avoid fractional font sizes.** Round font sizes to whole numbers to prevent subpixel rendering inconsistencies. Fractional sizes can lead to inconsistent rendering across different browsers and devices.
+  - Apply: Always round calculated sizes (e.g., 31.25px becomes 31px or 32px).
+  - Test: Ensure all font sizes in the code are whole numbers and match the defined scale.
+- **Optimize for legibility.** Choose fonts that are designed for the size and purpose they will be used for. Fonts designed for headlines or body text have different characteristics that affect readability.
+  - Apply: Avoid condensed fonts with short x-heights for body text; use fonts with wider letter spacing for smaller sizes.
+  - Test: Check that body text is not using condensed fonts with short x-heights.
+- **Leverage font popularity.** Choose fonts that are popular, as they are often well-designed and widely tested. Popular fonts have been vetted by many users and are more likely to be legible and visually appealing.
+  - Apply: Use font directories that allow sorting by popularity to narrow down choices.
+  - Test: Ensure that the selected font is among the top choices in terms of popularity on the font directory.
+- **Steal from well-designed sites.** Inspect and borrow typefaces used by well-designed sites to find good fonts. Well-designed sites often use high-quality fonts that are suitable for UI design.
+  - Apply: Use browser developer tools to inspect the fonts used on favorite websites.
+  - Test: Check if the fonts used on the site are from a reputable source and are suitable for UI.
+- **Develop typography intuition.** Practice identifying good and bad typefaces by studying well-designed websites. Exposure to well-designed typography helps build a better understanding of what makes a font effective.
+  - Apply: Regularly review well-designed websites and analyze their typography choices.
+  - Test: Try to identify at least one good and one bad font from a website you visit.
+- **Use baseline alignment for mixed font sizes.** Align text of different font sizes by their baseline, not by centering them. Baseline alignment creates a more natural and visually balanced look, as the human eye naturally perceives this alignment.
+  - Apply: Use CSS `vertical-align: baseline` when aligning text elements of different sizes.
+  - Test: Compare the look of text aligned by baseline versus centered alignment to see which appears more polished.
+- **Make line-height inversely proportional to font size.** Use a taller line-height for smaller text and a shorter line-height for larger text. Smaller text needs more spacing between lines to be readable, while larger text can have less spacing.
+  - Apply: For small text, use `line-height: 1.6` or higher; for large text, use `line-height: 1.2` or lower.
+  - Test: Compare readability of text with different line-heights and font sizes to find the most comfortable pairing.
+- **Left-align most text for readability.** Left-align most text, especially long paragraphs, to improve readability. Left-aligned text is easier to read and helps the eye track from line to line without confusion.
+  - Apply: Use `text-align: left` for paragraphs and other long-form text.
+  - Test: Check if long paragraphs look more readable when left-aligned versus centered or right-aligned.
+- **Right-align numbers in tables.** Right-align numbers in tables to make them easier to compare. Right alignment keeps decimal points aligned, making numerical comparisons more intuitive.
+  - Apply: Use `text-align: right` for number columns in tables.
+  - Test: Check if numbers are easier to compare when aligned to the right.
+- **Trust typeface letter-spacing by default.** Avoid adjusting letter-spacing unless necessary. Typefaces are designed with optimal letter-spacing for legibility and visual balance.
+  - Apply: Use default letter-spacing unless you're adjusting for specific cases like headlines or all-caps text.
+  - Test: Compare default letter-spacing with adjusted versions to see if readability improves.
+- **Add text shadows for subtle contrast.** Use a text shadow with a large blur radius to increase contrast without reducing image dynamics. Text shadows can help text stand out on complex backgrounds without altering the image too much.
+  - Apply: Use `text-shadow: 0 0 10px rgba(0, 0, 0, 0.5)` for a soft glow effect.
+  - Test: Check if the text is more readable without making the background image feel too altered.
+- **Override default heading sizes for visual hierarchy.** Use custom font sizes for headings instead of relying on semantic heading tags alone. Semantic headings are important for accessibility, but their default sizes may not fit the visual hierarchy of your design.
+  - Apply: Set custom font sizes for headings using CSS (e.g., `h1 { font-size: 24px; }`) to match your design’s visual hierarchy.
+  - Test: Check if the heading sizes reflect the importance of the content they introduce.
+- **Understate section titles to focus on content.** Style section titles to be small and understated so they don’t compete with the content they introduce. Section titles should support the content, not draw attention away from it. They should be visually secondary to the content they introduce.
+  - Apply: Use a small font size (e.g., 14px), light font weight (e.g., 300), and low contrast (e.g., #666) for section titles.
+  - Test: Ensure the section title is not more prominent than the content it introduces.
+- **Use surface area to emphasize text.** Bold text should be emphasized by increasing its surface area, not just its weight. Bold text feels more emphasized because it covers more visual space, not just because of its weight. This principle can be applied to other UI elements as well.
+  - Apply: Use larger font sizes (e.g., 20px) for bold text, and ensure it occupies more visual space than regular text (e.g., 14px).
+  - Test: Check if bold text feels more emphasized than regular text by comparing their visual coverage.
+- **Adjust headline sizes independently on small screens.** Set headline font sizes explicitly for small screens to avoid disproportionate scaling. Relative sizing like `em` or `rem` can cause headlines to become too large on small screens, breaking visual balance.
+  - Apply: Use media queries to set a smaller headline size (e.g., `font-size: 24px;`) on screens below 600px, while keeping larger sizes on desktops.
+  - Test: Resize the browser and check if headlines remain visually balanced with body text.
+- **Avoid tightly coupling padding and font size.** Define padding independently of font size to avoid unexpected layout shifts. Tightly coupling padding and font size can lead to inconsistent sizing when font sizes change, especially on different screen sizes.
+  - Apply: Use fixed padding values (e.g., `padding: 12px 16px;`) instead of relative units like `padding: 1em;` for buttons and form elements.
+  - Test: Change the font size and check if padding remains consistent and visually balanced.
+- **Use padding adjustments to enhance perceived size.** Adjust padding on buttons and other UI elements to enhance their perceived size on different screen sizes. Proportional scaling may not always feel natural; increasing padding on larger screens and decreasing it on smaller ones can improve visual hierarchy.
+  - Apply: Use media queries to increase padding on larger screens (e.g., `padding: 16px 24px;`) and reduce it on smaller screens (e.g., `padding: 8px 12px;`).
+  - Test: Resize the browser and check if buttons feel more or less prominent based on screen size.
+- **Use consistent line heights for readability.** Set a consistent line height (e.g., 1.5) for body text and ensure it's greater than the font size for better legibility. Inconsistent line heights can make text feel cramped or stretched, reducing readability and user comfort.
+  - Apply: Use a line height of 1.5 for body text and ensure it's applied consistently across all text elements.
+  - Test: Check that text is easy to read and that there's no excessive white space or crowding between lines.
+- **Use fonts with appropriate spacing for headlines.** Choose fonts with tighter letter-spacing and shorter x-heights for headlines. Fonts designed for headlines are optimized for readability at larger sizes, and their spacing and proportions help them stand out effectively.
+  - Apply: Select a font like Futura PT for headlines, and use Proxima Nova for body text. Adjust letter-spacing manually if needed for better visual balance.
+  - Test: Check if the headline feels too cramped or too loose when compared to body text.
+- **Increase line-height for small text.** Use a line-height of at least 1.5 for text smaller than 16px to improve readability. Smaller text requires more vertical space between lines to help the eye track from one line to the next without strain.
+  - Apply: Set `line-height: 1.5` for text with `font-size: 14px` or smaller.
+  - Test: Check if the text feels cramped or hard to read when lines are too close together.
+- **Decrease line-height for large text.** Use a line-height of 1 for text larger than 24px to avoid excessive spacing. Larger text doesn’t need as much vertical space between lines, and a tighter line-height makes the text feel more cohesive and visually balanced.
+  - Apply: Set `line-height: 1` for text with `font-size: 24px` or larger.
+  - Test: Ensure the text doesn’t feel too compressed or difficult to read.
+- **Replace default bullets with meaningful icons.** Use custom icons like checkmarks or padlocks in place of default bullets to enhance visual clarity and interest. Custom icons can make lists more engaging and help convey meaning at a glance, improving user understanding.
+  - Apply: Use CSS to replace default bullets with icons via `list-style: none` and `::before` pseudo-elements with icon fonts or SVGs.
+  - Test: Check if the icons are clearly visible and match the content's context (e.g., a padlock for security-related lists).
+- **Style quotes and links for better visual hierarchy.** Increase the size and change the color of quotes and links to make them stand out and improve readability. Styling these elements helps guide the user’s eye and makes them more noticeable, especially in content-heavy areas.
+  - Apply: Use `font-size: 1.25rem` and `color: #2e7d32` for quotes, and `color: #1a73e8; font-weight: 600` for links.
+  - Test: Ensure that styled quotes and links are clearly distinguishable from surrounding text.
+- **Use different font colors for visual hierarchy.** Use different font colors for headlines and key elements to create visual hierarchy and draw attention. Using different font colors can help guide the user's eye and emphasize important information.
+  - Apply: Use a darker color (e.g., #333) for headlines and a lighter color (e.g., #666) for subheadings or secondary text.
+  - Test: Check if the visual hierarchy is clear and the key elements stand out.
+- **Adjust line height and letter spacing for polish.** Reduce line height for headings and add letter spacing to uppercase text to improve visual polish and readability. Fine-tuning typography details like line height and letter spacing can significantly enhance the visual quality of a design.
+  - Apply: Set line height for headings to 1.2 and add 0.1em letter spacing to uppercase text for a more refined look.
+  - Test: Check if the text feels more polished and readable after the adjustments.
+- **Emphasize labels when users are scanning for them.** On information-dense pages, emphasize the label instead of the data if users are likely to be searching for the label. Users may be scanning for specific terms like “depth” rather than the value itself, so the label needs to be more noticeable.
+  - Apply: Use a darker color for the label and a lighter color for the value to draw attention to the label.
+  - Test: Check if the label is more noticeable than the value and if it helps users find the information they need.

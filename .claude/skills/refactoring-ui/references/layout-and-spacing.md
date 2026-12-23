@@ -1,0 +1,83 @@
+# Layout and spacing
+
+- **Use a spacing and sizing system.** Define a limited set of spacing and sizing values in advance to avoid arbitrary choices. A predefined system ensures consistency and speeds up the design process by reducing guesswork.
+  - Apply: Start with a base value like 16px and build a scale using multiples and factors, ensuring adjacent values are at least 25% apart.
+  - Test: Check if all spacing and sizing values in your design come from a predefined scale.
+- **Use a consistent spacing scale.** Define and use a spacing scale with increments of at least 25% to ensure visual harmony and predictability. A consistent spacing scale reduces arbitrary decisions and creates a more organized and visually balanced design.
+  - Apply: Start with a base value (e.g., 8px) and build a scale using multiples (e.g., 8px, 16px, 24px, 32px). Use these values for margins, padding, and gaps throughout the design.
+  - Test: Check that all spacing values in your design match the defined scale and avoid using values that fall between scale increments.
+- **Avoid unnecessary full-width layouts.** Design content areas to fit the necessary width, not the full screen width, to maintain clarity and focus. Narrower content areas can improve readability and usability, especially for forms and cards, without sacrificing visual appeal.
+  - Apply: Use a maximum width of 600px to 800px for content areas, and center them on the page. Avoid stretching elements to fill the entire screen unless necessary.
+  - Test: Ensure that content areas are not wider than needed and that the design remains functional and readable at smaller widths.
+- **Use different background colors.** Use slightly different background colors for adjacent elements to create distinction. Color differences can be more effective than borders for separating elements and can reduce visual noise.
+  - Apply: Use background colors that are similar but not identical, such as `#f9f9f9` and `#ffffff`.
+  - Test: Check if adjacent elements have distinct background colors and if borders can be safely removed.
+- **Ensure adequate spacing above section headings.** Add at least 1.5rem (24px) of vertical space above section headings to improve readability and visual hierarchy. Without enough space above headings, they can appear cramped and harder to read, reducing the clarity of the content structure.
+  - Apply: Use a consistent margin-top of 1.5rem (24px) for all section headings, and ensure it's greater than the line height of the heading text.
+  - Test: Verify that section headings are clearly separated from the content that follows.
+- **Increase spacing for visual separation.** Increase the spacing between elements to create visual distinction without using borders or other UI elements. Extra spacing can help separate groups of elements and improve clarity by reducing visual clutter.
+  - Apply: Add 8–12px of spacing between elements like buttons, lists, or panels to enhance visual separation.
+  - Test: Ensure that the spacing makes the elements feel distinct and not crowded.
+- **Start with excessive spacing and refine.** Begin with more spacing than needed, then gradually reduce it until the layout feels balanced. This approach helps avoid under-spaced designs and ensures the final layout is visually pleasing and intentional.
+  - Apply: Start with 24px padding and reduce it in increments of 4px until it feels right.
+  - Test: Check if the spacing feels natural and not overly spaced.
+- **Avoid minimal whitespace; aim for more.** Use generous whitespace to create a visually balanced and appealing layout. Minimal whitespace may look functional, but generous spacing makes the design feel more intentional and refined.
+  - Apply: Apply padding of 16px or more to sections and elements to ensure they are well-spaced.
+  - Test: Ensure the layout feels balanced and not cramped.
+- **Design for mobile first.** Start designing with a smaller canvas (e.g., 400px) to ensure the interface is focused and effective on mobile devices. Designing for smaller screens first ensures that the interface is functional and usable, and can be scaled up for larger screens later.
+  - Apply: Use a canvas size of around 400px when designing mobile layouts. Expand the layout to larger screens while maintaining the core design principles.
+  - Test: Verify that the design works well on a 400px canvas and that it scales up effectively without breaking the layout.
+- **Use columns for balance in wider interfaces.** Break narrow content into columns within wider interfaces to improve visual balance and usability. Using columns helps maintain the focus of narrow content while making better use of available space in wider layouts.
+  - Apply: Split content into two or more columns when the interface is wider than the content area. Ensure columns are aligned and spaced consistently.
+  - Test: Check that columns are visually balanced and that the layout remains functional on both narrow and wide screens.
+- **Avoid overusing grid systems.** Use a grid system as a guide, but don’t let it dictate every layout decision. Grids can simplify layout decisions, but overreliance on them can lead to rigid and inflexible designs.
+  - Apply: Use a grid system (e.g., a 12-column grid) as a reference, but allow for flexibility in spacing and alignment where needed.
+  - Test: Ensure that the layout is not overly constrained by the grid and that elements are placed in a way that feels natural and intuitive.
+- **Use fixed widths for sidebars on responsive layouts.** Set a fixed width for sidebars to maintain consistent layout behavior across screen sizes. Fixed widths prevent sidebars from shrinking too much on small screens or expanding unnecessarily on large screens, improving usability and visual balance.
+  - Apply: Assign a fixed width (e.g., 250px) to the sidebar using `width: 250px;` and ensure the main content area uses `flex-grow: 1;` or `width: calc(100% - 250px);` to adapt accordingly.
+  - Test: Resize the browser window and check if the sidebar remains at a fixed width while the main content adjusts.
+- **Use consistent spacing between elements.** Maintain a consistent vertical and horizontal spacing of at least 16px between major elements. Consistent spacing improves readability and makes the interface feel more organized and professional.
+  - Apply: Use a CSS utility class like `.spacing-16 { margin: 16px; }` to ensure uniform spacing between sections, cards, and form elements.
+  - Test: Does the spacing between elements feel uniform across the page? If yes, your layout is consistent.
+- **Overlap elements to create layers.** Overlap elements to simulate depth and create a layered visual effect. Overlapping elements can give a design a more complex and realistic feel, even in minimalistic layouts.
+  - Apply: Offset elements so they cross background transitions or extend beyond parent containers. Use `position: absolute` or `z-index` for control.
+  - Test: Check if overlapping elements appear to be in different planes or layers.
+- **Increase whitespace for clarity and approachability.** Add more whitespace around UI elements to reduce clutter and improve readability. More whitespace makes UI elements feel less overwhelming and more organized, improving the user experience.
+  - Apply: Increase padding and margins by at least 8px around key elements to give them more breathing room.
+  - Test: Check if the UI feels more open and less crowded.
+- **Avoid shrinking elements unnecessarily.** Only shrink elements when the screen size is below their optimal width. Maintaining a minimum width ensures readability and usability, especially for components like login cards.
+  - Apply: Set a max-width (e.g., 500px) for the login card and let it shrink only when the screen is smaller than that.
+  - Test: Check if the login card maintains its width on medium screens and only shrinks on smaller ones.
+- **Use box shadows for separation.** Use box shadows to outline elements instead of borders when appropriate. Box shadows can create separation without being as visually intrusive as borders, especially when the element is a different color from the background.
+  - Apply: Apply `box-shadow` with subtle values like `0 2px 4px rgba(0,0,0,0.1)` to elements for a soft outline.
+  - Test: Try replacing a border with a box shadow and see if it improves the visual balance of the layout.
+- **Use consistent corner styles.** Stick to either rounded or square corners throughout your design, avoiding mixing them in the same interface. Consistency in corner styles creates a cohesive and professional look, while mixing styles can feel jarring and unpolished.
+  - Apply: Choose one corner style (e.g., 8px radius for all cards and buttons) and apply it consistently across the entire design.
+  - Test: Are all corners in the same style (rounded or square)?
+- **Limit icon sizes to a predefined set.** Use only 12px, 16px, 24px, and 32px for icon sizes to maintain consistency and reduce decision fatigue. Limiting icon sizes ensures a cohesive visual language and avoids unnecessary variation in UI elements.
+  - Apply: Define a set of 4 icon sizes and use them consistently for all icons in the design.
+  - Test: Are all icons using one of the predefined sizes?
+- **Use unified background for sidebars.** Avoid giving sidebars a distinct background color if they compete with main content. A distinct background can make the sidebar feel like a separate section, distracting from the main content and breaking visual unity.
+  - Apply: Remove the background color from the sidebar and let its content sit directly on the page background. Ensure the sidebar text is legible against the background.
+  - Test: Check if the sidebar feels visually separate from the main content. If it does, consider adding a subtle border or shadow instead.
+- **Use dense layouts for data-heavy interfaces.** Prioritize information density when presenting large amounts of data in limited space. In some contexts, like dashboards or data tables, compact layouts are more effective for conveying information clearly.
+  - Apply: Use minimal padding and tight spacing in data-heavy sections like tables or summaries.
+  - Test: Ensure the information is still legible and not overwhelming.
+- **Avoid using percentages for component sizing unless scaling is needed.** Use fixed sizes for UI components unless you specifically need them to scale proportionally. Fixed sizes provide more control and predictability, especially for elements like cards, modals, and forms that benefit from consistent sizing.
+  - Apply: Use `max-width: 500px;` or `width: 300px;` for cards and other components instead of relying on percentage-based grid systems.
+  - Test: Check if the component maintains its size on different screen widths without unexpected scaling.
+- **Use `max-width` to constrain element sizes on large screens.** Apply `max-width` to elements to ensure they don’t grow too large on wide screens. This allows elements to stay within a comfortable size range while still being responsive and shrinking on smaller screens.
+  - Apply: Use `max-width: 600px;` on cards, forms, or other UI components to limit their width on large screens.
+  - Test: Check if the element doesn’t exceed the defined `max-width` on wide screens and still scales down on smaller ones.
+- **Break long paragraphs into columns for better readability.** Split long paragraphs into multiple columns with visual elements like icons or separators. Breaking up text into columns with visual breaks improves readability and makes the content feel more organized and approachable.
+  - Apply: Use CSS Grid or Flexbox to create a multi-column layout with icons or other visual elements to guide the reader.
+  - Test: Check if the text feels more digestible and visually balanced after the change.
+- **Align text to the baseline instead of center.** Align text with mixed font sizes to the baseline for a more stable and professional look. Centering text with varying font sizes can create a 'floaty' or unbalanced appearance, while baseline alignment feels more natural and grounded.
+  - Apply: Use `align-items: baseline;` in CSS for flex containers or adjust vertical alignment manually in HTML.
+  - Test: Compare the layout before and after applying baseline alignment to see if it feels more cohesive.
+- **Use left alignment for long text.** Left-align text that is more than two or three lines long for better readability. Left alignment helps the eye follow the text more easily, especially in long paragraphs or blocks of content.
+  - Apply: Use `text-align: left` for text blocks with more than two lines.
+  - Test: Check if centered text feels visually unbalanced or hard to read.
+- **Right-align numbers in tables.** Right-align numerical data in tables to align decimal points and improve readability. Right alignment makes it easier to compare numbers at a glance by keeping the decimal points aligned.
+  - Apply: Use `text-align: right` for columns containing numbers.
+  - Test: Verify that numbers are easier to compare visually after alignment.

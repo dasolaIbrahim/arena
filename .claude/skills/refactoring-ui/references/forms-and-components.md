@@ -1,0 +1,26 @@
+# Forms and components
+
+- **Redesign dropdowns with sections and icons.** Break dropdown menus into sections with icons and text to improve usability and visual appeal. Traditional dropdowns can be dull; adding structure and visual elements makes them more engaging and informative.
+  - Apply: Use multiple columns, icons, and descriptive text in dropdowns. For example, use 3 columns with icons and labels like 'Features', 'Pricing', and 'Company'.
+  - Test: Check if the dropdown is more readable and visually engaging than a simple list of links.
+- **Prioritize visual hierarchy over semantic importance for buttons.** Style primary actions with bold colors and larger sizes, while secondary and tertiary actions should be less prominent using outlines or link styles. Visual hierarchy helps users quickly identify the most important actions, even if they are not semantically the most critical.
+  - Apply: Use a bold color like blue for primary buttons, outline styles for secondary, and link styles (underlined) for tertiary actions.
+  - Test: Ensure the most important action is the most visually prominent.
+- **Use consistent spacing between form groups.** Increase the vertical spacing between form groups to clearly separate them and improve readability. Ambiguous spacing between form labels and inputs can confuse users and lead to errors, especially when multiple fields are visually close together.
+  - Apply: Add at least 1.5rem (24px) of vertical space between form groups, and ensure the spacing between label and input within a group is smaller than the spacing between groups.
+  - Test: Check if the form groups feel visually distinct and easy to scan without effort.
+- **Use confirmation steps for destructive actions.** Style destructive actions as secondary or tertiary buttons, and make them prominent only within a confirmation modal. This prevents accidental clicks and ensures destructive actions are only emphasized when the user is actively confirming the action.
+  - Apply: Use a muted color for the button on the main page, and a red, bold button within the confirmation modal.
+  - Test: Verify that the destructive action is only emphasized in the confirmation step.
+- **Use a narrow form layout for better focus.** Use a narrow, single-column layout for forms to improve readability and usability, especially for forms with many fields. A narrow layout helps users focus on the form fields and reduces visual clutter, making the form easier to complete.
+  - Apply: Use a maximum width of 400px to 600px for form layouts. Keep the form in a single column with clear labels and input fields.
+  - Test: Ensure that the form is readable and usable on narrow screens and that the layout doesn’t become too cramped.
+- **Use a separate column for supporting text in forms.** Place supporting text in a separate column from the form fields to improve balance and consistency. Separating supporting text from form fields improves readability and makes the form more visually balanced.
+  - Apply: Use a two-column layout for forms, with supporting text on the left and form fields on the right. Ensure that the columns are aligned and spaced consistently.
+  - Test: Check that the form is visually balanced and that the supporting text is clearly associated with the corresponding form fields.
+- **Use progress indicators for multi-step processes.** Implement a progress indicator with visual cues to guide users through multi-step processes. Progress indicators help users understand their current position and what remains in a task, reducing confusion and improving user experience.
+  - Apply: Use a horizontal line with step markers (e.g., circles) and highlight the current step with a different color or icon.
+  - Test: Ensure that the progress indicator clearly shows the user’s current step and the steps remaining.
+- **Position buttons outside of text inputs.** Place buttons outside of text input fields for better usability and visual clarity. Positioning buttons outside of input fields improves usability by making the form more intuitive and visually clean.
+  - Apply: Place the button to the right of the input field with a margin of 8–12px to separate it clearly.
+  - Test: Ensure the button is clearly separated from the input field and easy to use.

@@ -1,0 +1,128 @@
+# Color
+
+- **Use subtle gradients for background interest.** Apply a subtle gradient to a background using two hues no more than 30° apart to add visual interest without overwhelming the content. Gradients can add depth and visual interest to a section, but should be used sparingly and with low contrast to maintain readability and focus on content.
+  - Apply: Use CSS `background: linear-gradient(to right, #6a5acd, #4682b4);` on a panel or section. Ensure the gradient is not too intense and does not interfere with text legibility.
+  - Test: Check if the gradient enhances the section without making text hard to read.
+- **Define your shades up front.** Create a fixed set of color shades before starting your design to avoid inconsistencies. Using predefined shades ensures consistency and avoids the problem of having too many similar-looking colors.
+  - Apply: Choose a base color, then define at least 5 shades per color, ideally up to 10. Use numbers like 100 (lightest), 500 (base), and 900 (darkest) to label them.
+  - Test: Check if all shades of a color are clearly distinguishable and not visually similar.
+- **Avoid grey text on colored backgrounds.** Do not use light grey text on colored backgrounds; instead, choose a color that matches the background’s hue but has lower saturation or lightness. Light grey on colored backgrounds reduces contrast and can make text hard to read or look faded.
+  - Apply: Pick a color with the same hue as the background, and adjust saturation and lightness to reduce contrast without losing legibility.
+  - Test: Ensure text is clearly visible and doesn’t look washed out or disabled.
+- **Use HSL for color consistency.** Use HSL color format instead of hex or RGB for better control and consistency in color relationships. HSL allows for intuitive color adjustments based on hue, saturation, and lightness, making it easier to create harmonious color schemes.
+  - Apply: Define your colors using `hsl(hue, saturation%, lightness%)` in your CSS, and use variations of the same hue with different saturation and lightness values for related elements.
+  - Test: Ensure that colors with similar hues and saturation levels appear visually related in the design.
+- **Create a comprehensive grey scale.** Define 8–10 shades of grey for UI elements to allow for subtle visual hierarchy and differentiation. A wide range of grey shades helps create depth and visual interest without relying on color, especially for backgrounds, text, and form elements.
+  - Apply: Create a grey scale with 8–10 shades, from very dark to very light, and use them consistently across the interface for backgrounds, text, and UI components.
+  - Test: Ensure that different UI elements (e.g., buttons, panels, text) are visually distinct using the grey scale.
+- **Use semantic color states.** Assign specific colors to semantic states like red for destructive actions, yellow for warnings, and green for positive states. Semantic color states help users understand the meaning and intent behind UI elements, improving usability and clarity.
+  - Apply: Define a color range for each semantic state (e.g., red for delete, green for success), and use consistent shades across the interface.
+  - Test: Verify that users can quickly understand the meaning of UI elements based on their color cues.
+- **Fill in the gaps between shades.** Create intermediate shades between your darkest and lightest colors to build a complete and usable color scale. Intermediate shades provide more flexibility and help maintain visual consistency across your design system.
+  - Apply: Add 700, 600, 500, 400, 300, and 200 shades between your 900 (darkest) and 100 (lightest) base colors.
+  - Test: Ensure that the transition between shades is smooth and that no two adjacent shades are too similar or too different.
+- **Use perceived brightness to guide color choices.** Consider how different hues are perceived in terms of brightness, even when they have the same lightness and saturation values. Some colors (like yellow) appear brighter than others (like blue) even with the same HSL values, which affects how they are used in design.
+  - Apply: When choosing colors for backgrounds or large UI elements, use yellow or magenta for brighter areas and blue or green for darker areas, even if they have the same lightness.
+  - Test: Compare two colors with the same HSL values — the one that appears brighter should be used in areas where you want to draw attention.
+- **Add saturation to greys for temperature control.** Saturate greys with blue for a cooler feel or with yellow/orange for a warmer feel to add nuance. True greys (S 0%) are neutral, but adding saturation can subtly shift their perceived temperature and make them more visually interesting.
+  - Apply: For a cool grey, use H 240, S 10%, L 50%. For a warm grey, use H 30, S 10%, L 50%.
+  - Test: Compare the neutral grey (S 0%) with the saturated versions — the saturated ones should feel more warm or cool depending on the hue used.
+- **Increase saturation in lighter and darker shades.** Boost the saturation of lighter and darker shades to maintain vibrancy and prevent them from looking washed out. Lighter and darker colors in the HSL color space appear less saturated, so increasing saturation helps preserve their visual impact.
+  - Apply: For a base color at 50% lightness, increase saturation to 80% or 90% for lighter (e.g., 90% lightness) and darker (e.g., 10% lightness) shades.
+  - Test: Compare the base color with its lighter and darker variants — they should all feel equally vibrant and not muted.
+- **Use High Contrast Ratios for Text.** Ensure normal text has a contrast ratio of at least 4.5:1 and large text has at least 3:1 by using dark text on light backgrounds or adjusting hues for better readability. High contrast improves readability and meets accessibility standards, making content more accessible to users with visual impairments.
+  - Apply: Use tools like WebAIM’s Contrast Checker to verify ratios. For example, use #000000 on #FFFFFF for maximum contrast, or adjust hues like using cyan or magenta for colored text to increase contrast without going to white.
+  - Test: Check contrast ratios using a contrast checker tool and ensure they meet WCAG AA or AAA standards.
+- **Rotate Hue for Better Contrast Without Going to White.** To increase contrast without making text appear white, rotate the hue of the text color toward brighter colors like cyan, magenta, or yellow. This approach maintains a colorful design while improving readability and accessibility for all users.
+  - Apply: For example, change a light blue text (#ADD8E6) to a more vibrant cyan (#00FFFF) to increase contrast with a dark background.
+  - Test: Check the contrast ratio and ensure the text is still visually distinct from the background.
+- **Use Icons or Patterns with Color for Data Visualization.** When using color to differentiate data in charts or graphs, also use icons, patterns, or labels to ensure accessibility for colorblind users. Relying solely on color can make data difficult to interpret for users with color vision deficiencies.
+  - Apply: In a pie chart, use a green icon for positive trends and a red icon for negative trends, in addition to color coding.
+  - Test: Test the chart with a colorblind simulator to ensure it remains readable.
+- **Colorize images to enhance text contrast.** Colorize background images using a solid color with the 'multiply' blend mode to create a visually appealing and readable background. Colorizing an image with a single color can help create a cohesive and readable background that complements the text and brand colors.
+  - Apply: Use a color like `#035581` and apply it with `background-color: #035581; mix-blend-mode: multiply;` to colorize the image.
+  - Test: Verify that the text is clearly visible and the color doesn’t overpower the image or make it look flat.
+- **Use a limited color palette.** Limit your color palette to 3–5 main colors, with one primary color for calls to action. A limited color palette ensures visual harmony and makes the design more accessible and easier to maintain.
+  - Apply: Choose a primary color (e.g., `#4A90E2`) for buttons, and use neutral tones like `#F5F5F5` for backgrounds.
+  - Test: Does your design feel cohesive and not overwhelming in color? If yes, your palette is well chosen.
+- **Use semi-transparent overlays on hero images.** Apply a semi-transparent overlay to hero images to improve text contrast and readability. High dynamic range images can make text hard to read, especially in bright or dark areas. A semi-transparent overlay reduces this contrast and makes text more legible.
+  - Apply: Use `background-color: hsla(0, 0%, 0%, 0.55)` or a similar value to add a dark overlay, or use a light overlay with `hsla(255, 0%, 100%, 0.55)` for light backgrounds.
+  - Test: Check if the text is clearly visible on both light and dark areas of the image after applying the overlay.
+- **Color reflects personality and emotion.** Use color to express the personality and emotional tone of the design. Colors like blue feel safe and familiar, while gold or pink can convey luxury or fun.
+  - Apply: Use blue for trust, gold for sophistication, and pink for playfulness.
+  - Test: Does the color choice align with the intended emotional tone?
+- **Use color for hierarchy, not just size.** Use softer colors for secondary text instead of reducing font size to indicate importance. Color changes are more subtle and maintain readability, while smaller text can be harder to read and less effective for hierarchy.
+  - Apply: Use a lighter grey for tertiary content and a medium grey for secondary content. Avoid font sizes below 14px for body text.
+  - Test: Check if secondary text is still legible and clearly less prominent than primary text.
+- **Limit color and font weight variations.** Stick to two or three colors and two font weights for UI work to maintain clarity and consistency. Too many colors or weights can create visual noise and make the interface harder to navigate.
+  - Apply: Use a dark color for primary content, a medium grey for secondary, and a light grey for tertiary. Use font weights 400–500 for normal text and 600–700 for emphasis.
+  - Test: Ensure the interface doesn’t feel cluttered and that emphasis is clear without overcomplicating the design.
+- **Use multiple shades of primary colors.** Create 5–10 shades of primary colors for flexibility. Multiple shades allow for better use in different contexts, such as backgrounds, buttons, and alerts.
+  - Apply: Define 5–10 shades for primary colors, like blue, using `hsl(240, 100%, 90%)` for light and `hsl(240, 100%, 30%)` for dark.
+  - Test: Check if you can use different shades for buttons, alerts, and backgrounds without confusion.
+- **Use multiple accent colors for categorization.** Use multiple accent colors to distinguish similar elements. Multiple accent colors help differentiate elements like calendar events, graph lines, or tags.
+  - Apply: Use 3–5 distinct accent colors with 2–3 shades each for categorization.
+  - Test: Check if different colors clearly distinguish similar elements like tags or events.
+- **Pick base color based on usability.** Choose a base color that works well as a button background for primary and accent colors. This ensures the color is functional and visually appealing in common UI elements.
+  - Apply: Select a color that is neither too bright nor too dull for interactive elements.
+  - Test: Use the color in a button and ensure it is legible and attractive.
+- **Define darkest and lightest shades with context.** Select the darkest and lightest shades of a color based on where they will be used in the UI. This ensures the colors are appropriate for their intended use, such as text or background tints.
+  - Apply: Use the darkest shade for text and the lightest for background tints.
+  - Test: Apply the darkest shade to text and the lightest to a background and check for readability and contrast.
+- **Increase saturation as lightness moves away from 50%.** Increase saturation when adjusting lightness to maintain color intensity. Colors at extreme lightness levels (near 0% or 100%) appear less saturated, so increasing saturation compensates for this.
+  - Apply: When lightness is below 50% or above 50%, increase saturation to maintain vibrancy.
+  - Test: Compare the saturation of a color at 50% lightness versus 90% lightness and adjust accordingly.
+- **Avoid overcomplicating with too many shades.** Limit the number of shades to avoid a chaotic color system. Too many shades can make the color system feel unmanageable and inconsistent.
+  - Apply: Stick to 5–10 shades per color and avoid adding new shades unless absolutely necessary.
+  - Test: Check if your color system feels manageable and consistent across the design.
+- **Use a systematic approach for greys.** Apply the same shade-creation process to greys as you do to other colors. This ensures consistency and usability for neutral tones in the UI.
+  - Apply: Start with the darkest and lightest greys based on text and background needs, then fill in the gaps.
+  - Test: Ensure that grey shades are used appropriately in text and backgrounds.
+- **Limit hue rotation for color brightness.** Rotate the hue by no more than 20-30° when adjusting lightness to avoid making the color feel completely different. Small hue changes maintain the color's identity while adjusting brightness, preventing unintended color shifts.
+  - Apply: Use CSS `hsl()` or `hsla()` to adjust hue and lightness, keeping hue changes within 20-30°.
+  - Test: Check if the color still feels like the same base color after adjusting lightness and hue.
+- **Flip contrast for better hierarchy.** Use dark text on a light background instead of light text on a dark background for better hierarchy. Dark text on light backgrounds is easier to read and less visually intrusive than the reverse.
+  - Apply: Use `color: #000; background-color: #fff;` for text and background.
+  - Test: Compare light text on dark and dark text on light backgrounds for readability and visual balance.
+- **Use contrast instead of color for differentiation.** Use light and dark variations instead of completely different colors to differentiate elements. Contrast is easier for colorblind users to perceive than subtle color differences.
+  - Apply: Use `hsl()` with high saturation and varying lightness to create contrast between elements.
+  - Test: Check if the difference between elements is clear to someone with color vision deficiencies.
+- **Add accent borders for visual interest.** Use colorful accent borders to add visual flair to otherwise bland UI elements. Accent borders can enhance the visual appeal of cards, navigation items, and alerts without requiring complex graphics.
+  - Apply: Add a colored border to the top of a card, active navigation item, or alert message.
+  - Test: Check if the accent border improves the visual hierarchy and draws attention to the element.
+- **Choose a personality with color.** Use gold for luxury and pink for playfulness in your color palette. Gold conveys sophistication and pink suggests a more approachable and fun vibe, helping to shape the overall tone of the design.
+  - Apply: For a luxury brand, use gold accents with neutral backgrounds. For a social app, use soft pinks and pastels to create a friendly atmosphere.
+  - Test: Does the color choice align with the brand’s intended personality?
+- **Define a color palette in advance.** Create a predefined color palette with 8–10 shades of a single color family to streamline design decisions. A predefined palette reduces decision fatigue and ensures consistency in color usage across the design.
+  - Apply: Choose a base color (e.g., blue) and define 8–10 shades (light, medium, dark) for use in buttons, backgrounds, and accents.
+  - Test: Are all colors used in the design pulled from the predefined palette?
+- **Use blue for safe and familiar interfaces.** Use blue as a primary color for interfaces that need to feel safe, familiar, and trustworthy. Blue is widely associated with trust, reliability, and calmness, making it ideal for professional or formal designs.
+  - Apply: Use shades of blue (e.g., #2F7D63, #2D78AD) for buttons, headers, and accents in professional or formal interfaces.
+  - Test: Does the use of blue align with the interface’s need to feel safe and trustworthy?
+- **Avoid overusing color palette generators.** Do not rely solely on color palette generators; instead, curate a thoughtful and intentional color scheme. Generated palettes can lead to visually chaotic designs if not applied with care and context in mind.
+  - Apply: Use a palette generator as a starting point, but refine and simplify the colors to fit the design’s needs and brand identity.
+  - Test: Check if the design feels cohesive and not visually overwhelming after applying the chosen colors.
+- **Use hue rotation to adjust perceived brightness.** Rotate the hue of a color toward warmer tones (like orange) when making it darker to avoid dullness. Rotating the hue can help maintain warmth and richness in darker shades, especially for lighter base colors like yellow.
+  - Apply: For a base yellow (H 60), rotate the hue toward orange (H 30) when creating darker shades (e.g., L 25%) to keep them warm and rich.
+  - Test: Compare the original and rotated hue versions — the rotated version should feel more vibrant and less brownish.
+- **Darken Backgrounds for Better Contrast.** When using white text on a colored background, darken the background color to achieve a contrast ratio of at least 4.5:1. Darkening the background increases contrast without sacrificing visual design, making text more readable and accessible.
+  - Apply: For example, change a light orange background from #FFA500 to #CC6600 to improve contrast with white text.
+  - Test: Use a contrast checker to confirm the new ratio meets accessibility guidelines.
+- **Avoid Light Text on Dark Backgrounds for Focus Elements.** Use dark text on light backgrounds for status indicators and other focus elements to avoid overwhelming the user and maintain readability. Light text on dark backgrounds can be visually dominant and reduce readability, especially for users with visual impairments.
+  - Apply: Use dark text (e.g., #333333) on light backgrounds (e.g., #FFFFFF) for status indicators like 'Approved' or 'Declined'.
+  - Test: Ensure text is clearly visible and not visually overwhelming in the context of the page.
+- **Use Color to Create Depth in Flat Designs.** Use lighter colors for elements that appear closer and darker colors for elements that appear further away. Color can be used as a depth cue in flat design, helping to create a sense of layering and spatial relationships.
+  - Apply: Make elements lighter than the background to appear raised, and darker than the background to appear inset.
+  - Test: Check if the color contrast between elements and the background creates a clear sense of depth.
+- **Use colored rectangles to enhance design quality.** Add a colored rectangle across the top of UI elements to make them feel more intentionally designed. A simple colored rectangle can elevate the perceived quality of a UI element without requiring advanced design skills.
+  - Apply: Use a `div` with `background-color: #b3e5fc` and `height: 6px` placed above a card or section to add a subtle accent.
+  - Test: Ensure the colored rectangle is consistent in size and color across the interface and doesn’t clash with other elements.
+- **Use a consistent color for empty state CTAs.** Use a consistent and high-contrast color for call-to-action buttons in empty states to ensure visibility and usability. CTAs in empty states need to stand out to guide users effectively, so using a consistent color helps maintain brand identity and usability.
+  - Apply: Use a button with `background-color: #4CAF50; color: white;` and ensure it is the same across all empty states in the application.
+  - Test: Verify that the CTA button is clearly visible and matches the color used in other parts of the app.
+- **Use background color to separate UI elements.** Use slightly different background colors for adjacent elements to create visual distinction without borders. Different background colors can effectively separate UI elements and reduce visual clutter by making them stand out from each other.
+  - Apply: Apply a subtle color shift (e.g., #f9f9f9 vs. #fdfdfd) between adjacent elements like buttons or panels to create separation.
+  - Test: Check if the elements are visually distinct without relying on borders or other UI elements.
+- **Invert background color for selected dates.** Invert the background color of the selected date in a datepicker to make it stand out. Inverting the background color can improve usability by making the selected date more noticeable and visually distinct.
+  - Apply: Use a background color inversion (e.g., #ffffff to #2196f3) for the selected date to highlight it clearly.
+  - Test: Check if the selected date is clearly visible and stands out from the others.

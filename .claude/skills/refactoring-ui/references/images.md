@@ -1,0 +1,23 @@
+# Images
+
+- **Use intended sizes for icons and images.** Design icons and images with their intended size in mind, and avoid scaling them up or down. Scaling images or icons beyond their intended size can lead to blurry, choppy, or overly chunky visuals, especially in small or large contexts.
+  - Apply: Create icons and images at their target size (e.g., 16px for favicons, 128px for logos), and avoid scaling them in CSS.
+  - Test: Check if icons or images look sharp and clean at their intended size on different screens.
+- **Add Invisible Borders to Avoid Clashing Overlaps.** Use a thin, background-matching border on overlapping images to create a subtle gap and avoid visual clutter. This technique helps maintain a clean, layered look when images overlap without causing visual confusion.
+  - Apply: Apply a 1px border with a color that matches the background (e.g., #FFFFFF for a white background) to each overlapping image.
+  - Test: Ensure the images are visually separated but still appear to be in layers.
+- **Crop user-uploaded images to a consistent shape.** Resize and crop user-uploaded images to a fixed aspect ratio to maintain layout consistency. User-uploaded images often have varying aspect ratios, which can disrupt the visual flow of a grid or layout.
+  - Apply: Use CSS `background-size: cover` and a fixed container size (e.g., 300px by 200px) to ensure all images fit uniformly.
+  - Test: Upload images of different aspect ratios and ensure they all fit within the same container without distortion.
+- **Use high-quality photos.** Use professional or high-quality stock photos instead of low-quality or placeholder images. Poor-quality images can undermine the overall design, even if other elements are well-crafted.
+  - Apply: Use free resources like Unsplash or purchase from professional stock photo sites. Avoid using smartphone photos as placeholders.
+  - Test: Check if the image is sharp, well-lit, and visually appealing without distracting from the design.
+- **Prevent background bleed with shadows or borders.** Use subtle inner box shadows or semi-transparent borders to prevent user-uploaded images from blending into the background. This maintains visual separation between the image and the background without clashing with the image’s colors.
+  - Apply: Apply a subtle inner box shadow or a semi-transparent border to image containers.
+  - Test: Upload an image with a background color similar to the page and check if it still stands out clearly.
+- **Simplify UI screenshots for limited space.** Use simplified versions of UI screenshots with lines and minimal detail when space is limited. Simplified UI screenshots help communicate the overall layout without overwhelming the viewer with too much detail.
+  - Apply: Replace small text with lines and remove unnecessary visual elements to create a clean, simplified version of the UI.
+  - Test: Verify that the simplified version still clearly conveys the structure and layout of the original UI.
+- **Combine related table columns for better hierarchy.** Combine related columns in tables to create a more visually appealing and hierarchical layout. Combining related data into a single column can reduce visual clutter and improve readability, especially when sorting is not needed.
+  - Apply: Merge related data like 'Role' and 'Policy Type' into a single 'Policy' column. Rearrange columns to prioritize important data.
+  - Test: Ensure the table is easier to read and visually more organized than the original version.

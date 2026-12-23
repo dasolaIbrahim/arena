@@ -1,0 +1,32 @@
+# Other
+
+- **Design engaging empty states with visuals and CTAs.** Create empty states with an illustration, clear text, and a prominent call-to-action button to guide users and reduce confusion. Empty states are common user experiences, and a well-designed one can help users understand what to do next and improve engagement.
+  - Apply: Use an SVG or PNG illustration, a message like 'No contacts found', and a button with text like '+ Add contact'. Style the button with `background-color: #4CAF50; color: white;` for visibility.
+  - Test: Ensure the empty state is visually engaging and clearly communicates the next action to the user.
+- **Design for empty states.** Plan and design for empty states to ensure the UI remains helpful and visually consistent when no data is present. Empty states help guide users and maintain a polished appearance even when there is no content to display.
+  - Apply: Create placeholder content or instructional messages for empty states, and style them to match the overall design.
+  - Test: Check if the empty state is clear, helpful, and visually consistent with the rest of the interface.
+- **Use icons and color to indicate action status.** Use icons and color changes to visually communicate the status of an action, such as success, failure, or cancellation. Visual cues like icons and color shifts help users quickly understand the outcome of an action without needing text.
+  - Apply: Use a green checkmark icon with a green background for success, a red 'x' icon with a red background for failure, and a red 'x' icon with a red background for cancellation.
+  - Test: Ensure that the icon and color combination clearly communicates the intended status at a glance.
+- **Use High-Quality Photos to Enhance Design Appeal.** Always use well-lit, well-composed, and high-quality photographs in your designs. Poor-quality photos can detract from the overall design, even if all other elements are well-crafted.
+  - Apply: If you're not a professional photographer, hire one or use stock images from reputable sources like Unsplash or Shutterstock.
+  - Test: Ask others to review the design and see if the photos are visually appealing and not distracting.
+- **Avoid scaling down screenshots.** Take screenshots at smaller screen sizes or use partial screenshots to avoid scaling down. Scaling down screenshots can make text and details too small to read, reducing usability.
+  - Apply: Capture screenshots from tablet or mobile views, or crop to focus on key areas.
+  - Test: Ensure text in screenshots is legible and not overly compressed.
+- **Simplify screenshots for small spaces.** Use simplified versions of screenshots when displaying them in limited space. Simplified screenshots maintain clarity and focus without overwhelming the viewer with unnecessary detail.
+  - Apply: Draw a simplified version of the UI with minimal text and detail, or use a partial screenshot.
+  - Test: Compare the simplified screenshot with the original to ensure it still communicates the main idea.
+- **Respect intended icon sizes.** Avoid scaling up small icons beyond their intended size, as they lose detail and appear chunky. Icons designed for small sizes may not look professional when enlarged, even if they are vector-based.
+  - Apply: Use `background-color` on a larger container to simulate a larger icon without scaling the actual icon.
+  - Test: Check if icons look proportionate and detailed at their intended size.
+- **Think outside the box for components.** Rethink the traditional design of components to make them more engaging and functional. Breaking away from conventional designs can lead to more innovative and user-friendly interfaces.
+  - Apply: Experiment with dropdowns, tables, and radio buttons by using cards, multiple columns, or icons.
+  - Test: Look at a standard component and ask: Can I make it more interactive or visually interesting?
+- **Use language to shape personality.** Use friendly, casual language for approachable interfaces and formal language for professional ones. The tone of the text in the interface significantly affects how users perceive the brand or product.
+  - Apply: For a social app, use phrases like 'Join the fun!' or 'Let’s get started.' For a banking site, use 'Secure your account' or 'Verify your identity.'
+  - Test: Does the language match the intended tone of the interface?
+- **Choose a personality for the design.** Define the personality of the design to guide visual and language choices. A clear personality helps maintain consistency and aligns the design with the brand or product’s goals.
+  - Apply: Decide on a tone (e.g., professional, playful) and use typography, color, and language to reflect it.
+  - Test: Can you describe the personality of your design in one word?

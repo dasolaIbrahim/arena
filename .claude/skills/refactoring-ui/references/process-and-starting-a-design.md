@@ -1,0 +1,32 @@
+# Process and starting a design
+
+- **Start with a feature, not a layout.** Design the core functionality of a feature before deciding on the overall layout. Focusing on functionality first ensures that the layout is driven by user needs, not arbitrary design choices, leading to a more intuitive and effective interface.
+  - Apply: Begin by sketching or building the essential elements of a feature, such as a search form or a button, without worrying about the surrounding layout or aesthetics.
+  - Test: Can you describe the feature without mentioning the layout? If yes, you're on the right track.
+- **Build the smallest useful version first.** Design and build the simplest version of a feature that delivers value. This reduces risk and allows for faster iteration and feedback.
+  - Apply: Focus on the core functionality and leave extra features for later.
+  - Test: Can you describe the feature in one sentence without mentioning extra features?
+- **Work in short design cycles.** Design in short cycles, build the feature, and iterate based on real use. Building and testing early helps uncover real usability issues and reduces the risk of overdesigning.
+  - Apply: Design a simple version of the feature, implement it, and refine based on feedback.
+  - Test: Can you build a working version of the feature within a week?
+- **Define systems for design elements.** Create systems for font sizes, weights, spacing, colors, and other design properties. Systems reduce repetitive decision-making and ensure consistency across the interface.
+  - Apply: Use predefined scales for font sizes (e.g., 12px, 16px, 24px), spacing (e.g., 8px, 16px, 24px), and colors.
+  - Test: Ensure all similar elements use the same predefined values from your system.
+- **Limit your design choices to avoid decision fatigue.** Define a limited set of options for colors, fonts, sizes, and other design elements in advance. Having too many choices leads to indecision and inconsistent design, while a defined system ensures coherence and efficiency.
+  - Apply: Create a palette with 8–10 colors, a type scale with 5–7 font sizes, and predefined spacing and shadow values.
+  - Test: Check if you’re using the same predefined values consistently across the design.
+- **Detail comes later.** Avoid making low-level design decisions like typography or shadows in the early stages of a project. Focusing on high-level structure and hierarchy first ensures that the design is functional and scalable, and that visual details are added only when the structure is solid.
+  - Apply: Use grayscale or low-fidelity sketches to explore layout and hierarchy before adding color, fonts, or shadows.
+  - Test: Does your early design look the same in black and white? If yes, you're focusing on the right things.
+- **Choose a consistent personality for the interface.** Select a consistent tone and personality for your interface’s language. The language used in an interface shapes the user’s perception of the brand and affects usability and trust.
+  - Apply: Use formal or casual language consistently across all text elements, avoiding mixed tones.
+  - Test: Read through all text on the page and check if the tone feels uniform and aligned with the brand.
+- **Avoid choice paralysis by defining systems.** Create predefined systems for colors, fonts, spacing, and icon sizes to avoid overthinking minor design decisions. Having a system in place reduces decision fatigue and ensures consistency across the design.
+  - Apply: Define a color palette, type scale, spacing grid, and icon sizes before starting the design process.
+  - Test: Are all design elements using predefined systems rather than arbitrary choices?
+- **Use consistent icon sizes in systems.** Limit icon sizes to a predefined set of values like 16px, 24px, and 32px to maintain visual consistency and hierarchy. Using a limited set of sizes ensures that icons are easily distinguishable and maintain a clear visual hierarchy, improving usability and reducing cognitive load.
+  - Apply: Define a system of icon sizes (e.g., 16px, 24px, 32px) and use them consistently across the interface.
+  - Test: Check if all icons in the same context use the same size or follow the defined system.
+- **Don’t design too much upfront.** Avoid designing every feature before building any of them. Designing all features upfront increases the risk of creating unusable or unimplementable designs.
+  - Apply: Design and build one feature at a time, then move on to the next.
+  - Test: Are you designing more than one feature before building any?

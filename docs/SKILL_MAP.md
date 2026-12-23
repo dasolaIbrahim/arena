@@ -10,7 +10,7 @@ The design skills this project uses are in the repo, in **`.claude/skills/`**. C
 |---|---|---|---|
 | Frontend design: any new UI, tiles, components, screens | `frontend-design` · `impeccable-craft` | visual-designer · frontend-engineer | 1-11 |
 | Apple design taste: composition, navigation, materials (glass), springs, gestures | `apple-design` (read it before composing any screen) | creative-director · visual · motion | 1-11 |
-| Refactoring UI: hierarchy, spacing, colour, depth; every critique | `refactoring-ui` (not in the repo, see below) | visual-designer · design-critic | 1-11 |
+| Refactoring UI: hierarchy, spacing, colour, depth; every critique | `refactoring-ui` | visual-designer · design-critic | 1-11 |
 | Unslop: before every critique and gate | `unslop`, which runs its passes: `unslop-diagnose` · `unslop-direction` · `unslop-layout` · `unslop-surfaces` · `unslop-typography` · `unslop-color` · `unslop-navigation` · `unslop-dataviz` · `unslop-verify` · `unslop-code` · `unslop-figma` · `unslop-principles`; also `charles-unslop` | design-critic · creative-director | 1-11 |
 | Graphic design: brand package, walkthrough frames, share cards, posters, typography | `impeccable-craft` · `rampstack-brand-identity` · `rampstack-brand-style-guide` | visual-designer | 2, 3, 10 |
 | Motion and animation | `animate` · `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` · `emil-design-eng`; springs from `apple-design` | motion-designer | 3-11 |
@@ -34,6 +34,7 @@ The design skills this project uses are in the repo, in **`.claude/skills/`**. C
 | `charles-unslop` | Charles Liu, adapted from heydamir/unslop by Damir Sokolovsky | MIT, with the CC BY 4.0 credit kept in its `SKILL.md` and `README.md` |
 | `rampstack-brand-identity` · `rampstack-brand-style-guide` · `rampstack-brand-discovery` | RampStack Co. | MIT |
 | `apple-design` · `animate` · `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` · `emil-design-eng` · `prototype` · `pick-ui-library` | Emil Kowalski, github.com/emilkowalski/skills | MIT |
+| `refactoring-ui` | Paraphrased from the owner's copy of the book *Refactoring UI* (Adam Wathan and Steve Schoger) | **Private.** No licence to publish: it's here because the repo is private to the team (owner, 23 Dec 2026). Delete the folder before the repo is ever made public (its `NOTICE.md` says the same) |
 | `insecure-defaults` · `sharp-edges` | Trail of Bits | CC BY-SA 4.0: keep the credit, and changes to these two folders stay under the same licence |
 
 Keep each skill's licence file with it when you copy or edit it.
@@ -42,7 +43,6 @@ Keep each skill's licence file with it when you copy or edit it.
 
 | Skill | Why it isn't here | Where to get it |
 |---|---|---|
-| `refactoring-ui` | It paraphrases a paid book, so it can't be published | The book *Refactoring UI* by Adam Wathan and Steve Schoger (refactoringui.com). The spacing, hierarchy and colour rules this project follows are already in `docs/04` and `CLAUDE.md` |
 | The rest of Emil Kowalski's set (`gestures`, `animate-expo`, `mobile-native` and more) | Not used yet | `npx skills@latest add emilkowalski/skills`, or in Claude Code `/plugin marketplace add emilkowalski/skills`, then `/plugin install emil@emilkowalski` (the repo's README) |
 | `hig-foundations` | No licence or source recorded | Apple's Human Interface Guidelines: developer.apple.com/design/human-interface-guidelines |
 | `color-accessibility-audit` | Its copy has no licence file | github.com/georgekhananaev/claude-skills-vault |
