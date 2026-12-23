@@ -54,7 +54,7 @@ function pageReady(): Promise<void> {
 
 /** Counts from the HTML until the component takes over (it marks the number data-js): the linear clock, held at 90%, writing
  *  the number and --p on the overlay. ES5. */
-const COUNT_SCRIPT = `(function(){var s=document.currentScript,e=s&&s.previousElementSibling,r=e&&e.parentElement;if(!r)return;var t0=performance.now();function f(){if(!e.isConnected||e.hasAttribute("data-js"))return;var v=Math.floor(${Math.round(COUNT_WAIT * 100)}*Math.min(1,(performance.now()-t0)/${COUNT_CLOCK * COUNT_WAIT}));e.textContent=v+"%";r.style.setProperty("--p",String(v/100));requestAnimationFrame(f)}requestAnimationFrame(f)})();`;
+const COUNT_SCRIPT = `(function(){var s=document.currentScript,e=s&&s.previousElementSibling,r=e&&e.parentElement;if(!r)return;var g=r.parentElement;if(g&&g.getAttribute("data-splash-gate")==="skip")return;var t0=performance.now();function f(){if(!e.isConnected||e.hasAttribute("data-js"))return;var v=Math.floor(${Math.round(COUNT_WAIT * 100)}*Math.min(1,(performance.now()-t0)/${COUNT_CLOCK * COUNT_WAIT}));e.textContent=v+"%";r.style.setProperty("--p",String(v/100));requestAnimationFrame(f)}requestAnimationFrame(f)})();`;
 
 /** The pitch behind the loader, in a 1600 × 1000 field that covers the screen (the camera over the centre spot): the centre
  *  circle, the halfway line drawn out from it, and the penalty arcs at the far edges. A real pitch's proportions at 22.9
@@ -201,6 +201,7 @@ export function Splash({ size = 64, landOn, contained = false, onLeave, onDone, 
       data-progress={progress ? "" : undefined}
       data-splash-overlay=""
       data-phase={phase}
+      suppressHydrationWarning
       data-land={land ? "to" : "none"}
       aria-hidden="true"
     >

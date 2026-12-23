@@ -22,7 +22,7 @@ export type LiveScreenProps = {
   frames: string[];
   /** Where the finger taps on frames[i] to reach frames[i + 1], in % of the screen. */
   taps?: (Tap | null | undefined)[];
-  /** One description of the whole flow, for screen readers. */
+  /** One description of the whole flow, for screen readers; empty when the caller describes it, and the screen is then hidden from them. */
   alt: string;
   /** The web screens: 1600 × 1000, in 960 and 1600 widths. */
   desktop?: boolean;
@@ -123,7 +123,7 @@ export function LiveScreen({ frames, taps = [], alt, desktop = false, priority =
   const fit = sizes ?? (desktop ? "(min-width: 64rem) 880px, 92vw" : "(min-width: 64rem) 240px, 56vw");
 
   return (
-    <div ref={box} className={[s.screen, desktop && s.desktop, className].filter(Boolean).join(" ")} role="img" aria-label={alt}>
+    <div ref={box} className={[s.screen, desktop && s.desktop, className].filter(Boolean).join(" ")} role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
       {shown.map((name, i) => (
         <img
           key={name}
