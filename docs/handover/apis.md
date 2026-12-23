@@ -1,4 +1,4 @@
-The screens never talk to a server directly. Everything they need goes through one typed client, so plugging in the real backend means changing the client's wiring, not the screens. Work area by area: wire it, type-check, walk its flows against staging, then move on.
+The screens never talk to a server directly. Everything they need goes through one typed client, so plugging in the real backend means changing the client's wiring, not the screens. Work area by area: wire it, type-check, walk its flows against staging, then move on. Part 7 is the contract in full, and Part 8 lists every service and endpoint each user group needs.
 
 ## 1. Flip the switch
 
@@ -31,7 +31,7 @@ The client subscribes with server-sent events at `GET /realtime?channel=…`. Ch
 
 ## 7. Money and payments
 
-Money is always integer kobo, `{ amountKobo, currency: "NGN" }`, and the UI never computes it: price breakdowns, refunds and strike fees come from the server. Payments are Paystack only: `bookings.pay(holdId)` returns the authorisation URL the app opens; the booking is confirmed by `confirmPayment` and your Paystack webhook.
+Money is always integer kobo, `{ amount, currency: "NGN" }`, `amount` in kobo,, and the UI never computes it: price breakdowns, refunds and strike fees come from the server. Payments are Paystack only: `bookings.pay(holdId)` returns the authorisation URL the app opens; the booking is confirmed by `confirmPayment` and your Paystack webhook.
 
 ## 8. Test each area
 

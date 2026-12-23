@@ -45,7 +45,7 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 
 Channels: `arenas` (everything near the user), `arena:<id>`, `merchant:<ownerId>`. Events: `arena.changed` (status, state, liveCount, liveUntil) and `booking.changed` (bookingId, status). Markers, tickets and the owner's lanes update from these.
 
-Money is always kobo integers in `Money { amountKobo, currency: "NGN" }` and is **never computed in the UI**: price breakdowns, refunds and strikes come from the server. The mock's `packages/mocks/src/rules.ts` only exists so the demo adds up.
+Money is always kobo integers in `Money { amount, currency: "NGN" }` (`amount` in kobo) and is **never computed in the UI**: price breakdowns, refunds and strikes come from the server. The mock's `packages/mocks/src/rules.ts` only exists so the demo adds up.
 
 
 **Sign-in (owner, 22 Dec 2026).** Every account, player or owner, uses a password; there are no one-time codes anywhere. The ways in are a phone number or an email with a password, Apple, Google, and Facebook, X, Instagram and TikTok. People who use a company's sign-in keep that company's password. Points to settle on the backend: Instagram's own sign-in (the Instagram API with Instagram Login) serves business and creator accounts only, so confirm what it accepts before launch; check each company's current button and review rules before a store build (App Store guideline 4.8 asks apps that offer another company's sign-in to also offer one that limits data to name and email and doesn't track; Sign in with Apple, which the screens offer, meets it).

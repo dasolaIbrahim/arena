@@ -46,8 +46,14 @@
       "lead": "HANDOFF.md from the repository, in full: the reference behind Part 6."
     },
     {
-      "title": "Build the next product the same way",
+      "title": "Every API and endpoint, by user group",
       "kicker": "Part 8",
+      "file": "docs/handover/endpoints.md",
+      "lead": "What each user group needs from the backend: the outside services and the data endpoints, read from the code."
+    },
+    {
+      "title": "Build the next product the same way",
+      "kicker": "Part 9",
       "file": "docs/handover/method.md"
     },
     {
