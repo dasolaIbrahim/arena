@@ -55,7 +55,10 @@ export function Home() {
           <div className={h.heroTop}>
             <TextReveal as="h1" id="home-title" lines={lines(hero.headline, 1, 2, 2)} className={h.display} />
             <div className={h.heroAside}>
-              <p className={h.heroLine}>{hero.line}</p>
+              <p className={h.heroLine}>
+                {/* A sentence to a line, so the break falls where the voice does. */}
+                {hero.line.split(/(?<=\.)\s/).map((s) => <span key={s} className={h.sentence}>{s}</span>)}
+              </p>
               <div className={h.actions}>
                 {getApp && (
                   <Magnetic>

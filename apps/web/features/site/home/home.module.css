@@ -183,6 +183,9 @@
   animation: rise var(--duration-enter) var(--easing-brand) both;
   animation-delay: calc(var(--duration-feedback) * 2);
 }
+.sentence {
+  display: block;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
