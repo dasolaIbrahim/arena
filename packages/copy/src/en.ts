@@ -1544,7 +1544,7 @@ export const en = {
     skip: "Skip to the waitlist",
     /** The headline, one line per row; each row rises into place. */
     headline: ["Lights on", "in Lagos", "soon"],
-    line: "Find, book and play near you. We'll email you the day we open",
+    line: "Find, book and play near you. We'll email you the day we open.",
     /** The photo inside the pin (brand poster 01's grammar). */
     photo: "A player on a floodlit pitch at night",
     form: {
