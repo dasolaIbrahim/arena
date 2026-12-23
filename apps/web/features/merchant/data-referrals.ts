@@ -3,12 +3,14 @@
 // TODO(api): the ApiClient has no referral endpoints yet. The backend adds them; this file then becomes thin calls:
 //   GET  /merchant/referral                     ownerReferral(): code, freeDays, referred owners with their arena and status
 //   POST /merchant/referral/redeem {code}       redeemOwnerCode(code): unknown_code · code_used (HANDOFF §3, Referrals)
+// The history is the typed api's own call, `api().merchant.referralHistory()` (GET /merchant/referrals, newest first).
 // Until then it serves the @arena/mocks fixtures with the mock's latency and network scenarios, and keeps an entered
 // code in memory for the session. Keys sit under ["m", …], so invalidateMerchant() refreshes them with everything else.
 import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@arena/api";
 import { en } from "@arena/copy";
 import { NEW_OWNER_REFERRAL, OWNER, OWNER_REFERRAL, REFERRAL_REWARD, is, referralCode, type OwnerReferral } from "@arena/mocks";
+import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -52,5 +54,7 @@ export async function redeemOwnerCode(raw: string): Promise<OwnerReferral> {
 /** The words for a failed code: empty, unknown, used, or the network's own error. */
 export const redeemError = (e: unknown) => (e instanceof RedeemError ? en.referral.errors[e.reason] : en.errors[e instanceof ApiError ? e.code : "server_error"]);
 
-export const rk = { owner: ["m", "referral"] as const };
+export const rk = { owner: ["m", "referral"] as const, history: ["m", "referral", "history"] as const };
 export const useOwnerReferral = () => useQuery({ queryKey: rk.owner, queryFn: () => net(ownerReferral) });
+/** Who this owner invited and where each one stands, newest first: a call of its own, asked beside the summary. */
+export const useOwnerReferralHistory = () => useQuery({ queryKey: rk.history, queryFn: () => api().merchant.referralHistory() });

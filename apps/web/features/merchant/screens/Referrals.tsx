@@ -3,12 +3,16 @@
 // laptop. Left, the code on Night with what both owners get, Copy and Share. Right, three figures and the owners brought,
 // each with their arena, status (a symbol and a word) and since when. A new owner gets one line and Share instead, and a
 // quiet place to enter a code of their own. Under 600 px it is one column and the table becomes rows.
+// The history (23 Dec 2026, about 01:57: "show referal history in the refer screens") lists everyone invited, newest first:
+// the person (a name, or a masked phone or email before they join) with their arena, where they stand, the reward or Remind
+// (which re-shares the invite card), and the date. It is a call of its own, so it loads, fails and goes offline on its own.
 import { useState, type CSSProperties } from "react";
 import { en } from "@arena/copy";
 import { dayMonth } from "@arena/format";
-import { OWNER, shareFor, type OwnerReferral, type OwnerReferralStatus, type ReferredOwner } from "@arena/mocks";
-import { Button, DataTable, Icon, Input, cx, type Column } from "@arena/ui-web";
-import { cleanCode, redeemError, redeemOwnerCode, useOwnerReferral } from "../data-referrals";
+import type { OwnerReferralEntry, ReferralStage } from "@arena/api";
+import { OWNER, shareFor, type OwnerReferral } from "@arena/mocks";
+import { Button, DataTable, Icon, Input, Skeleton, cx, type Column } from "@arena/ui-web";
+import { cleanCode, redeemError, redeemOwnerCode, useOwnerReferral, useOwnerReferralHistory } from "../data-referrals";
 import { PageHead, PageSkeleton, Panel, QueryState, SectionHead } from "../shared";
 import { openShare } from "../share";
 import { useMerchantUi } from "../ui";
@@ -61,53 +65,108 @@ export function Figures({ items }: { items: ReadonlyArray<{ value: string; label
   );
 }
 
-/** A status as a symbol and a word: signed up is the Signal dot, arena live the pitch, first booking a check. */
-export function StatusCell({ status }: { status: OwnerReferralStatus }) {
+/** A stage as a symbol and a word: invited a clock, signed up the Signal dot, arena live the pitch, earned a check, expired a cross. */
+export function StatusCell({ stage }: { stage: ReferralStage }) {
+  const icon = { invited: "clock", active: "pitch", earned: "check", expired: "close" } as const;
+  const on = stage === "active" || stage === "earned";
   return (
-    <span className={cx("t-body", s.status)}>
-      {status === "signed_up" ? <span className={s.dot} aria-hidden /> : <Icon name={status === "live" ? "pitch" : "check"} size={16} className={s.mark} />}
-      {O.status[status]}
+    <span className={cx("t-body", s.status, stage === "expired" && sh.secondary)}>
+      {stage === "joined" ? <span className={s.dot} aria-hidden /> : <Icon name={icon[stage]} size={16} className={on ? s.mark : s.markOff} />}
+      {O.stage[stage]}
     </span>
   );
 }
 
-// The owner and their arena share a cell (name over arena, as on the phone): two columns of names would wrap at 1280.
-const COLS: Column<ReferredOwner>[] = [
+/** The owner, or the masked contact before they join, with their arena under it. */
+function Who({ o }: { o: OwnerReferralEntry }) {
+  const who = o.name ?? o.contact ?? "";
+  return (
+    <span className={s.pair}>
+      {o.name ? <span className="t-body-strong">{o.name}</span> : (
+        <>
+          {/* A masked contact is spoken as "0802 hidden 7731", not as bullets. */}
+          <span className="t-body-strong" aria-hidden>{who}</span>
+          <span className={s.vh}>{R.history.contactA11y(who)}</span>
+        </>
+      )}
+      {o.arena && <span className={cx("t-caption", sh.secondary)}>{o.arena}</span>}
+    </span>
+  );
+}
+
+/** The one thing that comes of an entry: Remind on an invite nobody has used, the free days (grey while on the way, primary once earned), or nothing. */
+export function RewardCell({ o, onRemind }: { o: OwnerReferralEntry; onRemind?: () => void }) {
+  if (o.stage === "invited" && onRemind) {
+    return <Button variant="secondary" size="s" icon="share" onClick={onRemind} aria-label={R.history.remindA11y(R.history.contactA11y(o.contact ?? o.name ?? ""))}>{R.history.remind}</Button>;
+  }
+  if (!o.freeDays) return null;
+  return <span className={cx("t-body tnum", o.stage !== "earned" && sh.secondary)}>{O.reward(o.freeDays)}</span>;
+}
+
+const spoken = (o: OwnerReferralEntry) => (o.freeDays ? (o.stage === "earned" ? R.history.earnedA11y(O.reward(o.freeDays)) : o.stage === "active" ? R.history.dueA11y(O.reward(o.freeDays)) : undefined) : undefined);
+const rowLabel = (o: OwnerReferralEntry) => O.rowA11y(o.name ?? R.history.contactA11y(o.contact ?? ""), o.arena, O.stage[o.stage], dayMonth(o.at), spoken(o));
+
+// The owner and their arena share a cell (name over arena, as on the phone): separate columns for them wrapped at 1280.
+const cols = (onRemind?: () => void): Column<OwnerReferralEntry>[] => [
   {
-    key: "owner", label: `${O.cols.owner} · ${O.cols.arena}`, sort: (a, b) => a.name.localeCompare(b.name),
-    render: (o) => (
-      <span className={s.pair}>
-        <span className="t-body-strong">{o.name}</span>
-        <span className={cx("t-caption", sh.secondary)}>{o.arena}</span>
-      </span>
-    ),
+    key: "owner", label: `${O.cols.owner} · ${O.cols.arena}`, sort: (a, b) => (a.name ?? a.contact ?? "").localeCompare(b.name ?? b.contact ?? ""),
+    render: (o) => <Who o={o} />,
   },
-  { key: "status", label: O.cols.status, render: (o) => <StatusCell status={o.status} /> },
-  { key: "since", label: O.cols.since, width: "112px", sort: (a, b) => a.at.localeCompare(b.at), render: (o) => <span className="tnum">{dayMonth(o.at)}</span> },
+  { key: "status", label: O.cols.status, render: (o) => <StatusCell stage={o.stage} /> },
+  { key: "reward", label: O.cols.reward, render: (o) => <RewardCell o={o} onRemind={onRemind} /> },
+  { key: "since", label: O.cols.since, width: "96px", sort: (a, b) => a.at.localeCompare(b.at), render: (o) => <span className="tnum">{dayMonth(o.at)}</span> },
 ];
 
-/** The owners brought: a table on a laptop, rows on a phone (one or the other is shown). */
-export function ReferredTable({ rows }: { rows: readonly ReferredOwner[] }) {
+/** The history: a table on a laptop, rows on a phone (one or the other is shown). The rows settle in, 30 ms apart, six at most. */
+export function ReferredTable({ rows, onRemind }: { rows: readonly OwnerReferralEntry[]; onRemind?: () => void }) {
   return (
     <>
-      <div className={s.wide}>
-        <DataTable label={O.list} columns={COLS} rows={rows} getId={(o) => o.id} getName={(o) => o.name} />
+      <div className={cx(s.wide, s.settle)}>
+        <DataTable label={O.list} columns={cols(onRemind)} rows={rows} getId={(o) => o.id} getName={(o) => o.name ?? o.contact ?? ""} />
       </div>
       <ul className={s.narrow} aria-label={O.list}>
-        {rows.map((o) => (
-          <li key={o.id} className={s.row} aria-label={O.rowA11y(o.name, o.arena, O.status[o.status])}>
-            <span className={s.pair}>
-              <span className="t-body-strong">{o.name}</span>
-              <span className={cx("t-caption", sh.secondary)}>{o.arena}</span>
+        {rows.map((o, i) => (
+          <li key={o.id} className={s.row} style={{ "--i": Math.min(i, 6) } as CSSProperties} aria-label={rowLabel(o)}>
+            <span className={s.rowTop}>
+              <Who o={o} />
+              <RewardCell o={o} onRemind={onRemind} />
             </span>
             <span className={s.rowFoot}>
-              <StatusCell status={o.status} />
+              <StatusCell stage={o.stage} />
               <span className={cx("t-caption tnum", sh.secondary)}>{dayMonth(o.at)}</span>
             </span>
           </li>
         ))}
       </ul>
     </>
+  );
+}
+
+/** The history under its heading, with its own skeleton, error and offline (QueryState): the code and figures above stay. */
+export function ReferralHistory({ onRemind }: { onRemind?: () => void }) {
+  const q = useOwnerReferralHistory();
+  return (
+    <div className={s.list}>
+      <SectionHead title={O.list} as="h3" />
+      <QueryState q={q} skeleton={<HistorySkeleton />}>
+        {(h) => <ReferredTable rows={h.items} onRemind={onRemind} />}
+      </QueryState>
+    </div>
+  );
+}
+
+/** Loading the history: four rows in their own shape (a name over an arena, a status, a reward, a date). */
+export function HistorySkeleton() {
+  return (
+    <div className={s.skeletonRows} aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className={s.skeletonRow}>
+          <div className={s.skeletonWho}><Skeleton width="52%" height={16} /><Skeleton width="34%" height={14} /></div>
+          <Skeleton width={88} height={16} />
+          <Skeleton width={72} height={16} />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -122,7 +181,6 @@ export function Referrals() {
 
 function ReferralsScreen({ r }: { r: OwnerReferral }) {
   const ui = useMerchantUi();
-  const live = r.referred.filter((o) => o.status !== "signed_up").length;
   const share = () => shareOwnerInvite(r.code);
   const copyCode = async () => { const ok = await copy(r.code); ui.showToast(ok ? O.codeCopied : en.core.share.cantCopy, ok ? undefined : { tone: "error" }); };
   return (
@@ -134,23 +192,23 @@ function ReferralsScreen({ r }: { r: OwnerReferral }) {
           {(r.canRedeem || r.redeemed) && <RedeemPanel redeemed={!!r.redeemed} />}
         </div>
         <div className={s.right}>
-          {r.referred.length > 0 && (
+          {r.invited > 0 && (
             <Figures items={[
-              { value: String(r.referred.length), label: O.figures.referred },
-              { value: String(live), label: O.figures.live },
+              { value: String(r.invited), label: O.figures.referred },
+              { value: String(r.pending), label: O.figures.pending },
               { value: String(r.freeDays), label: O.figures.freeDays },
             ]} />
           )}
-          <div className={s.list}>
-            <SectionHead title={O.list} as="h3" />
-            {r.referred.length ? <ReferredTable rows={r.referred} /> : (
-              // No second Share button here: the one in the code panel beside it does the job.
+          {r.invited ? <ReferralHistory onRemind={share} /> : (
+            <div className={s.list}>
+              <SectionHead title={O.list} as="h3" />
+              {/* No second Share button here: the one in the code panel beside it does the job. */}
               <Panel className={s.empty}>
                 <p className={cx("t-body-strong", s.emptyLine)}>{O.emptyTitle}</p>
                 <p className={cx("t-body", sh.secondary, s.emptyLine)}>{O.emptyBody}</p>
               </Panel>
-            )}
-          </div>
+            </div>
+          )}
           <p className={cx("t-caption", s.terms)}>{O.terms}</p>
         </div>
       </div>

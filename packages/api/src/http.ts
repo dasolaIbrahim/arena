@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { ApiError, type ApiClient, type ApiErrorCode } from "./client";
 import * as S from "./schema";
+import { OwnerReferralHistory, PlayerReferralHistory } from "./referral";
 
 export interface HttpOptions {
   baseUrl: string;
@@ -75,6 +76,10 @@ export function createHttpClient(opts: HttpOptions): ApiClient {
     merchant: {
       markInUse: (arenaId, minutes) => call("POST", `/merchant/arenas/${arenaId}/in-use`, S.Arena, { minutes }),
       release: (arenaId) => call("POST", `/merchant/arenas/${arenaId}/release`, S.Arena),
+      referralHistory: (cursor) => call("GET", "/merchant/referrals" + q({ cursor }), OwnerReferralHistory),
+    },
+    referral: {
+      history: (cursor) => call("GET", "/me/referrals" + q({ cursor }), PlayerReferralHistory),
     },
     realtime: {
       // Server-sent events: one stream per channel. Swap for the backend's socket if it has one; the callback contract stays.

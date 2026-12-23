@@ -53,7 +53,7 @@ export function More() {
           <MoreRow label={en.merchant.more.verification} value={status ? en.merchant.more.verificationValue[status] : undefined} onPress={() => router.push("/verification")}
             trailing={status && VERIFY_STATUS[status] ? <StatusBadge status={VERIFY_STATUS[status]!} size="dot">{en.merchant.more.verificationValue[status]}</StatusBadge> : undefined} />
           <MoreRow label={en.merchant.more.share} onPress={() => void share()} />
-          <MoreRow label={en.merchant.more.referrals} value={referral ? en.referral.owner.moreValue(referral.referred.length, referral.freeDays) || undefined : undefined} onPress={() => router.push(href("/referrals"))} />
+          <MoreRow label={en.merchant.more.referrals} value={referral ? en.referral.owner.moreValue(referral.invited, referral.freeDays) || undefined : undefined} onPress={() => router.push(href("/referrals"))} />
           <MoreRow label={en.merchant.more.web} onPress={() => void Linking.openURL("https://arena.ng/owner")} />
         </Group>
         <Group>

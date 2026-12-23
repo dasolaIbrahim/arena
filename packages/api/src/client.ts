@@ -1,6 +1,7 @@
 // The one interface every screen talks to (docs/08). Two adapters implement it: mock (@arena/mocks) and http (./http).
 // Screens never import an adapter; they get the client from context, so swapping mock → http is one line at the app root.
 import type { Arena, Booking, Hold, Page, PaystackInit, PlayerPrefs, RealtimeEvent, RefundPreview, Session, Slot, Sport, User } from "./schema";
+import type { OwnerReferralEntry, PlayerReferralEntry } from "./referral";
 
 export interface SearchQuery {
   near?: { lat: number; lng: number };
@@ -100,6 +101,12 @@ export interface ApiClient {
   merchant: {
     markInUse(arenaId: string, minutes: number): Promise<Arena>;
     release(arenaId: string): Promise<Arena>;
+    /** The owners this owner invited and where each one stands, newest first (owner, 23 Dec 2026: "show referal history in the refer screens"). */
+    referralHistory(cursor?: string): Promise<Page<OwnerReferralEntry>>;
+  };
+  referral: {
+    /** The friends this player invited and where each one stands, newest first. */
+    history(cursor?: string): Promise<Page<PlayerReferralEntry>>;
   };
   realtime: {
     subscribe(channel: Channel, cb: (e: RealtimeEvent) => void): Unsubscribe;

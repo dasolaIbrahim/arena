@@ -97,10 +97,14 @@ The player's invite screen (`/invite`), the owner's Referrals screen on the phon
 
 | Client call | Proposed request | Response schema |
 |---|---|---|
-| `referral.mine()` | `GET /me/referral` | `PlayerReferral { code, credit: Money, earned: Money, invites: Invite[], canRedeem, redeemed?: { code, value: Money } }`, `Invite { id, name, status: "waiting"\|"joined"\|"played", at }` |
+| `referral.mine()` | `GET /me/referral` | `PlayerReferral { code, credit: Money, earned: Money, invited, pending, canRedeem, redeemed?: { code, value: Money } }` (the counts only; the people are in the history below) |
 | `referral.redeem(code)` | `POST /me/referral/redeem` `{code}` | `PlayerReferral` (errors `unknown_code`, `code_used`; own code is `unknown_code`) |
-| `merchant.referral()` | `GET /merchant/referral` | `OwnerReferral { code, freeDays, referred: ReferredOwner[], canRedeem, redeemed?: { code, freeDays } }`, `ReferredOwner { id, name, arena, status: "signed_up"\|"live"\|"first_booking", at }` |
+| `merchant.referral()` | `GET /merchant/referral` | `OwnerReferral { code, freeDays, invited, pending, canRedeem, redeemed?: { code, freeDays } }` |
 | `merchant.redeemReferral(code)` | `POST /merchant/referral/redeem` `{code}` | `OwnerReferral` (same errors) |
+| **`referral.history(cursor?)`** (in the typed `ApiClient`, mock and http adapters) | `GET /me/referrals?cursor` `TODO(api)` | `Page<PlayerReferralEntry>`: `{ id, name?, contact?, stage, at, reward?: Money }`, newest first, 20 a page (23 Dec: owner, "show referal history in the refer screens") |
+| **`merchant.referralHistory(cursor?)`** (same) | `GET /merchant/referrals?cursor` `TODO(api)` | `Page<OwnerReferralEntry>`: `{ id, name?, contact?, arena?, stage, at, freeDays?: number }`, newest first |
+
+**The history** (`packages/api/src/referral.ts`, zod schemas and types; fixtures `PLAYER_REFERRAL_HISTORY`, `OWNER_REFERRAL_HISTORY` in `packages/mocks/src/fixtures.referral.ts`). One shape for both, `stage` ∈ `invited · joined · active · earned · expired`: a player's friend is invited, joins with the code, books their first game (`active`), plays it (`earned`, the ₦1,000 credit lands); an owner's invitee is invited, signs up, has an arena live (`active`), and its first booking lands (`earned`, the free month). `at` is when the entry reached its stage. The **server masks** a contact before sending it (`0803 ••• 4521`, `ife•••@gmail.com`) and sends `name` only once the person has joined; the client never masks or unmasks. `reward` (players) and `freeDays` (owners) are set from `active` on (due) and paid at `earned`; the server counts the money, the client only formats it (`naira`). `pending` in the summaries counts `invited`, `joined` and `active`. **Studio default, to confirm: an invite nobody has used expires after 30 days** (`INVITE_LIFETIME_DAYS`); the server sets `expired`. Remind (an `invited` row) re-shares the invite card on the client; no endpoint.
 
 ### Admin (22 Dec, `apps/web/features/admin/data.ts`)
 

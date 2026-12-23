@@ -20,6 +20,15 @@
 }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
+/* The history (owner, 23 Dec 2026, about 01:57): rows settle in on the one easing, 30 ms apart, six at most. */
+@keyframes settle { from { opacity: 0; transform: translateY(var(--space-2)); } }
+.settle tbody tr { animation: settle var(--duration-change) var(--easing-brand) both; }
+.settle tbody tr:nth-child(2) { animation-delay: 30ms; }
+.settle tbody tr:nth-child(3) { animation-delay: 60ms; }
+.settle tbody tr:nth-child(4) { animation-delay: 90ms; }
+.settle tbody tr:nth-child(5) { animation-delay: 120ms; }
+.settle tbody tr:nth-child(n+6) { animation-delay: 150ms; }
+
 /* Figures: plain type, the number over its label. */
 .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
 .figure { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
@@ -29,6 +38,8 @@
 .status { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .row .pair { padding: 0; }
 .mark { flex: none; color: var(--color-status-live-fg); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.markOff { flex: none; color: var(--color-text-secondary); }
 .dot { flex: none; width: var(--space-2); height: var(--space-2); margin: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--color-status-live-dot); }
 .terms { margin: 0; color: var(--color-text-tertiary); max-width: 60ch; }
 
@@ -54,8 +65,15 @@
 /* Under 600 the table becomes rows (same facts); one or the other is in the tree. */
 .narrow { display: none; list-style: none; margin: 0; padding: 0; }
 .pair { display: grid; gap: var(--space-0_5); padding: var(--space-3) 0; }
-.row { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4); }
+.row { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4); animation: settle var(--duration-change) var(--easing-brand) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.rowTop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .rowFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+
+/* Loading the history: four rows in their own shape. */
+.skeletonRows { display: grid; border-radius: var(--radius-lg); background: var(--color-surface-base); overflow: hidden; }
+.skeletonRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); min-height: var(--layout-row-min-height); padding: var(--space-3) var(--space-5); }
+.skeletonRow + .skeletonRow { box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
+.skeletonWho { display: grid; gap: var(--space-2); flex: 1; }
 .row + .row { box-shadow: inset 0 var(--border-hairline) 0 var(--color-line-divider); }
 
 @media (max-width: 1023px) {
@@ -68,6 +86,6 @@
   .actions > * { flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .form { animation: none; }
+  .form, .row, .settle tbody tr { animation: none; }
   .gotCode { transition: none; }
 }

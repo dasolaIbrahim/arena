@@ -6,6 +6,7 @@ import { teamSummaries } from "./teams";
 import { HOLD_MINUTES, afterNoShow, priceBreakdown, refundPreview } from "./rules";
 import { emit, startAmbient, subscribe } from "./realtime";
 import { is } from "./scenarios";
+import { OWNER_REFERRAL_HISTORY, PLAYER_REFERRAL_HISTORY } from "./fixtures.referral";
 
 /** Arenas per page of `arenas.search` when the caller sets no `limit`. */
 const PAGE = 8;
@@ -279,6 +280,13 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           emit({ type: "arena.changed", arenaId, status: a.status, state: a.state, liveCount: 0 });
           return a;
         }),
+      // The owners this owner invited, newest first. A new owner (and the empty world) has none. One page: the mock has no more.
+      referralHistory: () => net(() => ({ items: is("new_user") || is("empty_everything") || is("merchant_new") ? [] : structuredClone(OWNER_REFERRAL_HISTORY) })),
+    },
+
+    referral: {
+      // The friends this player invited, newest first. A new player has none.
+      history: () => net(() => ({ items: is("new_user") || is("empty_everything") ? [] : structuredClone(PLAYER_REFERRAL_HISTORY) })),
     },
 
     realtime: { subscribe },

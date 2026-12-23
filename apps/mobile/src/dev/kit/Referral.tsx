@@ -1,52 +1,48 @@
-// Referrals (owner, 22 Dec 2026, 14:45: "add a referal screen to both interfaces"): the code panel, the figures, a row per
-// status for players and owners, the empty state, the "Got a code?" row before and after, and the code field with each
-// error. Studio tooling: spec labels are spec words; the parts speak the product's copy.
-import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+// Referrals (owner, 22 Dec 2026, 14:45: "add a referal screen to both interfaces"): the code panel, the figures, the history
+// row for players and owners in every stage (23 Dec, about 01:57: "show referal history in the refer screens"), the
+// history loading, failing and offline, the empty state, the "Got a code?" row before and after, and the code field with
+// each error. Studio tooling: spec labels are spec words; the parts speak the product's copy.
+import { useState } from "react";
 import { en } from "@arena/copy";
 import { naira } from "@arena/format";
-import { OWNER_REFERRAL, PLAYER_REFERRAL, REFERRAL_REWARD, type Invite, type ReferredOwner } from "@arena/mocks";
-import { EmptyState, Rows, c, radius } from "@arena/ui-native";
-import { CodeField, CodePanel, CodeRow, Figures, PERSON_INSET, PERSON_INSET_PLAIN } from "@/features/referral/parts";
-import { InviteRow } from "@/features/referral/Invite";
-import { ReferredRow } from "@/features/merchant/Referrals";
+import { OWNER_REFERRAL, OWNER_REFERRAL_HISTORY, PLAYER_REFERRAL, PLAYER_REFERRAL_HISTORY, REFERRAL_REWARD } from "@arena/mocks";
+import { EmptyState } from "@arena/ui-native";
+import { CodeField, CodePanel, CodeRow, Figures, HISTORY_INSET, HISTORY_INSET_PLAIN, HistorySkeleton } from "@/features/referral/parts";
+import { HistoryRows, InviteRow, ReferredRow } from "@/features/referral/History";
 import { Section, Spec } from "./parts";
 
 const R = en.referral;
 const reward = naira(REFERRAL_REWARD.player.amount);
-const at = PLAYER_REFERRAL.invites[0]!.at;
-const INVITES: Invite[] = [
-  { id: "k1", name: "Seun Bakare", status: "played", at },
-  { id: "k2", name: "Dayo Okafor", status: "joined", at },
-  { id: "k3", name: "Ifeoma Nwosu", status: "waiting", at },
-];
-const OWNERS: ReferredOwner[] = [
-  { id: "k4", name: "Kola Bankole", arena: "Bankole Arena, Ojodu", status: "first_booking", at },
-  { id: "k5", name: "Tunde Lawal", arena: "Lawal Pitch, Isolo", status: "live", at },
-  { id: "k6", name: "Ngozi Eze", arena: "Eze Courts, Ajah", status: "signed_up", at },
-];
-
-const List = ({ children, inset = PERSON_INSET }: { children: ReactNode; inset?: number }) => (
-  <View style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, overflow: "hidden" }}><Rows inset={inset}>{children}</Rows></View>
-);
+// One entry per stage, in the order a friend moves through them, from the same fixtures the screens read.
+const STAGES = ["earned", "active", "joined", "invited", "expired"] as const;
+const PLAYERS = STAGES.map((s) => PLAYER_REFERRAL_HISTORY.find((e) => e.stage === s)!);
+const OWNERS = STAGES.map((s) => OWNER_REFERRAL_HISTORY.find((e) => e.stage === s)!);
 
 export function ReferralKit() {
   const [code, setCode] = useState("TOBI28");
   return (
-    <Section title="Referrals" note="Code panel · figures · statuses · empty · got a code">
+    <Section title="Referrals" note="Code panel · figures · history · empty · got a code">
       <Spec label="Code panel · Night, tap to copy · a long owner code scales to fit">
         <CodePanel code={PLAYER_REFERRAL.code} onCopy={() => {}} />
         <CodePanel code={OWNER_REFERRAL.code} onCopy={() => {}} />
       </Spec>
       <Spec label="Figures · players, then owners">
-        <Figures items={[{ value: "4", label: R.player.figures.invited }, { value: "2", label: R.player.figures.played }, { value: naira(PLAYER_REFERRAL.earned.amount), label: R.player.figures.earned }]} />
-        <Figures items={[{ value: "2", label: R.owner.figures.referred }, { value: "1", label: R.owner.figures.live }, { value: "30", label: R.owner.figures.freeDays }]} />
+        <Figures items={[{ value: String(PLAYER_REFERRAL.invited), label: R.player.figures.invited }, { value: String(PLAYER_REFERRAL.pending), label: R.player.figures.pending }, { value: naira(PLAYER_REFERRAL.earned.amount), label: R.player.figures.earned }]} />
+        <Figures items={[{ value: String(OWNER_REFERRAL.invited), label: R.owner.figures.referred }, { value: String(OWNER_REFERRAL.pending), label: R.owner.figures.pending }, { value: String(OWNER_REFERRAL.freeDays), label: R.owner.figures.freeDays }]} />
       </Spec>
-      <Spec label="Player invites · played · joined · waiting">
-        <List>{INVITES.map((i) => <InviteRow key={i.id} invite={i} />)}</List>
+      <Spec label="History, players · earned (₦1,000) · booked (₦1,000 on its way) · joined · invited (masked contact, Remind) · expired">
+        <HistoryRows items={PLAYERS} inset={HISTORY_INSET} row={(e) => <InviteRow entry={e} onRemind={() => {}} />} />
       </Spec>
-      <Spec label="Owners brought · first booking · arena live · signed up">
-        <List inset={PERSON_INSET_PLAIN}>{OWNERS.map((o) => <ReferredRow key={o.id} owner={o} />)}</List>
+      <Spec label="History, owners · earned (30 free days) · arena live (30 on its way) · signed up · invited (Remind) · expired">
+        <HistoryRows items={OWNERS} inset={HISTORY_INSET_PLAIN} row={(e) => <ReferredRow entry={e} onRemind={() => {}} />} />
+      </Spec>
+      <Spec label="History loading · players · owners">
+        <HistorySkeleton />
+        <HistorySkeleton avatar={false} />
+      </Spec>
+      <Spec label="History failed · offline">
+        <EmptyState title={R.history.errorTitle} body={en.errors.server_error} action={R.history.retry} />
+        <EmptyState title={R.history.offlineTitle} body={en.common.offlineBody} action={R.history.retry} />
       </Spec>
       <Spec label="Empty · players, then owners">
         <EmptyState art="pin" title={R.player.emptyTitle} body={R.player.emptyBody(reward)} />

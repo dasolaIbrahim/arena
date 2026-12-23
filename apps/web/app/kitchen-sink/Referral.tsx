@@ -1,19 +1,18 @@
 // Referrals on the web (W17, owner 22 Dec 2026, 14:45: "add a referal screen to both interfaces"): the code panel on
-// Night, the three figures, a status cell per state (a symbol and a word), and the table of owners brought. The parts are
-// the screen's own (features/merchant/screens/Referrals.tsx). Not registered yet: the lead wires it into sections.ts.
+// Night, the three figures, a status cell per stage (a symbol and a word), the history table with every stage (23 Dec,
+// about 01:57: "show referal history in the refer screens") and its loading shape. The parts are the screen's own
+// (features/merchant/screens/Referrals.tsx).
 import { en } from "@arena/copy";
-import { OWNER_REFERRAL, type ReferredOwner } from "@arena/mocks";
-import { CodePanel, Figures, ReferredTable, StatusCell } from "@/features/merchant/screens/Referrals";
+import { REFERRAL_STAGES } from "@arena/api";
+import { OWNER_REFERRAL, OWNER_REFERRAL_HISTORY } from "@arena/mocks";
+import { CodePanel, Figures, HistorySkeleton, ReferredTable, StatusCell } from "@/features/merchant/screens/Referrals";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
 
 const O = en.referral.owner;
-const at = OWNER_REFERRAL.referred[0]!.at;
-const ROWS: ReferredOwner[] = [
-  { id: "k1", name: "Kola Bankole", arena: "Bankole Arena, Ojodu", status: "first_booking", at },
-  { id: "k2", name: "Tunde Lawal", arena: "Lawal Pitch, Isolo", status: "live", at },
-  { id: "k3", name: "Ngozi Eze", arena: "Eze Courts, Ajah", status: "signed_up", at },
-];
+// One entry per stage, in the order an owner moves through them, from the same fixtures the screen reads.
+const STAGES = ["earned", "active", "joined", "invited", "expired"] as const;
+const ROWS = STAGES.map((st) => OWNER_REFERRAL_HISTORY.find((e) => e.stage === st)!);
 
 export function ReferralKit() {
   return (
@@ -24,14 +23,17 @@ export function ReferralKit() {
         </Spec>
         <Spec label="Figures · the number over its label">
           <div className={s.col}>
-            <Figures items={[{ value: "2", label: O.figures.referred }, { value: "1", label: O.figures.live }, { value: "30", label: O.figures.freeDays }]} />
+            <Figures items={[{ value: String(OWNER_REFERRAL.invited), label: O.figures.referred }, { value: String(OWNER_REFERRAL.pending), label: O.figures.pending }, { value: String(OWNER_REFERRAL.freeDays), label: O.figures.freeDays }]} />
           </div>
         </Spec>
-        <Spec label="Status · signed up · arena live · first booking">
-          <div className={s.col}>{(["signed_up", "live", "first_booking"] as const).map((k) => <StatusCell key={k} status={k} />)}</div>
+        <Spec label="Status · invited · signed up · arena live · earned · expired">
+          <div className={s.col}>{REFERRAL_STAGES.map((k) => <StatusCell key={k} stage={k} />)}</div>
         </Spec>
-        <Spec label="Owners brought · a table, rows under 600 px" wide>
-          <div className={s.col}><ReferredTable rows={ROWS} /></div>
+        <Spec label="History · earned (30 free days) · arena live (on its way) · signed up · invited (masked contact, Remind) · expired · rows under 600 px" wide>
+          <div className={s.col}><ReferredTable rows={ROWS} onRemind={() => {}} /></div>
+        </Spec>
+        <Spec label="History loading" wide>
+          <div className={s.col}><HistorySkeleton /></div>
         </Spec>
       </div>
     </Section>
