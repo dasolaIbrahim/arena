@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
-import type { CancellationPreset, PaymentMode } from "@arena/api";
+import type { CancellationPreset } from "@arena/api";
 import { PinMark } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { naira, time } from "@arena/format";
@@ -236,7 +236,7 @@ function Body({ mode, initial, arena, startStep = 0, restored = false, onStartOv
     { key: "place", label: A.steps[1]!, value: values.area && !values.address.toLowerCase().includes(values.area.toLowerCase()) ? [values.address.trim(), values.area].filter(Boolean).join(" · ") : values.address.trim() || values.area },
     { key: "photos", label: A.steps[2]!, value: A.summary.photos(values.photos.filter((p) => p.state === "ready").length) },
     { key: "price", label: A.steps[3]!, value: `${A.summary.prices(naira(values.priceWeekday), naira(values.priceWeekend))} · ${A.summary.hours(time(hhmm(values.openFrom)), time(hhmm(values.openTill)))}` },
-    { key: "rules", label: A.steps[4]!, value: `${A.payName[values.paymentMode]} · ${en.policyName[values.cancellationPreset]}` },
+    { key: "rules", label: A.steps[4]!, value: en.policyName[values.cancellationPreset] },
   ].map((it, i) => ({ ...it, error: tried.has(i) ? STEP_FIELDS[STEP_KEYS[i]!].map((f) => errs[f]).find(Boolean) : undefined, onChange: () => { buzz("light"); setStep(i); } }));
   const preview = { ...arenaFrom(live?.id ?? arena?.id ?? "preview", values), ...(arena?.rating ? { rating: arena.rating } : {}) };
 
@@ -391,10 +391,7 @@ function Body({ mode, initial, arena, startStep = 0, restored = false, onStartOv
                   <T v="caption" tone="secondary">{A.exampleOn(naira(ex.price))}</T>
                 </View>
                 <Group label={A.pay}>
-                  {(["prepay", "pay_at_venue"] as const satisfies readonly PaymentMode[]).map((m) => (
-                    <ChoiceTile key={m} label={A.payName[m]} selected={values.paymentMode === m} onPress={() => set("paymentMode", m)}
-                      example={m === "prepay" ? A.prepayEx(naira(ex.prepay.pays), naira(ex.prepay.net)) : A.venueEx(naira(ex.venue.pays))} />
-                  ))}
+                  <T v="body" tone="secondary">{A.payLine(naira(ex.pay.pays), naira(ex.pay.net))}</T>
                 </Group>
                 <Group label={A.cancel}>
                   {(["flexible", "moderate", "strict"] as const satisfies readonly CancellationPreset[]).map((p) => (

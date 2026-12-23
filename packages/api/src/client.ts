@@ -33,7 +33,6 @@ export type ApiErrorCode =
   | "slot_taken"
   | "hold_expired"
   | "payment_failed"
-  | "prepay_required"
   | "blocked_by_arena"
   | "checkin_too_early"
   | "checkin_far"
@@ -91,7 +90,6 @@ export interface ApiClient {
     pay(holdId: string): Promise<PaystackInit>;
     /** Mock: completes the payment as Paystack's redirect would. http: polls the backend for the webhook result. */
     confirmPayment(holdId: string, reference: string): Promise<Booking>;
-    confirmPayAtVenue(holdId: string): Promise<Booking>;
     list(filter: BookingFilter): Promise<Booking[]>;
     get(id: string): Promise<Booking>;
     refundPreview(id: string): Promise<RefundPreview>;

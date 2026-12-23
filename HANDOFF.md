@@ -3,6 +3,8 @@
 Written for the engineers who take this front end and connect it to ARENA's backend. Everything the screens need from a
 server goes through one typed client. Swap the adapter, keep the screens.
 
+> **Online only (owner, 23 Dec 2026, about 01:49: "remove the section option because users can weaponize it"; confirmed "remove this rule").** Every booking is paid online, on Paystack, when it is made, at every arena. There is no pay-at-the-arena option: `paymentMode` is gone from `Arena` and `Booking`, `bookings.confirmPayAtVenue` and `POST /holds/:id/pay-at-venue` are gone, and so are the `prepay_required` error, `standing.prepayRequiredUntil` and `merchant.markPaid`. A hold is only ever confirmed by `confirmPayment` and your Paystack webhook. The old rule "two no-shows in 30 days and a player must prepay for 60 days" went with it: nobody can book without paying, so it has no meaning left. A no-show keeps what the cancellation rules say (the player has already paid, and gets no refund).
+
 ## 1. The one switch
 
 | App | Variable | Where | Effect when set |
@@ -15,7 +17,7 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 ## 2. The contract (`packages/api`)
 
 - `src/schema.ts`: zod schemas for every type (Arena, Slot, Hold, Booking, User, Session, RefundPreview, Strike, realtime events). **The HTTP adapter parses every response with these**, so a shape drift fails at the boundary with `ApiError("invalid_response")` instead of deep inside a screen. Change the schema and the backend together.
-- `src/client.ts`: the `ApiClient` interface the screens call, and `ApiError` with its codes (`offline`, `timeout`, `server_error`, `not_found`, `password_wrong`, `password_weak`, `account_exists`, `no_account`, `provider_cancelled`, `slot_taken`, `hold_expired`, `payment_failed`, `prepay_required`, `blocked_by_arena`, `checkin_too_early`, `checkin_far`, `checkin_closed`, `location_denied`, `invalid_response`). Screens branch on the code, never on HTTP status.
+- `src/client.ts`: the `ApiClient` interface the screens call, and `ApiError` with its codes (`offline`, `timeout`, `server_error`, `not_found`, `password_wrong`, `password_weak`, `account_exists`, `no_account`, `provider_cancelled`, `slot_taken`, `hold_expired`, `payment_failed`, `blocked_by_arena`, `checkin_too_early`, `checkin_far`, `checkin_closed`, `location_denied`, `invalid_response`). Screens branch on the code, never on HTTP status.
 - `src/http.ts`: the adapter. Paths below are the studio's proposal; change them here to match your OpenAPI and nothing else moves.
 
 | Client call | Proposed request | Response schema |
@@ -25,7 +27,7 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 | `auth.withProvider(provider, idToken)` | `POST /auth/:provider` `{idToken}`, provider `apple` \| `google` \| `facebook` \| `x` \| `instagram` \| `tiktok` | `Session & {isNew}`: `isNew` sends a new player on to their name, location and preferences, and a new owner to the business step. `idToken` is what the company's own sign-in returns (an ID token from Apple and Google; an authorization code from Facebook, X, Instagram and TikTok, for the server to exchange). A sign-in the person closes is `provider_cancelled` |
 | `auth.requestPasswordReset(id)` | `POST /auth/password/reset` `{phone}` or `{email}` | none. The server texts the link to a phone number or emails it to an email address (never a code); the link opens the app's Set a new password screen with a token |
 | `auth.resetPassword(token, password)` | `POST /auth/password` `{token, password}` | `Session` (signed in) |
-| `auth.me()` | `GET /me` | `User` (its `standing` carries `strikesIn30Days`, `strikesClearOn`, the day the oldest strike drops off, for the strikes tile on Home, and `prepayRequiredUntil`) |
+| `auth.me()` | `GET /me` | `User` (its `standing` carries `strikesIn30Days`, `strikesClearOn`, the day the oldest strike drops off, for the strikes tile on Home) |
 | `auth.savePrefs(prefs)` | `PUT /me/prefs` `{sports: Sport[], times: ("mornings"\|"afternoons"\|"evenings"\|"weekends")[], style?: "solo"\|"team"\|"both"}` | `User` (with `prefs` set). The last sign-up step (P05) and Profile's "Your game" row send it; the step can be skipped, so `User.prefs` is optional and a user without it is asked once, after Location |
 | `arenas.search(q)` | `GET /arenas?lat&lng&sport&text&sort&cursor&limit` | `Page<Arena>`: `next` is the cursor of the following page, left out on the last one. Lists load page by page as you scroll (default page size is the server's; the mock uses 8); the map sends `limit=50` to get every pin at once. |
 | `arenas.get(id)` | `GET /arenas/:id` | `Arena` |
@@ -33,7 +35,6 @@ Unset, both apps run on `@arena/mocks` (fixtures, the scenario switcher, fake re
 | `bookings.hold(slot, bookFor?)` | `POST /holds` `{arenaId, start, end, bookFor: {kind:"me"} \| {kind:"team", teamId}}` | `Hold` |
 | `bookings.pay(holdId)` | `POST /holds/:id/pay` | `PaystackInit` (`authorizationUrl`, `reference`) |
 | `bookings.confirmPayment(holdId, reference)` | `POST /holds/:id/confirm` `{reference}` | `Booking` |
-| `bookings.confirmPayAtVenue(holdId)` | `POST /holds/:id/pay-at-venue` | `Booking` |
 | `bookings.list(filter)` | `GET /bookings?filter=upcoming\|past\|all` | `Booking[]` |
 | `bookings.get(id)` | `GET /bookings/:id` | `Booking` |
 | `bookings.refundPreview(id)` | `GET /bookings/:id/refund-preview` | `RefundPreview` |
@@ -73,7 +74,6 @@ The web dashboard reads every owner screen through one adapter. Same style as th
 | `merchant.bookings({date})` · `({from, to})` | `GET /merchant/bookings?date=` · `?from=&to=` | `{ bookings: OwnerBooking[], blocks: ArenaBlock[] }` (a day, or a Monday-to-Sunday week) |
 | `merchant.booking(id)` | `GET /merchant/bookings/:id` | `OwnerBooking` (player with phone and strikes, source, `paid`, `price` with `commission` and `ownerNet`, `timeline`) |
 | `merchant.confirmArrival(id)` | `POST /merchant/bookings/:id/arrival` | `OwnerBooking` |
-| `merchant.markPaid(id, paid)` | `POST` \| `DELETE /merchant/bookings/:id/paid` | `OwnerBooking` |
 | `merchant.releaseBooking(id)` | `POST /merchant/bookings/:id/release` (`DELETE` undoes it inside the toast window) | `OwnerBooking` |
 | `merchant.cancelBooking(id)` | `POST /merchant/bookings/:id/cancel` | `OwnerBooking` (full refund; the owner carries the Paystack fee) |
 | `merchant.addOfflineBooking(input)` | `POST /merchant/bookings` `{arenaId, start, end, name, phone, paid}` | `OwnerBooking` (source `offline`, pay at venue) |
@@ -83,10 +83,10 @@ The web dashboard reads every owner screen through one adapter. Same style as th
 | `merchant.setListed(ids, listed)` | `PATCH /merchant/arenas` `{ids, listed}` | `OwnerArena[]` ("Show in search", one or many) |
 | `merchant.availability()` | `GET /merchant/availability` | `ArenaAvailability[]` (weekly open and blocked hours, one-off overrides, blackout dates, per arena) |
 | `merchant.publishAvailability(items)` | `PUT /merchant/availability` | `ArenaAvailability[]` (search reflects it within 2 minutes) |
-| `merchant.policies()` | `GET /merchant/policies` | `Policies { byArena: Record<arenaId, {paymentMode, cancellationPreset}>, log: PolicyChange[], examples: Record<arenaId, PolicyExample[]> }` (the worked refund examples come from the server, never the UI) |
-| `merchant.savePolicies(arenaId, next)` | `PUT /merchant/arenas/:id/policies` `{paymentMode, cancellationPreset}` | `PolicyChange[]` (new bookings only) |
-| `merchant.payouts()` | `GET /merchant/payouts` | `Payouts { balance: { pending: Money, nextPayoutAt, paidThisMonth: Money }, account: PayoutAccount, history: Payout[] }` (each payout carries its line items) |
-| `merchant.savePayoutAccount(account)` | `PUT /merchant/payouts/account` `{kind, bank, number, holder}` | `PayoutAccount { kind, bank, last4, holder }` |
+| `merchant.policies()` | `GET /merchant/policies` | `Policies { byArena: Record<arenaId, {cancellationPreset}>, log: PolicyChange[], examples: Record<arenaId, PolicyExample[]> }` (the worked refund examples come from the server, never the UI) |
+| `merchant.savePolicies(arenaId, next)` | `PUT /merchant/arenas/:id/policies` `{cancellationPreset}` | `PolicyChange[]` (new bookings only) |
+| `merchant.payouts()` | `GET /merchant/payouts` | `Payouts { balance: { held: Money, nextPayout: Money, nextPayoutAt, paidThisMonth: Money }, account: PayoutAccount, history: Payout[] }` (held: paid and not yet played · nextPayout: released today, lands tomorrow · history: one payout a day, each with its line items) |
+| `merchant.savePayoutAccount(account)` | `PUT /merchant/payouts/account` `{bank, number, holder}` | `PayoutAccount { bank, last4, holder }` |
 | `merchant.statement(id)` | `GET /merchant/payouts/:id/statement.csv` | CSV (date, reference, each line item, total) |
 | `merchant.tournaments()` | `GET /merchant/tournaments` | `OwnerTournament[]` |
 | `realtime.subscribe("merchant:<ownerId>")` | existing channel | add `booking.changed` for arrivals, payments, releases and new offline bookings, so the calendar updates across tabs |
@@ -120,7 +120,7 @@ The ARENA team's console (`/admin`, Phase 9: sign-in, overview, moderation, stri
 | `admin.decideDispute(id, outcome, reason?, note?)` · `admin.escalateDispute(id, note)` | `POST /admin/disputes/:id/decide` · `POST /admin/disputes/:id/escalate` | `DisputeCase` (removing a strike clears the player's standing; the owner is told) |
 | `admin.transactions(from, to, venue?, state?)` · `admin.payoutReports()` | `GET /admin/payments/transactions` · `GET /admin/payments/payouts` | `PaystackTx[] { id, reference, at, amount, fee, channel, payer, venue, state, matched?, mismatch?: { kind, expected? }, webhook: { status, attempts, lastAt }, resolution? }` · `PayoutReport[]` |
 | `admin.resolveTransaction(id, how, reason?, note?)` · `admin.replayWebhook(id)` | `POST /admin/payments/:id/resolve` `{how: "refunded"\|"matched"\|"written_off", reason, note}` · `POST /admin/payments/:id/replay-webhook` | `PaystackTx` (a refund goes back through Paystack; the CSV is built client-side from the rows on screen) |
-| `admin.people(q)` · `admin.person(id)` | `GET /admin/people?q=` (name, phone, email or id; empty q: standing to watch) · `GET /admin/people/:id` | `Person[] { id, kind, name, phone, email?, area, joined, standing: { strikesIn30Days, prepayRequiredUntil?, suspended? }, figures, history: HistoryEntry[], verified?, arenas?: OwnedArena[] }` |
+| `admin.people(q)` · `admin.person(id)` | `GET /admin/people?q=` (name, phone, email or id; empty q: standing to watch) · `GET /admin/people/:id` | `Person[] { id, kind, name, phone, email?, area, joined, standing: { strikesIn30Days, suspended? }, figures, history: HistoryEntry[], verified?, arenas?: OwnedArena[] }` |
 | `admin.suspendPerson(id, reason, note?)` (+ `DELETE`) · `admin.suspendArena(arenaId, reason, note?)` (+ `DELETE`) | `POST /admin/people/:id/suspend` · `POST /admin/arenas/:id/suspend` | `Person` (a suspended arena leaves search and takes no new bookings; paid bookings stand) |
 | `admin.dailyReport(date)` · `admin.customReport(metric, dimension, from, to)` | `GET /admin/reports/daily?date=` · `GET /admin/reports?metric&dimension&from&to` | `DailyReport { date, figures, topVenues, byArea }` · `ReportRow[] { key, value: number\|Money, share }` |
 | `admin.schedules()` · `admin.setSchedulePaused(id, paused)` | `GET /admin/reports/schedules` · `PATCH /admin/reports/schedules/:id` `{paused}` | `ScheduledReport[] { id, name, cadence, nextAt, recipients, format, paused?, createdBy }` |
@@ -169,7 +169,7 @@ Shapes:
 
 ## 4. Scenarios (how every state is reachable)
 
-`packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, prepay required, hold expiring, payment failed, offline, slow network, server error, empty, owner not verified…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.
+`packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, hold expiring, payment failed, offline, slow network, server error, empty, owner not verified…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.
 
 ## 5. Design system and tokens
 
@@ -188,5 +188,5 @@ Static files on Netlify, published by GitHub Actions on every merge to `main` (`
 - Paystack is mocked: `pay()` returns an authorization URL; the real flow opens it in a web view and calls `confirmPayment` with the reference.
 - Light theme is designed in tokens but not built (owner: dark only for now; a switch sits in the Menu).
 - Push notifications are designed but not wired: the prototype at `/push` and its alerts (`apps/web/features/push/alerts.ts`) set the words, the deep links and the quiet hours. The device needs expo-notifications and the server a push endpoint.
-- Payout timing is a studio default: payouts land every Monday for the week before. Confirm it against Paystack's settlement schedule.
+- Payouts are daily and every payment is held in escrow (owner, 23 Dec 2026, 02:13: "Payout should happen everyday.. holding the money in escrow"). ARENA holds each payment until its game is played (a tournament's fees until it ends; a disputed game until ARENA decides), then every day pays each owner what was released the day before, by Paystack Transfer. Refunds come out of escrow, so owners never pay anything back. Confirm daily Transfers against Paystack's schedule (`docs/11` #4).
 - Open product questions are in `docs/11_open_questions.md` (for example who pays the service fee on a team booking, #16).

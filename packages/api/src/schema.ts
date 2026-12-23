@@ -5,7 +5,6 @@ import { z } from "zod";
 export const Sport = z.enum(["football5", "football11", "basketball", "tennis", "volleyball", "padel", "track", "swimming"]);
 export const ArenaStatus = z.enum(["live", "available", "full", "ask", "closed"]);
 export const ArenaState = z.enum(["available", "booked", "live", "blocked", "closed"]);
-export const PaymentMode = z.enum(["prepay", "pay_at_venue"]);
 export const CancellationPreset = z.enum(["flexible", "moderate", "strict"]);
 export const BookingSource = z.enum(["online", "offline", "walk_in", "payment_link"]);
 export const BookingStatus = z.enum(["held", "released", "confirmed", "live", "completed", "cancelled", "no_show", "disputed"]);
@@ -34,7 +33,6 @@ export const Arena = ArenaSummary.extend({
   rating: z.object({ avg: z.number(), count: z.number().int() }),
   verified: z.boolean(),
   amenities: z.array(Amenity),
-  paymentMode: PaymentMode,
   cancellationPreset: CancellationPreset,
   priceFrom: Money,
   priceWeekday: Money,
@@ -78,7 +76,6 @@ export const Booking = z.object({
   end: z.string(),
   status: BookingStatus,
   source: BookingSource,
-  paymentMode: PaymentMode,
   paid: z.boolean(),
   price: PriceBreakdown,
   policy: CancellationPreset,
@@ -92,7 +89,6 @@ export const Booking = z.object({
 export const RefundPreview = z.object({ refundable: Money, paystackFee: Money, youGetBack: Money, reasonLine: z.string() });
 export const PlayerStanding = z.object({
   strikesIn30Days: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-  prepayRequiredUntil: z.string().optional(),
   /** The day the oldest strike in the last 30 days drops off; set while there is at least one. */
   strikesClearOn: z.string().optional(),
   blockedByArenaIds: z.array(z.string()),
@@ -115,7 +111,6 @@ export const RealtimeEvent = z.union([ArenaChanged, BookingChanged]);
 export type Sport = z.infer<typeof Sport>;
 export type ArenaStatus = z.infer<typeof ArenaStatus>;
 export type ArenaState = z.infer<typeof ArenaState>;
-export type PaymentMode = z.infer<typeof PaymentMode>;
 export type CancellationPreset = z.infer<typeof CancellationPreset>;
 export type BookingStatus = z.infer<typeof BookingStatus>;
 export type BookingSource = z.infer<typeof BookingSource>;

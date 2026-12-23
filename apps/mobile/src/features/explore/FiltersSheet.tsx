@@ -80,10 +80,6 @@ export function FiltersSheet({ open, onClose, value, onChange, count }: { open: 
           <SheetChip selected={value.price === "mid"} onPress={() => set({ price: value.price === "mid" ? undefined : "mid" })}>{x.between(naira(PRICE_LOW), naira(PRICE_HIGH))}</SheetChip>
           <SheetChip selected={value.price === "high"} onPress={() => set({ price: value.price === "high" ? undefined : "high" })}>{x.over(naira(PRICE_HIGH))}</SheetChip>
         </Section>
-        <Section title={x.payment}>
-          <SheetChip selected={value.payment === "prepay"} onPress={() => set({ payment: value.payment === "prepay" ? undefined : "prepay" })}>{en.policy.prepay}</SheetChip>
-          <SheetChip selected={value.payment === "pay_at_venue"} onPress={() => set({ payment: value.payment === "pay_at_venue" ? undefined : "pay_at_venue" })}>{en.policy.payAtVenue}</SheetChip>
-        </Section>
         <Section title={en.arena.verified}>
           <SheetChip icon="verified" selected={!!value.verified} onPress={() => set({ verified: !value.verified })}>{x.verifiedOnly}</SheetChip>
         </Section>

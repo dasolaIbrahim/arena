@@ -1,7 +1,7 @@
 // Owner-side fixtures for merchant mode (M01–M10). The ApiClient has no owner endpoints yet, so the phone app reads these
 // through apps/mobile/src/features/merchant/data.ts (its top comment lists the endpoints the backend must add). Legends
 // Court (owner_1, Surulere) runs Pitch A, B and C; the day is the showcase TODAY so screenshots are stable.
-import type { Booking, BookingSource, BookingStatus, Money, PaymentMode } from "@arena/api";
+import type { Booking, BookingSource, BookingStatus, Money } from "@arena/api";
 import { ARENAS, ME, arenaSummary } from "./fixtures";
 import { priceBreakdown } from "./rules";
 import { TODAY, at } from "./showcase";
@@ -11,7 +11,7 @@ export const OWNER = ARENAS[0]!.owner;
 export const OWNER_ARENAS = ARENAS.filter((a) => a.owner.id === OWNER.id);
 
 export type TimelineKind =
-  | "booked_online" | "booked_phone" | "walk_in" | "link_sent" | "link_paid" | "paid" | "marked_paid"
+  | "booked_online" | "booked_phone" | "walk_in" | "link_sent" | "link_paid" | "paid"
   | "checkin_opens" | "checked_in" | "arrival_confirmed" | "released" | "cancelled" | "completed";
 export interface TimelineEvent { at: string; kind: TimelineKind }
 
@@ -33,7 +33,7 @@ const kobo = (naira: number): Money => ({ amount: Math.round(naira * 100), curre
 const shift = (iso: string, minutes: number) => new Date(Date.parse(iso) + minutes * 60_000).toISOString();
 
 interface Who { name: string; phone: string; strikes?: 0 | 1 | 2 }
-interface Opts { source?: BookingSource; paymentMode?: PaymentMode; paid?: boolean; status?: BookingStatus; checkedIn?: boolean; note?: string; code?: string; players?: number }
+interface Opts { source?: BookingSource; paid?: boolean; status?: BookingStatus; checkedIn?: boolean; note?: string; code?: string; players?: number }
 
 let seq = 0;
 function book(arena: (typeof OWNER_ARENAS)[number], date: string, hhmm: string, hours: number, who: Who, o: Opts = {}): OwnerBooking {
@@ -41,16 +41,16 @@ function book(arena: (typeof OWNER_ARENAS)[number], date: string, hhmm: string, 
   const start = at(date, hhmm);
   const end = shift(start, hours * 60);
   const source = o.source ?? "online";
-  const paymentMode = o.paymentMode ?? (source === "online" || source === "payment_link" ? "prepay" : "pay_at_venue");
-  const paid = o.paid ?? paymentMode === "prepay";
-  const online = source === "online" || source === "payment_link";
+  // Every booking on ARENA is paid on Paystack: in the app, or through a payment link for a phone booking. A phone booking
+  // waits unpaid until its link is paid; a walk-in is the owner's own record and never touches ARENA.
+  const online = source !== "walk_in";
+  const paid = o.paid ?? (source === "online" || source === "payment_link");
   const status = o.status ?? "confirmed";
   const timeline: TimelineEvent[] = [];
   const bookedAt = shift(start, source === "walk_in" ? 0 : -(6 + seq) * 60);
   timeline.push({ at: bookedAt, kind: source === "online" ? "booked_online" : source === "offline" ? "booked_phone" : source === "walk_in" ? "walk_in" : "link_sent" });
   if (source === "payment_link" && paid) timeline.push({ at: shift(bookedAt, 25), kind: "link_paid" });
   else if (paid && online) timeline.push({ at: shift(bookedAt, 1), kind: "paid" });
-  else if (paid) timeline.push({ at: shift(start, 5), kind: "marked_paid" });
   if (source !== "walk_in") timeline.push({ at: shift(start, -15), kind: "checkin_opens" });
   if (o.checkedIn) timeline.push({ at: shift(start, -4), kind: "checked_in" });
   if (status === "completed") timeline.push({ at: end, kind: "completed" });
@@ -64,7 +64,6 @@ function book(arena: (typeof OWNER_ARENAS)[number], date: string, hhmm: string, 
     end,
     status,
     source,
-    paymentMode,
     paid,
     price: priceBreakdown(arena.priceWeekday.amount * hours, { online }),
     policy: arena.cancellationPreset,
@@ -83,7 +82,7 @@ const [A, B, C] = OWNER_ARENAS as [typeof ARENAS[number], typeof ARENAS[number],
 
 /**
  * Today at Legends Court, around the showcase clock (5:20 pm): Pitch A has a walk-in on now; Pitch B's 5 pm hasn't
- * checked in (late, release?); Pitch C's 5 pm is on and still owes cash. The rest of the evening is booked ahead.
+ * checked in (late, release?); Pitch C's 5 pm is on. The rest of the evening is booked ahead.
  */
 export const OWNER_BOOKINGS: OwnerBooking[] = [
   book(A, TODAY, "15:00", 1, { name: "Chidi Okafor", phone: "+2348023456701" }, { status: "completed", checkedIn: true }),
@@ -92,10 +91,10 @@ export const OWNER_BOOKINGS: OwnerBooking[] = [
   book(A, TODAY, "19:00", 1, { name: ME.name, phone: ME.phone }, { code: "ARN-7Q2K", players: 4 }),
   book(A, TODAY, "21:00", 1, { name: "Yemi Adewale", phone: "+2348056789704" }, { source: "offline", note: "Wants the lights on early" }),
   book(B, TODAY, "15:00", 1, { name: "Kunle Ojo", phone: "+2348067890705" }, { status: "completed", checkedIn: true }),
-  book(B, TODAY, "17:00", 1, { name: "Tunde Alabi", phone: "+2348078901706", strikes: 1 }, { paymentMode: "pay_at_venue", paid: false }),
+  book(B, TODAY, "17:00", 1, { name: "Tunde Alabi", phone: "+2348078901706", strikes: 1 }),
   book(B, TODAY, "19:00", 2, { name: "Bisi Lawal", phone: "+2348089012707" }, { source: "offline" }),
   book(C, TODAY, "14:00", 1, { name: "Ngozi Eze", phone: "+2348090123708" }, { status: "completed", checkedIn: true }),
-  book(C, TODAY, "17:00", 1, { name: "Ada Nwosu", phone: "+2348101234709" }, { paymentMode: "pay_at_venue", paid: false, status: "live", checkedIn: true }),
+  book(C, TODAY, "17:00", 1, { name: "Ada Nwosu", phone: "+2348101234709" }, { status: "live", checkedIn: true }),
   book(C, TODAY, "19:00", 1, { name: "Funke Ade", phone: "+2348112345710" }, { source: "payment_link" }),
   book(C, TODAY, "20:00", 1, { name: "Dayo Ola", phone: "+2348123456711" }),
 ];
@@ -103,12 +102,18 @@ export const OWNER_BOOKINGS: OwnerBooking[] = [
 export const OWNER_BLOCKS: ArenaBlock[] = [{ id: "blk_1", arenaId: C.id, start: at(TODAY, "15:00"), end: at(TODAY, "16:00"), reason: "maintenance" }];
 
 // ── Earnings
-export type TransactionStatus = "paid" | "pending" | "cash" | "refunded";
+// Every payment goes to ARENA first and is held in escrow; a booking's money is released when its game ends, and ARENA pays
+// each owner what was released the day before, every day (owner, 23 Dec 2026, 02:13: "Payout should happen everyday..
+// holding the money in escrow"). `held` is paid and not yet played; `paid` is played, so released.
+export type TransactionStatus = "paid" | "held" | "pending" | "cash" | "refunded";
 export interface Transaction { id: string; bookingId?: string; at: string; arenaName: string; player: string; source: BookingSource; gross: Money; commission: Money; net: Money; status: TransactionStatus }
 export interface Earnings {
   today: Money;
   week: Money;
-  pendingPayout: Money;
+  /** Paid and held by ARENA until the game is played. */
+  held: Money;
+  /** Released today, paid out tomorrow. */
+  nextPayout: Money;
   paidOut: Money;
   /** Seven days ending today, gross takings per day. */
   days: Array<{ date: string; amount: Money }>;
@@ -119,7 +124,7 @@ const dayBefore = (n: number) => new Date(Date.parse(at(TODAY, "12:00")) - n * 8
 const sum = (ms: Money[]): Money => kobo(ms.reduce((t, m) => t + m.amount, 0) / 100);
 
 function tx(b: OwnerBooking): Transaction {
-  const online = b.source === "online" || b.source === "payment_link";
+  const online = b.source !== "walk_in";
   return {
     id: `tx_${b.id}`,
     bookingId: b.id,
@@ -130,9 +135,28 @@ function tx(b: OwnerBooking): Transaction {
     gross: b.price.slot,
     commission: b.price.commission ?? kobo(0),
     net: b.price.ownerNet ?? b.price.slot,
-    status: b.status === "cancelled" ? "refunded" : !b.paid ? "pending" : online ? "paid" : "cash",
+    status: b.status === "cancelled" ? "refunded" : !b.paid ? "pending" : !online ? "cash" : b.status === "completed" ? "paid" : "held",
   };
 }
+
+/** Paid through ARENA (never a walk-in), so ARENA holds it. */
+const escrowed = (b: OwnerBooking) => b.source !== "walk_in" && b.paid && b.status !== "cancelled" && b.status !== "held" && b.status !== "released";
+/** The game was played, so the money is released and goes out in tomorrow's payout. */
+export const isReleased = (b: OwnerBooking) => escrowed(b) && b.status === "completed";
+/** The game isn't over yet: ARENA still holds the money. */
+export const isHeld = (b: OwnerBooking) => escrowed(b) && b.status !== "completed";
+/** Paystack's cut of the payments in a payout, about 1.5 %. */
+const PAYSTACK_SHARE = 0.015;
+/** What one daily payout is made of for these released bookings, in kobo: the slots, ARENA's fee, Paystack's fees, and what the owner gets. */
+export function payoutOf(bookings: ReadonlyArray<OwnerBooking>) {
+  const count = bookings.length;
+  const gross = bookings.reduce((t, b) => t + b.price.slot.amount, 0);
+  const commission = bookings.reduce((t, b) => t + (b.price.commission?.amount ?? 0), 0);
+  const paystack = Math.round((gross / 100) * PAYSTACK_SHARE) * 100;
+  return { count, gross: kobo(gross / 100), commission: kobo(commission / 100), paystack: kobo(paystack / 100), net: kobo((gross - commission - paystack) / 100) };
+}
+/** Games already paid for on the days after today (the fixtures only carry today's bookings), held until they're played. */
+const HELD_AHEAD = kobo(212_400);
 
 /** Yesterday and the day before, for the transactions list. */
 const EARLIER: OwnerBooking[] = [
@@ -153,8 +177,9 @@ export function earnings(bookings: ReadonlyArray<OwnerBooking> = OWNER_BOOKINGS)
     .filter((b) => b.status !== "held" && b.status !== "released")
     .sort((x, y) => y.start.localeCompare(x.start))
     .map(tx);
-  const pending = sum(transactions.filter((t) => t.status === "paid").map((t) => t.net));
-  return { today, week, pendingPayout: pending, paidOut: kobo(584_250), days, transactions };
+  const nextPayout = payoutOf(bookings.filter(isReleased)).net;
+  const held = kobo((payoutOf(bookings.filter(isHeld)).net.amount + HELD_AHEAD.amount) / 100);
+  return { today, week, held, nextPayout, paidOut: kobo(584_250), days, transactions };
 }
 
 // ── Notifications (M10). Structured, so the app composes the words from @arena/copy.

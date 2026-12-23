@@ -4,10 +4,9 @@
 //   GET    /merchant/bookings?date=YYYY-MM-DD       todayBookings(): { bookings: OwnerBooking[], blocks: ArenaBlock[], takings: Money }
 //   GET    /merchant/bookings/:id                   ownerBooking(id)
 //   POST   /merchant/bookings/:id/arrival           confirmArrival(id)
-//   POST   /merchant/bookings/:id/paid  (+ DELETE)  markPaid(id, paid)
 //   POST   /merchant/bookings/:id/release           releaseBooking(id)       (also api().merchant.release(arenaId), which exists)
-//   POST   /merchant/bookings/:id/cancel            cancelBooking(id)        (full refund; the owner pays the Paystack fee)
-//   POST   /merchant/bookings                       addOfflineBooking(input) (phone bookings; pay at the venue)
+//   POST   /merchant/bookings/:id/cancel            cancelBooking(id)        (full refund, from the payment ARENA holds)
+//   POST   /merchant/bookings                       addOfflineBooking(input) (phone bookings; the player pays by payment link)
 //   POST   /merchant/walk-ins                       walkIn(arenaId, minutes, name) (with api().merchant.markInUse, which exists)
 //   POST   /merchant/payment-links                  createPaymentLink(bookingId) · GET /merchant/payment-links/:id for its status
 //   POST   /merchant/players/:id/block              blockPlayer(playerId)
@@ -73,11 +72,11 @@ const bookingOf = (id: string) => {
 /** The pill's words: the venue, or the one arena the owner chose to run (one they just added too, in review). */
 export const arenaLabel = (merchantArenaId: string | null) => allMyArenas().find((a) => a.id === merchantArenaId)?.name ?? currentOwnerName();
 export const ownerId = OWNER.id;
-/** The business: the demo owner's, or a new owner's from M02. A live binding, kept current as the scenario or the profile changes. */
+/** The business: the demo owner's, or the one an owner start typed in (M02). A live binding: call refreshOwnerName when the profile changes. */
 export let ownerName = currentOwnerName();
 export const refreshOwnerName = () => { ownerName = currentOwnerName(); };
 onScenarios(refreshOwnerName);
-/** A new owner from the owner start (scenario merchant_new): nothing booked, nothing earned, no alerts yet. */
+/** The empty owner (scenario merchant_new, or empty_everything): nothing booked, nothing earned, no alerts. Never the default. */
 const emptyDay = () => is("empty_everything") || isNewOwner();
 
 // ── Reads
@@ -96,15 +95,15 @@ export async function todayBookings(): Promise<TodayData> {
 }
 export const ownerBooking = (id: string) => net(() => structuredClone(bookingOf(id)));
 export const earnings = (): Promise<Earnings> =>
-  net(() => (emptyDay() ? { ...earningsOf([]), days: earningsOf([]).days.map((d) => ({ ...d, amount: { amount: 0, currency: "NGN" as const } })), week: { amount: 0, currency: "NGN" }, pendingPayout: { amount: 0, currency: "NGN" }, paidOut: { amount: 0, currency: "NGN" }, transactions: [] } : earningsOf([...state.bookings.values()])));
+  net(() => (emptyDay() ? { ...earningsOf([]), days: earningsOf([]).days.map((d) => ({ ...d, amount: { amount: 0, currency: "NGN" as const } })), week: { amount: 0, currency: "NGN" }, held: { amount: 0, currency: "NGN" }, nextPayout: { amount: 0, currency: "NGN" }, paidOut: { amount: 0, currency: "NGN" }, transactions: [] } : earningsOf([...state.bookings.values()])));
 export const notifications = (): Promise<MerchantNotification[]> => net(() => (emptyDay() ? [] : state.notifications.map((n) => ({ ...n }))));
 export const verification = (): Promise<Verification> =>
   // Checked on the spot (owner, 22 Dec 2026, 13:33: nothing waits for review): finished sign-up means verified; "Needs a
   // fix" only when the instant NIN or photo check failed. No pending state.
   net(() => {
-    const v = verificationOf({ unverified: is("merchant_unverified") && !state.kycSubmitted && !isNewOwner(), rejected: is("merchant_rejected") && !state.kycSubmitted });
+    const v = verificationOf({ unverified: is("merchant_unverified") && !state.kycSubmitted && !ownerProfile(), rejected: is("merchant_rejected") && !state.kycSubmitted });
     // Checked on the spot: the time is when this owner finished, not the fixture's.
-    const checkedAt = state.kycAt ?? (isNewOwner() ? ownerProfile()?.checkedAt : undefined);
+    const checkedAt = state.kycAt ?? ownerProfile()?.checkedAt;
     return { ...v, ...(checkedAt && v.status === "approved" ? { submittedAt: checkedAt } : {}), badge: state.badge };
   });
 export const paymentLink = (bookingId: string) => net(() => state.links.get(bookingId) ?? null);
@@ -122,16 +121,6 @@ export async function confirmArrival(id: string) {
     push(b, "arrival_confirmed");
     const left = Math.max(5, Math.round((Date.parse(b.end) - Date.now()) / 60_000));
     void api().merchant.markInUse(b.arena.id, left).catch(() => {});
-    return structuredClone(queuedIfOffline(b));
-  }, true);
-}
-
-export async function markPaid(id: string, paid: boolean) {
-  return net(() => {
-    const b = bookingOf(id);
-    b.paid = paid;
-    if (paid) push(b, "marked_paid");
-    else b.timeline = b.timeline.filter((e) => e.kind !== "marked_paid");
     return structuredClone(queuedIfOffline(b));
   }, true);
 }
@@ -182,8 +171,7 @@ export async function walkIn(arenaId: string, minutes: number, name: string, now
     end,
     status: "live",
     source: "walk_in",
-    paymentMode: "pay_at_venue",
-    paid: false,
+    paid: true,
     price: priceBreakdown(Math.round((a.priceWeekday.amount * minutes) / 60), { online: false }),
     policy: a.cancellationPreset,
     players: 10,
@@ -211,9 +199,8 @@ export async function addOfflineBooking(input: OfflineBookingInput) {
       end: input.end,
       status: "confirmed",
       source: "offline",
-      paymentMode: "pay_at_venue",
       paid: false,
-      price: priceBreakdown(input.priceKobo, { online: false }),
+      price: priceBreakdown(input.priceKobo, { online: true }),
       policy: a.cancellationPreset,
       players: 10,
       checkIn: { opensAt: new Date(s - 15 * 60_000).toISOString(), closesAt: new Date(s + 15 * 60_000).toISOString() },
@@ -286,7 +273,7 @@ export function applyArenaEvent(e: RealtimeEvent) {
     const now = Date.now();
     const start = new Date(now).toISOString();
     state.bookings.set(`rt_${now}`, {
-      id: `rt_${now}`, code: `ARN-RT`, arena: arenaSummary(a), start, end: e.liveUntil, status: "live", source: "walk_in", paymentMode: "pay_at_venue", paid: false,
+      id: `rt_${now}`, code: `ARN-RT`, arena: arenaSummary(a), start, end: e.liveUntil, status: "live", source: "walk_in", paid: true,
       price: priceBreakdown(0, { online: false }), policy: a.cancellationPreset, players: e.liveCount, checkIn: { opensAt: start, closesAt: start, checkedInAt: start },
       player: { id: `rt_${now}`, name: en.merchant.lanes.walkIn }, bookedFor: { kind: "me" }, playerPhone: "", playerStrikes: 0, timeline: [{ at: start, kind: "walk_in" }],
     });
@@ -319,14 +306,12 @@ export function toLaneBlocks(bookings: readonly OwnerBooking[], blocks: readonly
   return out;
 }
 
-export type Need = { kind: "release"; booking: OwnerBooking; minutesLate: number } | { kind: "paid"; booking: OwnerBooking };
-/** What the owner must act on now: a late booking (release or confirm) and cash still owed on a game that's on. */
+export type Need = { kind: "release"; booking: OwnerBooking; minutesLate: number };
+/** What the owner must act on now: a late booking (release or confirm). */
 export function needsYou(bookings: readonly OwnerBooking[], now: number): Need[] {
   const out: Need[] = [];
   for (const b of bookings) {
-    const st = bookingState(b, now);
-    if (st === "late") out.push({ kind: "release", booking: b, minutesLate: Math.max(1, Math.floor((now - Date.parse(b.start)) / 60_000)) });
-    else if (st === "live" && b.paymentMode === "pay_at_venue" && !b.paid && b.source !== "walk_in") out.push({ kind: "paid", booking: b });
+    if (bookingState(b, now) === "late") out.push({ kind: "release", booking: b, minutesLate: Math.max(1, Math.floor((now - Date.parse(b.start)) / 60_000)) });
   }
   return out;
 }

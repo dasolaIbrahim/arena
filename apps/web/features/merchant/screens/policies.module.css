@@ -1,7 +1,6 @@
 .page { display: grid; gap: var(--layout-stack-block); }
 .tabs { display: flex; max-width: 480px; }
 .section { display: grid; gap: var(--space-4); }
-.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 /* Radio cards: a quiet step up in tone when chosen, a check in the corner. No outlines. */
 .card {
@@ -25,9 +24,6 @@
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .radio { display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--border-strong) var(--color-line-strong); color: var(--color-text-inverse); transition: background-color var(--duration-change) var(--easing-brand), box-shadow var(--duration-change) var(--easing-brand); }
 .radioOn { background: var(--color-action-go-bg); box-shadow: none; }
-.points { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-.point { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
-.pointIcon { color: var(--color-text-tertiary); }
 .example { display: block; margin-top: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-surface-sunken); color: var(--color-text-primary); }
 .cardOn .example { background: var(--color-surface-base); }
 .current { color: var(--color-text-tertiary); }

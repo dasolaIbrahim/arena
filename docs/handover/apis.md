@@ -31,6 +31,8 @@ The client subscribes with server-sent events at `GET /realtime?channel=…`. Ch
 
 ## 7. Money and payments
 
+**Online only (owner, 23 Dec 2026, about 01:49: "remove the section option because users can weaponize it"; then "remove this rule").** Every booking is paid on Paystack when it is made, at every arena. There is no pay-at-the-arena call, no `paymentMode` on an arena or a booking, no `prepay_required` error and no owner "mark as paid". The "two no-shows, then prepay for 60 days" rule is gone too.
+
 Money is always integer kobo, `{ amount, currency: "NGN" }`, `amount` in kobo,, and the UI never computes it: price breakdowns, refunds and strike fees come from the server. Payments are Paystack only: `bookings.pay(holdId)` returns the authorisation URL the app opens; the booking is confirmed by `confirmPayment` and your Paystack webhook.
 
 ## 8. Test each area

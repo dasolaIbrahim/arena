@@ -17,7 +17,7 @@ interface Arena {
   venueName?: string;      // "Legends Court"                (grouping label only, no schedule, not bookable)
   area: string; address: string; location: { lat: number; lng: number };
   sport: Sport; indoor: boolean; photos: Photo[]; rating: { avg: number; count: number }; verified: boolean;
-  amenities: Amenity[]; paymentMode: PaymentMode; cancellationPreset: CancellationPreset;
+  amenities: Amenity[]; cancellationPreset: CancellationPreset;
   priceWeekday: Money; priceWeekend: Money; bufferMinutes: number;
   status: ArenaStatus; state: ArenaState; liveCount: number; liveUntil?: string;
   owner: OwnerSummary; distanceKm?: number;

@@ -6,14 +6,10 @@ export const naira = (kobo: number): Money => ({ amount: Math.round(kobo), curre
 
 /** ASSUMPTION: the player's service fee is 3 % of the slot (₦12,500 → ₦375, as in the approved tiles). */
 export const SERVICE_FEE_RATE = 0.03;
-/** ASSUMPTION: ARENA's commission on Paystack payments is 5 % of the slot, taken from the owner's side. Cash bookings pay none. */
+/** ASSUMPTION: ARENA's commission on Paystack payments is 5 % of the slot, taken from the owner's side. Money ARENA never handled (a walk-in) pays none. */
 export const COMMISSION_RATE = 0.05;
 /** The slot hold while checking out (BRD: 10 minutes). */
 export const HOLD_MINUTES = 10;
-/** Pay-at-venue no-shows: 2 strikes in 30 days → prepay required for 60 days (BRD). */
-export const STRIKE_WINDOW_DAYS = 30;
-export const PREPAY_DAYS = 60;
-export const STRIKES_FOR_PREPAY = 2;
 
 export function priceBreakdown(slotKobo: number, opts: { online: boolean }): PriceBreakdown {
   const serviceFee = Math.round(slotKobo * SERVICE_FEE_RATE);
@@ -61,7 +57,7 @@ export const policyLine = (p: CancellationPreset) => POLICY_LINE[p];
 
 /**
  * What the player gets back if they cancel now. Who cancels pays the Paystack fee: the player when they cancel, nobody when the
- * owner cancels (full refund). Nothing paid (pay at venue) → nothing to refund.
+ * owner cancels (full refund). Nothing paid (an unpaid payment link) → nothing to refund.
  */
 export function refundPreview(input: { totalKobo: number; paid: boolean; preset: CancellationPreset; hoursBefore: number; cancelledBy: "player" | "owner" }): RefundPreview {
   if (!input.paid) return { refundable: naira(0), paystackFee: naira(0), youGetBack: naira(0), reasonLine: "You haven't paid, so there's nothing to refund" };
@@ -72,11 +68,4 @@ export function refundPreview(input: { totalKobo: number; paid: boolean; preset:
   const refundable = toNaira(input.totalKobo * share, "nearest");
   const fee = refundable > 0 ? Math.min(paystackFee(input.totalKobo), refundable) : 0;
   return { refundable: naira(refundable), paystackFee: naira(fee), youGetBack: naira(refundable - fee), reasonLine: policyLine(input.preset) };
-}
-
-/** Strike count after a pay-at-venue no-show, and whether prepay is now required. Prepaid no-shows get no strike. */
-export function afterNoShow(input: { paymentMode: "prepay" | "pay_at_venue"; strikesIn30Days: number }): { strikes: number; prepayRequired: boolean } {
-  if (input.paymentMode === "prepay") return { strikes: input.strikesIn30Days, prepayRequired: input.strikesIn30Days >= STRIKES_FOR_PREPAY };
-  const strikes = Math.min(input.strikesIn30Days + 1, STRIKES_FOR_PREPAY);
-  return { strikes, prepayRequired: strikes >= STRIKES_FOR_PREPAY };
 }

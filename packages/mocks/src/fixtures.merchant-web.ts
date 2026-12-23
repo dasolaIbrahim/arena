@@ -3,9 +3,9 @@
 // reviews, payouts, blocked players, analytics, tournaments as the organiser sees them, settings. The ApiClient has no owner
 // endpoints yet: the web app reads these through apps/web/app/(merchant)/m/_data.ts, whose TODO(api) comment lists the
 // endpoints the backend must add. Dates hang off the showcase TODAY so screenshots are stable.
-import type { Arena, BookingSource, BookingStatus, Money, PaymentMode } from "@arena/api";
+import type { Arena, BookingSource, BookingStatus, Money } from "@arena/api";
 import { arenaSummary } from "./fixtures";
-import { OWNER_ARENAS, OWNER_BOOKINGS, type OwnerBooking } from "./fixtures.merchant";
+import { OWNER_ARENAS, OWNER_BOOKINGS, earnings, isReleased, payoutOf, type OwnerBooking } from "./fixtures.merchant";
 import { TOURNAMENTS, type Tournament } from "./fixtures.tournaments";
 import { FEED_POSTS, type FeedPostFixture } from "./fixtures.feed";
 import { priceBreakdown } from "./rules";
@@ -46,8 +46,8 @@ const WEEKEND: Pattern[][] = [
 function webBooking(arena: Arena, date: string, hhmm: string, hours: number, source: BookingSource, name: string, seed: number, status: BookingStatus): OwnerBooking {
   const start = at(date, hhmm);
   const end = shift(start, hours * 60);
-  const online = source === "online" || source === "payment_link";
-  const paymentMode: PaymentMode = online ? "prepay" : "pay_at_venue";
+  // Everything but a walk-in is paid on Paystack (a phone booking through a payment link); a walk-in never touches ARENA.
+  const online = source !== "walk_in";
   const weekend = [0, 6].includes(weekdayOf(date));
   const rate = (weekend ? arena.priceWeekend : arena.priceWeekday).amount;
   const played = status === "completed" || status === "live";
@@ -59,7 +59,6 @@ function webBooking(arena: Arena, date: string, hhmm: string, hours: number, sou
     end,
     status,
     source,
-    paymentMode,
     paid: online || played,
     price: priceBreakdown(rate * hours, { online }),
     policy: arena.cancellationPreset,
@@ -110,10 +109,10 @@ export const AVAILABILITY: ArenaAvailability[] = OWNER_ARENAS.map((a, i) => ({
 }));
 
 // ── Policies (W06): who changed what, when.
-export interface PolicyChange { id: string; at: string; by: string; field: "payment" | "cancellation"; from: string; to: string }
+export interface PolicyChange { id: string; at: string; by: string; field: "cancellation"; from: string; to: string }
 export const POLICY_LOG: PolicyChange[] = [
   { id: "pc_1", at: at(dayFrom(-41), "10:12"), by: "Seyi", field: "cancellation", from: "flexible", to: "moderate" },
-  { id: "pc_2", at: at(dayFrom(-120), "18:40"), by: "Seyi", field: "payment", from: "pay_at_venue", to: "prepay" },
+  { id: "pc_2", at: at(dayFrom(-120), "18:40"), by: "Seyi", field: "cancellation", from: "strict", to: "flexible" },
 ];
 
 // ── Reviews (W10)
@@ -141,41 +140,72 @@ export const OWNER_REVIEWS: OwnerReview[] = [
   { id: "rv_9", arenaId: A.id, player: { name: "Ngozi Eze" }, rating: 5, text: "Our team's home now. Lights, turf, staff: all of it.", at: at(dayFrom(-16), "21:50"), tags: ["lighting", "turf", "staff"], reply: { text: "Welcome home.", at: at(dayFrom(-16), "22:30") } },
 ];
 
-// ── Payouts (W15). Rows work for both transfers and split payments; every payout sums its lines.
-export type PayoutStatus = "paid" | "pending" | "scheduled";
-export type PayoutMethod = "transfer" | "split";
-export type PayoutLineKind = "bookings" | "commission" | "paystack" | "refunds" | "tournament";
+// ── Payouts (W15). Every payment goes to ARENA first and is held in escrow; a booking's money is released when its game
+// ends, and every day ARENA pays each owner what was released the day before, by Paystack Transfer (owner, 23 Dec 2026,
+// 02:13: "Payout should happen everyday.. holding the money in escrow"). A payout dated D covers the games played on D − 1.
+// Refunds come out of the held payments, so no payout ever takes money back. Every payout sums its lines.
+export type PayoutStatus = "paid" | "scheduled";
+export type PayoutLineKind = "bookings" | "commission" | "paystack" | "refunds";
 export interface PayoutLine { kind: PayoutLineKind; count?: number; amount: Money }
-export interface Payout { id: string; at: string; amount: Money; status: PayoutStatus; method: PayoutMethod; reference: string; lines: PayoutLine[] }
+export interface Payout { id: string; at: string; amount: Money; status: PayoutStatus; reference: string; lines: PayoutLine[] }
 
-const payout = (id: string, day: number, status: PayoutStatus, method: PayoutMethod, lines: PayoutLine[]): Payout => ({
+const payout = (id: string, day: number, status: PayoutStatus, lines: PayoutLine[]): Payout => ({
   id,
   at: at(dayFrom(day), "09:00"),
   amount: kobo(lines.reduce((t, l) => t + l.amount.amount, 0) / 100),
   status,
-  method,
-  reference: `PAY-${String(240_000 + day * 13 + id.length).slice(-6)}`,
+  reference: `PAY-${String(240_000 + (day + 40) * 13 + id.length).slice(-6)}`,
   lines,
 });
+/** A past day's payout from its takings: the slots, ARENA's fee (5 %), Paystack's fees (1.5 %), and any refunds taken out of the held payments. */
+const daily = (day: number, count: number, gross: number, refunds?: { count: number; naira: number }): Payout =>
+  payout(`po_${1 - day}`, day, "paid", [
+    { kind: "bookings", count, amount: kobo(gross) },
+    { kind: "commission", amount: kobo(-gross * 0.05) },
+    { kind: "paystack", amount: kobo(-Math.round(gross * 0.015)) },
+    ...(refunds ? [{ kind: "refunds" as const, count: refunds.count, amount: kobo(-refunds.naira) }] : []),
+  ]);
+// Today's released games go out tomorrow: the same sum the phone shows as Next payout.
+const released = payoutOf(OWNER_BOOKINGS.filter(isReleased));
+const tomorrow = payout("po_0", 1, "scheduled", [
+  { kind: "bookings", count: released.count, amount: released.gross },
+  { kind: "commission", amount: kobo(-released.commission.amount / 100) },
+  { kind: "paystack", amount: kobo(-released.paystack.amount / 100) },
+]);
+// Newest first: tomorrow's, then the last 14 days. The gross of the payout on day d is what was played on d − 1.
 export const PAYOUTS: Payout[] = [
-  payout("po_7", 3, "scheduled", "transfer", [{ kind: "bookings", count: 19, amount: kobo(236_500) }, { kind: "commission", amount: kobo(-11_825) }, { kind: "paystack", amount: kobo(-3_548) }]),
-  payout("po_6", -1, "pending", "transfer", [{ kind: "bookings", count: 23, amount: kobo(287_000) }, { kind: "commission", amount: kobo(-14_350) }, { kind: "paystack", amount: kobo(-4_305) }, { kind: "refunds", count: 1, amount: kobo(-12_500) }]),
-  payout("po_5", -8, "paid", "transfer", [{ kind: "bookings", count: 31, amount: kobo(389_500) }, { kind: "commission", amount: kobo(-19_475) }, { kind: "paystack", amount: kobo(-5_843) }]),
-  payout("po_4", -15, "paid", "transfer", [{ kind: "bookings", count: 27, amount: kobo(334_000) }, { kind: "commission", amount: kobo(-16_700) }, { kind: "paystack", amount: kobo(-5_010) }, { kind: "tournament", amount: kobo(-50_000) }]),
-  payout("po_3", -22, "paid", "split", [{ kind: "bookings", count: 29, amount: kobo(362_500) }, { kind: "commission", amount: kobo(-18_125) }, { kind: "paystack", amount: kobo(-5_438) }, { kind: "refunds", count: 2, amount: kobo(-23_500) }]),
-  payout("po_2", -29, "paid", "split", [{ kind: "bookings", count: 25, amount: kobo(306_000) }, { kind: "commission", amount: kobo(-15_300) }, { kind: "paystack", amount: kobo(-4_590) }]),
+  tomorrow,
+  daily(0, 9, 112_500),
+  daily(-1, 6, 67_000, { count: 1, naira: 12_500 }),
+  daily(-2, 12, 143_500),
+  daily(-3, 8, 98_000),
+  daily(-4, 10, 121_500),
+  daily(-5, 7, 86_000),
+  daily(-6, 9, 104_000),
+  daily(-7, 11, 131_500),
+  daily(-8, 8, 92_500, { count: 2, naira: 23_500 }),
+  daily(-9, 10, 118_000),
+  daily(-10, 7, 77_500),
+  daily(-11, 12, 149_000),
+  daily(-12, 9, 101_500),
+  daily(-13, 10, 126_000),
 ];
+const paidNet = PAYOUTS.filter((p) => p.status === "paid").reduce((t, p) => t + p.amount.amount, 0);
 export const BALANCE = {
-  pending: kobo(PAYOUTS.filter((p) => p.status !== "paid").reduce((t, p) => t + p.amount.amount, 0) / 100),
-  nextPayoutAt: at(dayFrom(3), "09:00"),
-  paidThisMonth: kobo(1_184_250),
-  method: { kind: "transfer" as PayoutMethod, bank: "GTBank", last4: "4417", holder: "Legends Court Sports Ltd" },
+  /** Paid by players and held by ARENA until their games are played. */
+  held: earnings().held,
+  /** Released today, lands tomorrow. */
+  nextPayout: tomorrow.amount,
+  nextPayoutAt: tomorrow.at,
+  /** The 14 days listed, plus 1 to 9 Dec (not listed). */
+  paidThisMonth: kobo(Math.round(paidNet / 100) + 905_000),
+  method: { bank: "GTBank", last4: "4417", holder: "Legends Court Sports Ltd" },
 };
 
 // ── Blocked players (W12)
 export interface BlockedPlayer { id: string; name: string; phone: string; reason: string; at: string; by: string }
 export const BLOCKED_PLAYERS: BlockedPlayer[] = [
-  { id: "bp_1", name: "Victor Agu", phone: "+2348033334444", reason: "Didn't pay after two pay-at-venue games", at: at(dayFrom(-18), "20:45"), by: "Seyi" },
+  { id: "bp_1", name: "Victor Agu", phone: "+2348033334444", reason: "Abuse towards staff at the gate", at: at(dayFrom(-18), "20:45"), by: "Seyi" },
   { id: "bp_2", name: "Sammy Idowu", phone: "+2348055556666", reason: "Fight on Pitch B, 2 November", at: at(dayFrom(-47), "21:30"), by: "Kemi" },
   { id: "bp_3", name: "Gbenga Oke", phone: "+2348077778888", reason: "Three no-shows in a month", at: at(dayFrom(-63), "10:15"), by: "Seyi" },
 ];

@@ -1,7 +1,7 @@
 // More: Your arenas first (owner, 22 Dec 2026: "i cant fint add arena in merchant mobile"), verification, the arena link,
 // the web dashboard, the tips again, and the way back to player mode (M01's reverse wipe starts where the owner pressed).
-// No scenario switch here (owner, 22 Dec 2026, 13:42: "remove the Scenerio badges from all UI"): the new owner's state
-// comes from the owner start itself, and Switch to player or an owner log-in ends it (./arenas.ts endNewOwner).
+// No scenario switch here (owner, 22 Dec 2026, 13:42: "remove the Scenerio badges from all UI"): the owner side opens
+// full, and empty states come from the Scenarios sheet or ?scenario= only (./arenas.ts isNewOwner).
 import type { ReactNode } from "react";
 import { Linking, View, type GestureResponderEvent } from "react-native";
 import { useRouter } from "expo-router";

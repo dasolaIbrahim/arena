@@ -2,7 +2,7 @@
 // Screens import ApiClient from @arena/api and get an instance from one place, so the real http client swaps in later.
 export { createMockClient } from "./client";
 export { ARENAS, ME, HERE, arenaSummary, demoBooking } from "./fixtures";
-export { SCENARIOS, SCENARIO_GROUPS, initScenarios, scenarios, is, setScenarios, toggleScenario, onScenarios } from "./scenarios";
+export { SCENARIOS, SCENARIO_GROUPS, dropSavedScenario, initScenarios, scenarios, is, setScenarios, toggleScenario, onScenarios } from "./scenarios";
 export type { Scenario } from "./scenarios";
 export * from "./rules";
 export * as showcase from "./showcase";
@@ -14,7 +14,7 @@ export { TOURNAMENTS, type Tournament, type TournamentStatus, type TournamentFor
 export { bracketSize, byesFor, knockoutRoundsFor, leagueGames, leagueMatchdays, planEnd, playerTournamentSeeds, readyToScore, renameInRun, roundRobin, scoreRun, standingsFrom, startRun, type RunLabels } from "./tournaments.run";
 export { FEED_POSTS, type FeedPostFixture, type FeedMediaFixture } from "./fixtures.feed";
 export { NOTIFICATIONS, PLAYER_STATS, PLAYER_SPORTS, SAVED_ARENA_IDS, CARD_LAST4, type PlayerNotification, type PlayerNotificationType, type PlayerNotificationAction } from "./fixtures.notifications";
-export { bookingsOn, dayFrom, weekdayOf, weekOf, AVAILABILITY, POLICY_LOG, OWNER_REVIEWS, PAYOUTS, BALANCE, BLOCKED_PLAYERS, ANALYTICS, OWNER_TOURNAMENTS, OWNER_FEED, BADGE, SETTINGS, type HoursKind, type WeeklyHours, type HoursOverride, type ArenaAvailability, type PolicyChange, type ReviewTag, type OwnerReview, type PayoutStatus, type PayoutMethod, type PayoutLineKind, type PayoutLine, type Payout, type BlockedPlayer, type Analytics, type OwnerTournamentStatus, type OwnerTeam, type Announcement, type OwnerTournament, type OwnerFeedPost, type ContactRole, type Contact, type SupportMessage } from "./fixtures.merchant-web";
+export { bookingsOn, dayFrom, weekdayOf, weekOf, AVAILABILITY, POLICY_LOG, OWNER_REVIEWS, PAYOUTS, BALANCE, BLOCKED_PLAYERS, ANALYTICS, OWNER_TOURNAMENTS, OWNER_FEED, BADGE, SETTINGS, type HoursKind, type WeeklyHours, type HoursOverride, type ArenaAvailability, type PolicyChange, type ReviewTag, type OwnerReview, type PayoutStatus, type PayoutLineKind, type PayoutLine, type Payout, type BlockedPlayer, type Analytics, type OwnerTournamentStatus, type OwnerTeam, type Announcement, type OwnerTournament, type OwnerFeedPost, type ContactRole, type Contact, type SupportMessage } from "./fixtures.merchant-web";
 export { SPONSORED, type SponsoredListing, type SponsoredPlacement, type SponsoredAction } from "./fixtures.sponsored";
 export { ACCOLADE_ART, ACCOLADE_KINDS, BADGES, BADGE_GROUPS, NEW_PLAYER_PROGRESS, PLAYER_PROGRESS, POINTS, levelFor, type Accolade, type AccoladeKind, type BadgeDef, type BadgeGroup, type BadgeId, type BadgeState, type LevelTier, type MedalArt, type MedalGlyph, type MedalTier, type PlayerProgress, type WeekRing } from "./fixtures.game";
 export { NEW_OWNER_REFERRAL, NEW_PLAYER_REFERRAL, OWNER_REFERRAL, OWNER_REFERRAL_HISTORY, PLAYER_REFERRAL, PLAYER_REFERRAL_HISTORY, REFERRAL_REWARD, referralCode, type OwnerReferral, type PlayerReferral, type RedeemedCode } from "./fixtures.referral";
@@ -22,7 +22,7 @@ export { BADGE_SHAPES, CREST_TONES, TEAM_NAME, TEAM_PHOTOS, TEAM_SEEDS, derivedA
 export { teamGet, teamList, teamPut, teamRemove, teamAvatarFor, teamReset, teamSummaries, teamSummary } from "./teams";
 export { shareFallback, shareFor, shareIsBuilt, shareItem, shareItems, type InviteInput } from "./share";
 export {
-  ADMINS, ADMIN_ME, ADMIN_VENUES, ADMIN_VENUE_LIST, MODERATION, DISPUTES, TRANSACTIONS, PAYOUT_REPORTS, PEOPLE, DAILY_REPORT, REPORT_METRICS, REPORT_DIMENSIONS, REPORT_RANGES, SCHEDULED_REPORTS,
+  ADMINS, ADMIN_ME, ADMIN_VENUES, ADMIN_VENUE_LIST, MODERATION, DISPUTES, TRANSACTIONS, PAYOUT_REPORTS, ESCROW_HELD, PEOPLE, DAILY_REPORT, REPORT_METRICS, REPORT_DIMENSIONS, REPORT_RANGES, SCHEDULED_REPORTS,
   HEALTH_OK, HEALTH_INCIDENT, BOOKINGS_TODAY, buildReport, isMoneyMetric,
   type AdminRole, type AdminUser, type Decision, type AdminVenue, type FlagReason, type ModRisk, type ModKind, type ModOutcome, type ModUser, type ModItem,
   type CheckInResult, type CheckInAttempt, type OwnerLogKind, type OwnerLogEntry, type DisputeOutcome, type DisputePlayer, type DisputeCase,

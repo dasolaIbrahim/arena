@@ -26,7 +26,7 @@ export function Bookings() {
         </Spec>
         <Spec label="Price · hold timer">
           <div className={s.phone}>
-            <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} paymentMode={A.live.paymentMode} />
+            <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} />
             <HoldTimer expiresAt={holdEnds} />
             <HoldTimer expiresAt={holdLow} />
           </div>

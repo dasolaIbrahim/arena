@@ -1,5 +1,5 @@
 // P11 Checkout: honest money. The hold clock, what you're booking and for whom, the breakdown, the policy in naira,
-// then one button: Pay, or Confirm when you pay at the venue.
+// then one button: Pay. Every booking is paid online, on Paystack, when it is made (owner, 23 Dec 2026).
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -36,7 +36,6 @@ export function Checkout({ holdId }: { holdId: string }) {
   const teams = useBookableTeams();
   const bookFor: BookFor = hold?.bookedFor.kind === "team" ? { kind: "team", teamId: hold.bookedFor.team.id } : { kind: "me" };
   const forValue = bookFor.kind === "team" ? bookFor.teamId : "me";
-  const prepay = hold ? hold.price.commission !== undefined && hold.price.commission.amount > 0 : true;
   const offline = sc.has("offline");
   const now = useNow();
   const minutes = hold ? Math.max(1, Math.round((Date.parse(hold.expiresAt) - now) / 60_000)) : 10;
@@ -73,8 +72,7 @@ export function Checkout({ holdId }: { holdId: string }) {
     onSuccess: done,
     onError: fail,
   });
-  const confirmVenue = useMutation({ mutationFn: () => api().bookings.confirmPayAtVenue(hold!.id), onSuccess: done, onError: fail });
-  const busy = pay.isPending || confirmVenue.isPending;
+  const busy = pay.isPending;
 
   const dim = useAnimatedStyle(() => ({ opacity: withTiming(expired ? 0.4 : 1, { duration: dur.change, easing: ease }) }), [expired]);
 
@@ -108,9 +106,7 @@ export function Checkout({ holdId }: { holdId: string }) {
         ) : late ? null : (
           <View style={{ gap: space[2] }}>
             {phase === "confirming" && <Animated.View entering={fadeIn(dur.change)}><T v="caption" tone="secondary" style={{ textAlign: "center" }} accessibilityLiveRegion="polite">{en.payment.confirming}</T></Animated.View>}
-            {prepay
-              ? <Button variant="go" price={naira(hold.price.total.amount)} loading={busy} disabled={offline} reason={offline ? en.offline.pay : undefined} onPress={() => pay.mutate()}>{en.core.checkout.payLabel}</Button>
-              : <Button variant="go" loading={busy} disabled={offline} reason={offline ? en.offline.pay : undefined} onPress={() => confirmVenue.mutate()}>{en.core.checkout.confirm}</Button>}
+            <Button variant="go" price={naira(hold.price.total.amount)} loading={busy} disabled={offline} reason={offline ? en.offline.pay : undefined} onPress={() => pay.mutate()}>{en.core.checkout.payLabel}</Button>
           </View>
         )}
     </>
@@ -120,7 +116,7 @@ export function Checkout({ holdId }: { holdId: string }) {
     <BarScreen bar={bar}>
       <TopBar onBack="router" />
       <Animated.View style={[{ marginTop: stack.item, gap: stack.block }, dim]} pointerEvents={expired ? "none" : "auto"}>
-        {prepay && !late && <HoldTimer expiresAt={hold.expiresAt} totalMs={minutes * 60_000} onExpire={() => setExpired({ taken: false })} />}
+        {!late && <HoldTimer expiresAt={hold.expiresAt} totalMs={minutes * 60_000} onExpire={() => setExpired({ taken: false })} />}
 
         <View style={{ gap: stack.pair }}>
           {a ? <T v="titleM">{arenaName(a)}</T> : <Skeleton width="60%" height={24} />}
@@ -138,15 +134,16 @@ export function Checkout({ holdId }: { holdId: string }) {
           </View>
         )}
 
-        <PriceBreakdown price={hold.price} policy={a?.cancellationPreset} paymentMode={prepay ? "prepay" : "pay_at_venue"} />
+        <PriceBreakdown price={hold.price} policy={a?.cancellationPreset} />
+        <T v="caption" tone="tertiary">{en.core.checkout.escrow}</T>
 
         <Press onPress={() => setCancelSheet(true)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
           <T v="label" tone="link">{en.core.checkout.whatIfCancel}</T>
         </Press>
 
         <View style={{ gap: stack.pair }}>
-          <T v="bodyStrong">{prepay ? en.core.checkout.paystack : en.core.checkout.atVenue(naira(hold.price.total.amount))}</T>
-          <T v="caption" tone="secondary">{prepay ? en.core.checkout.paystackWays : en.core.checkout.strikeRule}</T>
+          <T v="bodyStrong">{en.core.checkout.paystack}</T>
+          <T v="caption" tone="secondary">{en.core.checkout.paystackWays}</T>
         </View>
 
         {failure && <Banner tone="warning">{failure}</Banner>}
@@ -165,14 +162,10 @@ export function Checkout({ holdId }: { holdId: string }) {
       <BottomSheet open={cancelSheet} onClose={() => setCancelSheet(false)} title={en.core.checkout.whatIfCancel} closeLabel={en.menu.close}>
         <View style={{ gap: stack.group, paddingBottom: space[2] }}>
           <PolicyBadge name={en.policyName[preset]} line={en.policy[preset]} infoLabel="" />
-          {prepay ? (
-            <View style={{ gap: stack.item }}>
-              <T v="body">{preset === "strict" ? en.core.checkout.cancelStrict(when) : en.core.checkout.cancelExample(when, naira(hold.price.slot.amount))}</T>
-              {preset !== "strict" && <T v="caption" tone="secondary">{preset === "moderate" ? en.core.checkout.cancelAfter(when) : en.core.checkout.cancelAfterAll(when)}</T>}
-            </View>
-          ) : (
-            <T v="body">{en.core.checkout.cancelVenue}</T>
-          )}
+          <View style={{ gap: stack.item }}>
+            <T v="body">{preset === "strict" ? en.core.checkout.cancelStrict(when) : en.core.checkout.cancelExample(when, naira(hold.price.slot.amount))}</T>
+            {preset !== "strict" && <T v="caption" tone="secondary">{preset === "moderate" ? en.core.checkout.cancelAfter(when) : en.core.checkout.cancelAfterAll(when)}</T>}
+          </View>
         </View>
       </BottomSheet>
     </BarScreen>

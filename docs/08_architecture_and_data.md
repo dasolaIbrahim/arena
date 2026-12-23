@@ -41,7 +41,6 @@ type ID = string;
 type Sport = 'football5' | 'basketball' | 'tennis' | 'volleyball' | 'padel' | 'track' | 'swimming';
 type ArenaStatus = 'live' | 'available' | 'full' | 'ask' | 'closed';          // arena-level summary
 type ArenaState = 'available' | 'booked' | 'live' | 'blocked' | 'closed';   // what the arena is doing now (docs/14: the arena is the unit)
-type PaymentMode = 'prepay' | 'pay_at_venue';
 type CancellationPreset = 'flexible' | 'moderate' | 'strict';
 type BookingSource = 'online' | 'offline' | 'walk_in' | 'payment_link';
 type BookingStatus = 'held' | 'released' | 'confirmed' | 'live' | 'completed' | 'cancelled' | 'no_show' | 'disputed';
@@ -49,19 +48,19 @@ type BookingStatus = 'held' | 'released' | 'confirmed' | 'live' | 'completed' | 
 interface Money { amount: number; currency: 'NGN' }   // amount in kobo
 interface Arena { id: ID; slug: string; name: string; area: string; address: string; location: { lat: number; lng: number };
   sports: Sport[]; indoor: boolean; photos: Photo[]; rating: { avg: number; count: number }; verified: boolean;
-  amenities: Amenity[]; paymentMode: PaymentMode; cancellationPreset: CancellationPreset; priceFrom: Money;
+  amenities: Amenity[]; cancellationPreset: CancellationPreset; priceFrom: Money;
   status: ArenaStatus; state: ArenaState; liveUntil?: string; liveCount: number; venueName?: string; siblings?: ArenaSummary[]; priceWeekday: Money; priceWeekend: Money; owner: OwnerSummary; bufferMinutes: number; distanceKm?: number }
 interface Court { id: ID; arenaId: ID; name: string; sport: Sport; priceWeekday: Money; priceWeekend: Money; state: CourtState; liveUntil?: string }
 interface Slot { arenaId: ID; start: string; end: string; state: 'free' | 'taken' | 'live' | 'held_by_me' | 'past'; price: Money }
 interface PriceBreakdown { slot: Money; serviceFee: Money; discount?: Money; total: Money; ownerNet?: Money; commission?: Money }
 interface Hold { id: ID; slot: Slot; expiresAt: string }
 interface Booking { id: ID; code: string; arena: ArenaSummary; start: string; end: string; status: BookingStatus;
-  source: BookingSource; paymentMode: PaymentMode; paid: boolean; price: PriceBreakdown; policy: CancellationPreset;
+  source: BookingSource; paid: boolean; price: PriceBreakdown; policy: CancellationPreset;
   checkIn: { opensAt: string; closesAt: string; checkedInAt?: string; confirmedByOwnerAt?: string };
   strike?: Strike; refund?: Refund; player: PlayerSummary }
 interface RefundPreview { refundable: Money; paystackFee: Money; youGetBack: Money; reasonLine: string }
 interface Strike { id: ID; bookingId: ID; issuedAt: string; expiresAt: string; count: 1 | 2; dispute?: Dispute }
-interface PlayerStanding { strikesIn30Days: 0 | 1 | 2; prepayRequiredUntil?: string; blockedByArenaIds: ID[] }
+interface PlayerStanding { strikesIn30Days: 0 | 1 | 2; blockedByArenaIds: ID[] }
 interface Tournament { id: ID; slug: string; name: string; sport: Sport; arena: ArenaSummary; format: 'knockout' | 'league' | 'groups_knockout';
   startsAt: string; endsAt: string; fee: Money; prize?: string; spots: { total: number; left: number };
   status: 'open' | 'few' | 'full' | 'closed' | 'ongoing' | 'finished' | 'cancelled' }  // publishes at once; no approval state (owner, 22 Dec 2026)
@@ -74,11 +73,11 @@ interface ApiClient {
   auth: { signUp(id, password): Promise<Session>; logIn(id, password): Promise<Session>; withProvider(provider, idToken): Promise<Session & { isNew }>;
     requestPasswordReset(id): Promise<void>; resetPassword(token, password): Promise<Session>; me(): Promise<User>; savePrefs(prefs): Promise<User> };  // passwords, never a code
   arenas: { search(q: SearchQuery): Promise<Page<Arena>>; get(id): Promise<Arena>; availability(arenaId, date, durationMin): Promise<Slot[]> };
-  bookings: { hold(slot): Promise<Hold>; pay(holdId): Promise<PaystackInit>; confirmPayAtVenue(slot): Promise<Booking>;
+  bookings: { hold(slot): Promise<Hold>; pay(holdId): Promise<PaystackInit>;
     list(filter): Promise<Booking[]>; get(id): Promise<Booking>; refundPreview(id): Promise<RefundPreview>; cancel(id): Promise<Booking>;
     checkIn(id, coords): Promise<Booking>; dispute(strikeId, input): Promise<Dispute> };
   merchant: { today(arenaId): Promise<TodayView>; markInUse(arenaId, minutes): Promise<Arena>; addOffline(input): Promise<Booking>;
-    paymentLink(bookingId, amount): Promise<PaymentLink>; markPaid(id): Promise<Booking>; confirmArrival(id): Promise<Booking>; release(id): Promise<Booking> };
+    paymentLink(bookingId, amount): Promise<PaymentLink>; confirmArrival(id): Promise<Booking>; release(id): Promise<Booking> };
   tournaments: {...}; feed: {...}; reviews: {...}; notifications: {...}; admin: {...};
   realtime: { subscribe(channel: `arena:${ID}` | `merchant:${ID}`, cb: (e: ArenaChanged | BookingChanged) => void): Unsubscribe };
 }
@@ -89,7 +88,7 @@ interface ApiClient {
 - **Scenario switcher** (dev menu: shake the device or ⌘D on mobile; a floating panel on web, hidden in production builds). Scenarios:
   - `new_user`, `returning_user`, `password_wrong`, `account_exists`, `provider_cancelled`
   - `has_upcoming_booking`, `checkin_open`, `checkin_far`, `checkin_too_early`, `checkin_closed`, `location_denied`
-  - `strike_1`, `prepay_required`, `blocked_by_arena`
+  - `strike_1`, `blocked_by_arena` (`prepay_required` removed 23 Dec 2026: every booking is paid online)
   - `hold_expiring` (timer starts at 1:05), `hold_expired`, `payment_failed`, `late_payment_refund`, `slot_conflict_realtime`
   - `offline`, `slow_network`, `server_error`, `empty_everything`
   - `merchant_new`, `merchant_unverified`, `merchant_rejected` (`merchant_pending` and `tournament_pending_approval` removed 22 Dec 2026: nothing an owner submits waits for review)

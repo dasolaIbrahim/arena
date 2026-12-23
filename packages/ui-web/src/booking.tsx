@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ticketState, type Booking, type CancellationPreset, type PaymentMode, type PriceBreakdown as Price, type Slot, type TicketState } from "@arena/api";
+import { ticketState, type Booking, type CancellationPreset, type PriceBreakdown as Price, type Slot, type TicketState } from "@arena/api";
 export { ticketState, type TicketState };
 import type { Status } from "@arena/brand";
 import { en } from "@arena/copy";
@@ -120,7 +120,7 @@ export function SlotPicker({ days, date, today, onDate, duration, onDuration, sl
 }
 
 /** The same rows everywhere: checkout, cancel, the owner's view. */
-export function PriceBreakdown({ price, policy, paymentMode }: { price: Price; policy?: CancellationPreset; paymentMode?: PaymentMode }) {
+export function PriceBreakdown({ price, policy }: { price: Price; policy?: CancellationPreset }) {
   return (
     <div className={s.breakdown}>
       <dl className={s.lines}>
@@ -129,11 +129,7 @@ export function PriceBreakdown({ price, policy, paymentMode }: { price: Price; p
         {price.discount && <div className={s.line}><dt className="t-body">{en.book.discount}</dt><dd className="t-body">-{naira(price.discount.amount)}</dd></div>}
         <div className={cx(s.line, s.totalLine)}><dt className="t-body-strong">{en.book.total}</dt><dd className="t-score-m">{naira(price.total.amount)}</dd></div>
       </dl>
-      {(policy || paymentMode) && (
-        <p className={cx("t-caption", s.secondary)}>
-          {[policy && en.policy[policy], paymentMode && (paymentMode === "prepay" ? en.policy.prepay : en.policy.payAtVenue)].filter(Boolean).join(" · ")}
-        </p>
-      )}
+      {policy && <p className={cx("t-caption", s.secondary)}>{en.policy[policy]}</p>}
     </div>
   );
 }
@@ -199,7 +195,7 @@ export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now }:
       <dl className={s.ticketRows}>
         <div><dt className={cx("t-caption", s.onPanelMuted)}>{en.ticket.date}</dt><dd className="t-body">{t !== undefined ? `${rel(b.start)} · ${day(b.start)}` : day(b.start)}</dd></div>
         <div><dt className={cx("t-caption", s.onPanelMuted)}>{en.ticket.players}</dt><dd className="t-body">{b.players}</dd></div>
-        <div><dt className={cx("t-caption", s.onPanelMuted)}>{en.ticket.payment}</dt><dd className="t-body">{b.paid ? `${en.ticket.paid} · ${naira(b.price.total.amount)}` : `${en.ticket.payAtVenue} · ${naira(b.price.total.amount)}`}</dd></div>
+        <div><dt className={cx("t-caption", s.onPanelMuted)}>{en.ticket.payment}</dt><dd className="t-body">{`${en.ticket.paid} · ${naira(b.price.total.amount)}`}</dd></div>
       </dl>
       <div className={s.perf} aria-hidden="true"><span className={s.notch} /><span className={cx(s.notch, s.notchR)} /></div>
       <footer className={s.ticketFoot}>

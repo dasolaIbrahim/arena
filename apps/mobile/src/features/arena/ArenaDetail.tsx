@@ -189,10 +189,7 @@ export function ArenaDetail({ id }: { id: string }) {
                 <View style={{ padding: space[5], borderRadius: radius.md, backgroundColor: c.surface.base }}>
                   <PolicyBadge name={en.policyName[a.cancellationPreset]} line={en.policy[a.cancellationPreset]} infoLabel={en.core.arena.policyInfo} onInfo={() => setPolicySheet(true)} />
                   <View style={{ height: 1, backgroundColor: c.line.divider, marginVertical: space[4] }} />
-                  <View style={{ gap: stack.pair }}>
-                    <T v="bodyStrong">{a.paymentMode === "prepay" ? en.policy.prepay : en.policy.payAtVenue}</T>
-                    {a.paymentMode === "prepay" && <T v="body" tone="secondary">{en.core.checkout.paystackWays}</T>}
-                  </View>
+                  <T v="body" tone="secondary">{en.core.arena.payLine}</T>
                 </View>
 
                 {a.status !== "closed" && !blocked && (

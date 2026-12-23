@@ -1,5 +1,5 @@
 "use client";
-// A07 Payments: every Paystack charge against what ARENA has, the mismatches on their own tab, the payout reports, filters
+// A07 Payments: every Paystack charge against what ARENA has, the mismatches on their own tab, the daily payout reports, filters
 // by date, arena and state, and a CSV built here from the rows on screen. A row opens the charge in a drawer with the two
 // sides (Paystack says · ARENA has) and the ways to resolve it; each resolution is stamped with who and when.
 import { useEffect, useMemo, useState } from "react";
@@ -8,7 +8,7 @@ import type { IconName } from "@arena/icons";
 import { day, naira } from "@arena/format";
 import { ADMIN_VENUE_LIST, type PaystackTx, type PayoutReport, type Resolution, type TxState, type WebhookStatus } from "@arena/mocks";
 import { Button, DataTable, EmptyState, SegmentedControl, SideDrawer, cx, type Column } from "@arena/ui-web";
-import { replayWebhook, resolveTransaction, useAdminAction, usePayoutReports, useTransactions } from "../data";
+import { replayWebhook, resolveTransaction, useAdminAction, useEscrowHeld, usePayoutReports, useTransactions } from "../data";
 import { TableKeys } from "../keys";
 import { ActivityLine, Fact, Mark, PageHead, PageSkeleton, Panel, QueryState, ReasonDialog, Select, downloadCsv, isToday, useAdminNow, useFail, whenAt, type MarkTone } from "../shared";
 import { useAdminUi, usePendingCase } from "../ui";
@@ -23,7 +23,7 @@ const DAYS: Record<Range, number> = { today: 1, d7: 7, d30: 30 };
 const TX_STATES: TxState[] = ["matched", "mismatch", "refunded", "pending", "failed"];
 const STATE: Record<TxState, { icon: IconName; tone: MarkTone }> = { matched: { icon: "check", tone: "ok" }, mismatch: { icon: "alert", tone: "warn" }, refunded: { icon: "card", tone: "quiet" }, pending: { icon: "clock", tone: "quiet" }, failed: { icon: "close", tone: "bad" } };
 const HOOK: Record<WebhookStatus, { icon: IconName; tone: MarkTone }> = { ok: { icon: "check", tone: "ok" }, failed: { icon: "alert", tone: "bad" }, late: { icon: "clock", tone: "warn" } };
-const PAYOUT: Record<PayoutReport["status"], { icon: IconName; tone: MarkTone }> = { paid: { icon: "check", tone: "ok" }, scheduled: { icon: "calendar", tone: "quiet" }, pending: { icon: "clock", tone: "quiet" } };
+const PAYOUT: Record<PayoutReport["status"], { icon: IconName; tone: MarkTone }> = { paid: { icon: "check", tone: "ok" }, scheduled: { icon: "calendar", tone: "quiet" } };
 type Dialog = { how: Resolution; tx: PaystackTx; amount: number } | null;
 const expectedOf = (t: PaystackTx) => t.mismatch?.expected?.amount ?? t.matched?.expected.amount;
 const hookLabel = (t: PaystackTx) => (t.webhook.status === "failed" ? A.webhook.failed(t.webhook.attempts) : A.webhook[t.webhook.status]);
@@ -34,6 +34,7 @@ export function Payments() {
   const fail = useFail();
   const tx = useTransactions();
   const payouts = usePayoutReports();
+  const escrow = useEscrowHeld();
   const [tab, setTab] = useState<Tab>("all");
   const [range, setRange] = useState<Range>("d7");
   const [venue, setVenue] = useState("all");
@@ -77,7 +78,7 @@ export function Payments() {
     ];
   }, [tab, now]);
   const payoutCols: Column<PayoutReport>[] = [
-    { key: "week", label: A.payoutCols.week, render: (p) => day(p.weekOf) },
+    { key: "date", label: A.payoutCols.date, render: (p) => day(p.date) },
     { key: "venues", label: A.payoutCols.venues, align: "end", render: (p) => p.venues },
     { key: "gross", label: A.payoutCols.gross, align: "end", render: (p) => naira(p.gross.amount) },
     { key: "commission", label: A.payoutCols.commission, align: "end", render: (p) => naira(p.commission.amount) },
@@ -90,7 +91,7 @@ export function Payments() {
   const exportCsv = () => {
     if (tab === "payouts") {
       const P = A.payoutCols;
-      downloadCsv("arena-payouts", [P.week, P.venues, P.gross, P.commission, P.fees, P.refunds, P.net, P.state], (payouts.data ?? []).map((p) => [p.weekOf, p.venues, p.gross.amount / 100, p.commission.amount / 100, p.paystackFees.amount / 100, p.refunds.amount / 100, p.net.amount / 100, A.payoutState[p.status]]));
+      downloadCsv("arena-payouts", [P.date, P.venues, P.gross, P.commission, P.fees, P.refunds, P.net, P.state], (payouts.data ?? []).map((p) => [p.date, p.venues, p.gross.amount / 100, p.commission.amount / 100, p.paystackFees.amount / 100, p.refunds.amount / 100, p.net.amount / 100, A.payoutState[p.status]]));
     } else {
       const K = A.cols;
       downloadCsv(`arena-${tab}-${range}`, [K.time, K.reference, K.payer, K.amount, K.matched, K.state, K.kind, K.expected, K.webhook, K.channel], rows.map((t) => { const e = expectedOf(t); return [t.at, t.reference, t.payer, t.amount.amount / 100, t.matched?.label ?? "", A.state[t.state], t.mismatch ? A.mismatch[t.mismatch.kind] : "", e === undefined ? "" : e / 100, hookLabel(t), A.channel[t.channel]]; }));
@@ -121,7 +122,12 @@ export function Payments() {
 
       {tab === "payouts" ? (
         <QueryState q={payouts} skeleton={<PageSkeleton rows={1} />}>
-          {(list) => <TableKeys><DataTable label={A.segments.payouts} density="dense" columns={payoutCols} rows={list} getId={(p) => p.id} getName={(p) => day(p.weekOf)} /></TableKeys>}
+          {(list) => (
+            <>
+              {escrow.data && <p className={cx("t-body", s.escrow)}>{A.escrow(naira(escrow.data.amount), naira(list.find((p) => p.status === "scheduled")?.net.amount ?? 0))}</p>}
+              <TableKeys><DataTable label={A.segments.payouts} density="dense" columns={payoutCols} rows={list} getId={(p) => p.id} getName={(p) => day(p.date)} /></TableKeys>
+            </>
+          )}
         </QueryState>
       ) : (
         <QueryState q={tx} skeleton={<PageSkeleton rows={1} />}>

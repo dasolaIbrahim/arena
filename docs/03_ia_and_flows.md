@@ -74,7 +74,7 @@ All three are SSR, mobile-first, and have OG images.
 
 ## Critical flows (Mermaid; Claude Code may render these on a dev page)
 
-### F1 Book an arena (prepay)
+### F1 Book an arena (always paid online)
 ```mermaid
 flowchart LR
   H[Home / Explore] --> A[Arena detail]
@@ -87,9 +87,8 @@ flowchart LR
   W -->|late success, slot taken| LR[Auto-refund message]
 ```
 
-### F2 Book an arena (pay at venue)
-Picker → Checkout (no hold, no timer; "Pay ₦12,500 at the venue"; strike rules explained in one line) → **Confirm booking** → Confirmed.
-If the player is in a **prepay-required period**, the pay-at-venue option is disabled with a reason line and a link to P17.
+### F2 (removed)
+Book an arena (pay at venue) is gone (owner, 23 Dec 2026: "remove the section option because users can weaponize it"). Every booking goes through F1 and Paystack.
 
 ### F3 Check-in
 ```mermaid

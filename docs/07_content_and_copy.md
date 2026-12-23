@@ -26,7 +26,7 @@ Short, direct and warm. Confident without hype. Plain English that reads natural
 - Flexible: full refund up to 2 hours before
 - Moderate: full refund up to 24 hours before, then 50%
 - Strict: 50% back up to 48 hours before, no refund after
-- Pay online before you play · Pay at the venue
+- Pay when you book · card, bank transfer or USSD
 
 **Hold:** Held for you · 9:41 → Less than a minute left → Your hold ended. Pitch A at 7:00pm is still free. [Hold it again]
 
@@ -46,7 +46,7 @@ Short, direct and warm. Confident without hype. Plain English that reads natural
 **Owner:**
 - Release Pitch A? Nobody has checked in for the 6:00pm booking.
 - They're here
-- Marked as paid · Undo
+- Arena released · Undo
 - Pitch A is live until 7:30pm
 
 **Empty states:**

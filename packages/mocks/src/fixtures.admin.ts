@@ -5,7 +5,7 @@
 // names the endpoints the backend adds (HANDOFF.md §3, Admin).
 //
 // Every decision an admin makes carries who and when (`Decision`), so a queue can say "Removed by Ada · 7:42 pm".
-import type { Money, PaymentMode, Sport } from "@arena/api";
+import type { Money, Sport } from "@arena/api";
 import { lagosDay } from "./fixtures.history";
 import { at } from "./showcase";
 
@@ -96,7 +96,7 @@ export interface DisputeCase {
   player: DisputePlayer;
   /** The player's words, as typed in the app. */
   statement: string;
-  booking: { id: string; code: string; venue: AdminVenue; arenaName: string; start: string; end: string; paymentMode: PaymentMode; price: Money; source: "online" | "offline" | "payment_link" };
+  booking: { id: string; code: string; venue: AdminVenue; arenaName: string; start: string; end: string; price: Money; source: "online" | "offline" | "payment_link" };
   checkIns: CheckInAttempt[];
   ownerLog: OwnerLogEntry[];
   strike: { count: 1 | 2; issuedAt: string; expiresAt: string };
@@ -120,7 +120,7 @@ export const DISPUTES: readonly DisputeCase[] = [
     id: "D-1042", openedAt: on(-1, "17:52"),
     player: { id: "pl_tunde", name: "Tunde Alabi", phone: "+2348078901706", area: "Surulere", gamesPlayed: 23, onTimeRate: 0.91, strikesIn30Days: 1, totalStrikes: 1, priorDisputes: 0 },
     statement: "I was at the gate at 4:58 but the app kept saying I was 640 m away. The gateman saw me come in. I played the full hour on Pitch B.",
-    booking: { id: "ob_07", code: "ARN-5K2M", venue: V.legends, arenaName: "Pitch B", start: on(-1, "17:00"), end: on(-1, "18:00"), paymentMode: "pay_at_venue", price: kobo(12500), source: "online" },
+    booking: { id: "ob_07", code: "ARN-5K2M", venue: V.legends, arenaName: "Pitch B", start: on(-1, "17:00"), end: on(-1, "18:00"), price: kobo(12500), source: "online" },
     checkIns: [
       attempt(V.legends, on(-1, "16:52"), 640, 215, 35, "too_far"),
       attempt(V.legends, on(-1, "16:58"), 310, 220, 48, "too_far"),
@@ -137,7 +137,7 @@ export const DISPUTES: readonly DisputeCase[] = [
     id: "D-1041", openedAt: on(-2, "20:10"),
     player: { id: "pl_amaka", name: "Amaka Udo", phone: "+2348134567812", area: "Ilupeju", gamesPlayed: 11, onTimeRate: 0.73, strikesIn30Days: 2, totalStrikes: 3, priorDisputes: 1 },
     statement: "Traffic on Ikorodu Road. I messaged the owner on WhatsApp and he said it was fine to come at 7:30. I got there at 7:25 and we played.",
-    booking: { id: "ob_il_19", code: "ARN-9P4D", venue: V.ilupeju, arenaName: "Pitch A", start: on(-2, "19:00"), end: on(-2, "20:00"), paymentMode: "pay_at_venue", price: kobo(11000), source: "online" },
+    booking: { id: "ob_il_19", code: "ARN-9P4D", venue: V.ilupeju, arenaName: "Pitch A", start: on(-2, "19:00"), end: on(-2, "20:00"), price: kobo(11000), source: "online" },
     checkIns: [
       attempt(V.ilupeju, on(-2, "19:14"), 2400, 160, 30, "too_far"),
       attempt(V.ilupeju, on(-2, "19:26"), 40, 40, 18, "closed"),
@@ -152,7 +152,7 @@ export const DISPUTES: readonly DisputeCase[] = [
     id: "D-1040", openedAt: on(-3, "09:30"),
     player: { id: "pl_emeka", name: "Emeka Obi", phone: "+2348045678703", area: "Yaba", gamesPlayed: 6, onTimeRate: 1, strikesIn30Days: 1, totalStrikes: 1, priorDisputes: 0 },
     statement: "I never booked this. I was in Abuja all week. Someone used my number.",
-    booking: { id: "ob_un_04", code: "ARN-2W8R", venue: V.unity, arenaName: "Court 1", start: on(-3, "06:00"), end: on(-3, "07:00"), paymentMode: "pay_at_venue", price: kobo(6000), source: "online" },
+    booking: { id: "ob_un_04", code: "ARN-2W8R", venue: V.unity, arenaName: "Court 1", start: on(-3, "06:00"), end: on(-3, "07:00"), price: kobo(6000), source: "online" },
     checkIns: [],
     ownerLog: [
       { at: on(-3, "06:15"), kind: "release_prompt" },
@@ -163,12 +163,12 @@ export const DISPUTES: readonly DisputeCase[] = [
   {
     id: "D-1039", openedAt: on(-4, "10:02"),
     player: { id: "pl_bisi", name: "Bisi Lawal", phone: "+2348089012707", area: "Lekki", gamesPlayed: 34, onTimeRate: 0.97, strikesIn30Days: 1, totalStrikes: 1, priorDisputes: 0 },
-    statement: "My phone died on the way. We played the hour and paid cash at the desk. Ask the club.",
-    booking: { id: "ob_lp_11", code: "ARN-6T3Q", venue: V.lekki, arenaName: "Court 2", start: on(-4, "08:00"), end: on(-4, "09:00"), paymentMode: "pay_at_venue", price: kobo(18000), source: "online" },
+    statement: "My phone died on the way. We played the hour. Ask the club.",
+    booking: { id: "ob_lp_11", code: "ARN-6T3Q", venue: V.lekki, arenaName: "Court 2", start: on(-4, "08:00"), end: on(-4, "09:00"), price: kobo(18000), source: "online" },
     checkIns: [],
     ownerLog: [
       { at: on(-4, "08:15"), kind: "release_prompt" },
-      { at: on(-4, "08:40"), kind: "note", by: "Tope", note: "They came at 8:05, paid cash, played the hour." },
+      { at: on(-4, "08:40"), kind: "note", by: "Tope", note: "They came at 8:05 and played the hour." },
     ],
     strike: strikeAt(on(-4, "08:15"), 1),
   },
@@ -176,7 +176,7 @@ export const DISPUTES: readonly DisputeCase[] = [
     id: "D-1038", openedAt: on(-5, "21:04"),
     player: { id: "pl_kola", name: "Kola Bankole", phone: "+2348023456790", area: "Surulere", gamesPlayed: 17, onTimeRate: 0.88, strikesIn30Days: 1, totalStrikes: 2, priorDisputes: 1 },
     statement: "The check-in button was greyed out the whole time. I have a screenshot. We were on the pitch from 8.",
-    booking: { id: "ob_12", code: "ARN-8N1V", venue: V.legends, arenaName: "Pitch A", start: on(-5, "20:00"), end: on(-5, "21:00"), paymentMode: "pay_at_venue", price: kobo(12500), source: "online" },
+    booking: { id: "ob_12", code: "ARN-8N1V", venue: V.legends, arenaName: "Pitch A", start: on(-5, "20:00"), end: on(-5, "21:00"), price: kobo(12500), source: "online" },
     checkIns: [attempt(V.legends, on(-5, "19:40"), 130, 300, 25, "too_early")],
     ownerLog: [
       { at: on(-5, "20:15"), kind: "release_prompt" },
@@ -190,7 +190,7 @@ export const DISPUTES: readonly DisputeCase[] = [
     id: "D-1037", openedAt: on(-2, "08:15"),
     player: { id: "pl_dayo", name: "Dayo Ola", phone: "+2348123456711", area: "Surulere", gamesPlayed: 9, onTimeRate: 0.89, strikesIn30Days: 0, totalStrikes: 1, priorDisputes: 1 },
     statement: "The owner confirmed I arrived, but the strike stayed.",
-    booking: { id: "ob_14", code: "ARN-3H7C", venue: V.legends, arenaName: "Pitch C", start: on(-3, "20:00"), end: on(-3, "21:00"), paymentMode: "pay_at_venue", price: kobo(11000), source: "online" },
+    booking: { id: "ob_14", code: "ARN-3H7C", venue: V.legends, arenaName: "Pitch C", start: on(-3, "20:00"), end: on(-3, "21:00"), price: kobo(11000), source: "online" },
     checkIns: [attempt(V.legends, on(-3, "20:19"), 60, 120, 20, "closed")],
     ownerLog: [{ at: on(-3, "20:15"), kind: "release_prompt" }, { at: on(-3, "20:22"), kind: "arrival_confirmed", by: "Seyi" }],
     strike: strikeAt(on(-3, "20:15"), 1),
@@ -200,7 +200,7 @@ export const DISPUTES: readonly DisputeCase[] = [
     id: "D-1036", openedAt: on(-4, "19:40"),
     player: { id: "pl_seun", name: "Seun Bakare", phone: "+2348034567702", area: "Surulere", gamesPlayed: 41, onTimeRate: 0.85, strikesIn30Days: 1, totalStrikes: 2, priorDisputes: 0 },
     statement: "I forgot to check in but I was there.",
-    booking: { id: "ob_16", code: "ARN-4M8P", venue: V.legends, arenaName: "Pitch A", start: on(-5, "18:00"), end: on(-5, "19:00"), paymentMode: "pay_at_venue", price: kobo(12500), source: "online" },
+    booking: { id: "ob_16", code: "ARN-4M8P", venue: V.legends, arenaName: "Pitch A", start: on(-5, "18:00"), end: on(-5, "19:00"), price: kobo(12500), source: "online" },
     checkIns: [],
     ownerLog: [{ at: on(-5, "18:15"), kind: "release_prompt" }, { at: on(-5, "18:17"), kind: "released", by: "Seyi" }],
     strike: strikeAt(on(-5, "18:15"), 1),
@@ -278,15 +278,23 @@ export const TRANSACTIONS: readonly PaystackTx[] = [
   tx(-6, "20:40", 11330, "card", "Victor Agu", V.ilupeju, { label: "Ilupeju Arena · Pitch B · 9 pm" }),
 ];
 
-export type PayoutReportStatus = "paid" | "scheduled" | "pending";
-export interface PayoutReport { id: string; weekOf: string; venues: number; gross: Money; commission: Money; paystackFees: Money; refunds: Money; net: Money; status: PayoutReportStatus; paidAt?: string }
-const payout = (id: string, weekOf: string, venues: number, gross: number, commission: number, fees: number, refunds: number, status: PayoutReportStatus, paidAt?: string): PayoutReport => ({ id, weekOf, venues, gross: kobo(gross), commission: kobo(commission), paystackFees: kobo(fees), refunds: kobo(refunds), net: kobo(gross - commission - fees - refunds), status, paidAt });
+// The daily payout run (owner, 23 Dec 2026, 02:13: "Payout should happen everyday.. holding the money in escrow"): on its
+// date ARENA pays every arena what was released the day before, by Paystack Transfer.
+export type PayoutReportStatus = "paid" | "scheduled";
+export interface PayoutReport { id: string; date: string; venues: number; gross: Money; commission: Money; paystackFees: Money; refunds: Money; net: Money; status: PayoutReportStatus; paidAt?: string }
+const payout = (id: string, date: string, venues: number, gross: number, commission: number, fees: number, refunds: number, status: PayoutReportStatus, paidAt?: string): PayoutReport => ({ id, date, venues, gross: kobo(gross), commission: kobo(commission), paystackFees: kobo(fees), refunds: kobo(refunds), net: kobo(gross - commission - fees - refunds), status, paidAt });
 export const PAYOUT_REPORTS: readonly PayoutReport[] = [
-  payout("po_51", lagosDay(-1), 38, 4_812_500, 481_250, 72_190, 64_375, "scheduled"),
-  payout("po_50", lagosDay(-8), 37, 5_104_000, 510_400, 76_560, 25_750, "paid", on(-1, "09:00")),
-  payout("po_49", lagosDay(-15), 36, 4_377_250, 437_725, 65_660, 38_625, "paid", on(-8, "09:00")),
-  payout("po_48", lagosDay(-22), 35, 4_690_000, 469_000, 70_350, 0, "paid", on(-15, "09:00")),
+  payout("po_58", lagosDay(1), 38, 731_250, 73_125, 10_970, 12_500, "scheduled"),
+  payout("po_57", lagosDay(0), 38, 688_500, 68_850, 10_330, 0, "paid", on(0, "09:00")),
+  payout("po_56", lagosDay(-1), 37, 742_000, 74_200, 11_130, 25_000, "paid", on(-1, "09:00")),
+  payout("po_55", lagosDay(-2), 37, 655_250, 65_525, 9_830, 0, "paid", on(-2, "09:00")),
+  payout("po_54", lagosDay(-3), 36, 719_750, 71_975, 10_800, 12_500, "paid", on(-3, "09:00")),
+  payout("po_53", lagosDay(-4), 36, 611_000, 61_100, 9_165, 0, "paid", on(-4, "09:00")),
+  payout("po_52", lagosDay(-5), 36, 804_500, 80_450, 12_070, 37_500, "paid", on(-5, "09:00")),
+  payout("po_51", lagosDay(-6), 35, 698_250, 69_825, 10_475, 0, "paid", on(-6, "09:00")),
 ];
+/** Everything players have paid for games not yet played: ARENA holds it until the game ends. */
+export const ESCROW_HELD = kobo(3_486_500);
 
 // ── A08 People
 export type PersonKind = "player" | "owner";
@@ -302,7 +310,7 @@ export interface Person {
   email?: string;
   area: string;
   joined: string;
-  standing: { strikesIn30Days: 0 | 1 | 2; prepayRequiredUntil?: string; suspended?: Decision };
+  standing: { strikesIn30Days: 0 | 1 | 2; suspended?: Decision };
   figures: { bookings: number; noShows: number; reviews: number; posts: number; paid: Money };
   history: HistoryEntry[];
   /** Owners only. */
@@ -321,7 +329,7 @@ export const PEOPLE: readonly Person[] = [
     history: [
       h(on(-1, "17:52"), "dispute", "Disputed the strike on Pitch B · D-1042", { ref: "D-1042" }),
       h(on(-1, "17:15"), "strike", "Strike 1 of 2 · no check-in at Legends Court", { ref: "ob_07" }),
-      h(on(-1, "11:02"), "booking", "Booked Pitch B at Legends Court · 5 pm · pay at the venue", { ref: "ob_07" }),
+      h(on(-1, "11:02"), "booking", "Booked Pitch B at Legends Court · 5 pm", { ref: "ob_07" }),
       h(on(-4, "20:10"), "review", "Rated Legends Court 4 · \"Lights are proper\""),
       h(on(-6, "19:05"), "payment", "Paid for Pitch A at Legends Court", { amount: 12875, ref: "PSK-7F2A91" }),
       h(on(-9, "21:30"), "post", "Posted a photo at Legends Court · 14 likes"),
@@ -330,11 +338,11 @@ export const PEOPLE: readonly Person[] = [
   },
   {
     id: "pl_amaka", kind: "player", name: "Amaka Udo", phone: "+2348134567812", area: "Ilupeju", joined: on(-70, "12:00"),
-    standing: { strikesIn30Days: 2, prepayRequiredUntil: on(58, "00:00") },
+    standing: { strikesIn30Days: 2 },
     figures: { bookings: 11, noShows: 3, reviews: 1, posts: 2, paid: kobo(96_000) },
     history: [
       h(on(-2, "20:10"), "dispute", "Disputed the strike on Pitch A · D-1041", { ref: "D-1041" }),
-      h(on(-2, "19:15"), "strike", "Strike 2 of 2 · prepay required for 60 days", { ref: "ob_il_19" }),
+      h(on(-2, "19:15"), "strike", "Strike 2 of 2 · no check-in at Ilupeju Arena", { ref: "ob_il_19" }),
       h(on(-16, "18:15"), "strike", "Strike 1 of 2 · no check-in at Ilupeju Arena"),
       h(on(-20, "19:00"), "booking", "Played Pitch A at Ilupeju Arena · 7 pm"),
       h(on(-20, "13:40"), "payment", "Paid for Pitch A at Ilupeju Arena", { amount: 11330 }),
@@ -370,7 +378,7 @@ export const PEOPLE: readonly Person[] = [
     history: [
       h(on(0, "16:48"), "suspension", "Suspended by Ada · Threats in comments"),
       h(on(0, "14:55"), "post", "Comment at Ilupeju Arena · flagged, waiting · M-2039", { ref: "M-2039" }),
-      h(on(-18, "20:45"), "suspension", "Blocked by Legends Court · Didn't pay after two pay-at-venue games"),
+      h(on(-18, "20:45"), "suspension", "Blocked by Legends Court · Abuse towards staff at the gate"),
       h(on(-22, "19:00"), "strike", "Strike 1 of 2 · no check-in at Ilupeju Arena"),
     ],
   },
@@ -391,7 +399,7 @@ export const PEOPLE: readonly Person[] = [
     figures: { bookings: 1_240, noShows: 31, reviews: 184, posts: 22, paid: kobo(14_880_000) },
     history: [
       h(on(-1, "17:21"), "booking", "Released Pitch B at 5:21 pm · Tunde Alabi's booking", { ref: "ob_07" }),
-      h(on(-1, "09:00"), "payment", "Payout for the week of 7 Dec", { amount: 364_182, ref: "PAY-239900" }),
+      h(on(-1, "09:00"), "payment", "Payout for 21 Dec", { amount: 51_480, ref: "PAY-239900" }),
       h(on(-12, "10:15"), "arena", "Hid Pitch C from search · resurfacing"),
       h(on(-40, "12:00"), "arena", "Verified badge renewed"),
     ],
@@ -408,7 +416,7 @@ export const PEOPLE: readonly Person[] = [
     history: [
       h(on(-2, "19:27"), "booking", "Confirmed Amaka Udo's arrival at 7:27 pm · Pitch A", { ref: "ob_il_19" }),
       h(on(-3, "15:20"), "suspension", "Pitch B suspended by Kemi · Photos aren't of this pitch"),
-      h(on(-8, "09:00"), "payment", "Payout for the week of 7 Dec", { amount: 198_400 }),
+      h(on(-8, "09:00"), "payment", "Payout for 14 Dec", { amount: 28_300 }),
     ],
     arenas: [
       { id: "arena_il_1", name: "Pitch A", venue: "Ilupeju Arena", area: "Ilupeju", sport: "football5", listing: "live" },
@@ -420,8 +428,8 @@ export const PEOPLE: readonly Person[] = [
     standing: { strikesIn30Days: 0 }, verified: true,
     figures: { bookings: 188, noShows: 3, reviews: 29, posts: 15, paid: kobo(3_312_000) },
     history: [
-      h(on(-4, "08:40"), "booking", "Noted Bisi Lawal came at 8:05 and paid cash · Court 2", { ref: "ob_lp_11" }),
-      h(on(-8, "09:00"), "payment", "Payout for the week of 7 Dec", { amount: 486_000 }),
+      h(on(-4, "08:40"), "booking", "Noted Bisi Lawal came at 8:05 and played the hour · Court 2", { ref: "ob_lp_11" }),
+      h(on(-8, "09:00"), "payment", "Payout for 14 Dec", { amount: 69_400 }),
       h(on(-60, "12:00"), "arena", "Listed Court 1 and Court 2 · live at once"),
     ],
     arenas: [
@@ -435,7 +443,7 @@ export const PEOPLE: readonly Person[] = [
     figures: { bookings: 530, noShows: 44, reviews: 73, posts: 4, paid: kobo(2_940_000) },
     history: [
       h(on(-3, "06:16"), "booking", "Released Court 1 at 6:16 am · Emeka Obi's booking", { ref: "ob_un_04" }),
-      h(on(-8, "09:00"), "payment", "Payout for the week of 7 Dec", { amount: 141_200 }),
+      h(on(-8, "09:00"), "payment", "Payout for 14 Dec", { amount: 20_200 }),
       h(on(-30, "11:00"), "review", "Replied to 6 reviews"),
     ],
     arenas: [
@@ -479,7 +487,7 @@ export const DAILY_REPORT: DailyReport = {
 };
 
 export const REPORT_METRICS = ["bookings", "gmv", "commission", "no_shows", "new_players", "refunds"] as const;
-export const REPORT_DIMENSIONS = ["venue", "area", "sport", "day", "payment_mode"] as const;
+export const REPORT_DIMENSIONS = ["venue", "area", "sport", "day"] as const;
 export const REPORT_RANGES = ["7d", "30d", "90d"] as const;
 export type ReportMetric = (typeof REPORT_METRICS)[number];
 export type ReportDimension = (typeof REPORT_DIMENSIONS)[number];
@@ -493,7 +501,6 @@ const DIM_KEYS: Record<ReportDimension, string[]> = {
   area: ["Surulere", "Lekki Phase 1", "Yaba", "Ikeja", "Ilupeju", "Victoria Island", "Gbagada", "Elsewhere"],
   sport: ["5-a-side", "11-a-side", "Basketball", "Padel", "Tennis", "Volleyball", "Track"],
   day: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-  payment_mode: ["Paid online", "Pay at the venue"],
 };
 const RANGE_DAYS: Record<ReportRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 /** A day's total per metric, so a report adds up to something believable (naira for money metrics). */

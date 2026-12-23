@@ -76,7 +76,7 @@ The UX Researcher agent role-plays each persona (`01_research §2`). For each ta
 |---|---|
 | Tunde | Book Court 2 at Legends Court for Thu 7pm, pay at venue; share it to WhatsApp; check in from 640 m (fail), then from 120 m (succeed) |
 | Ada | Find a padel court for Saturday morning under ₦20k with a Flexible policy; find out exactly what she'd get back if she cancelled the night before; cancel |
-| Tunde (strike) | Understand why he must prepay; dispute the strike |
+| Tunde (strike) | Understand why he got a strike; dispute it |
 | Mr. Okafor | See who's late today; release Court 1; log a phone booking for 8pm and send a payment link on WhatsApp; mark a cash payment as paid |
 | Mr. Okafor (web) | Add a 4th court and set its weekday and weekend prices; switch policy to Moderate and understand the impact |
 | Kemi | Clear 10 merchant approvals using the keyboard only; resolve a strike dispute with the evidence |

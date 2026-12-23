@@ -38,13 +38,11 @@ function steps(b: Booking, st: ReturnType<typeof ticketState> | "held", now: num
   const start = Date.parse(b.start);
   const opens = Date.parse(b.checkIn.opensAt);
   const booked: TimelineStep = { key: "booked", title: en.bookingDetail.booked, meta: en.source[b.source], state: "done" };
-  const pay: TimelineStep = b.paid
-    ? { key: "pay", title: en.bookingDetail.paid(naira(b.price.total.amount)), state: "done" }
-    : { key: "pay", title: en.bookingDetail.payAtVenue(naira(b.price.total.amount)), state: st === "completed" || st === "live" ? "done" : "next" };
+  const pay: TimelineStep = { key: "pay", title: en.bookingDetail.paid(naira(b.price.total.amount)), state: "done" };
   if (st === "held") return [booked, { key: "hold", title: en.bookingDetail.held, state: "current" }];
   if (st === "cancelled") {
     const refund = b.refund ? `${naira(b.refund.amount.amount)} · ${en.bookingDetail.refundStatus[b.refund.status]}` : undefined;
-    return [booked, ...(b.paid ? [pay] : []), { key: "cancelled", title: en.bookingDetail.cancelled, meta: refund, state: "off" }];
+    return [booked, pay, { key: "cancelled", title: en.bookingDetail.cancelled, meta: refund, state: "off" }];
   }
   if (st === "no_show") {
     const d = b.strike?.dispute;
@@ -122,7 +120,7 @@ function Detail({ b }: { b: Booking }) {
       <Settle i={4} style={{ gap: stack.item }}>
         <SectionLabel>{en.bookingDetail.policy}</SectionLabel>
         <View style={{ padding: space[5], borderRadius: radius.lg, backgroundColor: c.surface.base }}>
-          <PriceBreakdown price={b.price} policy={b.policy} paymentMode={b.paymentMode} />
+          <PriceBreakdown price={b.price} policy={b.policy} />
         </View>
       </Settle>
 

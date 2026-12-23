@@ -165,12 +165,12 @@ function Feedback() {
       </Spec>
       <Spec label="Banners">
         <Banner tone="offline" action={en.actions.retry} onAction={() => {}}>{en.offline.banner("6:12 pm")}</Banner>
-        <Banner tone="warning">{en.strikes.count(1)}. {en.strikes.rule}</Banner>
-        <Banner tone="info" onDismiss={() => {}} dismissLabel="Dismiss">{en.strikes.prepayUntil("15 Feb")}</Banner>
+        <Banner tone="warning">{en.strikes.count(1)}</Banner>
+        <Banner tone="info" onDismiss={() => {}} dismissLabel="Dismiss">{en.errors.hold_expired}</Banner>
       </Spec>
       <Spec label="Toasts">
         <Toast static>{en.payment.booked}</Toast>
-        <Toast static onUndo={() => {}} undoLabel={en.owner.undo}>{en.owner.markedPaid}</Toast>
+        <Toast static onUndo={() => {}} undoLabel={en.owner.undo}>{en.merchant.today.released(A.live.name)}</Toast>
         <Toast tone="error" static>{en.payment.failed}</Toast>
       </Spec>
       <EmptyState title="No games yet" body={en.empty.bookings.replace("No games yet. ", "")} action={en.empty.bookingsAction} actionVariant="go" />
@@ -219,7 +219,7 @@ function Booking() {
     <Section title="Booking" note="A day, a length, an hour · the full price before you pay">
       <SlotPicker days={DAYS} date={date} today={TODAY} onDate={setDate} duration={duration} onDuration={(m) => { setDuration(m); setSel(undefined); }} slots={slots} selected={sel} onSelect={setSel} now={NOW_MS} />
       {sample && <Spec label="Slot states · free · selected · taken · yours · live · past" wrap>{SLOT_STATES.map((st) => <SlotChip key={st} slot={sample} state={st} onPress={() => {}} />)}</Spec>}
-      <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} paymentMode={A.live.paymentMode} />
+      <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} />
       <Spec label="Hold timer · normal · last minute"><HoldTimer expiresAt={holdEnds} /><HoldTimer expiresAt={holdLow} /></Spec>
     </Section>
   );
@@ -284,9 +284,6 @@ function Owner() {
               <Button variant="go" size="s" full={false} onPress={() => {}}>{en.owner.theyreHere}</Button>
             </ActionCard>
           </SwipeRow>
-          <ActionCard title={en.merchant.today.collectTitle("₦11,000")} meta={en.merchant.today.needMeta("Ada", "Pitch C")} onOpen={() => {}}>
-            <Button variant="go" size="s" full={false} onPress={() => {}}>{en.merchant.booking.markPaid}</Button>
-          </ActionCard>
         </View>
       </Spec>
       <Spec label="Calendar · folded to a strip per pitch, opens to the lanes">
@@ -428,7 +425,7 @@ export function KitchenSink() {
         <FloatingTabBar tabs={TABS} value={tab} onChange={setTab} label="Main" />
       </View>
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Your booking" footer={<Button variant="go" price={naira(PRICE.total.amount)} onPress={() => setSheet(false)}>Pay</Button>}>
-        <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} paymentMode={A.live.paymentMode} />
+        <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} />
       </BottomSheet>
     </View>
   );

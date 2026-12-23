@@ -32,15 +32,15 @@ export function Feedback() {
         <Spec label="Banners" wide>
           <div className={s.col}>
             <Banner tone="offline" action={en.actions.retry} onAction={() => {}}>{en.offline.banner("6:12 pm")}</Banner>
-            <Banner tone="warning">{en.strikes.count(1)}. {en.strikes.rule}</Banner>
-            <Banner tone="info" onDismiss={() => {}} dismissLabel="Dismiss">{en.strikes.prepayUntil("15 Feb")}</Banner>
+            <Banner tone="warning">{en.strikes.count(1)}</Banner>
+            <Banner tone="info" onDismiss={() => {}} dismissLabel="Dismiss">{en.errors.hold_expired}</Banner>
             <Banner tone="pending">{en.merchant.today.queued}</Banner>
           </div>
         </Spec>
         <Spec label="Toasts · success · with Undo · error · info" wide>
           <div className={s.col}>
             <Toast static>{en.payment.booked}</Toast>
-            {toast && <Toast static onUndo={() => setToast(false)} undoLabel={en.owner.undo}>{en.owner.markedPaid}</Toast>}
+            {toast && <Toast static onUndo={() => setToast(false)} undoLabel={en.owner.undo}>{en.merchant.today.released("Pitch A")}</Toast>}
             <Toast tone="error" static>{en.payment.failed}</Toast>
             <Toast tone="info" static>{en.status.liveUntil("Pitch A", "8 pm")}</Toast>
           </div>

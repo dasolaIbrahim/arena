@@ -12,7 +12,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Arena, CancellationPreset, PaymentMode } from "@arena/api";
+import type { Arena, CancellationPreset } from "@arena/api";
 import { en } from "@arena/copy";
 import { naira, rating, time, timeRange } from "@arena/format";
 import { AMENITY_ICON, SPORT_ICON } from "@arena/icons";
@@ -21,7 +21,7 @@ import { ArenaCardSkeleton, Button, Chip, EmptyState, Icon, Input, Rows, Segment
 import { errorCode, invalidateMerchant, setListed, undoAction, useAvailability, useOwner, useOwnerAction, useOwnerArenas, usePolicies, type ArenaListingStatus } from "../data";
 import {
   AMENITIES, BUFFERS, DESCRIPTION_MAX, LONGEST, NAME_MAX, PRICE_MIN, SHORTEST, SPORTS, SURFACES,
-  arenaLink, blankValues, centreOf, clearDraft, publishArena, removeArena, restoreDraft, saveArena, saveDraft, savedDraft, useArenaForEdit,
+  arenaLink, blankValues, centreOf, clearDraft, payExample, publishArena, removeArena, restoreDraft, saveArena, saveDraft, savedDraft, useArenaForEdit,
   useFutureBookings, venueTemplate, type ArenaValues, type DraftPhoto,
 } from "../data-arenas";
 import { PageHead, Panel, QueryState, Select, liftClass } from "../shared";
@@ -280,8 +280,8 @@ function Body({ mode, id, initial, rating: stars, restored = false, copied = nul
         onBack={() => router.push("/m/arenas")}
         onAnother={() => {
           // docs/14: another arena at this venue starts with its details; only the name, description and photos are new.
-          const { venueName, address, area, location, amenities, indoor, sport, surface, priceWeekday, priceWeekend, bufferMinutes, minMinutes, maxMinutes, paymentMode, cancellationPreset } = sent;
-          const next = { ...blankValues(), venueName, address, area, amenities, indoor, sport, surface, priceWeekday, priceWeekend, bufferMinutes, minMinutes, maxMinutes, paymentMode, cancellationPreset, location: { lat: location.lat + 0.0004, lng: location.lng + 0.0004 } };
+          const { venueName, address, area, location, amenities, indoor, sport, surface, priceWeekday, priceWeekend, bufferMinutes, minMinutes, maxMinutes, cancellationPreset } = sent;
+          const next = { ...blankValues(), venueName, address, area, amenities, indoor, sport, surface, priceWeekday, priceWeekend, bufferMinutes, minMinutes, maxMinutes, cancellationPreset, location: { lat: location.lat + 0.0004, lng: location.lng + 0.0004 } };
           onRestart?.(next, venueName.trim() || sent.name.trim());
         }}
       />
@@ -494,9 +494,10 @@ function Body({ mode, id, initial, rating: stars, restored = false, copied = nul
                       <PolicySummary arenaId={id} onOpen={openPolicies} />
                     ) : (
                       <>
-                        <Group label={E.payment} note={E.paymentLine[values.paymentMode]}>
-                          <SegmentedControl label={E.payment} value={values.paymentMode} onChange={(v) => set("paymentMode", v as PaymentMode)} options={[{ value: "prepay", label: W.policies.prepay.title }, { value: "pay_at_venue", label: W.policies.venue.title }]} />
-                        </Group>
+                        <div className={s.group}>
+                          <span className={cx("t-label", s.secondary)}>{E.payment}</span>
+                          <span className="t-body">{E.payLine(naira(payExample(values.priceWeekday).pays), naira(payExample(values.priceWeekday).net))}</span>
+                        </div>
                         <Group label={E.cancellation} note={en.policy[values.cancellationPreset]}>
                           <SegmentedControl label={E.cancellation} value={values.cancellationPreset} onChange={(v) => set("cancellationPreset", v as CancellationPreset)} options={(["flexible", "moderate", "strict"] as const).map((p) => ({ value: p, label: en.policyName[p] }))} />
                         </Group>
@@ -614,7 +615,7 @@ function Review({ values: v, errors, mode, onOpen }: { values: ArenaValues; erro
       E.review.photos(ready.length),
     ] || [],
     price: [v.priceWeekday && v.priceWeekend ? E.review.prices(naira(v.priceWeekday), naira(v.priceWeekend)) : "", <span key="h" className={s.secondary}>{mode === "new" ? E.review.hoursNew : E.review.hoursEdit}</span>],
-    rules: [dot(E.review.buffer(v.bufferMinutes), E.review.lengths(E.duration(v.minMinutes), E.duration(v.maxMinutes))), mode === "new" && <span className={s.secondary}>{dot(v.paymentMode === "prepay" ? W.policies.prepay.title : W.policies.venue.title, en.policyName[v.cancellationPreset])}</span>],
+    rules: [dot(E.review.buffer(v.bufferMinutes), E.review.lengths(E.duration(v.minMinutes), E.duration(v.maxMinutes))), mode === "new" && <span className={s.secondary}>{en.policyName[v.cancellationPreset]}</span>],
   };
   return (
     <Rows pad={20} className={s.reviewRows}>
@@ -645,10 +646,6 @@ function PolicySummary({ arenaId, onOpen }: { arenaId: string; onOpen: () => voi
         <div className={s.hoursSkeleton}><Skeleton width="60%" height={20} /><Skeleton width="45%" height={20} /></div>
       ) : p ? (
         <dl className={s.hoursList}>
-          <div className={s.hoursRow}>
-            <dt className={cx("t-body", s.secondary)}>{E.payment}</dt>
-            <dd className="t-body">{p.paymentMode === "prepay" ? W.policies.prepay.title : W.policies.venue.title}</dd>
-          </div>
           <div className={s.hoursRow}>
             <dt className={cx("t-body", s.secondary)}>{E.cancellation}</dt>
             <dd className="t-body">{en.policyName[p.cancellationPreset]} · <span className={s.secondary}>{en.policy[p.cancellationPreset]}</span></dd>

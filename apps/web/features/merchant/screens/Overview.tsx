@@ -9,7 +9,7 @@ import { en } from "@arena/copy";
 import { clock, day, hour, naira } from "@arena/format";
 import type { OwnerTournament } from "@arena/mocks";
 import { ArenaLanes, Button, Icon, KpiTile, Skeleton, cx } from "@arena/ui-web";
-import { TODAY, bookingState, confirmArrival, markPaid, releaseBooking, resendPaymentLink, undoAction, useDay, useNeedsYou, useOverview, useOwner, useOwnerAction, useOwnerTournaments, type Need } from "../data";
+import { TODAY, bookingState, confirmArrival, releaseBooking, resendPaymentLink, undoAction, useDay, useNeedsYou, useOverview, useOwner, useOwnerAction, useOwnerTournaments, type Need } from "../data";
 import { firstHour, toLaneBookings } from "../lanes";
 import { dismissSetup, restoreSetup, useSetup } from "../data-start";
 import { PageHead, Panel, QueryState, SectionHead, pct, signed } from "../shared";
@@ -98,7 +98,6 @@ function NeedsYou({ now }: { now: number }) {
   const needs = useNeedsYou(now);
   const release = useOwnerAction(releaseBooking, (r) => ui.showToast(W.bookings.released(r.arena.name), { undo: undoAction(releaseBooking, r.id, true) }));
   const arrive = useOwnerAction(confirmArrival, (r) => ui.showToast(W.bookings.arrived(r.player.name)));
-  const paid = useOwnerAction(markPaid, (r) => ui.showToast(W.bookings.markedPaid(r.player.name), { undo: undoAction(markPaid, r.id, false) }));
   const link = useOwnerAction(resendPaymentLink, () => ui.showToast(en.merchant.booking.events.link_sent));
   if (!needs.data) return <div className={s.needsList}>{[0, 1, 2].map((i) => <Skeleton key={i} height={64} radius="var(--radius-md)" />)}</div>;
   if (needs.data.length === 0) {
@@ -109,7 +108,6 @@ function NeedsYou({ now }: { now: number }) {
   const line = (n: Need) => {
     switch (n.kind) {
       case "release": return W.overview.alert.release(n.booking.arena.name, n.booking.player.name, clock(n.booking.start));
-      case "unpaid": return W.overview.alert.unpaid(naira(n.booking.price.slot.amount), n.booking.player.name, n.booking.arena.name);
       case "link": return W.overview.alert.link(n.booking.player.name, naira(n.booking.price.slot.amount));
       case "reviews": return W.overview.alert.reviews(n.count);
       case "badge": return W.overview.alert.badge(n.days);
@@ -123,7 +121,6 @@ function NeedsYou({ now }: { now: number }) {
           <Button variant="secondary" size="s" loading={release.isPending && release.variables?.[0] === n.booking.id} onClick={() => release.mutate([n.booking.id])}>{W.overview.alertAction.release}</Button>
         </span>
       );
-      case "unpaid": return <Button variant="secondary" size="s" loading={paid.isPending && paid.variables?.[0] === n.booking.id} onClick={() => paid.mutate([n.booking.id, true])}>{W.overview.alertAction.unpaid}</Button>;
       case "link": return <Button variant="secondary" size="s" loading={link.isPending && link.variables?.[0] === n.booking.id} onClick={() => link.mutate([n.booking.id])}>{W.overview.alertAction.link}</Button>;
       case "reviews": return <Button variant="secondary" size="s" onClick={() => router.push("/m/reviews")}>{W.overview.alertAction.reviews}</Button>;
       case "badge": return <Button variant="secondary" size="s" onClick={() => router.push("/m/badge")}>{W.overview.alertAction.badge}</Button>;

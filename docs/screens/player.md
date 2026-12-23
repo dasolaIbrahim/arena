@@ -4,6 +4,8 @@ Format for every screen: **Goal** · **Layout (top → bottom)** · **Primary ac
 Base states (L = loading skeleton, E = empty, X = error + retry, O = offline banner + cached content + disabled network actions, P = permission denied) apply wherever they're relevant; domain states are listed per screen.
 Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Surulere, three arenas: Pitch A, B, C), **Ilupeju Arena** (football + basketball), **Unity Courts** (Yaba, basketball, closed today), **Lekki Padel Club** (4 padel courts, Moderate policy), **Ikeja Hoops** (2 basketball, pay at venue), **Tafawa Track** (track).
 
+> **Online only (owner, 23 Dec 2026, about 01:49: "remove the section option because users can weaponize it"; then "remove this rule").** Every booking is paid on Paystack when it is made, at every arena. There is no pay-at-the-arena option, no payment choice for owners, and no rule that makes a player prepay after two no-shows. A no-show was already paid for, so it gets no refund and no strike. A phone booking is paid with a Paystack payment link. A walk-in is the owner's own record, with no ARENA fee. There is no "Mark as paid".
+
 ---
 
 ### P00 Splash → P01 Animated walkthrough → Welcome (client requirement: animated, story-led)
@@ -72,7 +74,7 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
 - **Goal:** next game first, then what's live, then what's near.
 - **Layout:**
   1. Header: avatar · "Good evening, Tunde" (titleM) · area chip "Ikeja ▾" · bell.
-  2. **Strike / prepay banner** (if any): "You have 1 no-show strike. One more in 30 days means prepaying for 60 days. See details".
+  2. **Strike banner** (if any): "You have 1 no-show strike. See details". (Online only, 23 Dec 2026: no prepay consequence.)
   3. **Next game** (MatchdayTicket, compact): "Thu 18 Dec · 7:00pm · Pitch A · Legends Court". The CTA depends on state: Directions / **Check in** (go, when the window is open) / Live.
      - If there is no upcoming booking: a "Book your next game" card with the last arena + "Book again".
   4. **Live near you:** a horizontal row of compact ArenaCards with the floodlight dot and "8 playing", sorted by distance.
@@ -110,7 +112,6 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
   - Amenities (icon chips: floodlights, showers, parking, tuck shop, seating, CCTV, accessibility)
   - Indoor / Outdoor
   - Price range
-  - Payment (Prepay / Pay at venue)
   - Verified only
 - Sticky footer: **Show 24 arenas** (the live count updates as filters change, with a number roll) · Reset.
 
@@ -121,7 +122,7 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
   2. Name (titleL) + verified badge. "Surulere, Lagos · 2.1 km". ★ 4.7 (82). StatusBadge.
   3. **Sports & courts strip:** "3 courts · Football 5-a-side", with mini court thumbnails; Live courts pulse.
   4. **Price:** "From ₦12,500/hr · Weekends ₦15,000/hr". "15 mins prep between slots".
-  5. **Policies card** (one card, two lines): "Pay online before you play" / "Pay at the venue", and "Moderate: full refund up to 24 hours before". An info sheet explains with exact examples.
+  5. **Policies card** (one card, two lines): "Moderate: full refund up to 24 hours before" and "Pay when you book · card, bank transfer or USSD". An info sheet explains with exact examples.
   6. **Today at a glance:** one time strip (next 4 hours) → "See all times". Below it, **Also here:** sibling arenas at this venue ("Pitch B · Pitch C") as ArenaRows.
   7. **Tournament banner** if one is on: "Tournament on · Sat 20 Dec · ₦50,000 per team" → P19.
   8. Amenities icon grid (only what's there) + "Not available: Showers, CCTV" collapsed line.
@@ -144,20 +145,18 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
   - L (lane skeleton).
   - E for the date ("No free slots on Sat 20 Dec. Try Sun 21 Dec" + quick chip).
   - Conflict while selecting (realtime: the slot was just taken → chip shakes + "Someone just booked 7pm" + nearest alternatives).
-  - Prepay-required user (info line).
 - **Interaction:** select adjacent slots to extend; tap a taken slot for a "Booked" tooltip; long press a free slot to see the price breakdown.
 
 ### P11 Checkout
-- **Goal:** honest money; complete the pay or confirm.
+- **Goal:** honest money; complete the pay.
 - **Layout:**
-  1. **HoldTimer** header (prepay only): "Held for you · 9:41".
+  1. **HoldTimer** header: "Held for you · 9:41".
   2. Booking summary: arena (name · venue), date, time, duration.
   2b. **Booking for** (owner, 19 Dec 2026: "you can book a slot both as an individual and as a team"): a two-way choice, **Just me** · a team (the player's teams by name; one team shows as "For Surulere Stars", several open a short list). Default Just me. Players count follows the team.
   3. **PriceBreakdown:** Pitch A · 1 hr ₦12,500 / Service fee ₦375 / **Total ₦12,875**.
   4. Policy line + "What if I cancel?" (sheet with an exact example: "Cancel before Wed 17 Dec, 7:00pm → you get back ₦12,500 minus the Paystack fee").
   5. Payment: "Pay with Paystack (card, bank transfer, USSD)".
-  6. Pay-at-venue variant: no timer; "Pay ₦12,500 at the venue"; the strike rule in one line: "If you don't show up or check in, you get a strike. Two in 30 days means prepaying for 60 days."
-- **Bottom:** **Pay ₦12,875** (go) or **Confirm booking**.
+- **Bottom:** **Pay ₦12,875** (go).
 - **States:**
   - Paying (hand-off to the Paystack sheet/web view → "Confirming with Paystack…").
   - Failed ("Payment didn't go through. You haven't been charged. Try again or use another method.").
@@ -220,13 +219,11 @@ Mock data (one arena = one bookable unit, `docs/14`): **Legends Court** (Suruler
   - If the player cancels before the free window closes, they get the full arena price back minus the Paystack fee.
 - Reason chips (optional). **Hold to cancel** (danger, hold 900 ms) or Confirm.
 - Result: Cancelled (the amount matches the preview exactly) + "Refund to card ending 4417 in 1–3 working days".
-- Pay-at-venue cancellation: "No payment to refund. Cancelling now won't give you a strike."
 - Owner-cancelled variant (from a notification): "Legends Court cancelled your booking. You'll get a full refund of ₦12,875."
 
 ### P17 Strike notice & dispute
 - A header card: "Strike 1 of 2" with two pill slots (one filled, amber). The period line: "Strikes reset 30 days after they're given. This one ends 17 Jan."
 - What happened: the booking, "Nobody checked in and the venue didn't confirm arrival".
-- Prepay-required state: "Until 15 Feb, you'll need to pay online for every booking."
 - **Dispute this strike** → a form: what happened (chips: I was there / Venue cancelled / Couldn't check in / Other) + details textbox + optional photo → Submit → status "Under review · usually within 2 days".
 - Outcomes: removed (a green check, "Strike removed") / upheld (with the reason).
 

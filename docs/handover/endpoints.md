@@ -1,5 +1,7 @@
 This part lists every API the prototype needs, by who uses it: players, arena owners, the ARENA team, and what all three share. Each group names its outside services, then tables its endpoints. Status says "In the contract" when the call is already in `packages/api/src/http.ts`, or "Behind an adapter" with the file that holds its fixture and its `TODO(api)` marker; there `phone` is `apps/mobile/src/features/`, `web` is `apps/web/features/` and `mocks` is `packages/mocks/src/`. The paths are the studio's proposal and change in `http.ts` only, so the screens stay as they are. Money is kobo, worked out on the server, and long lists page with `?cursor&limit` and return `Page<T>`. A row is one method and path; the `DELETE` that undoes a write shares its row. Counts, in the contract · behind an adapter: players 13 · 44, arena owners 2 · 84, the ARENA team 0 · 20, shared 7 · 6, and 22 · 154 in all. Shared also lists one path proposed here that isn't in the code yet, and the website's waitlist, which runs on Netlify Forms.
 
+**Online only (owner, 23 Dec 2026, about 01:49: "remove the section option because users can weaponize it"; then "remove this rule").** Every booking is paid on Paystack when it is made, at every arena. `POST /holds/:id/pay-at-venue`, `POST /merchant/bookings/:id/paid` and the "pay online for 60 days after two no-shows" rule are removed.
+
 ## Players
 
 The phone app, in player mode. Routes in this section are the phone app's.
@@ -45,7 +47,6 @@ The phone app, in player mode. Routes in this section are the phone app's.
 | `POST /holds` | Holds a slot for the player or a team | `/arena/[id]/times`, `/checkout` | In the contract |
 | `POST /holds/:id/pay` | Starts the Paystack payment | `/checkout` | In the contract |
 | `POST /holds/:id/confirm` | Confirms payment by reference | `/checkout` | In the contract |
-| `POST /holds/:id/pay-at-venue` | Confirms a pay-at-venue booking | `/checkout` | In the contract |
 | `GET /bookings` | The player's bookings, filter upcoming, past or all | `/bookings` | In the contract |
 | `GET /bookings/:id` | One booking | `/booking/[id]`, `/booked/[id]` | In the contract |
 | `GET /bookings/:id/refund-preview` | The exact refund after Paystack's fee | `/booking/[id]/cancel` | In the contract |
@@ -104,7 +105,7 @@ The owner mode of the phone app and the web dashboard at `/m`. Phone screens are
 
 ### Services
 
-- **Paystack**: five uses. A payment link for an offline booking (`POST /merchant/payment-links`, phone Payment link). A team's entry link in a tournament (`/m/tournaments/[id]`). The Verified badge, bought and renewed (`/m/badge`, phone Verification). Refunds when the owner cancels, where the owner carries the Paystack fee. Payouts to the owner's account, paid every Monday for the week before (`/m/payouts`; confirm against Paystack's settlement schedule, `HANDOFF.md` §7).
+- **Paystack**: five uses. A payment link for an offline booking (`POST /merchant/payment-links`, phone Payment link). A team's entry link in a tournament (`/m/tournaments/[id]`). The Verified badge, bought and renewed (`/m/badge`, phone Verification). Refunds when the owner cancels, where the owner carries the Paystack fee. Every payment goes to ARENA first and is held in escrow until the game is played (a tournament's fees until it ends); each day ARENA pays the owner's account what was released the day before, by Transfer (`/m/payouts`; owner, 23 Dec 2026, 02:13: "Payout should happen everyday.. holding the money in escrow"; confirm against Paystack's settlement schedule, `HANDOFF.md` §7). Refunds come out of escrow.
 - **NIN check with NIMC**: the owner's 11-digit NIN is checked on the spot, and the answer is a match with the name, or no match (`POST /merchant/kyc/nin`, at `/m/start`, `/m/badge` and phone Sign-up). The code names NIMC only; the backend team chooses the licensed provider that reaches it.
 - **Sign-in with Apple, Google, Facebook, X, Instagram and TikTok**: the same social row, then the business step for a new owner (`/m/start`). Listed under Shared.
 - **Image storage**: arena photos, compressed to WebP by the server (`POST /merchant/uploads/photos`, at `/m/arenas/new` and phone Add arena), and the ID photo, which is quality-checked as it uploads (`POST /merchant/kyc/id-photo`).
@@ -133,7 +134,7 @@ The owner mode of the phone app and the web dashboard at `/m`. Phone screens are
 | `POST /merchant/uploads/photos` | Uploads an arena photo; returns a `Photo` | `/m/arenas/new`, phone Add arena | Behind an adapter · web `merchant/data-arenas.ts` |
 | `GET /merchant/availability` | Weekly hours, one-off changes and blackout dates | `/m/availability` | Behind an adapter · web `merchant/data.ts` |
 | `PUT /merchant/availability` | Publishes them; search reflects it within 2 minutes | `/m/availability` | Behind an adapter · web `merchant/data.ts` |
-| `GET /merchant/policies` | Payment mode and cancellation preset per arena, change log, worked refund examples | `/m/policies` | Behind an adapter · web `merchant/data.ts` |
+| `GET /merchant/policies` | Cancellation preset per arena, change log, worked refund examples | `/m/policies` | Behind an adapter · web `merchant/data.ts` |
 | `PUT /merchant/arenas/:id/policies` | Saves them, for new bookings only | `/m/policies` | Behind an adapter · web `merchant/data.ts` |
 | `GET /merchant/policy-examples` | Worked naira examples for a price (`?price=`) | phone Add arena | Behind an adapter · phone `merchant/arenas.ts` |
 
@@ -142,7 +143,7 @@ The owner mode of the phone app and the web dashboard at `/m`. Phone screens are
 | Endpoint | What it does | Used on | Status |
 |---|---|---|---|
 | `GET /merchant/overview` | The KPI row with 7-day series and last-week deltas | `/m` | Behind an adapter · web `merchant/data.ts` |
-| `GET /merchant/needs-you` | Late check-ins, cash to collect, links, reviews, badge | `/m` | Behind an adapter · web `merchant/data.ts` |
+| `GET /merchant/needs-you` | Late check-ins, links, reviews, badge | `/m` | Behind an adapter · web `merchant/data.ts` |
 | `GET /merchant/bookings` | Bookings and blocks for a day (`date`) or a week (`from`, `to`) | `/m/bookings`, phone Today | Behind an adapter · web `merchant/data.ts` |
 | `GET /merchant/bookings/:id` | One booking with player, price split and timeline | `/m/bookings`, phone booking detail | Behind an adapter · web `merchant/data.ts` |
 | `POST /merchant/bookings/:id/arrival` | Confirms the player arrived | `/m`, `/m/bookings`, phone Today | Behind an adapter · web `merchant/data.ts` |
@@ -166,7 +167,7 @@ The owner mode of the phone app and the web dashboard at `/m`. Phone screens are
 | Endpoint | What it does | Used on | Status |
 |---|---|---|---|
 | `GET /merchant/earnings` | The last days' takings (`?days=7`) | phone Earnings | Behind an adapter · phone `merchant/data.ts` |
-| `GET /merchant/payouts` | Balance, payout account and history with line items | `/m/payouts` | Behind an adapter · web `merchant/data.ts` |
+| `GET /merchant/payouts` | Held, next payout (lands tomorrow), paid this month, the payout account and the history of daily payouts with line items | `/m/payouts` | Behind an adapter · web `merchant/data.ts` |
 | `PUT /merchant/payouts/account` | Saves the payout account | `/m/payouts` | Behind an adapter · web `merchant/data.ts` |
 | `GET /merchant/payouts/:id/statement.csv` | One payout's statement | `/m/payouts` | Behind an adapter · web `merchant/data.ts` |
 | `GET /merchant/analytics` | Fill by arena, weekday and hour, revenue, no-shows, sources, top players | `/m/analytics` | Behind an adapter · web `merchant/data-account.ts` |
@@ -261,7 +262,7 @@ The Admin console at `/admin`. Its sign-in is Google Workspace only, and every w
 | `POST /admin/disputes/:id/decide` | Upholds the strike or removes it | `/admin/disputes` | Behind an adapter · web `admin/data.ts` |
 | `POST /admin/disputes/:id/escalate` | Escalates with a note | `/admin/disputes` | Behind an adapter · web `admin/data.ts` |
 | `GET /admin/payments/transactions` | Paystack transactions (`from`, `to`, `venue`, `state`) | `/admin/payments` | Behind an adapter · web `admin/data.ts` |
-| `GET /admin/payments/payouts` | Payout reports | `/admin/payments` | Behind an adapter · web `admin/data.ts` |
+| `GET /admin/payments/payouts` · `GET /admin/payments/escrow` | The daily payout runs (date, arenas, gross, fees, net) · what players have paid for games not yet played | `/admin/payments` | Behind an adapter · web `admin/data.ts` |
 | `POST /admin/payments/:id/resolve` | Resolves a mismatch: refunded, matched or written off | `/admin/payments` | Behind an adapter · web `admin/data.ts` |
 | `POST /admin/payments/:id/replay-webhook` | Replays a failed webhook | `/admin/payments` | Behind an adapter · web `admin/data.ts` |
 | `GET /admin/people` | Finds a player or owner (`?q=`); empty lists who to watch | `/admin/people` | Behind an adapter · web `admin/data.ts` |

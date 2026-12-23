@@ -39,7 +39,7 @@ export function OwnerSetupKit() {
   const [text, setText] = useState("Floodlit five-a-side pitch by the stadium.");
   const [price, setPrice] = useState(2_500_000);
   const [from, setFrom] = useState(6);
-  const [pay, setPay] = useState<"prepay" | "pay_at_venue">("prepay");
+  const [rule, setRule] = useState<"flexible" | "moderate" | "strict">("moderate");
   const v = sample();
   const ex = policyExamples({ ...v, priceWeekday: price });
   const card = arenaFrom("kit_preview", v);
@@ -74,8 +74,9 @@ export function OwnerSetupKit() {
         <HourStepper label={A.opens} value={from} onChange={setFrom} />
       </Spec>
       <Spec label="Choice tile · rule and a worked naira example · selected tone with tick">
-        <ChoiceTile label={A.payName.prepay} example={A.prepayEx(naira(ex.prepay.pays), naira(ex.prepay.net))} selected={pay === "prepay"} onPress={() => setPay("prepay")} />
-        <ChoiceTile label={A.payName.pay_at_venue} example={A.venueEx(naira(ex.venue.pays))} selected={pay === "pay_at_venue"} onPress={() => setPay("pay_at_venue")} />
+        {(["flexible", "moderate", "strict"] as const).map((p) => (
+          <ChoiceTile key={p} label={en.policyName[p]} rule={en.policy[p]} example={A.cancelEx(ex.cancel[p] > 0 ? naira(ex.cancel[p]) : null)} selected={rule === p} onPress={() => setRule(p)} />
+        ))}
       </Spec>
       <Spec label="Photo grid · cover big, three to a row, Add last · uploading · failed with retry · tap a photo for the move bar">
         <PhotoGrid photos={photos} name="Pitch A" onChange={(next) => setPhotos(next)} onAdd={() => {}} onRetry={(id) => setPhotos((p) => p.map((x) => (x.id === id ? { ...x, state: "uploading", progress: 10 } : x)))} />

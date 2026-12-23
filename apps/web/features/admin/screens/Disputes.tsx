@@ -139,7 +139,7 @@ function CaseView({ d, paneRef, pending, onRemove, onUphold, onEscalate }: { d: 
           <dl className={sh.facts}>
             <Fact label={A.bookingRows.arena}>{d.booking.venue.name} · {d.booking.arenaName}</Fact>
             <Fact label={A.bookingRows.when}>{whenAt(d.booking.start, now)} to {clock(d.booking.end)}</Fact>
-            <Fact label={A.bookingRows.payment}>{A.payment[d.booking.paymentMode]} · {naira(d.booking.price.amount)}</Fact>
+            <Fact label={A.bookingRows.payment}>{naira(d.booking.price.amount)}</Fact>
             <Fact label={A.bookingRows.code}><span className="tnum">{d.booking.code}</span></Fact>
             <Fact label={A.bookingRows.source}>{A.source[d.booking.source]}</Fact>
           </dl>

@@ -23,7 +23,7 @@ export function StrikeScreen({ bookingId }: { bookingId: string }) {
     <Screen bottom="none">
       <TopBar onBack="router" />
       <Async q={q} skeleton={<RowsSkeleton rows={3} />}>
-        {(b) => <Strike b={b} prepayUntil={me.data?.standing.prepayRequiredUntil} />}
+        {(b) => <Strike b={b} />}
       </Async>
     </Screen>
   );
@@ -38,7 +38,7 @@ function StrikePills({ count }: { count: number }) {
   );
 }
 
-function Strike({ b, prepayUntil }: { b: Booking; prepayUntil?: string }) {
+function Strike({ b }: { b: Booking }) {
   const now = useScenarioNow();
   const strike = b.strike;
   const count = strike?.count ?? 1;
@@ -61,9 +61,7 @@ function Strike({ b, prepayUntil }: { b: Booking; prepayUntil?: string }) {
         <View style={{ padding: space[6], gap: stack.group, borderRadius: radius.lg, backgroundColor: c.surface.base }}>
           <StrikePills count={state === "upheld" ? count - 1 : count} />
           <T v="body" tone="secondary">{en.strike.period(ends)}</T>
-          <T v="caption" tone="secondary">{en.strikes.rule}</T>
         </View>
-        {(count >= 2 || prepayUntil) && <Banner tone="warning">{en.strikes.prepayUntil(day(prepayUntil ?? strike?.expiresAt ?? b.end))}</Banner>}
       </Settle>
 
       <Settle i={1} style={{ gap: stack.item }}>

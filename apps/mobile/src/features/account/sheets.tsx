@@ -69,7 +69,7 @@ function Payments({ open }: { open: boolean }) {
   if (q.isPending) return <View style={{ gap: space[3] }}>{[0, 1, 2].map((i) => <Skeleton key={i} width="100%" height={44} />)}</View>;
   const items = [...(q.data ?? [])].sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
   if (!items.length) return <EmptyState title={en.emptyStates.payments.title} body={en.emptyStates.payments.body} />;
-  const note = (b: Booking) => (b.refund ? en.core.payments.refunded : !b.paid && b.paymentMode !== "prepay" ? en.core.payments.atVenue : undefined);
+  const note = (b: Booking) => (b.refund ? en.core.payments.refunded : undefined);
   return (
     <Rows>
       {items.map((b) => (

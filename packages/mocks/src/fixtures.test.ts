@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Arena, Booking, User } from "@arena/api";
 import { ARENAS, ME, demoBooking } from "./fixtures";
+import { earnings } from "./fixtures.merchant";
+import { BALANCE, PAYOUTS } from "./fixtures.merchant-web";
 
 describe("fixtures honour the API contract", () => {
   it("has 32 arenas that all parse", () => {
@@ -32,5 +34,32 @@ describe("fixtures honour the API contract", () => {
     const b = demoBooking(ARENAS[0]!);
     expect(() => Booking.parse(b)).not.toThrow();
     expect(b.code).toBe("ARN-7Q2K");
+  });
+  it("every booking is paid online: no arena or booking carries a way to pay at the arena", () => {
+    expect(ARENAS.some((a) => "paymentMode" in a)).toBe(false);
+    const b = demoBooking(ARENAS[0]!);
+    expect("paymentMode" in b).toBe(false);
+    expect(b.paid).toBe(true);
+    expect(b.price.commission!.amount).toBeGreaterThan(0);
+  });
+  it("payouts are daily and every payment is held in escrow until its game is played", () => {
+    // One payout a day, newest first: tomorrow's is scheduled, every earlier one is paid.
+    const days = PAYOUTS.map((p) => Date.parse(p.at.slice(0, 10)) / 864e5);
+    expect(PAYOUTS[0]!.status).toBe("scheduled");
+    expect(PAYOUTS.slice(1).every((p) => p.status === "paid")).toBe(true);
+    for (let i = 1; i < days.length; i++) expect(days[i - 1]! - days[i]!).toBe(1);
+    // Every payout sums its lines, and none takes money back for a tournament or a split payment.
+    for (const p of PAYOUTS) {
+      expect(p.lines.reduce((t, l) => t + l.amount.amount, 0)).toBe(p.amount.amount);
+      expect("method" in p).toBe(false);
+      expect(p.lines.some((l) => (l.kind as string) === "tournament")).toBe(false);
+    }
+    // The phone's figures are the web's: what's released today goes out tomorrow, and what's unplayed is held.
+    const e = earnings();
+    expect(BALANCE.nextPayout.amount).toBe(e.nextPayout.amount);
+    expect(BALANCE.nextPayout.amount).toBe(PAYOUTS[0]!.amount.amount);
+    expect(BALANCE.held.amount).toBe(e.held.amount);
+    expect(e.held.amount).toBeGreaterThan(0);
+    expect(Date.parse(BALANCE.nextPayoutAt)).toBe(Date.parse(PAYOUTS[0]!.at));
   });
 });

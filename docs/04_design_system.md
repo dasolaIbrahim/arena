@@ -99,7 +99,7 @@ Each component lists its **anatomy · variants · states**. All components suppo
 | **ArenaRow** (list, dense) | thumb 64 · name · meta line · status | |
 | **SlotChip** | time "6pm" · state | free, selected, taken (striped, not tappable), held by you, live, past |
 | **SlotPicker** (player) | date strip + duration + one lane of SlotChips for one arena, a "now" line | selected slot springs; adjacent slots extend the pill; tap a taken slot → tooltip "Booked"; long press → slot details |
-| **PriceBreakdown** | rows: slot price, service fee, (discount), total; policy line; payment mode line | identical everywhere (checkout, cancel, owner view) |
+| **PriceBreakdown** | rows: slot price, service fee, (discount), total; policy line | identical everywhere (checkout, cancel, owner view) |
 | **PolicyBadge** | preset name + one plain line + info sheet | Flexible / Moderate / Strict |
 | **HoldTimer** | "Held for you · 9:41", scoreboard digits + draining chalk line | > 60 s normal, ≤ 60 s amber + 1 haptic, 0 → expired state |
 | **MatchdayTicket** | arena (name · venue), date, time (scoreboard), players, code, perforated stub, status strip | upcoming, check-in open (green strip + CTA), live, completed, cancelled, no-show (+ dispute) |
@@ -115,7 +115,7 @@ Each component lists its **anatomy · variants · states**. All components suppo
 | **EmptyState** | court-line illustration (1 stroke) · title · one sentence · one action | |
 | **Skeleton** | content-shaped blocks, shimmer at 1.2 s (opacity only), off under reduce motion | |
 | **Toast** | Glass · icon · message · optional Undo; bottom, above the tab bar | success, error, info; auto-dismiss 4 s, or 6 s with Undo |
-| **Banner** | inline, full-width: offline, strike warning, prepay-required, verification pending | dismissible if not critical |
+| **Banner** | inline, full-width: offline, strike warning, verification pending | dismissible if not critical |
 | **BottomSheet** | handle, title, content, sticky footer | snap points; drag to dismiss; keyboard-aware |
 | **ModeSwitch** | player ⇄ merchant toggle + transition | |
 | **ModePill** (merchant) | "Merchant · Legends Court ▾" | arena switcher sheet |

@@ -2,6 +2,8 @@
 
 Every merchant screen has a dark-green (#0F3B2B) header and tab bar, chalk text, and the **mode pill** "Merchant · Legends Court ▾". Content surfaces follow the theme. Buttons are large (56 pt). Most actions take one tap, and come with Undo.
 
+> **Online only (owner, 23 Dec 2026, about 01:49: "remove the section option because users can weaponize it"; then "remove this rule").** Every booking is paid on Paystack when it is made, at every arena. There is no pay-at-the-arena option, no payment choice for owners, and no rule that makes a player prepay after two no-shows. A no-show was already paid for, so it gets no refund and no strike. A phone booking is paid with a Paystack payment link. A walk-in is the owner's own record, with no ARENA fee. There is no "Mark as paid".
+
 ### M01 Mode switch
 - Entry points: Profile → "Switch to merchant mode"; Merchant → More → "Switch to player mode".
 - If the user has more than one arena: choose an arena in a sheet first.
@@ -19,7 +21,7 @@ A stepper with 4 steps:
 
 States: save draft, resume later, upload failed (retry), offline (Finish waits for the connection, with the reason), P (camera denied).
 
-**Owner start** (from a fresh install, P27 → Start): the sign-up screen with P27's headline (P02: a phone number or email with a password and the main button first, then a quiet "or", then Google, Apple and the social row; no codes, owner 22 Dec 2026, 14:10 and about 14:54; order changed 23 Dec 2026, owner: "signup page signup with phone/email should come before other options since its the primary button"; owners skip Location and Preferences) → Business → NIN → ID photo → **Your first arena** (Add arena below, live the moment it's published) → Today with the M01 coach marks, showing that arena live and the empty-day state with Share your link. P27 also has a quiet "Have an owner account? Log in": the log-in chooser ("The account you list your arenas with.") → merchant mode → Today. Each step has a back path, loading, error with retry, offline, and a saved draft. In the prototype a new owner runs on the "New owner, one new arena" scenario, set by the owner start itself; an owner who logs in gets the demo owner's full day. With no arenas yet, Today shows "No arenas yet" with **Add arena**, and the ＋ sheet always has "Add an arena".
+**Owner start** (from a fresh install, P27 → Start): the sign-up screen with P27's headline (P02: a phone number or email with a password and the main button first, then a quiet "or", then Google, Apple and the social row; no codes, owner 22 Dec 2026, 14:10 and about 14:54; order changed 23 Dec 2026, owner: "signup page signup with phone/email should come before other options since its the primary button"; owners skip Location and Preferences) → Business → NIN → ID photo → **Your first arena** (Add arena below, live the moment it's published) → Today with the M01 coach marks, showing that arena live beside the demo pitches. P27 also has a quiet "Have an owner account? Log in": the log-in chooser ("The account you list your arenas with.") → merchant mode → Today. Each step has a back path, loading, error with retry, offline, and a saved draft. The owner side opens full (owner, 23 Dec 2026, about 01:54: "the entire merchant mobile is only showing empty states, since its a prototype we want to see everything, empty states is for development purposes"): the demo business (Legends Court: three pitches, today's games, the week's money, alerts, a payout), with this phone's own arenas and edits on top, and the business name an owner start typed in on the pill. The owner start switches no scenario on. The empty owner ("New owner, one new arena", scenario `merchant_new`: only the arenas published here, an empty day, "No arenas yet" with **Add arena**) and every other empty, loading, error and offline state come from the Scenarios sheet or `?scenario=` only. An owner who logs in gets the demo owner's business and full day. The ＋ sheet always has "Add an arena".
 
 ### M03 Verification
 A result screen, not a waiting room. The pin with a badge:
@@ -30,7 +32,7 @@ A result screen, not a waiting room. The pin with a badge:
 Also shows a badge validity bar and renewal date.
 
 ### Add arena (`/add-arena`, edit `/add-arena?id=`)
-Dugout chrome with step progress. Six steps: **The basics** (name, sport, surface, indoor; the sports run 5-a-side, 11-a-side, basketball, tennis, volleyball, padel, track, swimming: 11-a-side joined after 5-a-side on 23 Dec 2026, 01:33, with grass or turf) · **Where it is** (area, address, a movable pin) · **Photos** (picker grid, cover, reorder by hold or arrows) · **Hours and price** (opening hours, weekday and weekend price per hour, booking lengths, buffer) · **Rules** (payment mode and cancellation, each with a worked naira example) · **Review** (the public arena card as players see it). Each step is checked before the next; every change autosaves a draft. The last button is **Publish arena**: the arena is live at once (Active, bookable, in search), and the done state says "Pitch A is live" with **Share link** and **See it as players do**. Edit opens on the summary, with Save changes (Undo) and Show to players.
+Dugout chrome with step progress. Six steps: **The basics** (name, sport, surface, indoor; the sports run 5-a-side, 11-a-side, basketball, tennis, volleyball, padel, track, swimming: 11-a-side joined after 5-a-side on 23 Dec 2026, 01:33, with grass or turf) · **Where it is** (area, address, a movable pin) · **Photos** (picker grid, cover, reorder by hold or arrows) · **Hours and price** (opening hours, weekday and weekend price per hour, booking lengths, buffer) · **Rules** (one calm line on the money, "Players pay ₦12,875 online when they book · you get ₦11,875", then the cancellation choice with a worked naira example) · **Review** (the public arena card as players see it). Each step is checked before the next; every change autosaves a draft. The last button is **Publish arena**: the arena is live at once (Active, bookable, in search), and the done state says "Pitch A is live" with **Share link** and **See it as players do**. Edit opens on the summary, with Save changes (Undo) and Show to players.
 
 ### Your arenas (`/my-arenas`)
 Every arena the owner has: photo, name, area, and status as symbol + word (**Active** · **Hidden**, Hidden = the owner hid it). A draft not yet published sits on top. Tap an arena to edit it; one **Add arena** action. Reached from More (first row), the arena chooser ("Add an arena" at the end) and Today's ＋.
@@ -55,7 +57,6 @@ Every arena the owner has: photo, name, area, and status as symbol + word (**Act
 - Arena, time, source (Online / Phone / Walk-in / Payment link), payment status, PriceBreakdown (the owner's net after commission).
 - Actions, by state:
   - **Confirm arrival** (go) when the check-in window is open.
-  - **Mark as paid** (pay-at-venue) → toast "Marked as paid · Undo".
   - **Release the arena** (after 15 min with no check-in; hold to confirm).
   - **Cancel booking** (danger; warns "The player gets a full refund of ₦12,875. You pay the Paystack fee. Repeated cancellations lower your search ranking.").
 - Timeline at the bottom.
@@ -82,7 +83,7 @@ Result: the arena goes Live everywhere (realtime) and the toast says "Pitch A is
 - Status afterwards: "Link sent · Awaiting payment" → "Paid" (realtime). Commission note: "ARENA's fee applies to payment-link bookings."
 
 ### M09 Earnings
-- KPI tiles: Today · This week (number roll), Pending payout, Paid out.
+- One lead number, This week (number roll), and one line under it: Held (paid, game not yet played) · Next payout (lands tomorrow) · Paid out. Every payment is held until its game is played; ARENA pays each day what was released the day before (owner, 23 Dec 2026, 02:13).
 - Bar chart by day (7 days; tap a bar to see that day).
 - List of transactions (booking, source, gross, commission, net, status).
 - "Payout details on the web dashboard" link.

@@ -16,7 +16,6 @@ Written 23 Dec 2026 for the website the owner asked for at 00:45 ("an official w
 
 | Flag | Where | What is needed |
 |---|---|---|
-| **TO CONFIRM** · payouts "every Monday for the week before" | Owners guide **Payments, earnings and payouts** (tip 1) | A studio default, already in `en.ts` and the push prototype. Confirm with the owner before it is published as a promise. Marked `toConfirm` in `site.ts`. The Owners page leaves it out. |
 | **LAWYER'S REVIEW** | `/website/privacy/` and `/website/terms/` | Plain facts from the product only. Not legal text. Both carry `legalReview: true`. |
 | **Handles and numbers** | Menu socials, Help, About | No social handle exists in any source. The support WhatsApp number in the app is a placeholder (`2348012345600`). Neither is written here. |
 | **Privacy details** | Privacy, "Your choices" | When the page was last updated, how a person asks for their data to be deleted, and how long it is kept: no source says. Marked "To confirm" on the page. |
@@ -212,9 +211,9 @@ URL `/website/players/` · SEO title: For players · ARENA · Description: Find 
 **4. pay**
 
 - Headline: **PAY WITH PAYSTACK**
-- Line: Card, bank transfer or USSD. Some arenas let you pay there.
+- Line: Card, bank transfer or USSD. You pay when you book.
 - Screens:
-  - `/phone/checkout` — Pay with Paystack, and Book, pay at the arena where it's allowed
+  - `/phone/checkout` — Pay with Paystack: card, bank transfer or USSD
 
 **5. checkIn**
 
@@ -271,13 +270,13 @@ URL `/website/players/` · SEO title: For players · ARENA · Description: Find 
 - Cards:
   - **Do I need an account to look around?** — No. Continue as a guest to browse. You sign up when you book.
   - **How do I sign in?** — Google, Apple, a social account, or a phone number or email with a password. No codes.
-  - **Can I pay at the arena?** — If the arena allows it. Online payments go through Paystack.
+  - **How do I pay?** — Online, when you book, through Paystack: card, bank transfer or USSD. Every arena works the same way.
   - **What if I miss check-in?** — Check-in closes 15 minutes after kick-off. Ask the arena to confirm you.
   - **What if the arena cancels?** — You get every naira back.
-  - **What is a strike?** — A no-show on a pay-at-the-arena booking. Two in 30 days means paying online for 60 days.
+  - **What if I can't make it?** — Cancel in the app. The arena's refund rule says how much comes back.
 - Buttons: [Player help](/website/help/players/)
 - Screens:
-  - `/phone/profile` — Profile: the strikes row and Help & support
+  - `/phone/booking/booking_hoops/cancel` — Cancel: You paid, Arena price back, You'll get back
 
 **12. cta**
 
@@ -328,7 +327,7 @@ URL `/website/owners/` · SEO title: For arena owners · ARENA · Description: L
 
 - Headline: **RUN THE DAY FROM YOUR PHONE**
 - Line: Who's next, who's late, who's paid.
-- Items: They're here · Release the arena · Mark as paid
+- Items: They're here · Release the arena · Call the player
 - Screens:
   - `/phone/today` — Today: the lanes with the now line, and Needs you
 
@@ -351,18 +350,18 @@ URL `/website/owners/` · SEO title: For arena owners · ARENA · Description: L
 **8. rules**
 
 - Headline: **SET YOUR OWN RULES**
-- Line: Prepay or pay at the arena. Flexible, Moderate or Strict.
-- Items: Prepay · Pay at the arena · Flexible · Moderate · Strict
+- Line: Players pay online when they book. You pick Flexible, Moderate or Strict.
+- Items: Flexible · Moderate · Strict
 - Screens:
   - `/m/policies` — Policies: the worked example in naira for each rule
 
 **9. payouts**
 
 - Headline: **EVERY NAIRA, TRACKED**
-- Line: Paid to your bank, with a statement for each payout.
+- Line: Held until the game is played. Paid to your bank every day.
 - Screens:
-  - `/m/payouts` — Payouts: On its way, Next payout, History and the breakdown
-  - `/phone/earnings` — Earnings: Today, This week and the 7-day chart
+  - `/m/payouts` — Payouts: Held, Next payout, History and the breakdown
+  - `/phone/earnings` — Earnings: This week, Held, Next payout and the 7-day chart
 
 **10. tournaments**
 
@@ -674,7 +673,7 @@ Related: Book a slot · Post, review and the Live feed
 
 ### Book a slot
 
-`/website/help/players/book-a-slot/` · Pick a time, pay with Paystack or at the arena
+`/website/help/players/book-a-slot/` · Pick a time and pay with Paystack
 
 1. Open an arena and tap See times  
    Screen: `/phone/arena/arena_01` — The arena page with See times at the bottom
@@ -686,7 +685,7 @@ Related: Book a slot · Post, review and the Live feed
    Screen: `/phone/checkout` — Checkout with the 10-minute hold countdown
 5. Check the total and the cancel policy. You see your refund before you pay  
    Screen: `/phone/checkout` — The price breakdown and What if I cancel?
-6. Tap Pay with Paystack. If the arena allows it, tap Book, pay at the arena  
+6. Tap Pay with Paystack  
    Screen: `/phone/checkout` — Pay with Paystack: card, bank transfer or USSD
 7. See You're booked, then tap Calendar to add it  
    Screen: `/phone/booked/booking_hoops` — The ticket with its booking code
@@ -765,8 +764,7 @@ Related: Strikes and disputes · Post, review and the Live feed · Book a slot
    Screen: `/phone/booking/booking_strike_removed` — A removed strike
 
 Tips:
-- Strikes apply to bookings you pay for at the arena. A prepaid no-show gets no refund and no strike.
-- Two strikes in 30 days means paying online for every booking for 60 days.
+- A strike drops off after 30 days.
 
 Related: Your bookings and check-in · Pay and refunds
 
@@ -1012,8 +1010,8 @@ Related: Add an arena · The Verified badge · The phone and the web dashboard
    Screen: `/phone/add-arena` — Step 3: Photos
 5. Set your opening hours and your price per hour  
    Screen: `/phone/add-arena` — Step 4: Hours and price
-6. Choose how players pay and your cancel policy  
-   Screen: `/phone/add-arena` — Step 5: Rules, each with a worked naira example
+6. Read what players pay and what you get, then choose your cancel policy  
+   Screen: `/phone/add-arena` — Step 5: Rules, with a worked naira example
 7. Check it, then tap Publish arena  
    Screen: `/phone/add-arena` — Step 6: Check and publish, then Players can find and book it now
 
@@ -1048,24 +1046,22 @@ Related: Payment and cancellation rules · Add an arena
 
 ### Payment and cancellation rules
 
-`/website/help/owners/rules/` · Choose how players pay and how refunds work
+`/website/help/owners/rules/` · Choose how refunds work
 
 1. Open Policies and pick the arena  
    Screen: `/m/policies` — Policies, with the arena picker
-2. Under How players pay, pick Prepay or Pay at the arena  
-   Screen: `/m/policies` — The two payment cards
-3. Under If a player cancels, pick Flexible, Moderate or Strict  
+2. Under If a player cancels, pick Flexible, Moderate or Strict  
    Screen: `/m/policies` — The three cancellation presets
-4. Read the worked example in naira  
+3. Read the worked example in naira  
    Screen: `/m/policies` — A booking cancelled 3 hours before, with what comes back
-5. Tap Save policies  
+4. Tap Save policies  
    Screen: `/m/policies` — Policies saved. New bookings follow them
-6. Check the Changes log to see who changed what  
+5. Check the Changes log to see who changed what  
    Screen: `/m/policies` — The change log
 
 Tips:
 - Changes apply to new bookings only.
-- Prepay means no chasing cash, and a no-show still pays. Pay at the arena is easier for walk-ins and brings more no-shows. There's no ARENA fee on bookings paid at the arena.
+- Every player pays online when they book, so you never chase cash, and a no-show still pays.
 
 Related: Prices and hours · Payments, earnings and payouts · Bookings and the calendar
 
@@ -1075,17 +1071,15 @@ Related: Prices and hours · Payments, earnings and payouts · Bookings and the 
 
 1. Open Today to see each arena as a lane, with a line for now  
    Screen: `/phone/today` — Today: the lanes and the now line
-2. Check Needs you for late players and unpaid bookings  
-   Screen: `/phone/today` — Needs you: Release Pitch A? and Mark as paid
+2. Check Needs you for late players  
+   Screen: `/phone/today` — Needs you: Release Pitch A?
 3. Tap They're here, or hold Release the arena when nobody checks in  
    Screen: `/phone/merchant-booking/ob_07` — A late booking with Confirm arrival and Hold to release the arena
-4. Tap Mark as paid when you've collected cash  
-   Screen: `/phone/merchant-booking/ob_07` — Payment: Mark as paid
-5. On a laptop, open Bookings and switch between Day and Week  
+4. On a laptop, open Bookings and switch between Day and Week  
    Screen: `/m/bookings` — The day lanes and the week view
-6. Tap a booking to see the player, payment, You get and ARENA's fee  
+5. Tap a booking to see the player, payment, You get and ARENA's fee  
    Screen: `/m/bookings` — The booking drawer with its timeline
-7. To cancel, tap Cancel booking. The player gets a full refund  
+6. To cancel, tap Cancel booking. The player gets a full refund  
    Screen: `/m/bookings` — Cancel this booking?
 
 Tips:
@@ -1123,12 +1117,12 @@ Related: Bookings and the calendar · Payments, earnings and payouts
 
 `/website/help/owners/payments-and-payouts/` · Track every naira, from booking to your bank
 
-1. Open Earnings to see Today · This week · Payout on its way · Paid out  
+1. Open Earnings to see This week · Held · Next payout · Paid out  
    Screen: `/phone/earnings` — Earnings, with the 7-day chart
 2. Check each transaction: what you get, and the fee  
    Screen: `/phone/earnings` — Transactions: to you, fee
 3. On a laptop, open Payouts  
-   Screen: `/m/payouts` — On its way · Next payout · Paid this month
+   Screen: `/m/payouts` — Held · Next payout · Paid this month
 4. Under Payout account, add your bank, account number and name. Tap Save account  
    Screen: `/m/payouts` — Payout account
 5. Open a payout to see its breakdown  
@@ -1137,12 +1131,11 @@ Related: Bookings and the calendar · Payments, earnings and payouts
    Screen: `/m/payouts` — Download statement
 
 Tips:
-- The first payout lands after your first online booking. Payouts land every Monday for the week before.
-- Bookings paid at the arena are cash you collect. Tap Mark as paid so your books match.
+- ARENA holds each payment until the game is played, then pays you the next day. Payouts land every day.
+- Every booking is paid online, so each payout matches your bookings.
 
 Related: Payment and cancellation rules · Bookings and the calendar · Your numbers
 
-> **TO CONFIRM:** Payouts land every Monday for the week before (a studio default, not confirmed).
 
 ### Tournaments
 
@@ -1206,7 +1199,7 @@ Related: Your numbers · The Verified badge
    Screen: `/m/analytics` — Export CSV
 
 Tips:
-- Prepay cuts no-shows. Try it under Policies.
+- A stricter refund policy cuts no-shows. Try it under Policies.
 - Switch to Table if you'd rather read numbers than charts.
 
 Related: Payment and cancellation rules · Payments, earnings and payouts
@@ -1346,7 +1339,7 @@ Related: The phone and the web dashboard · Get started and verify with your NIN
 |---|---|
 | One arena is one bookable unit; three pitches are three arenas | docs/14, CLAUDE.md, `en.addArena.venueHelper` |
 | Paystack is the only online payment; card, bank transfer or USSD | CLAUDE.md; `en.core.checkout.paystackWays` |
-| Some arenas let you pay at the arena | docs/00 (payment mode per arena); `en.policy.payAtVenue` |
+| Every booking is paid online, at every arena (owner, 23 Dec 2026) | HANDOFF.md; docs/00 |
 | Sign-in: Google, Apple, the social row, then phone or email and a password; no codes | `en.signIn`, `en.auth`; HANDOFF.md (22 Dec) |
 | A guest browses and signs up when they book | `en.walkthrough.guest` and its comment |
 | NIN is 11 digits, checked with NIMC on the spot; "Dial *346#" | `en.merchant.signup.nin`; CLAUDE.md |
@@ -1357,7 +1350,7 @@ Related: The phone and the web dashboard · Get started and verify with your NIN
 | Refund shown in exact naira before you cancel; arrives in 1 to 3 working days | docs/00; `en.cancelFlow.refundLine` |
 | Owner cancels: full refund, and the owner pays the Paystack fee; repeated cancellations lower search ranking | docs/00; `en.merchant.booking.cancelWarn` |
 | A payment that lands after the slot was taken is refunded | docs/00; `en.payment.lateRefund` |
-| Two strikes in 30 days means paying online for 60 days; strikes apply to pay-at-the-arena bookings; prepaid no-show: no refund, no strike | docs/00; `en.strikes.rule` |
+| A prepaid no-show gets no refund and no strike; there is no "pay online for 60 days" rule (owner, 23 Dec 2026) | docs/00 |
 | Release prompt 15 min after start with no check-in | docs/00; `en.owner.releaseTitle` |
 | Mini tournaments: 3 to 16 teams, League or Knockout, invite link, 3 teams to start, fixtures made at start | docs/screens/player.md P28 and P29; `en.tournaments.create`, `.run` |
 | Owner tournaments: Knockout, League, Groups then knockout; Publish tournament; "Teams can sign up and pay now" | `en.merchantWeb.tournamentDesk` |

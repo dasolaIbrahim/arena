@@ -124,7 +124,7 @@ export function HourStepper({ label, value, onChange, min = FIRST_HOUR, max = LA
 }
 
 /**
- * One choice of a few, as a tile (payment mode, the cancellation preset): its name, the rule, then the worked example in
+ * One choice of a few, as a tile (the cancellation preset): its name, the rule, then the worked example in
  * naira. Chosen steps up to the selected tone and the tick fades in; never an outline.
  */
 export function ChoiceTile({ label, rule, example, selected, onPress }: { label: string; rule?: string; example?: string; selected: boolean; onPress: () => void }) {

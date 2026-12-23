@@ -11,7 +11,8 @@
 //  - Nothing here states a fee, a price for owners, a date, a user or arena count, a testimonial, a partner or press.
 //    The two exceptions are sourced: the ₦1,000 referral reward (HANDOFF.md, owner-confirmed 22 Dec 2026) and the owner
 //    referral month (same line).
-//  - TO CONFIRM markers: payouts "every Monday for the week before" is a studio default (see `guides.owners` payouts).
+//  - Payouts are daily, and ARENA holds each payment until its game is played (owner, 23 Dec 2026, 02:13: "Payout should
+//    happen everyday.. holding the money in escrow"). No TO CONFIRM marker is open.
 //    The privacy and terms pages need a lawyer's review before launch.
 // The phone and web product strings live in en.ts; where a button is named here it is named exactly as en.ts names it.
 
@@ -295,8 +296,8 @@ export const site = {
     },
     pay: {
       headline: "Pay with Paystack",
-      line: "Card, bank transfer or USSD. Some arenas let you pay there.",
-      screens: [sc("/phone/checkout", "Pay with Paystack, and Book, pay at the arena where it's allowed")],
+      line: "Card, bank transfer or USSD. You pay when you book.",
+      screens: [sc("/phone/checkout", "Pay with Paystack: card, bank transfer or USSD")],
     },
     checkIn: {
       headline: "Check in and it's on",
@@ -344,13 +345,13 @@ export const site = {
       cards: [
         { title: "Do I need an account to look around?", line: "No. Continue as a guest to browse. You sign up when you book." },
         { title: "How do I sign in?", line: "Google, Apple, a social account, or a phone number or email with a password. No codes." },
-        { title: "Can I pay at the arena?", line: "If the arena allows it. Online payments go through Paystack." },
+        { title: "How do I pay?", line: "Online, when you book, through Paystack: card, bank transfer or USSD. Every arena works the same way." },
         { title: "What if I miss check-in?", line: "Check-in closes 15 minutes after kick-off. Ask the arena to confirm you." },
         { title: "What if the arena cancels?", line: "You get every naira back." },
-        { title: "What is a strike?", line: "A no-show on a pay-at-the-arena booking. Two in 30 days means paying online for 60 days." },
+        { title: "What if I can't make it?", line: "Cancel in the app. The arena's refund rule says how much comes back." },
       ],
       buttons: [btn("Player help", links.helpPlayers)],
-      screens: [sc("/phone/profile", "Profile: the strikes row and Help & support")],
+      screens: [sc("/phone/booking/booking_hoops/cancel", "Cancel: You paid, Arena price back, You'll get back")],
     },
     cta: {
       headline: "Tap the green dot",
@@ -398,7 +399,7 @@ export const site = {
     today: {
       headline: "Run the day from your phone",
       line: "Who's next, who's late, who's paid.",
-      items: ["They're here", "Release the arena", "Mark as paid"],
+      items: ["They're here", "Release the arena", "Call the player"],
       screens: [sc("/phone/today", "Today: the lanes with the now line, and Needs you")],
     },
     calendar: {
@@ -417,16 +418,16 @@ export const site = {
     },
     rules: {
       headline: "Set your own rules",
-      line: "Prepay or pay at the arena. Flexible, Moderate or Strict.",
-      items: ["Prepay", "Pay at the arena", "Flexible", "Moderate", "Strict"],
+      line: "Players pay online when they book. You pick Flexible, Moderate or Strict.",
+      items: ["Flexible", "Moderate", "Strict"],
       screens: [sc("/m/policies", "Policies: the worked example in naira for each rule")],
     },
     payouts: {
       headline: "Every naira, tracked",
-      line: "Paid to your bank, with a statement for each payout.",
+      line: "Held until the game is played. Paid to your bank every day.",
       screens: [
-        sc("/m/payouts", "Payouts: On its way, Next payout, History and the breakdown"),
-        sc("/phone/earnings", "Earnings: Today, This week and the 7-day chart"),
+        sc("/m/payouts", "Payouts: Held, Next payout, History and the breakdown"),
+        sc("/phone/earnings", "Earnings: This week, Held, Next payout and the 7-day chart"),
       ],
     },
     tournaments: {
@@ -711,9 +712,9 @@ export const site = {
       headline: "For players",
       line: "What you agree to when you book.",
       cards: [
-        { title: "Booking and paying", line: "You pay through Paystack when you book, or at the arena when the arena allows it." },
+        { title: "Booking and paying", line: "You pay through Paystack when you book: card, bank transfer or USSD." },
         { title: "Cancelling", line: "Each arena sets its own policy. You see the exact refund before you cancel." },
-        { title: "Checking in", line: "Check in at the arena. Missing a game without cancelling counts as a strike." },
+        { title: "Checking in", line: "Check in at the arena. Missing a game without cancelling means no refund." },
         { title: "Your details", line: "We use your number or email to log you in, and your location to find games near you. We never sell them." },
       ],
       screens: [sc("/phone/profile", "Terms in Profile")],
@@ -850,14 +851,14 @@ export const site = {
       {
         slug: "book-a-slot",
         title: "Book a slot",
-        summary: "Pick a time, pay with Paystack or at the arena",
+        summary: "Pick a time and pay with Paystack",
         steps: [
           st("Open an arena and tap See times", "/phone/arena/arena_01", "The arena page with See times at the bottom"),
           st("Pick a day, then 1 hour, 90 min or 2 hours", "/phone/arena/arena_01/times", "The day strip and the duration"),
           st("Tap a free hour, then tap Continue", "/phone/arena/arena_01/times", "One lane of Free, Taken and Live slots, and the bottom bar with the price"),
           st("Under Booking for, pick Just me or one of your teams", "/phone/checkout", "Checkout with the 10-minute hold countdown"),
           st("Check the total and the cancel policy. You see your refund before you pay", "/phone/checkout", "The price breakdown and What if I cancel?"),
-          st("Tap Pay with Paystack. If the arena allows it, tap Book, pay at the arena", "/phone/checkout", "Pay with Paystack: card, bank transfer or USSD"),
+          st("Tap Pay with Paystack", "/phone/checkout", "Pay with Paystack: card, bank transfer or USSD"),
           st("See You're booked, then tap Calendar to add it", "/phone/booked/booking_hoops", "The ticket with its booking code"),
         ],
         tips: [
@@ -917,8 +918,7 @@ export const site = {
           st("Read the answer: Strike removed, or The strike stands", "/phone/booking/booking_strike_removed", "A removed strike"),
         ],
         tips: [
-          "Strikes apply to bookings you pay for at the arena. A prepaid no-show gets no refund and no strike.",
-          "Two strikes in 30 days means paying online for every booking for 60 days.",
+          "A strike drops off after 30 days.",
         ],
         related: ["bookings-and-check-in", "pay-and-refunds"],
       },
@@ -1112,7 +1112,7 @@ export const site = {
           st("Add the street address and area. Drag the pin to the entrance", "/phone/add-arena", "Step 2: Where it is, with the 200 m check-in ring"),
           st("Add photos. The first one is the cover", "/phone/add-arena", "Step 3: Photos"),
           st("Set your opening hours and your price per hour", "/phone/add-arena", "Step 4: Hours and price"),
-          st("Choose how players pay and your cancel policy", "/phone/add-arena", "Step 5: Rules, each with a worked naira example"),
+          st("Read what players pay and what you get, then choose your cancel policy", "/phone/add-arena", "Step 5: Rules, with a worked naira example"),
           st("Check it, then tap Publish arena", "/phone/add-arena", "Step 6: Check and publish, then Players can find and book it now"),
         ],
         tips: [
@@ -1142,10 +1142,9 @@ export const site = {
       {
         slug: "rules",
         title: "Payment and cancellation rules",
-        summary: "Choose how players pay and how refunds work",
+        summary: "Choose how refunds work",
         steps: [
           st("Open Policies and pick the arena", "/m/policies", "Policies, with the arena picker"),
-          st("Under How players pay, pick Prepay or Pay at the arena", "/m/policies", "The two payment cards"),
           st("Under If a player cancels, pick Flexible, Moderate or Strict", "/m/policies", "The three cancellation presets"),
           st("Read the worked example in naira", "/m/policies", "A booking cancelled 3 hours before, with what comes back"),
           st("Tap Save policies", "/m/policies", "Policies saved. New bookings follow them"),
@@ -1153,7 +1152,7 @@ export const site = {
         ],
         tips: [
           "Changes apply to new bookings only.",
-          "Prepay means no chasing cash, and a no-show still pays. Pay at the arena is easier for walk-ins and brings more no-shows. There's no ARENA fee on bookings paid at the arena.",
+          "Every player pays online when they book, so you never chase cash, and a no-show still pays.",
         ],
         related: ["prices-and-hours", "payments-and-payouts", "bookings-and-calendar"],
       },
@@ -1163,9 +1162,8 @@ export const site = {
         summary: "See every arena by the hour and handle what needs you",
         steps: [
           st("Open Today to see each arena as a lane, with a line for now", "/phone/today", "Today: the lanes and the now line"),
-          st("Check Needs you for late players and unpaid bookings", "/phone/today", "Needs you: Release Pitch A? and Mark as paid"),
+          st("Check Needs you for late players", "/phone/today", "Needs you: Release Pitch A?"),
           st("Tap They're here, or hold Release the arena when nobody checks in", "/phone/merchant-booking/ob_07", "A late booking with Confirm arrival and Hold to release the arena"),
-          st("Tap Mark as paid when you've collected cash", "/phone/merchant-booking/ob_07", "Payment: Mark as paid"),
           st("On a laptop, open Bookings and switch between Day and Week", "/m/bookings", "The day lanes and the week view"),
           st("Tap a booking to see the player, payment, You get and ARENA's fee", "/m/bookings", "The booking drawer with its timeline"),
           st("To cancel, tap Cancel booking. The player gets a full refund", "/m/bookings", "Cancel this booking?"),
@@ -1200,18 +1198,17 @@ export const site = {
         title: "Payments, earnings and payouts",
         summary: "Track every naira, from booking to your bank",
         steps: [
-          st("Open Earnings to see Today · This week · Payout on its way · Paid out", "/phone/earnings", "Earnings, with the 7-day chart"),
+          st("Open Earnings to see This week · Held · Next payout · Paid out", "/phone/earnings", "Earnings, with the 7-day chart"),
           st("Check each transaction: what you get, and the fee", "/phone/earnings", "Transactions: to you, fee"),
-          st("On a laptop, open Payouts", "/m/payouts", "On its way · Next payout · Paid this month"),
+          st("On a laptop, open Payouts", "/m/payouts", "Held · Next payout · Paid this month"),
           st("Under Payout account, add your bank, account number and name. Tap Save account", "/m/payouts", "Payout account"),
           st("Open a payout to see its breakdown", "/m/payouts", "Bookings, ARENA's fee, Paystack fees, Refunds"),
           st("Tap Download statement", "/m/payouts", "Download statement"),
         ],
         tips: [
-          "The first payout lands after your first online booking. Payouts land every Monday for the week before.",
-          "Bookings paid at the arena are cash you collect. Tap Mark as paid so your books match.",
+          "ARENA holds each payment until the game is played, then pays you the next day. Payouts land every day.",
+          "Every booking is paid online, so each payout matches your bookings.",
         ],
-        toConfirm: ["Payouts land every Monday for the week before (a studio default, not confirmed)"],
         related: ["rules", "bookings-and-calendar", "analytics"],
       },
       {
@@ -1262,7 +1259,7 @@ export const site = {
           st("Tap Export CSV to take the numbers with you", "/m/analytics", "Export CSV"),
         ],
         tips: [
-          "Prepay cuts no-shows. Try it under Policies.",
+          "A stricter refund policy cuts no-shows. Try it under Policies.",
           "Switch to Table if you'd rather read numbers than charts.",
         ],
         related: ["rules", "payments-and-payouts"],

@@ -1,5 +1,5 @@
 // Add arena and Your arenas on the phone (owner, 22 Dec 2026, 13:16: "i cant fint add arena in merchant mobile"), and the
-// owner start's new-owner state. Nothing waits for ARENA's review (owner, 22 Dec 2026, 13:33: "arena owners doesnt need
+// business the owner start typed in. Nothing waits for ARENA's review (owner, 22 Dec 2026, 13:33: "arena owners doesnt need
 // initiator and authorizer.. so creating arena or anyother form doesnt require sending for review"): a new arena is live,
 // bookable and in search the moment it's published; the owner can hide it. The fields, limits and checks are the web form's (apps/web/features/merchant/data-arenas.ts),
 // so an arena reads the same on both; the phone adds opening hours (the web sets them in Availability).
@@ -18,10 +18,10 @@
 // scenarios, and the fixtures for the demo owner's three pitches. Money is kobo both ways.
 import { naira } from "@arena/format";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, type Amenity, type Arena, type CancellationPreset, type PaymentMode, type Photo, type Sport } from "@arena/api";
+import { ApiError, type Amenity, type Arena, type CancellationPreset, type Photo, type Sport } from "@arena/api";
 import type { Status } from "@arena/brand/native";
 import { en } from "@arena/copy";
-import { AREAS, ARENAS, OWNER, OWNER_ARENAS, is, priceBreakdown, refundPreview, scenarios, setScenarios } from "@arena/mocks";
+import { AREAS, ARENAS, OWNER, OWNER_ARENAS, dropSavedScenario, is, priceBreakdown, refundPreview } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 import { ARENAS_KEY, ARENA_DRAFT_KEY, OWNER_KEY, flag, setFlag } from "./ui";
 
@@ -89,7 +89,6 @@ export interface ArenaValues {
   bufferMinutes: number;
   minMinutes: number;
   maxMinutes: number;
-  paymentMode: PaymentMode;
   cancellationPreset: CancellationPreset;
 }
 export interface MyArena { id: string; name: string; venueName?: string; area: string; sport: Sport; photo?: Photo; status: ListingStatus; local: boolean }
@@ -127,27 +126,39 @@ export interface OwnerProfile { name: string; type: string; address: string; /**
 export function ownerProfile(): OwnerProfile | null {
   try { const raw = flag(OWNER_KEY); return raw ? (JSON.parse(raw) as OwnerProfile) : null; } catch { return null; }
 }
-export const setOwnerProfile = (p: OwnerProfile) => setFlag(OWNER_KEY, JSON.stringify(p));
+export function setOwnerProfile(p: OwnerProfile) {
+  setFlag(OWNER_KEY, JSON.stringify(p));
+  void queryClient.invalidateQueries({ queryKey: ["m"] });
+}
 
 /**
- * A brand-new owner (the `merchant_new` scenario, switched on by the owner start): only the arenas they published on this
- * phone, an empty day, no takings or alerts, never the demo owner's busy evening. Untick it in Scenarios (More → Studio)
- * for the demo day.
+ * The owner side opens full: the demo business (Legends Court: three pitches, today's games, the week's money, alerts),
+ * with this phone's own arenas and edits on top (owner, 23 Dec 2026, about 01:54: "the entire merchant mobile is only
+ * showing empty states, since its a prototype we want to see everything, empty states is for development purposes").
+ * The owner start no longer switches anything on. The empty owner (the `merchant_new` scenario: only the arenas published
+ * here, an empty day, no takings or alerts) is the Scenarios sheet's, or `?scenario=merchant_new`, never the default.
  */
 export const isNewOwner = () => is("merchant_new");
-export function startNewOwner() {
-  if (!isNewOwner()) setScenarios([...scenarios(), "merchant_new"]);
+
+const FULL_KEY = "arena.merchant.full.v1";
+/**
+ * Older builds switched `merchant_new` on at the owner start and the browser kept it, so every owner screen opened
+ * empty. Once per browser, drop that leftover; ticking it in the Scenarios sheet afterwards sticks. Call before initScenarios.
+ */
+export function retireStartScenario() {
+  if (flag(FULL_KEY)) return;
+  setFlag(FULL_KEY, "1");
+  dropSavedScenario("merchant_new");
+}
+/** An owner who logs in has an account already: the demo business, not the one a start typed in. */
+export function resumeDemoOwner() {
+  setFlag(OWNER_KEY, null);
   void queryClient.invalidateQueries({ queryKey: ["m"] });
 }
-/** An owner who logs in has an account already: the demo owner's day. */
-export function endNewOwner() {
-  if (isNewOwner()) setScenarios([...scenarios()].filter((s) => s !== "merchant_new"));
-  void queryClient.invalidateQueries({ queryKey: ["m"] });
-}
-/** The business the pill and the chooser name: the new owner's, else the demo owner's. */
+/** The business the pill and the chooser name: the one an owner start typed in, else the demo owner's. */
 export function currentOwnerName(): string {
   const p = ownerProfile();
-  return isNewOwner() && p?.name.trim() ? p.name.trim() : OWNER.name;
+  return p?.name.trim() ? p.name.trim() : OWNER.name;
 }
 
 // ── Values ↔ arenas
@@ -171,7 +182,7 @@ function valuesOf(a: Arena): ArenaValues {
     address: a.address, area: a.area, location: { ...a.location }, amenities: [...a.amenities],
     photos: a.photos.map((p, i) => ({ id: `${a.id}_ph_${i}`, url: p.url, alt: p.alt, state: "ready" as const, progress: 100 })),
     priceWeekday: a.priceWeekday.amount, priceWeekend: a.priceWeekend.amount, openFrom: hourOf(a.openFrom) || 6, openTill: hourOf(a.openTill) || 24,
-    bufferMinutes: a.bufferMinutes, minMinutes: 60, maxMinutes: 180, paymentMode: a.paymentMode, cancellationPreset: a.cancellationPreset,
+    bufferMinutes: a.bufferMinutes, minMinutes: 60, maxMinutes: 180, cancellationPreset: a.cancellationPreset,
   };
 }
 
@@ -181,9 +192,9 @@ export function centreOf(area: string): LatLng {
   return a ? { ...a.location } : { lat: 6.4969, lng: 3.3488 };
 }
 
-/** A blank new arena: 5-a-side on turf, outdoors, open 6 am to 11 pm, price unset, 15 min between bookings, prepaid, moderate. The venue is the owner's business. */
+/** A blank new arena: 5-a-side on turf, outdoors, open 6 am to 11 pm, price unset, 15 min between bookings, moderate refunds. The venue is the owner's business. */
 export function blankValues(): ArenaValues {
-  const p = isNewOwner() ? ownerProfile() : null;
+  const p = ownerProfile();
   const address = p?.address.trim() ?? "";
   // The business address usually names its area ("14 Bode Thomas St, Surulere"): start there, pin and all.
   const area = AREAS.find((a) => address.toLowerCase().includes(a.toLowerCase())) ?? "";
@@ -191,7 +202,7 @@ export function blankValues(): ArenaValues {
     name: "", venueName: currentOwnerName(), description: "", sport: "football5", surface: "turf", indoor: false,
     address, area, location: centreOf(area), amenities: [], photos: [],
     priceWeekday: 0, priceWeekend: 0, openFrom: 6, openTill: 23, bufferMinutes: 15, minMinutes: 60, maxMinutes: 180,
-    paymentMode: "prepay", cancellationPreset: "moderate",
+    cancellationPreset: "moderate",
   };
 }
 
@@ -215,7 +226,6 @@ export function arenaFrom(id: string, v: ArenaValues, base?: Arena): Arena {
     rating: base?.rating ?? { avg: 0, count: 0 },
     verified: base?.verified ?? false,
     amenities: [...v.amenities],
-    paymentMode: v.paymentMode,
     cancellationPreset: v.cancellationPreset,
     priceFrom: kobo(prices.length ? Math.min(...prices) : 0),
     priceWeekday: kobo(v.priceWeekday),
@@ -283,8 +293,7 @@ export function policyExamples(v: ArenaValues) {
   const back = (preset: CancellationPreset) => refundPreview({ totalKobo: online.total.amount, paid: true, preset, hoursBefore: 3, cancelledBy: "player" }).youGetBack.amount;
   return {
     price,
-    prepay: { pays: online.total.amount, net: online.ownerNet?.amount ?? price },
-    venue: { pays: price },
+    pay: { pays: online.total.amount, net: online.ownerNet?.amount ?? price },
     cancel: { flexible: back("flexible"), moderate: back("moderate"), strict: back("strict") } satisfies Record<CancellationPreset, number>,
   };
 }

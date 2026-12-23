@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterNoShow, paystackFee, priceBreakdown, refundPreview, refundShare } from "./rules";
+import { paystackFee, priceBreakdown, refundPreview, refundShare } from "./rules";
 
 describe("price", () => {
   it("adds the 3 % service fee: ₦12,500 → ₦12,875", () => {
@@ -8,7 +8,7 @@ describe("price", () => {
     expect(p.total.amount).toBe(1287500);
     expect(p.ownerNet?.amount).toBe(1250000 - 62500);
   });
-  it("takes no commission on cash", () => {
+  it("takes no commission on a walk-in, which ARENA never handles", () => {
     expect(priceBreakdown(1250000, { online: false }).commission?.amount).toBe(0);
   });
 });
@@ -45,9 +45,4 @@ describe("refund table (BRD)", () => {
   it("nothing paid → nothing back", () => {
     expect(refundPreview({ totalKobo: 1287500, paid: false, preset: "flexible", hoursBefore: 30, cancelledBy: "player" }).youGetBack.amount).toBe(0);
   });
-});
-
-describe("strikes", () => {
-  it("second pay-at-venue no-show in 30 days → prepay", () => expect(afterNoShow({ paymentMode: "pay_at_venue", strikesIn30Days: 1 })).toEqual({ strikes: 2, prepayRequired: true }));
-  it("prepaid no-show → no strike", () => expect(afterNoShow({ paymentMode: "prepay", strikesIn30Days: 0 })).toEqual({ strikes: 0, prepayRequired: false }));
 });

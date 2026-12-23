@@ -3,7 +3,7 @@
 // Teams (approve, remove, payments) · Fixtures and results (scores entered in place; the league table recomputes at once,
 // with the player app's P W D L GD Pts and form) · Bracket (open a match to score it; shuffle the draw before kick-off) ·
 // Announcements (push to every player) · Analytics (sign-ups over time, money in). Cancel tournament sits in the head as
-// a quiet action; its drawer spells out the refunds and the recovery-from-payouts rule before a hold confirms it.
+// a quiet action; its drawer spells out the refunds (every team in full, from the fees ARENA holds) before a hold confirms it.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
@@ -438,7 +438,6 @@ function CancelDrawer({ t, open, onClose }: { t: DeskDetail; open: boolean; onCl
             <div className={cx(s.moneyRow, s.moneyTotal)}><dt className="t-body-strong">{M.cancelDrawer.refunds}</dt><dd className="t-title-m">{naira(m.refundAll.amount)}</dd></div>
           </dl>
         )}
-        {m.paidTeams > 0 && <p className={cx("t-body", sh.secondary)}>{M.cancelDrawer.recovery}</p>}
         {cancel.isError && <Banner tone="warning" action={W.states.retry} onAction={() => cancel.mutate([t.id])}>{W.states.errorTitle}</Banner>}
         <div className={s.hold}>
           {open && <HoldButton key={String(open)} tone="danger" icon="close" label={M.cancelDrawer.hold} onComplete={() => cancel.mutate([t.id])} disabled={cancel.isPending} />}

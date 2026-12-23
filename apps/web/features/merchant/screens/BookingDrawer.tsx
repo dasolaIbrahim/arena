@@ -6,7 +6,7 @@ import { en } from "@arena/copy";
 import { arenaName, clock, day, naira, phone } from "@arena/format";
 import type { OwnerBooking } from "@arena/mocks";
 import { Avatar, Banner, Button, EmptyState, PriceBreakdown, Rows, SideDrawer, Skeleton, StatusBadge, cx } from "@arena/ui-web";
-import { blockPlayer, bookingState, cancelBooking, confirmArrival, errorCode, isBlocked, markPaid, releaseBooking, undoAction, useOwnerAction, useOwnerBooking } from "../data";
+import { blockPlayer, bookingState, cancelBooking, confirmArrival, errorCode, isBlocked, releaseBooking, undoAction, useOwnerAction, useOwnerBooking } from "../data";
 import { useMerchantUi } from "../ui";
 import sh from "../shared.module.css";
 import s from "./bookings.module.css";
@@ -35,12 +35,9 @@ export function BookingDrawer({ id, now, onClose }: { id: string | null; now: nu
 function Primary({ b, now }: { b: OwnerBooking; now: number }) {
   const ui = useMerchantUi();
   const st = bookingState(b, now);
-  const unpaidCash = b.paymentMode === "pay_at_venue" && !b.paid && st !== "cancelled" && st !== "completed";
   const canArrive = st === "checkin" || st === "late";
   const arrive = useOwnerAction(confirmArrival, (r) => ui.showToast(W.bookings.arrived(r.player.name)), () => ui.showToast(W.states.errorTitle, { tone: "error" }));
-  const paid = useOwnerAction(markPaid, (r) => ui.showToast(W.bookings.markedPaid(r.player.name), { undo: undoAction(markPaid, r.id, false) }), () => ui.showToast(W.states.errorTitle, { tone: "error" }));
   if (canArrive) return <Button variant="go" size="m" icon="check" loading={arrive.isPending} onClick={() => arrive.mutate([b.id])}>{W.bookings.actions.arrived}</Button>;
-  if (unpaidCash) return <Button variant="go" size="m" loading={paid.isPending} onClick={() => paid.mutate([b.id, true])}>{W.bookings.actions.paid}</Button>;
   return <span className={cx("t-caption", sh.secondary, s.footNote)}>{st === "completed" ? W.bookings.status.completed : st === "cancelled" ? W.bookings.status[b.status === "released" ? "released" : "cancelled"] : W.bookings.status.confirmed}</span>;
 }
 
@@ -83,7 +80,7 @@ function Body({ b, now, onClose }: { b: OwnerBooking; now: number; onClose: () =
         <Fact k={W.bookings.arena} v={arenaName(b.arena)} />
         <Fact k={W.bookings.time} v={`${day(b.start)} · ${clock(b.start)} ${en.ticket.to(clock(b.end))}`} />
         <Fact k={W.bookings.source} v={en.source[b.source]} />
-        <Fact k={W.bookings.payment} v={b.paid ? `${W.bookings.paidOnline.replace(" online", b.source === "online" || b.source === "payment_link" ? " online" : "")} · ${naira(b.price.total.amount)}` : W.bookings.atVenue(naira(b.price.slot.amount))} />
+        <Fact k={W.bookings.payment} v={b.paid ? `${W.bookings.paidOnline.replace(" online", b.source === "online" || b.source === "payment_link" ? " online" : "")} · ${naira(b.price.total.amount)}` : `${W.bookings.notPaid} · ${naira(b.price.slot.amount)}`} />
         <Fact k={W.bookings.players} v={String(b.players)} />
         {b.note ? <Fact k={W.bookings.note} v={b.note} /> : null}
       </Rows>

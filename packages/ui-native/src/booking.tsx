@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
-import { ticketState, type Booking, type CancellationPreset, type PaymentMode, type PriceBreakdown as Price, type Slot, type TicketState } from "@arena/api";
+import { ticketState, type Booking, type CancellationPreset, type PriceBreakdown as Price, type Slot, type TicketState } from "@arena/api";
 import { svgA11y, type Status } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { arenaName, clock, countdown, day, hour, lagosHHMM, naira, when } from "@arena/format";
@@ -131,7 +131,7 @@ export function SlotPicker({ days, date, today, onDate, duration, onDuration, sl
 }
 
 /** The same rows everywhere: checkout, cancel, the owner's view. */
-export function PriceBreakdown({ price, policy, paymentMode }: { price: Price; policy?: CancellationPreset; paymentMode?: PaymentMode }) {
+export function PriceBreakdown({ price, policy }: { price: Price; policy?: CancellationPreset }) {
   const line = (k: string, v: string) => (
     <Row key={k} style={{ justifyContent: "space-between", paddingVertical: space[3] }}>
       <T v="body" tone="secondary">{k}</T>
@@ -149,11 +149,7 @@ export function PriceBreakdown({ price, policy, paymentMode }: { price: Price; p
           <T v="scoreM">{naira(price.total.amount)}</T>
         </Row>
       </View>
-      {(policy || paymentMode) && (
-        <T v="caption" tone="secondary">
-          {[policy && en.policy[policy], paymentMode && (paymentMode === "prepay" ? en.policy.prepay : en.policy.payAtVenue)].filter(Boolean).join(" · ")}
-        </T>
-      )}
+      {policy && <T v="caption" tone="secondary">{en.policy[policy]}</T>}
     </View>
   );
 }
@@ -233,7 +229,7 @@ export function MatchdayTicket({ booking: b, state, onCheckIn, onDispute, now, c
       <View>
         {row(en.ticket.date, rel(b.start) === day(b.start) ? day(b.start) : `${rel(b.start)} · ${day(b.start)}`)}
         {row(en.ticket.players, String(b.players))}
-        {!share && row(en.ticket.payment, `${b.paid ? en.ticket.paid : en.ticket.payAtVenue} · ${naira(b.price.total.amount)}`)}
+        {!share && row(en.ticket.payment, `${en.ticket.paid} · ${naira(b.price.total.amount)}`)}
       </View>
       <View style={{ marginHorizontal: -space[6], height: 0, borderTopWidth: 1, borderStyle: "dashed", borderColor: c.line.strong }} aria-hidden>
         <View style={{ position: "absolute", left: -10, top: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: cut }} />

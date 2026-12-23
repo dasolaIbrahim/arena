@@ -17,7 +17,6 @@ export const SCENARIOS = {
   location_denied: "Location is turned off",
   // standing
   strike_1: "One strike in the last 30 days",
-  prepay_required: "Two strikes: prepay for 60 days",
   blocked_by_arena: "This arena has blocked you",
   // checkout
   hold_expiring: "The hold starts at 1:05",
@@ -48,7 +47,7 @@ export type Scenario = keyof typeof SCENARIOS;
 export const SCENARIO_GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Scenario>]> = [
   ["You", ["new_user", "returning_user", "password_wrong", "account_exists", "provider_cancelled"]],
   ["Bookings", ["has_upcoming_booking", "checkin_open", "checkin_far", "checkin_too_early", "checkin_closed", "location_denied"]],
-  ["Standing", ["strike_1", "prepay_required", "blocked_by_arena"]],
+  ["Standing", ["strike_1", "blocked_by_arena"]],
   ["Checkout", ["hold_expiring", "hold_expired", "payment_failed", "late_payment_refund", "slot_conflict_realtime"]],
   ["Network", ["offline", "slow_network", "server_error", "empty_everything"]],
   ["Owner", ["merchant_new", "merchant_unverified", "merchant_rejected", "owner_cancelled_booking"]],
@@ -68,6 +67,12 @@ export function initScenarios(initial?: string): void {
   if (raw === undefined && typeof location !== "undefined") raw = new URLSearchParams(location.search).get("scenario") ?? undefined;
   if (raw === undefined && typeof localStorage !== "undefined") raw = localStorage.getItem(KEY) ?? undefined;
   active = new Set((raw ?? "").split(",").map((s) => s.trim()).filter(isScenario));
+}
+
+/** Takes one scenario out of the saved set (the address's `?scenario=` is left alone): for a leftover an older build saved by itself. Call before initScenarios. */
+export function dropSavedScenario(s: Scenario): void {
+  if (typeof localStorage === "undefined") return;
+  localStorage.setItem(KEY, (localStorage.getItem(KEY) ?? "").split(",").filter((x) => x && x !== s).join(","));
 }
 
 export function scenarios(): ReadonlySet<Scenario> {

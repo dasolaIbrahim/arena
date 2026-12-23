@@ -1,6 +1,8 @@
 "use client";
-// W15 Payouts: balance tiles, the payout account, the history table, and a payout's line items in a drawer (bookings,
-// ARENA's fee, Paystack fees, refunds, tournament refund recovery). Rows work for transfers and split payments alike.
+// W15 Payouts: three tiles (Held until the games are played · Next payout, lands tomorrow · Paid this month), the payout
+// account, the history of daily payouts, and a payout's line items in a drawer (bookings, ARENA's fee, Paystack fees,
+// refunds). Every payment is held by ARENA until its game is played; each day ARENA pays what was released the day before,
+// by Paystack Transfer (owner, 23 Dec 2026, 02:13: "Payout should happen everyday.. holding the money in escrow").
 import { useState } from "react";
 import { en } from "@arena/copy";
 import { day, naira } from "@arena/format";
@@ -14,7 +16,7 @@ import sh from "../shared.module.css";
 import s from "./payouts.module.css";
 
 const W = en.merchantWeb;
-const STATUS_ICON: Record<PayoutStatus, IconName> = { paid: "check", pending: "clock", scheduled: "calendar" };
+const STATUS_ICON: Record<PayoutStatus, IconName> = { paid: "check", scheduled: "calendar" };
 
 export function Payouts() {
   const ui = useMerchantUi();
@@ -39,7 +41,6 @@ export function Payouts() {
     { key: "date", label: W.payouts.cols.date, render: (p) => day(p.at), sort: (a, b) => a.at.localeCompare(b.at) },
     { key: "amount", label: W.payouts.cols.amount, align: "end", render: (p) => <span className="t-body-strong tnum">{naira(p.amount.amount)}</span>, sort: (a, b) => a.amount.amount - b.amount.amount },
     { key: "status", label: W.payouts.cols.status, render: (p) => <span className={cx(s.status, s[`status_${p.status}`])}><Icon name={STATUS_ICON[p.status]} size={16} />{W.payouts.status[p.status]}</span> },
-    { key: "method", label: W.payouts.cols.method, render: (p) => W.payouts.methods[p.method] },
     { key: "ref", label: W.payouts.cols.reference, render: (p) => <span className={cx("t-caption", sh.secondary)}>{p.reference}</span> },
   ];
 
@@ -57,9 +58,9 @@ export function Payouts() {
           </PageHead>
 
           <section className={s.tiles} aria-label={W.payouts.title}>
-            <KpiTile label={W.payouts.pending} value={naira(data.balance.pending.amount)} delta={W.payouts.onTheWay(data.history.filter((p) => p.status !== "paid").length)} />
-            <KpiTile label={W.payouts.nextPayout} value={day(data.balance.nextPayoutAt)} delta={`${W.payouts.method} ${W.payouts.to(data.account.bank, data.account.last4)}`} />
-            <KpiTile label={W.payouts.paidThisMonth} value={naira(data.balance.paidThisMonth.amount)} delta={W.payouts.paidCount(data.history.filter((p) => p.status === "paid").length)} />
+            <KpiTile label={W.payouts.held} value={naira(data.balance.held.amount)} delta={W.payouts.heldNote} />
+            <KpiTile label={W.payouts.nextPayout} value={naira(data.balance.nextPayout.amount)} delta={W.payouts.landsTomorrow} />
+            <KpiTile label={W.payouts.paidThisMonth} value={naira(data.balance.paidThisMonth.amount)} delta={W.payouts.paidNote} />
           </section>
 
           <section className={s.section}>
@@ -84,7 +85,7 @@ export function Payouts() {
 function PayoutLines({ p }: { p: Payout }) {
   return (
     <div className={s.lines}>
-      <span className={cx(s.status, s[`status_${p.status}`], "t-label")}><Icon name={STATUS_ICON[p.status]} size={16} />{W.payouts.status[p.status]} · {W.payouts.methods[p.method]} · {p.reference}</span>
+      <span className={cx(s.status, s[`status_${p.status}`], "t-label")}><Icon name={STATUS_ICON[p.status]} size={16} />{W.payouts.status[p.status]} · {p.reference}</span>
       <ul className={s.lineList}>
         {p.lines.map((l) => (
           <li key={l.kind} className={s.line}>
@@ -109,7 +110,7 @@ function AccountForm({ initial, pending, onSave }: { initial: PayoutAccount; pen
   const digits = a.number.replace(/\D/g, "");
   const valid = a.bank.trim().length > 1 && a.holder.trim().length > 1 && (digits.length === 10 || a.number.startsWith("······"));
   return (
-    <Form onSubmit={() => valid && onSave({ kind: initial.kind, bank: a.bank.trim(), last4: digits.length >= 4 ? digits.slice(-4) : initial.last4, holder: a.holder.trim() })}>
+    <Form onSubmit={() => valid && onSave({ bank: a.bank.trim(), last4: digits.length >= 4 ? digits.slice(-4) : initial.last4, holder: a.holder.trim() })}>
       <Input label={W.payouts.account.bank} value={a.bank} onChange={(e) => setA({ ...a, bank: e.target.value })} />
       <Input label={W.payouts.account.number} inputMode="numeric" value={a.number} onFocus={() => a.number.startsWith("······") && setA({ ...a, number: "" })} onChange={(e) => setA({ ...a, number: e.target.value.replace(/\D/g, "").slice(0, 10) })} helper={W.payouts.account.note} />
       <Input label={W.payouts.account.holder} value={a.holder} onChange={(e) => setA({ ...a, holder: e.target.value })} />

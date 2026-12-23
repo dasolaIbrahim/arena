@@ -136,7 +136,6 @@ function Profile({ p, paneRef, now, hf, onFilter, pending, onSuspend, onLift, on
         </header>
         <div className={s.standing}>
           <Standing p={p} strong />
-          {p.standing.prepayRequiredUntil && <span className={cx("t-caption", sh.secondary)}>{A.standing.prepay(day(p.standing.prepayRequiredUntil))}</span>}
           {p.standing.suspended && <ActivityLine what="suspended" decision={p.standing.suspended} subject={p.standing.suspended.reason} />}
         </div>
         <Figures items={[

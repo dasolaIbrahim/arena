@@ -155,9 +155,8 @@ export function Home() {
   const code = feed.error instanceof ApiError ? feed.error.code : feed.error ? "server_error" : undefined;
   const offline = (sc.has("offline") || code === "offline") && !!feed.data;
   const standing = me.data?.standing;
-  const strikes = sc.has("prepay_required") ? 2 : sc.has("strike_1") ? 1 : standing?.strikesIn30Days ?? 0;
+  const strikes = sc.has("strike_1") ? 1 : standing?.strikesIn30Days ?? 0;
   const clearsOn = standing?.strikesClearOn ?? (strikes ? new Date(now + 23 * DAY).toISOString() : undefined);
-  const prepayUntil = standing?.prepayRequiredUntil ?? (sc.has("prepay_required") ? new Date(now + 60 * DAY).toISOString() : undefined);
   const next = nextGame;
   const within = (status: Arena["status"]) => nearby.data?.items.filter((a) => a.status === status && (a.distanceKm ?? Infinity) <= NEAR_KM).length;
   const freeNow = within("available");
@@ -183,7 +182,7 @@ export function Home() {
             <Row style={{ gap: stack.item, alignItems: "stretch" }}>
               <CountTile dot={c.status.available.dot} label={en.home.freeNow} count={freeNow} caption={en.home.freeNowNear(NEAR_KM)}
                 a11y={en.home.freeNowLabel(freeNow, NEAR_KM)} onPress={() => router.push("/explore")} />
-              {session ? <StrikesTile n={strikes} clearsOn={clearsOn} prepayUntil={prepayUntil} onPress={() => setStrikesOpen(true)} />
+              {session ? <StrikesTile n={strikes} clearsOn={clearsOn} onPress={() => setStrikesOpen(true)} />
                 : <CountTile dot={c.status.live.dot} label={en.home.liveNow} count={liveNow} caption={en.home.freeNowNear(NEAR_KM)}
                     a11y={en.home.liveNowLabel(liveNow, NEAR_KM)} onPress={() => router.push("/live")} />}
             </Row>
@@ -279,7 +278,7 @@ export function Home() {
     <EmptyState title={en.core.home.emptyTitle} body={en.core.home.emptyBody} action={en.actions.retry} onAction={() => void feed.refetch()} />
   );
 
-  const strikeLine = prepayUntil ? en.strikes.prepayUntil(day(prepayUntil)) : strikes && clearsOn ? en.home.strikesClear(dayMonth(clearsOn)) : en.home.strikesNone;
+  const strikeLine = strikes && clearsOn ? en.home.strikesClear(dayMonth(clearsOn)) : en.home.strikesNone;
 
   return (
     <Screen scroll={false} gutters={false} top={false} style={{ paddingBottom: 0 }}>
@@ -301,7 +300,6 @@ export function Home() {
         <View style={{ gap: stack.item }}>
           <T v="bodyStrong">{en.home.strikes(strikes)}</T>
           <T v="body" tone="secondary">{strikeLine}</T>
-          <T v="body" tone="secondary">{en.strikes.rule}</T>
         </View>
       </BottomSheet>
     </Screen>

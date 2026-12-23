@@ -33,18 +33,18 @@ ARENA is the home of local sport in Nigeria, starting in Lagos. Players find nea
   - Check-in window: from 15 min before the slot until 15 min after it starts. The phone must be within **200 m** of the venue pin.
   - The owner can confirm arrival for players who forgot to check in.
   - A walk-in blocks online booking for its duration.
-- **Payment mode per arena:** prepay or pay at venue. **Cancellation preset per arena:**
+- **Every booking is paid online, on Paystack, when it is made, at every arena** (owner, 23 Dec 2026, about 01:49: "remove the section option because users can weaponize it"; later "remove this rule"). There is no payment mode per arena and no pay-at-venue option: owners could take bookings off ARENA to dodge the fee, and players could hold slots without paying and never come. **Cancellation preset per arena:**
   - Flexible: full refund up to 2 h before the slot, no refund after.
   - Moderate: full refund up to 24 h before, then 50%.
   - Strict: 50% up to 48 h before, no refund after.
-  - The player sees both the payment mode and the preset **before confirming**.
+  - The player sees the preset **before confirming**.
 - **Who cancels pays the Paystack fee.** If the owner cancels, the player always gets a full refund, and repeated owner cancellations lower the arena's search ranking. The refund preview shows the **exact amount**.
-- **No-shows.** Strikes apply only to pay-at-venue bookings. **2 strikes in 30 days → prepay required for 60 days.** A prepaid no-show gets no refund and no strike.
+- **No-shows.** A no-show was already paid for, so it gets no refund and no strike. The old rule "2 strikes in 30 days → prepay required for 60 days" is removed (owner, 23 Dec 2026): everyone pays upfront.
   - 15 min after the start with no check-in, the owner gets a "Release the arena?" prompt.
   - The player can tap "Dispute this strike", which goes to the admin queue.
   - Owners can block a player.
-- **Double-booking.** Entering checkout holds the slot for **10 minutes**, with a visible countdown. A pay-at-venue booking confirms instantly. A late payment on a taken slot → automatic refund and a clear message (not a generic error).
-- **Offline bookings.** The owner logs phone or WhatsApp bookings, which blocks the slot. The optional **"Send payment link"** button creates a Paystack link to share on WhatsApp. Link bookings pay commission. Cash bookings don't.
+- **Double-booking.** Entering checkout holds the slot for **10 minutes**, with a visible countdown. A late payment on a taken slot → automatic refund and a clear message (not a generic error).
+- **Offline bookings.** The owner logs phone or WhatsApp bookings, which blocks the slot. The optional **"Send payment link"** button creates a Paystack link to share on WhatsApp. Link bookings pay commission. A walk-in is the owner's own record and pays none. There is no "Mark as paid".
 - **Tournaments.**
   - Verified owners publish directly. Unverified owners need admin approval, and the UI shows an "approval needed" notice. **Replaced 22 Dec 2026 (owner, about 13:33): "arena owners doesnt need initiator and authorizer.. so creating arena or anyother form doesnt require sending for review". Every owner publishes directly; arenas and tournaments go live at once.**
   - Entry fees go to the owner immediately, after commission.
@@ -58,10 +58,10 @@ ARENA is the home of local sport in Nigeria, starting in Lagos. Players find nea
 [*] → Held        (player enters checkout; 10:00 countdown)
 Held → Released   (10 min, no payment → clear message, re-pick if still free)
 Held → Confirmed  (Paystack webhook)
-[*] → Confirmed   (pay-at-venue, or owner entry)
+[*] → Confirmed   (owner entry, paid by payment link)
 Confirmed → Cancelled (player or owner; exact refund shown)
 Confirmed → Live      (check-in or owner confirms arrival)
-Confirmed → NoShow    (15 min, no check-in → owner: "Release the arena?"; player: strike + Dispute)
+Confirmed → NoShow    (15 min, no check-in → owner: "Release the arena?"; the booking was paid, so no refund)
 Live → Completed      (slot ends → prompt review)
 NoShow → Disputed     (player disputes)
 ```

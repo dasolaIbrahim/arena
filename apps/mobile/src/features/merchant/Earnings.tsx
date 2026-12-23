@@ -1,5 +1,6 @@
-// M09 Earnings: the week's takings as the one figure (it rolls), today, payout to come and paid out in one line under it,
-// seven days as bars, then every transaction with what ARENA kept and what the owner gets. Payout details live on the web dashboard.
+// M09 Earnings: the week's takings as the one figure (it rolls), then held, next payout and paid out in one line under it,
+// seven days as bars, then every transaction with what ARENA kept and what the owner gets. Every payment is held until its
+// game is played; each day ARENA pays what was released the day before (owner, 23 Dec 2026, 02:13). Payout details live on the web dashboard.
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { en } from "@arena/copy";
@@ -17,7 +18,7 @@ export function Earnings() {
   const header = <DugoutHeader pill title={en.merchant.earnings.title} />;
   const e = q.data;
   const empty = e && e.transactions.length === 0 && e.today.amount === 0;
-  const summary = e ? en.merchant.earnings.summary(naira(e.today.amount), naira(e.pendingPayout.amount), naira(e.paidOut.amount)) : "";
+  const summary = e ? en.merchant.earnings.summary(naira(e.held.amount), naira(e.nextPayout.amount), naira(e.paidOut.amount)) : "";
   return (
     <DugoutScreen header={header}>
       {q.isPending ? (
@@ -66,7 +67,7 @@ export function Earnings() {
 }
 
 function TxRow({ t }: { t: Transaction }) {
-  const sub = t.status === "paid" ? en.merchant.earnings.net(naira(t.net.amount)) : en.merchant.earnings.status[t.status];
+  const sub = t.status === "paid" ? en.merchant.earnings.net(naira(t.net.amount)) : t.status === "held" ? en.merchant.earnings.heldNet(naira(t.net.amount)) : en.merchant.earnings.status[t.status];
   return (
     <Row accessibilityRole="summary" style={{ paddingVertical: space[4], gap: space[4], alignItems: "flex-start" }} accessibilityLabel={`${t.player}, ${t.arenaName}, ${naira(t.gross.amount)}, ${sub}`}>
       <View style={{ flex: 1, gap: stack.pair }}>

@@ -106,6 +106,7 @@ Subjects are the demo's. Copy is in `packages/copy/src/emails.ts`.
 
 ## Studio defaults, to confirm with the owner
 
+- **Paystack fees** (answered, owner, 23 Dec 2026, 02:37: "the owner absorbs the fees"): they come off the owner's share in each payout, as the payout email's breakdown shows.
 - **help@arena.ng** is used as the help and reply address. Is it a real inbox?
 - **The reset link** works once, for 1 hour.
 - **The game reminder** goes the day before at 6 pm.

@@ -1,13 +1,13 @@
 "use client";
 // W07 Bookings calendar: day or week, the owner's arenas as columns, source chips with their block patterns, a side
-// drawer with the owner's booking detail and its actions (they're here · mark as paid · release · cancel · call),
+// drawer with the owner's booking detail and its actions (they're here · release · cancel · call),
 // "New offline booking". ← → change the day, T is today. A block that arrives fades in.
 import { useEffect, useMemo, useState } from "react";
 import type { BookingSource } from "@arena/api";
 import { en } from "@arena/copy";
 import { day, hour, weekday } from "@arena/format";
 import { showcase, weekOf } from "@arena/mocks";
-import { ArenaLanes, Button, Chip, EmptyState, IconButton, Input, LaneSwatch, SegmentedControl, SideDrawer, Skeleton, Switch, cx } from "@arena/ui-web";
+import { ArenaLanes, Button, Chip, EmptyState, IconButton, Input, LaneSwatch, SegmentedControl, SideDrawer, Skeleton, cx } from "@arena/ui-web";
 import { SOURCES, TODAY, addOfflineBooking, useDay, useOwner, useOwnerAction, useWeek, type OfflineBookingInput } from "../data";
 import { firstHour, toLaneBookings } from "../lanes";
 import { Form, PageHead, Panel, QueryState, Select, pairClass } from "../shared";
@@ -142,13 +142,13 @@ export function Bookings() {
 }
 
 function OfflineForm({ arenas, defaultArena, date, pending, onSave }: { arenas: ReadonlyArray<{ id: string; name: string }>; defaultArena: string; date: string; pending: boolean; onSave: (i: OfflineBookingInput) => void }) {
-  const [f, setF] = useState({ name: "", phone: "", arenaId: defaultArena, date, hhmm: "18:00", hours: 1, paid: false });
+  const [f, setF] = useState({ name: "", phone: "", arenaId: defaultArena, date, hhmm: "18:00", hours: 1 });
   const [touched, setTouched] = useState(false);
   const errName = touched && f.name.trim().length < 2 ? W.bookings.offline.errors.name : undefined;
   const errPhone = touched && f.phone.replace(/\D/g, "").length < 10 ? W.bookings.offline.errors.phone : undefined;
   const valid = f.name.trim().length >= 2 && f.phone.replace(/\D/g, "").length >= 10 && !!f.arenaId && /^\d{4}-\d{2}-\d{2}$/.test(f.date);
   return (
-    <Form onSubmit={() => { setTouched(true); if (valid) onSave({ arenaId: f.arenaId, date: f.date, hhmm: f.hhmm, hours: f.hours, name: f.name, phone: f.phone, paid: f.paid }); }}>
+    <Form onSubmit={() => { setTouched(true); if (valid) onSave({ arenaId: f.arenaId, date: f.date, hhmm: f.hhmm, hours: f.hours, name: f.name, phone: f.phone }); }}>
       <Input label={W.bookings.offline.who} value={f.name} autoFocus error={errName} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <Input label={W.bookings.offline.phone} prefix="+234" inputMode="tel" value={f.phone} error={errPhone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
       <Select label={W.bookings.offline.arena} value={f.arenaId} onChange={(v) => setF({ ...f, arenaId: v })} options={arenas.map((a) => ({ value: a.id, label: a.name }))} />
@@ -157,10 +157,6 @@ function OfflineForm({ arenas, defaultArena, date, pending, onSave }: { arenas: 
         <Select label={W.bookings.offline.from} value={f.hhmm} onChange={(v) => setF({ ...f, hhmm: v })} options={HOURS.map((h) => ({ value: `${String(h).padStart(2, "0")}:00`, label: hour(`${h}:00`) }))} />
         <Select label={W.bookings.offline.hours} value={String(f.hours)} onChange={(v) => setF({ ...f, hours: Number(v) })} options={[1, 2, 3].map((n) => ({ value: String(n), label: String(n) }))} />
       </div>
-      <label className={s.switchRow}>
-        <span className="t-body">{W.bookings.offline.paid}</span>
-        <Switch checked={f.paid} label={W.bookings.offline.paid} onChange={(v) => setF({ ...f, paid: v })} />
-      </label>
       <div className={s.formActions}>
         <Button variant="go" size="m" type="submit" loading={pending}>{W.bookings.offline.save}</Button>
       </div>

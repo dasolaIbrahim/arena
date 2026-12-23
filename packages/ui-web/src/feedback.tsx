@@ -46,7 +46,7 @@ export function PolicyBadge({ name, line, infoLabel, onInfo }: { name: string; l
 export type BannerTone = "offline" | "warning" | "info" | "pending";
 const BANNER_ICON: Record<BannerTone, IconName> = { offline: "offline", warning: "alert", info: "info", pending: "clock" };
 
-/** Inline and full width: offline, a strike warning, prepay required, verification pending. Critical ones can't be dismissed. */
+/** Inline and full width: offline, a strike warning, verification pending. Critical ones can't be dismissed. */
 export function Banner({ tone, children, action, onAction, onDismiss, dismissLabel }: { tone: BannerTone; children: ReactNode; action?: string; onAction?: () => void; onDismiss?: () => void; dismissLabel?: string }) {
   return (
     <div className={cx(s.banner, s[`banner_${tone}`])} role={tone === "warning" ? "alert" : "status"}>

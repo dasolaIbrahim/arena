@@ -2,25 +2,24 @@
 // this file then becomes thin calls on `api().merchant` (HANDOFF.md §3 lists them with their proposed paths):
 //   GET    /merchant/me                                          owner(): the signed-in owner, their venue and arenas
 //   GET    /merchant/overview?date=YYYY-MM-DD                    overview(): the KPI row with its 7-day series and last-week deltas
-//   GET    /merchant/needs-you                                   needsYou(): late check-ins, cash to collect, links waiting, reviews, the badge
+//   GET    /merchant/needs-you                                   needsYou(): late check-ins, links waiting, reviews, the badge
 //   GET    /merchant/bookings?date=YYYY-MM-DD                    bookingsOnDay(date): { bookings, blocks }
 //   GET    /merchant/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD      bookingsInWeek(monday)
 //   GET    /merchant/bookings/:id                                ownerBooking(id)
 //   POST   /merchant/bookings/:id/arrival                        confirmArrival(id)
-//   POST   /merchant/bookings/:id/paid  (+ DELETE)               markPaid(id, paid)
 //   POST   /merchant/bookings/:id/release  (+ DELETE to undo)    releaseBooking(id, undo)
-//   POST   /merchant/bookings/:id/cancel                         cancelBooking(id)        (full refund; the owner pays the Paystack fee)
-//   POST   /merchant/bookings                                    addOfflineBooking(input) (phone bookings; pay at the venue)
+//   POST   /merchant/bookings/:id/cancel                         cancelBooking(id)        (full refund, from the payment ARENA holds)
+//   POST   /merchant/bookings                                    addOfflineBooking(input) (phone bookings; the player pays by payment link)
 //   POST   /merchant/payment-links/:bookingId/resend             resendPaymentLink(bookingId)
 //   POST   /merchant/players/:id/block                           blockPlayer(playerId)
 //   GET    /merchant/arenas                                      ownerArenas(): each with `listed` (Show in search) and `fillRate` this week
 //   PATCH  /merchant/arenas  {ids, listed}                       setListed(ids, listed)
 //   GET    /merchant/availability                                availability(): weekly hours, one-offs and blackout dates per arena
 //   PUT    /merchant/availability                                publishAvailability(items)
-//   GET    /merchant/policies                                    policies(): payment mode and cancellation preset per arena, the change log,
+//   GET    /merchant/policies                                    policies(): the cancellation preset per arena, the change log,
 //                                                                            and the worked refund examples (money is never computed on the client)
 //   PUT    /merchant/arenas/:id/policies                         savePolicies(arenaId, next)
-//   GET    /merchant/payouts                                     payouts(): balance, account, history with line items
+//   GET    /merchant/payouts                                     payouts(): held, nextPayout (+ nextPayoutAt, tomorrow), paidThisMonth, account, and the history of daily payouts with line items
 //   PUT    /merchant/payouts/account                             savePayoutAccount(account)
 //   GET    /merchant/payouts/:id/statement.csv                   statement(id)
 //   GET    /merchant/tournaments                                 ownerTournaments()
@@ -29,11 +28,11 @@
 // memory for the session so an action sticks across screens. Offline, reads fail with `offline` (the screens keep what
 // they had and say so) and writes apply locally with `queued`.
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ApiError, type Arena, type BookingSource, type CancellationPreset, type Money, type PaymentMode, type RealtimeEvent } from "@arena/api";
+import { ApiError, type Arena, type BookingSource, type CancellationPreset, type Money, type RealtimeEvent } from "@arena/api";
 import {
   ANALYTICS, AVAILABILITY, BADGE, BALANCE, OWNER, OWNER_ARENAS, OWNER_BLOCKS, OWNER_REVIEWS, OWNER_TOURNAMENTS, PAYOUTS, POLICY_LOG, SETTINGS,
   arenaSummary, bookingsOn, dayFrom, earnings as earningsOf, is, priceBreakdown, refundShare, showcase, weekOf, weekdayOf,
-  type ArenaAvailability, type ArenaBlock, type OwnerBooking, type OwnerTournament, type Payout, type PayoutMethod, type PolicyChange,
+  type ArenaAvailability, type ArenaBlock, type OwnerBooking, type OwnerTournament, type Payout, type PolicyChange,
 } from "@arena/mocks";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query";
@@ -47,7 +46,7 @@ const state = {
   blocks: [...OWNER_BLOCKS] as ArenaBlock[],
   listed: new Map<string, boolean>(OWNER_ARENAS.map((a) => [a.id, true])),
   availability: new Map<string, ArenaAvailability>(AVAILABILITY.map((a) => [a.arenaId, structuredClone(a)])),
-  policies: new Map<string, ArenaPolicies>(OWNER_ARENAS.map((a) => [a.id, { paymentMode: a.paymentMode, cancellationPreset: a.cancellationPreset }])),
+  policies: new Map<string, ArenaPolicies>(OWNER_ARENAS.map((a) => [a.id, { cancellationPreset: a.cancellationPreset }])),
   policyLog: [...POLICY_LOG],
   payouts: PAYOUTS.map((p) => structuredClone(p)),
   account: { ...BALANCE.method },
@@ -169,7 +168,6 @@ export async function overview(): Promise<Overview> {
 
 export type Need =
   | { kind: "release"; booking: OwnerBooking; minutesLate: number }
-  | { kind: "unpaid"; booking: OwnerBooking }
   | { kind: "link"; booking: OwnerBooking }
   | { kind: "reviews"; count: number }
   | { kind: "badge"; days: number };
@@ -181,7 +179,6 @@ export async function needsYou(now: number): Promise<Need[]> {
     for (const b of day(TODAY)) {
       const st = bookingState(b, now);
       if (st === "late") out.push({ kind: "release", booking: structuredClone(b), minutesLate: Math.max(1, Math.floor((now - Date.parse(b.start)) / 60_000)) });
-      else if (st === "live" && b.paymentMode === "pay_at_venue" && !b.paid && b.source !== "walk_in") out.push({ kind: "unpaid", booking: structuredClone(b) });
       else if (b.source === "payment_link" && !b.paid && st === "confirmed") out.push({ kind: "link", booking: structuredClone(b) });
     }
     const reviews = OWNER_REVIEWS.filter((r) => !r.reply).length;
@@ -209,7 +206,7 @@ export async function availability(): Promise<ArenaAvailability[]> {
   return net(() => (empty() ? [] : OWNER_ARENAS.map((a) => structuredClone(state.availability.get(a.id)!))));
 }
 
-export interface ArenaPolicies { paymentMode: PaymentMode; cancellationPreset: CancellationPreset }
+export interface ArenaPolicies { cancellationPreset: CancellationPreset }
 export interface PolicyExample { preset: CancellationPreset; total: Money; hours: number; back: Money }
 export interface Policies { byArena: Record<string, ArenaPolicies>; log: PolicyChange[]; examples: Record<string, PolicyExample[]> }
 /** The worked refund example per preset: a weekday booking at the arena's price, cancelled 6 hours before. */
@@ -228,11 +225,14 @@ export async function policies(): Promise<Policies> {
   }));
 }
 
-export interface PayoutAccount { kind: PayoutMethod; bank: string; last4: string; holder: string }
-export interface Payouts { balance: { pending: Money; nextPayoutAt: string; paidThisMonth: Money }; account: PayoutAccount; history: Payout[] }
+export interface PayoutAccount { bank: string; last4: string; holder: string }
+/** held: paid and not yet played · nextPayout: released today, lands tomorrow (nextPayoutAt) · paidThisMonth: already in the bank. */
+export interface Payouts { balance: { held: Money; nextPayout: Money; nextPayoutAt: string; paidThisMonth: Money }; account: PayoutAccount; history: Payout[] }
 export async function payouts(): Promise<Payouts> {
   return net(() => ({
-    balance: empty() ? { pending: { amount: 0, currency: "NGN" }, nextPayoutAt: BALANCE.nextPayoutAt, paidThisMonth: { amount: 0, currency: "NGN" } } : { pending: BALANCE.pending, nextPayoutAt: BALANCE.nextPayoutAt, paidThisMonth: BALANCE.paidThisMonth },
+    balance: empty()
+      ? { held: { amount: 0, currency: "NGN" }, nextPayout: { amount: 0, currency: "NGN" }, nextPayoutAt: BALANCE.nextPayoutAt, paidThisMonth: { amount: 0, currency: "NGN" } }
+      : { held: BALANCE.held, nextPayout: BALANCE.nextPayout, nextPayoutAt: BALANCE.nextPayoutAt, paidThisMonth: BALANCE.paidThisMonth },
     account: { ...state.account },
     history: empty() ? [] : state.payouts.map((p) => structuredClone(p)),
   }));
@@ -253,15 +253,6 @@ export async function confirmArrival(id: string) {
     push(b, "arrival_confirmed");
     const left = Math.max(5, Math.round((Date.parse(b.end) - Date.now()) / 60_000));
     if (!is("offline")) void api().merchant.markInUse(b.arena.id, left).catch(() => {});
-    return structuredClone(queuedIfOffline(b));
-  }, true);
-}
-export async function markPaid(id: string, paid: boolean) {
-  return net(() => {
-    const b = findBooking(id);
-    b.paid = paid;
-    if (paid) push(b, "marked_paid");
-    else b.timeline = b.timeline.filter((e) => e.kind !== "marked_paid");
     return structuredClone(queuedIfOffline(b));
   }, true);
 }
@@ -301,7 +292,7 @@ export async function blockPlayer(playerId: string) {
 }
 export const isBlocked = (playerId: string) => state.blockedPlayers.has(playerId);
 
-export interface OfflineBookingInput { arenaId: string; date: string; hhmm: string; hours: number; name: string; phone: string; paid: boolean }
+export interface OfflineBookingInput { arenaId: string; date: string; hhmm: string; hours: number; name: string; phone: string; paid?: boolean }
 export async function addOfflineBooking(input: OfflineBookingInput) {
   return net(() => {
     const a = arenaOf(input.arenaId);
@@ -317,9 +308,8 @@ export async function addOfflineBooking(input: OfflineBookingInput) {
       end: new Date(s + input.hours * 3_600_000).toISOString(),
       status: "confirmed",
       source: "offline",
-      paymentMode: "pay_at_venue",
-      paid: input.paid,
-      price: priceBreakdown(rate * input.hours, { online: false }),
+      paid: input.paid ?? false,
+      price: priceBreakdown(rate * input.hours, { online: true }),
       policy: a.cancellationPreset,
       players: 10,
       checkIn: { opensAt: new Date(s - 15 * 60_000).toISOString(), closesAt: new Date(s + 15 * 60_000).toISOString() },
@@ -327,7 +317,7 @@ export async function addOfflineBooking(input: OfflineBookingInput) {
       bookedFor: { kind: "me" },
       playerPhone: input.phone,
       playerStrikes: 0,
-      timeline: [{ at: new Date().toISOString(), kind: "booked_phone" }, ...(input.paid ? [{ at: new Date().toISOString(), kind: "marked_paid" as const }] : [])],
+      timeline: [{ at: new Date().toISOString(), kind: "booked_phone" }],
     };
     day(input.date).push(queuedIfOffline(b));
     return structuredClone(b);
@@ -346,7 +336,6 @@ export async function savePolicies(arenaId: string, next: ArenaPolicies, by: str
   return net(() => {
     const was = state.policies.get(arenaId) ?? next;
     const at = new Date().toISOString();
-    if (was.paymentMode !== next.paymentMode) state.policyLog.push({ id: `pc_${Date.now()}_p`, at, by, field: "payment", from: was.paymentMode, to: next.paymentMode });
     if (was.cancellationPreset !== next.cancellationPreset) state.policyLog.push({ id: `pc_${Date.now()}_c`, at, by, field: "cancellation", from: was.cancellationPreset, to: next.cancellationPreset });
     state.policies.set(arenaId, { ...next });
     return { ...next };
@@ -380,7 +369,7 @@ export function applyArenaEvent(e: RealtimeEvent) {
     const now = Date.now();
     const start = new Date(now).toISOString();
     today.push({
-      id: `rt_${now}`, code: "ARN-RT", arena: arenaSummary(a), start, end: e.liveUntil, status: "live", source: "walk_in", paymentMode: "pay_at_venue", paid: false,
+      id: `rt_${now}`, code: "ARN-RT", arena: arenaSummary(a), start, end: e.liveUntil, status: "live", source: "walk_in", paid: true,
       price: priceBreakdown(0, { online: false }), policy: a.cancellationPreset, players: e.liveCount, checkIn: { opensAt: start, closesAt: start, checkedInAt: start },
       player: { id: `rt_${now}`, name: "Walk-in" }, bookedFor: { kind: "me" }, playerPhone: "", playerStrikes: 0, timeline: [{ at: start, kind: "walk_in" }],
     });

@@ -1,6 +1,6 @@
 // The filter model for Explore (P08). The ApiClient takes sport, text and sort; everything else narrows the page we
 // already have, on the device, so the count in the sheet's button is instant.
-import type { Amenity, Arena, PaymentMode, Sport } from "@arena/api";
+import type { Amenity, Arena, Sport } from "@arena/api";
 
 export type Within = 2 | 5 | 10;
 export type PriceBand = "low" | "mid" | "high";
@@ -13,7 +13,6 @@ export interface Filters {
   amenities: Amenity[];
   setting?: "indoor" | "outdoor";
   price?: PriceBand;
-  payment?: PaymentMode;
   verified?: boolean;
 }
 
@@ -37,7 +36,6 @@ export function apply(items: readonly Arena[], f: Filters): Arena[] {
     if (f.price === "low" && a.priceFrom.amount >= PRICE_LOW) return false;
     if (f.price === "mid" && (a.priceFrom.amount < PRICE_LOW || a.priceFrom.amount > PRICE_HIGH)) return false;
     if (f.price === "high" && a.priceFrom.amount <= PRICE_HIGH) return false;
-    if (f.payment && a.paymentMode !== f.payment) return false;
     if (f.verified && !a.verified) return false;
     return true;
   });
@@ -46,7 +44,7 @@ export function apply(items: readonly Arena[], f: Filters): Arena[] {
 /** How many filters are on, for the badge on the filter button. The sport chips count as one. */
 export function activeCount(f: Filters): number {
   return (f.sports.length ? 1 : 0) + (f.within ? 1 : 0) + (f.when ? 1 : 0) + (f.availableNow ? 1 : 0) + (f.liveNow ? 1 : 0)
-    + (f.amenities.length ? 1 : 0) + (f.setting ? 1 : 0) + (f.price ? 1 : 0) + (f.payment ? 1 : 0) + (f.verified ? 1 : 0);
+    + (f.amenities.length ? 1 : 0) + (f.setting ? 1 : 0) + (f.price ? 1 : 0) + (f.verified ? 1 : 0);
 }
 
 export const toggleIn = <X,>(list: X[], x: X): X[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);

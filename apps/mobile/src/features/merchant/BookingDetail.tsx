@@ -1,5 +1,5 @@
 // M05 Booking detail, the owner's view: who's coming, the arena and time, what they pay and what the owner gets,
-// then the actions the moment allows (confirm arrival · mark as paid · release · cancel) and the timeline.
+// then the actions the moment allows (confirm arrival · release · cancel) and the timeline.
 import { useState } from "react";
 import { Linking, Platform, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -9,7 +9,7 @@ import { arenaName, clock, day, naira, phone, when } from "@arena/format";
 import type { OwnerBooking } from "@arena/mocks";
 import { Avatar, Banner, BottomSheet, Button, EmptyState, HoldButton, IconButton, PriceBreakdown, Rise, Row, Rows, Skeleton, StatusBadge, T, buzz, c, dur, ease, photoUri, radius, space, stack } from "@arena/ui-native";
 import { DugoutHeader, DugoutScreen } from "./chrome";
-import { blockPlayer, bookingState, cancelBooking, confirmArrival, isBlocked, markPaid, releaseBooking, undoAction, useOwnerAction, useOwnerBooking } from "./data";
+import { blockPlayer, bookingState, cancelBooking, confirmArrival, isBlocked, releaseBooking, undoAction, useOwnerAction, useOwnerBooking } from "./data";
 import { useMerchantNow, useMerchantUi } from "./ui";
 
 export function BookingDetail({ id }: { id: string }) {
@@ -43,13 +43,11 @@ function Body({ b, now, header, menu, onMenu }: { b: OwnerBooking; now: number; 
   const showToast = useMerchantUi((s) => s.showToast);
   const [cancelling, setCancelling] = useState(false);
   const st = bookingState(b, now);
-  const unpaidCash = b.paymentMode === "pay_at_venue" && !b.paid && st !== "cancelled" && st !== "completed";
   const canArrive = st === "checkin" || st === "late";
   const canRelease = st === "late";
   const canCancel = st === "confirmed" || st === "checkin";
 
   const arrive = useOwnerAction(confirmArrival, (r) => { buzz("success"); showToast(en.merchant.today.arrived(r.player.name)); });
-  const paid = useOwnerAction(markPaid, (_r, _id, isPaid) => { if (isPaid) { buzz("success"); showToast(en.owner.markedPaid, { undo: undoAction(markPaid, b.id, false) }); } });
   const release = useOwnerAction(releaseBooking, (r, _id, undo) => { if (!undo) showToast(en.merchant.today.released(r.arena.name), { undo: undoAction(releaseBooking, b.id, true) }); });
   const cancel = useOwnerAction(cancelBooking, () => { buzz("warning"); showToast(en.merchant.booking.cancelled); setCancelling(false); });
   const block = useOwnerAction(blockPlayer, () => { showToast(en.merchant.booking.blocked(b.player.name)); onMenu(false); });
@@ -66,12 +64,10 @@ function Body({ b, now, header, menu, onMenu }: { b: OwnerBooking; now: number; 
       <T v="body" style={{ flex: 1 }}>{v}</T>
     </Row>
   );
-  // The one primary action sits in the bottom bar: the arrival for a check-in or a late booking, else the cash payment.
+  // The one primary action sits in the bottom bar: the arrival for a check-in or a late booking.
   const primary = canArrive
     ? <Button variant="go" icon="check" loading={arrive.isPending} onPress={() => arrive.mutate([b.id])}>{en.merchant.booking.confirmArrival}</Button>
-    : unpaidCash
-      ? <Button variant="go" loading={paid.isPending} onPress={() => paid.mutate([b.id, true])}>{en.merchant.booking.markPaid}</Button>
-      : null;
+    : null;
   return (
     <DugoutScreen header={header} bottom={primary ? "bar" : "none"} footer={primary}>
       <View style={{ gap: stack.block }}>
@@ -98,7 +94,7 @@ function Body({ b, now, header, menu, onMenu }: { b: OwnerBooking; now: number; 
           {row(en.merchant.booking.arena, arenaName(b.arena))}
           {row(en.merchant.booking.time, `${when(b.start, new Date(now))} · ${day(b.start)} · ${clock(b.start)} ${en.ticket.to(clock(b.end))}`)}
           {row(en.merchant.booking.source, en.source[b.source])}
-          {row(en.merchant.booking.payment, b.paid ? `${en.merchant.booking.paid} · ${naira(b.price.total.amount)}` : en.merchant.booking.payAtVenue(naira(b.price.slot.amount)))}
+          {row(en.merchant.booking.payment, b.paid ? `${en.merchant.booking.paid} · ${naira(b.price.total.amount)}` : `${en.merchant.booking.notPaid} · ${naira(b.price.slot.amount)}`)}
           {row(en.merchant.booking.players, String(b.players))}
           {b.note ? row(en.merchant.booking.note, b.note) : null}
         </Rows>
@@ -123,9 +119,8 @@ function Body({ b, now, header, menu, onMenu }: { b: OwnerBooking; now: number; 
           )}
         </View>
 
-        {st !== "cancelled" && ((unpaidCash && canArrive) || canRelease || canCancel) && (
+        {st !== "cancelled" && (canRelease || canCancel) && (
           <Animated.View layout={LinearTransition.duration(dur.change).easing(ease)} style={{ gap: space[4] }}>
-            {unpaidCash && canArrive && <Button variant="secondary" loading={paid.isPending} onPress={() => paid.mutate([b.id, true])}>{en.merchant.booking.markPaid}</Button>}
             {canRelease && (
               <View style={{ gap: space[3], paddingTop: space[2] }}>
                 <HoldButton label={en.merchant.booking.releaseHold} doneLabel={en.merchant.booking.released} tone="go" icon="clock" onComplete={() => release.mutate([b.id, false])} />

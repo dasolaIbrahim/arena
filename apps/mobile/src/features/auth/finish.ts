@@ -9,8 +9,8 @@ import type { useRouter } from "expo-router";
 import type { AuthProvider, Session, SignInId } from "@arena/api";
 import type { IdMode } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
-import { endNewOwner } from "@/features/merchant/arenas";
-import { ownerId } from "@/features/merchant/data";
+import { resumeDemoOwner } from "@/features/merchant/arenas";
+import { ownerId, refreshOwnerName } from "@/features/merchant/data";
 import { afterAuth, href, normalisePhone } from "./session";
 
 export type Role = "owner" | "";
@@ -49,7 +49,8 @@ export function finishSignIn(router: ReturnType<typeof useRouter>, { session, is
       router.replace({ pathname: "/merchant-signup", params: { start: "1", phone: id?.phone ?? "", email: id?.email ?? "" } });
       return;
     }
-    endNewOwner();
+    resumeDemoOwner();
+    refreshOwnerName();
     app.setMode("merchant", ownerId);
     router.replace({ pathname: "/today", params: { switched: "1" } });
     return;

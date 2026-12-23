@@ -12,7 +12,6 @@ import { showcase } from "@arena/mocks";
 import { Banner, Button, buzz, c, Chip, DateStrip, dur, ease, EmptyState, fadeIn, fadeOut, Icon, radius, RollingNumber, Row, SegmentedControl, Skeleton, space, stack, T } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
-import { useApp } from "@/lib/store";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { TopBar } from "@/features/shared/Screen";
 import { useRequireSession } from "@/features/auth/session";
@@ -38,7 +37,6 @@ function Legend() {
 export function Times({ id }: { id: string }) {
   const router = useRouter();
   const sc = useScenarios();
-  const session = useApp((s) => s.session);
   const requireSession = useRequireSession();
   useRefetchOnScenario();
   const [date, setDate] = useState(showcase.TODAY);
@@ -50,7 +48,6 @@ export function Times({ id }: { id: string }) {
   const arena = useQuery({ queryKey: keys.arena(id), queryFn: () => api().arenas.get(id) });
   const a = arena.data;
   const avail = useQuery({ queryKey: keys.availability(id, date, duration), queryFn: () => api().arenas.availability(id, date, duration) });
-  const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me(), enabled: !!session });
 
   useEffect(() => api().realtime.subscribe(`arena:${id}`, () => void queryClient.invalidateQueries({ queryKey: ["availability", id] })), [id]);
   // A new day or length clears the pick.
@@ -61,7 +58,6 @@ export function Times({ id }: { id: string }) {
   const slots = avail.data ?? [];
   const free = slots.filter((s) => s.state === "free");
   const nextDay = days[days.findIndex((d) => d.date === date) + 1];
-  const prepay = sc.has("prepay_required") || (me.data?.standing.strikesIn30Days ?? 0) >= 2;
   const offline = sc.has("offline");
   const code = avail.error instanceof ApiError ? avail.error.code : avail.error ? "server_error" : undefined;
 
@@ -121,8 +117,6 @@ export function Times({ id }: { id: string }) {
         ) : (
           <View style={{ gap: stack.pair }}><Skeleton width="70%" height={28} /><Skeleton width="45%" height={16} /></View>
         )}
-
-        {prepay && <Banner tone="info">{en.errors.prepay_required}</Banner>}
 
         <DateStrip days={days} value={date} onChange={pickDate} today={showcase.TODAY} />
         <SegmentedControl label={en.book.duration} value={String(duration)} onChange={(v) => pickDuration(Number(v))} options={DURATIONS.map((m) => ({ value: String(m), label: en.core.times.dur[m] ?? `${m}` }))} />

@@ -15,7 +15,7 @@ import { keys } from "@/lib/query";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { href } from "@/features/auth/session";
 import { DugoutHeader, DugoutScreen, ToastHost } from "./chrome";
-import { setOwnerProfile, startNewOwner } from "./arenas";
+import { setOwnerProfile } from "./arenas";
 import { ownerId, refreshOwnerName, submitKyc, useOwnerAction } from "./data";
 import { useApp } from "@/lib/store";
 import { COACH_KEY, KYC_DRAFT_KEY, flag, merchantNowIso, setFlag, useMerchantUi } from "./ui";
@@ -46,9 +46,9 @@ export function Signup() {
     setFlag(KYC_DRAFT_KEY, null);
     buzz("success");
     if (start) {
-      // The owner start: a new owner (their business, their arenas, an honest empty day), tips on Today, then the first arena.
+      // The owner start: their business (the pill, the first arena's venue and address), tips on Today, then the first
+      // arena, which lands beside the demo pitches; Today stays the full demo day.
       setOwnerProfile({ name: d.name.trim(), type: d.type, address: d.address.trim(), checkedAt: merchantNowIso() });
-      startNewOwner();
       refreshOwnerName();
       setFlag(COACH_KEY, null);
       useApp.getState().setMode("merchant", ownerId);

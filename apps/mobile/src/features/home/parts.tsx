@@ -136,9 +136,9 @@ function StrikeRing({ n, size = 48, number = true }: { n: number; size?: number;
   );
 }
 
-/** Where the player stands: how many strikes, when the oldest clears, or that they pay online for now. */
-export function StrikesTile({ n, clearsOn, prepayUntil, onPress }: { n: number; clearsOn?: string; prepayUntil?: string; onPress: () => void }) {
-  const line = prepayUntil ? en.home.payOnlineUntil(dayMonth(prepayUntil)) : n && clearsOn ? en.home.strikesClear(dayMonth(clearsOn)) : en.home.strikesNone;
+/** Where the player stands: how many strikes, and when the oldest clears. */
+export function StrikesTile({ n, clearsOn, onPress }: { n: number; clearsOn?: string; onPress: () => void }) {
+  const line = n && clearsOn ? en.home.strikesClear(dayMonth(clearsOn)) : en.home.strikesNone;
   return (
     <Press onPress={onPress} accessibilityLabel={`${en.home.strikes(n)}. ${line}`} style={TILE}>
       <Row style={{ gap: space[2] }}>

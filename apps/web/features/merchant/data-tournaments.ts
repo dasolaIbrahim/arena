@@ -11,7 +11,7 @@
 //   PUT    /merchant/tournaments/:id/matches/:matchId/score         saveScore(id, matchId, score) · restoreScore(...)
 //   PUT    /merchant/tournaments/:id/draw                           shuffleDraw(id) · setDraw(id, draw)
 //   POST   /merchant/tournaments/:id/announcements                  postAnnouncement(id, text) (push to every player on every team)
-//   POST   /merchant/tournaments/:id/cancel                         cancelTournament(id) (full refunds; recovered from payouts)
+//   POST   /merchant/tournaments/:id/cancel                         cancelTournament(id) (full refunds from the fees ARENA holds)
 //   GET    /merchant/tournaments/fee-preview?fee=KOBO               feePreview(kobo): what the owner keeps after ARENA's fee
 // Until then this module seeds from @arena/mocks (OWNER_TOURNAMENTS) plus two more tournaments the screens need (a live
 // league and a finished cup), all kept in memory for the session. Standings, the bracket and money are worked out here,

@@ -47,7 +47,7 @@ export function Chrome() {
         <p className="t-body">Nobody has checked in for the 7 pm booking.</p>
       </Dialog>
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Your booking" footer={<Button variant="go" block price="₦12,875" onClick={() => setSheet(false)}>Pay</Button>}>
-        <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} paymentMode={A.live.paymentMode} />
+        <PriceBreakdown price={PRICE} policy={A.live.cancellationPreset} />
       </BottomSheet>
     </Section>
   );

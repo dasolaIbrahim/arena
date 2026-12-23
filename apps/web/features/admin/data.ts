@@ -10,7 +10,8 @@
 //   POST   /admin/disputes/:id/decide {outcome, reason, note}     decideDispute(id, outcome, reason, note)      (uphold · remove)
 //   POST   /admin/disputes/:id/escalate {note}                    escalateDispute(id, note)
 //   GET    /admin/payments/transactions?from&to&venue&state       transactions()  (the mock sends all; the screen filters)
-//   GET    /admin/payments/payouts                                payoutReports()
+//   GET    /admin/payments/payouts                                payoutReports()        the daily payout runs, one a day, date and what each pays
+//   GET    /admin/payments/escrow                                 escrowHeld()           what players have paid for games not yet played
 //   POST   /admin/payments/:id/resolve {how, reason, note}        resolveTransaction(id, how, reason, note)    (refunded · matched · written_off)
 //   POST   /admin/payments/:id/replay-webhook                     replayWebhook(id)
 //   GET    /admin/people?q=                                       people(q)       (empty q: the standing-to-watch list)
@@ -26,9 +27,9 @@
 // session so a decision on one screen shows on the next. Offline, reads fail with `offline` (the screens keep what they
 // had and say so) and writes fail too: a decision must reach the server.
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ApiError } from "@arena/api";
+import { ApiError, type Money } from "@arena/api";
 import {
-  ADMINS, ADMIN_ME, BOOKINGS_TODAY, DAILY_REPORT, DISPUTES, HEALTH_INCIDENT, HEALTH_OK, MODERATION, PAYOUT_REPORTS, PEOPLE, SCHEDULED_REPORTS, TRANSACTIONS,
+  ADMINS, ADMIN_ME, BOOKINGS_TODAY, DAILY_REPORT, DISPUTES, ESCROW_HELD, HEALTH_INCIDENT, HEALTH_OK, MODERATION, PAYOUT_REPORTS, PEOPLE, SCHEDULED_REPORTS, TRANSACTIONS,
   buildReport, is, showcase,
   type AdminUser, type DailyReport, type Decision, type DisputeCase, type DisputeOutcome, type HealthRow, type ModItem, type ModOutcome, type PaystackTx,
   type PayoutReport, type Person, type ReportDimension, type ReportMetric, type ReportRange, type ReportRow, type Resolution, type ScheduledReport,
@@ -195,7 +196,6 @@ export async function decideDispute(id: string, outcome: DisputeOutcome, reason?
       const p = state.people.find((x) => x.id === d.player.id);
       if (p && p.standing.strikesIn30Days > 0) {
         p.standing.strikesIn30Days = (p.standing.strikesIn30Days - 1) as 0 | 1 | 2;
-        if (p.standing.strikesIn30Days < 2) delete p.standing.prepayRequiredUntil;
       }
     }
     return clone(d);
@@ -229,6 +229,9 @@ export async function transactions(): Promise<PaystackTx[]> {
 }
 export async function payoutReports(): Promise<PayoutReport[]> {
   return net(() => (nothing() ? [] : PAYOUT_REPORTS.map(clone)));
+}
+export async function escrowHeld(): Promise<Money> {
+  return net(() => (nothing() ? { amount: 0, currency: "NGN" } : { ...ESCROW_HELD }));
 }
 export async function resolveTransaction(id: string, how: Resolution, reason?: string, note?: string): Promise<PaystackTx> {
   return net(() => {
@@ -348,6 +351,7 @@ export const ak = {
   disputes: ["admin", "disputes"] as const,
   transactions: ["admin", "transactions"] as const,
   payouts: ["admin", "payouts"] as const,
+  escrow: ["admin", "escrow"] as const,
   people: (q: string) => ["admin", "people", q] as const,
   person: (id: string) => ["admin", "person", id] as const,
   daily: ["admin", "reports", "daily"] as const,
@@ -361,6 +365,7 @@ export const useModeration = (enabled = true) => useQuery({ queryKey: ak.moderat
 export const useDisputes = (enabled = true) => useQuery({ queryKey: ak.disputes, queryFn: disputes, enabled });
 export const useTransactions = (enabled = true) => useQuery({ queryKey: ak.transactions, queryFn: transactions, enabled });
 export const usePayoutReports = () => useQuery({ queryKey: ak.payouts, queryFn: payoutReports });
+export const useEscrowHeld = () => useQuery({ queryKey: ak.escrow, queryFn: escrowHeld });
 export const usePeople = (q: string, enabled = true) => useQuery({ queryKey: ak.people(q), queryFn: () => people(q), enabled, placeholderData: (prev) => prev });
 export const usePerson = (id: string | null) => useQuery({ queryKey: ak.person(id ?? ""), queryFn: () => person(id!), enabled: !!id });
 export const useDailyReport = () => useQuery({ queryKey: ak.daily, queryFn: dailyReport });

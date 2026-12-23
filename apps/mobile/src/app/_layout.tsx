@@ -15,11 +15,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { PhoneFrame, TeamAvatarsProvider, c, motion, radius, setPhotoBase } from "@arena/ui-native";
 import { initScenarios, teamAvatarFor } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
+import { retireStartScenario } from "@/features/merchant/arenas";
 import { NoteHost } from "@/features/shared/actions";
 import { ShareHost } from "@/features/share";
 
 void SplashScreen.preventAutoHideAsync();
 // Web: `?scenario=offline,empty` in the address wins, then the set saved by the Scenarios sheet. Native starts with none.
+// First, a one-time clean-up so the owner side opens full (an older build saved the empty new owner at the owner start).
+retireStartScenario();
 initScenarios();
 
 // Mock photos are app-relative ("/tiles/…"), served from apps/mobile/public. On a device they come from the dev server;

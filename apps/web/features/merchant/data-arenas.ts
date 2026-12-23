@@ -16,8 +16,8 @@
 // localStorage (see "New arenas published from this browser" below) until GET /merchant/arenas returns it.
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, type Amenity, type Arena, type CancellationPreset, type PaymentMode, type Photo, type Sport } from "@arena/api";
-import { OWNER, OWNER_ARENAS, arenaLinkFor, bookingsOn, dayFrom, is } from "@arena/mocks";
+import { ApiError, type Amenity, type Arena, type CancellationPreset, type Photo, type Sport } from "@arena/api";
+import { OWNER, OWNER_ARENAS, arenaLinkFor, bookingsOn, dayFrom, is, priceBreakdown } from "@arena/mocks";
 import type { OwnerArena } from "./data";
 import { readLocal, thumbOf, useLocalRaw, writeLocal } from "./local-store";
 
@@ -42,6 +42,11 @@ export const MAX_PHOTOS = 10;
 export const NAME_MAX = 40;
 export const DESCRIPTION_MAX = 160;
 export const PRICE_MIN = 100_000; // ₦1,000 in kobo
+/** What a player pays and what the owner gets for one weekday hour at this price (₦12,500 until one is set). Kobo. Mock: the BRD rules in @arena/mocks. */
+export function payExample(priceKobo: number) {
+  const p = priceBreakdown(priceKobo >= PRICE_MIN ? priceKobo : 1_250_000, { online: true });
+  return { pays: p.total.amount, net: p.ownerNet?.amount ?? p.slot.amount };
+}
 
 export interface DraftPhoto { id: string; url: string; alt: string; state: "ready" | "uploading" | "failed"; progress: number }
 export interface LatLng { lat: number; lng: number }
@@ -63,8 +68,7 @@ export interface ArenaValues {
   bufferMinutes: number;
   minMinutes: number;
   maxMinutes: number;
-  /** Chosen when the arena is created; after that they live on Policies (W06), which keeps their change log. */
-  paymentMode: PaymentMode;
+  /** Chosen when the arena is created; after that it lives on Policies (W06), which keeps its change log. */
   cancellationPreset: CancellationPreset;
 }
 export interface EditableArena { id: string; values: ArenaValues; rating: Arena["rating"] }
@@ -122,18 +126,17 @@ function valuesOf(a: Arena): ArenaValues {
     bufferMinutes: a.bufferMinutes,
     minMinutes: x.minMinutes,
     maxMinutes: x.maxMinutes,
-    paymentMode: a.paymentMode,
     cancellationPreset: a.cancellationPreset,
   };
 }
 
-/** A blank new arena: 5-a-side on turf, outdoors, the price unset, a 15-minute buffer, 1 to 3 hours, prepaid, moderate. */
+/** A blank new arena: 5-a-side on turf, outdoors, the price unset, a 15-minute buffer, 1 to 3 hours, moderate refunds. */
 export function blankValues(): ArenaValues {
   return {
     name: "", venueName: "", description: "", sport: "football5", surface: "turf", indoor: false,
     address: "", area: "", location: { ...centreOf("") }, amenities: [], photos: [],
     priceWeekday: 0, priceWeekend: 0, bufferMinutes: 15, minMinutes: 60, maxMinutes: 180,
-    paymentMode: "prepay", cancellationPreset: "moderate",
+    cancellationPreset: "moderate",
   };
 }
 
@@ -159,7 +162,7 @@ export function venueTemplate(fromId?: string | null): { from: string; venue: st
       location: { lat: v.location.lat + siblings * 0.0004, lng: v.location.lng + siblings * 0.0004 },
       amenities: v.amenities, indoor: v.indoor, sport: v.sport, surface: v.surface,
       priceWeekday: v.priceWeekday, priceWeekend: v.priceWeekend, bufferMinutes: v.bufferMinutes, minMinutes: v.minMinutes, maxMinutes: v.maxMinutes,
-      paymentMode: v.paymentMode, cancellationPreset: v.cancellationPreset,
+      cancellationPreset: v.cancellationPreset,
     },
   };
 }
@@ -305,7 +308,7 @@ export function localArenaRow(l: LocalArena): OwnerArena {
     id: l.id, slug: l.slug, name: v.name.trim(), venueName: v.venueName.trim() || undefined, area: v.area, address: v.address,
     sport: v.sport, status: "available", indoor: v.indoor, location: { ...v.location }, amenities: [...v.amenities],
     photos, photo: photos[0], rating: { avg: 0, count: 0 }, verified: false,
-    paymentMode: v.paymentMode, cancellationPreset: v.cancellationPreset,
+    cancellationPreset: v.cancellationPreset,
     priceWeekday: kobo(v.priceWeekday), priceWeekend: kobo(v.priceWeekend), priceFrom: kobo(Math.min(v.priceWeekday, v.priceWeekend)),
     bufferMinutes: v.bufferMinutes, state: "available", liveCount: 0, liveUntil: undefined, siblings: undefined, distanceKm: undefined,
     listed: l.listed, listingStatus: "active", fillRate: 0,

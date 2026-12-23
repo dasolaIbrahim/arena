@@ -19,7 +19,7 @@ import { useApp } from "@/lib/store";
 import { href } from "@/features/auth/session";
 import { DUGOUT_TAB_HEIGHT, DugoutHeader, DugoutScreen } from "./chrome";
 import { MarkInUseSheet } from "./MarkInUse";
-import { applyArenaEvent, bookingState, confirmArrival, markPaid, mk, needsYou, ownerId, releaseBooking, toLaneBlocks, todaySummary, undoAction, useOwnerAction, useOwnerArenas, useToday, type Need } from "./data";
+import { applyArenaEvent, bookingState, confirmArrival, mk, needsYou, ownerId, releaseBooking, toLaneBlocks, todaySummary, undoAction, useOwnerAction, useOwnerArenas, useToday, type Need } from "./data";
 import { COACH_KEY, flag, setFlag, useMerchantNow, useMerchantUi } from "./ui";
 
 const hourOf = (t: number) => Number(lagosHHMM(new Date(t).toISOString()).slice(0, 2));
@@ -83,7 +83,6 @@ export function Today() {
   const earlierCount = blocks.filter((b) => Number(lagosHHMM(b.start).slice(0, 2)) < from && b.source !== "blocked").length;
 
   const arrive = useOwnerAction(confirmArrival, (b) => { buzz("success"); showToast(en.merchant.today.arrived(b.player.name)); });
-  const paid = useOwnerAction(markPaid, (b, _id, isPaid) => { if (isPaid) { buzz("success"); showToast(en.owner.markedPaid, { undo: undoAction(markPaid, b.id, false) }); } });
   const release = useOwnerAction(releaseBooking, (b, _id, undo) => { if (!undo) showToast(en.merchant.today.released(b.arena.name), { undo: undoAction(releaseBooking, b.id, true) }); });
 
   const open = useCallback((id: string) => router.push(`/merchant-booking/${id}`), [router]);
@@ -116,7 +115,7 @@ export function Today() {
               </Row>
               <Row style={{ gap: space[3], alignItems: "stretch" }}>
                 <KpiTile label={S.week} value={naira(money.week.amount)} note={S.weekNote} />
-                <KpiTile label={S.payout} value={naira(money.pendingPayout.amount)} note={S.payoutNote} />
+                <KpiTile label={S.payout} value={naira(money.nextPayout.amount)} note={S.payoutNote} />
               </Row>
             </Rise>
           )}
@@ -155,7 +154,7 @@ export function Today() {
                   <View style={{ gap: stack.item }}>
                     {needs.map((n) => (
                       <Animated.View key={n.booking.id} layout={settle} exiting={fadeOut(dur.change)}>
-                        <NeedCard need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} onPaid={() => paid.mutate([n.booking.id, true])} />
+                        <NeedCard need={n} onOpen={() => open(n.booking.id)} onArrive={() => arrive.mutate([n.booking.id])} onRelease={() => release.mutate([n.booking.id, false])} />
                       </Animated.View>
                     ))}
                   </View>
@@ -207,7 +206,7 @@ export function Today() {
         </Rows>
       </BottomSheet>
       <MarkInUseSheet open={inUse.open} onClose={() => setInUse({ open: false })} arenas={arenas} bookings={bookings} now={now} defaultArenaId={inUse.arenaId} />
-      <QuickActions booking={quick} now={now} onClose={() => setQuick(null)} onOpen={open} onArrive={(id) => arrive.mutate([id])} onPaid={(id) => paid.mutate([id, true])} onRelease={(id) => release.mutate([id, false])} />
+      <QuickActions booking={quick} now={now} onClose={() => setQuick(null)} onOpen={open} onArrive={(id) => arrive.mutate([id])} onRelease={(id) => release.mutate([id, false])} />
       {coach && !arriving && q.data && <CoachMarks onDone={finishCoach} />}
     </View>
   );
@@ -298,18 +297,15 @@ function SheetRow({ icon, label, onPress }: { icon: "live" | "phone" | "plus"; l
 }
 
 /** One thing to act on, in its own card: what happened, where, then its one or two buttons. Swipe left for the main one. */
-function NeedCard({ need, onOpen, onArrive, onRelease, onPaid }: { need: Need; onOpen: () => void; onArrive: () => void; onRelease: () => void; onPaid: () => void }) {
+function NeedCard({ need, onOpen, onArrive, onRelease }: { need: Need; onOpen: () => void; onArrive: () => void; onRelease: () => void }) {
   const b = need.booking;
   const first = b.player.name.split(" ")[0] ?? b.player.name;
   const t = en.merchant.today;
-  const title = need.kind === "release" ? t.lateTitle(first, need.minutesLate) : t.collectTitle(naira(b.price.slot.amount));
-  const meta = need.kind === "release" ? t.needMeta(b.arena.name, clock(b.start)) : t.needMeta(first, b.arena.name);
-  const main = need.kind === "release" ? { label: en.owner.theyreHere, onPress: onArrive } : { label: en.merchant.booking.markPaid, onPress: onPaid };
   return (
-    <SwipeRow action={{ label: main.label, icon: "check", tone: "go" }} onAction={main.onPress} style={{ borderRadius: radius.lg }}>
-      <ActionCard title={title} meta={meta} onOpen={onOpen}>
-        {need.kind === "release" && <Button variant="secondary" size="s" full={false} onPress={onRelease}>{en.owner.release}</Button>}
-        <Button variant="go" size="s" full={false} onPress={main.onPress}>{main.label}</Button>
+    <SwipeRow action={{ label: en.owner.theyreHere, icon: "check", tone: "go" }} onAction={onArrive} style={{ borderRadius: radius.lg }}>
+      <ActionCard title={t.lateTitle(first, need.minutesLate)} meta={t.needMeta(b.arena.name, clock(b.start))} onOpen={onOpen}>
+        <Button variant="secondary" size="s" full={false} onPress={onRelease}>{en.owner.release}</Button>
+        <Button variant="go" size="s" full={false} onPress={onArrive}>{en.owner.theyreHere}</Button>
       </ActionCard>
     </SwipeRow>
   );
@@ -337,13 +333,12 @@ function dayStats(bookings: readonly OwnerBooking[], pitches: number, now: numbe
 }
 
 /** Long press on a block: the actions that fit the booking's state, one tap each. */
-function QuickActions({ booking: b, now, onClose, onOpen, onArrive, onPaid, onRelease }: { booking: OwnerBooking | null; now: number; onClose: () => void; onOpen: (id: string) => void; onArrive: (id: string) => void; onPaid: (id: string) => void; onRelease: (id: string) => void }) {
+function QuickActions({ booking: b, now, onClose, onOpen, onArrive, onRelease }: { booking: OwnerBooking | null; now: number; onClose: () => void; onOpen: (id: string) => void; onArrive: (id: string) => void; onRelease: (id: string) => void }) {
   const st = b ? bookingState(b, now) : "cancelled";
   const items: { key: string; label: string; onPress: () => void }[] = [];
   if (b) {
     items.push({ key: "open", label: en.merchant.today.quick.open, onPress: () => onOpen(b.id) });
     if (st === "checkin" || st === "late") items.push({ key: "arrive", label: en.merchant.today.quick.arrived, onPress: () => onArrive(b.id) });
-    if (b.paymentMode === "pay_at_venue" && !b.paid && st !== "completed") items.push({ key: "paid", label: en.merchant.today.quick.paid, onPress: () => onPaid(b.id) });
     if (st === "late") items.push({ key: "release", label: en.merchant.today.quick.release, onPress: () => onRelease(b.id) });
     if (b.playerPhone) items.push({ key: "call", label: en.merchant.today.quick.call, onPress: () => void Linking.openURL(`tel:${b.playerPhone}`) });
   }

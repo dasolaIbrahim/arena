@@ -14,7 +14,6 @@
     "parking",
     "cctv"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -57,7 +56,6 @@
     "seating",
     "accessible"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -91,7 +89,6 @@
     "parking",
     "water"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "strict",
    "arenas": [
     {
@@ -128,7 +125,6 @@
     "cctv",
     "accessible"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -171,7 +167,6 @@
     "parking",
     "tuck_shop"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -208,7 +203,6 @@
     "cctv",
     "accessible"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "strict",
    "arenas": [
     {
@@ -249,7 +243,6 @@
     "floodlights",
     "parking"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -283,7 +276,6 @@
     "changing_rooms",
     "water"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -318,7 +310,6 @@
     "parking",
     "water"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -351,7 +342,6 @@
     "floodlights",
     "seating"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -385,7 +375,6 @@
     "changing_rooms",
     "parking"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -419,7 +408,6 @@
     "parking",
     "water"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -452,7 +440,6 @@
     "floodlights",
     "water"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -478,7 +465,6 @@
     "changing_rooms",
     "water"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -503,7 +489,6 @@
     "floodlights",
     "water"
    ],
-   "paymentMode": "pay_at_venue",
    "cancellationPreset": "flexible",
    "arenas": [
     {
@@ -531,7 +516,6 @@
     "showers",
     "seating"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "moderate",
    "arenas": [
     {
@@ -559,7 +543,6 @@
     "water",
     "cctv"
    ],
-   "paymentMode": "prepay",
    "cancellationPreset": "moderate",
    "arenas": [
     {

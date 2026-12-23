@@ -3,7 +3,7 @@
 import { ApiError, type ApiClient, type Arena, type Booking, type Hold, type PlayerPrefs, type RealtimeEvent, type Slot } from "@arena/api";
 import { arenaSummary, ARENAS, ME, demoBooking } from "./fixtures";
 import { teamSummaries } from "./teams";
-import { HOLD_MINUTES, afterNoShow, priceBreakdown, refundPreview } from "./rules";
+import { HOLD_MINUTES, priceBreakdown, refundPreview } from "./rules";
 import { emit, startAmbient, subscribe } from "./realtime";
 import { is } from "./scenarios";
 import { OWNER_REFERRAL_HISTORY, PLAYER_REFERRAL_HISTORY } from "./fixtures.referral";
@@ -61,7 +61,6 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
   };
   seedBookings();
   if (is("strike_1")) standing = { ...standing, strikesIn30Days: 1, strikesClearOn: new Date(Date.now() + 23 * 864e5).toISOString() };
-  if (is("prepay_required")) standing = { ...standing, strikesIn30Days: 2, strikesClearOn: new Date(Date.now() + 9 * 864e5).toISOString(), prepayRequiredUntil: new Date(Date.now() + 60 * 864e5).toISOString() };
   if (is("blocked_by_arena")) standing = { ...standing, blockedByArenaIds: [ARENAS[0]!.id] };
 
   if (opts.ambient) {
@@ -178,7 +177,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           const hold: Hold = {
             id: `hold_${Date.now()}`,
             slot: { ...slot, state: "held_by_me", price: { amount: slotKobo, currency: "NGN" } },
-            price: priceBreakdown(slotKobo, { online: a.paymentMode === "prepay" || standing.strikesIn30Days >= 2 }),
+            price: priceBreakdown(slotKobo, { online: true }),
             expiresAt: new Date(Date.now() + ms).toISOString(),
             bookedFor: team ? { kind: "team", team } : { kind: "me" },
           };
@@ -196,7 +195,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           if (is("payment_failed")) throw new ApiError("payment_failed");
           const h = holds.get(holdId);
           if (!h) throw new ApiError("hold_expired");
-          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: true, paymentMode: "prepay", bookedFor: h.bookedFor });
+          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: true, bookedFor: h.bookedFor });
           if (is("late_payment_refund")) {
             b.status = "cancelled";
             b.refund = { amount: h.price.total, status: "pending", reasonLine: "Someone else booked this slot first, so your payment is on its way back" };
@@ -204,16 +203,6 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           bookings.set(b.id, b);
           holds.delete(holdId);
           emit({ type: "booking.changed", bookingId: b.id, status: b.status });
-          return b;
-        }),
-      confirmPayAtVenue: (holdId) =>
-        net(() => {
-          if (standing.strikesIn30Days >= 2) throw new ApiError("prepay_required");
-          const h = holds.get(holdId);
-          if (!h) throw new ApiError("hold_expired");
-          const b = demoBooking(getArena(h.slot.arenaId), { start: h.slot.start, end: h.slot.end, price: h.price, paid: false, paymentMode: "pay_at_venue", bookedFor: h.bookedFor });
-          bookings.set(b.id, b);
-          holds.delete(holdId);
           return b;
         }),
       list: (filter) =>
@@ -249,14 +238,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           if (is("location_denied")) throw new ApiError("location_denied");
           if (is("checkin_too_early")) throw new ApiError("checkin_too_early");
           if (is("checkin_far")) throw new ApiError("checkin_far");
-          if (is("checkin_closed")) {
-            const b = bookings.get(id);
-            if (b && b.paymentMode === "pay_at_venue") {
-              const s = afterNoShow({ paymentMode: b.paymentMode, strikesIn30Days: standing.strikesIn30Days });
-              standing = { ...standing, strikesIn30Days: s.strikes as 0 | 1 | 2, strikesClearOn: standing.strikesClearOn ?? new Date(Date.now() + 30 * 864e5).toISOString() };
-            }
-            throw new ApiError("checkin_closed");
-          }
+          if (is("checkin_closed")) throw new ApiError("checkin_closed");
           const b = bookings.get(id);
           if (!b) throw new ApiError("not_found");
           b.status = "live";

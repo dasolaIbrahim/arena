@@ -4,6 +4,7 @@
 .select { min-width: 160px; }
 .tableBlock { display: grid; gap: var(--space-3); }
 .nowrap { white-space: nowrap; }
+.escrow { margin: 0; color: var(--color-text-secondary); }
 
 /* The drawer */
 .detail { display: grid; gap: var(--layout-stack-block); }

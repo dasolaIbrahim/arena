@@ -1,11 +1,11 @@
 // Fixtures: 32 arenas across 17 Lagos venues (docs/14 §4; two 11-a-side venues added at the end, 23 Dec 2026), drafted by the local model (qwen2.5:14b) and shaped here into full
 // records. Photos are the credited Unsplash stand-ins in apps/web/public/tiles until real venue photos arrive.
-import type { Amenity, Arena, ArenaSummary, BookedFor, Booking, CancellationPreset, PaymentMode, Photo, PriceBreakdown, Sport, User } from "@arena/api";
+import type { Amenity, Arena, ArenaSummary, BookedFor, Booking, CancellationPreset, Photo, PriceBreakdown, Sport, User } from "@arena/api";
 import raw from "./venues.json";
 import { priceBreakdown } from "./rules";
 
 interface RawArena { name: string; sport: Sport; priceWeekdayNaira: number; priceWeekendNaira: number; ratingAvg: number; ratingCount: number }
-interface RawVenue { venueName: string; area: string; address: string; lat: number; lng: number; indoor: boolean; verified: boolean; amenities: Amenity[]; paymentMode: PaymentMode; cancellationPreset: CancellationPreset; arenas: RawArena[] }
+interface RawVenue { venueName: string; area: string; address: string; lat: number; lng: number; indoor: boolean; verified: boolean; amenities: Amenity[]; cancellationPreset: CancellationPreset; arenas: RawArena[] }
 
 /** Where the demo player is: Surulere, Lagos. */
 export const HERE = { lat: 6.4969, lng: 3.3488 };
@@ -73,7 +73,6 @@ function build(): Arena[] {
         rating: { avg: r.ratingAvg, count: r.ratingCount },
         verified: v.verified,
         amenities: v.amenities,
-        paymentMode: v.paymentMode,
         cancellationPreset: v.cancellationPreset,
         priceFrom: kobo(r.priceWeekdayNaira),
         priceWeekday: kobo(r.priceWeekdayNaira),
@@ -127,11 +126,10 @@ const today = (hhmm: string) => {
 };
 
 /** The demo's game: tonight, 7 pm to 8 pm, 4 players. Overrides let checkout build real bookings the same way. */
-export function demoBooking(a: Arena, o: Partial<{ start: string; end: string; price: PriceBreakdown; paid: boolean; paymentMode: PaymentMode; bookedFor: BookedFor }> = {}): Booking {
+export function demoBooking(a: Arena, o: Partial<{ start: string; end: string; price: PriceBreakdown; paid: boolean; bookedFor: BookedFor }> = {}): Booking {
   const start = o.start ?? today("19:00");
   const end = o.end ?? today("20:00");
   const s = new Date(start).getTime();
-  const paymentMode = o.paymentMode ?? a.paymentMode;
   return {
     id: `booking_${s}`,
     code: o.start ? `ARN-${(s % 1e6).toString(36).toUpperCase().slice(-4)}` : "ARN-7Q2K",
@@ -140,9 +138,8 @@ export function demoBooking(a: Arena, o: Partial<{ start: string; end: string; p
     end,
     status: "confirmed",
     source: "online",
-    paymentMode,
-    paid: o.paid ?? paymentMode === "prepay",
-    price: o.price ?? priceBreakdown(a.priceWeekday.amount, { online: paymentMode === "prepay" }),
+    paid: o.paid ?? true,
+    price: o.price ?? priceBreakdown(a.priceWeekday.amount, { online: true }),
     policy: a.cancellationPreset,
     players: o.bookedFor?.kind === "team" ? o.bookedFor.team.members : 4,
     checkIn: { opensAt: new Date(s - 15 * 60000).toISOString(), closesAt: new Date(s + 15 * 60000).toISOString() },

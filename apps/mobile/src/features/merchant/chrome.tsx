@@ -11,7 +11,6 @@ import { en } from "@arena/copy";
 import type { IconName } from "@arena/icons";
 import { c, dur, ease, fadeIn, gutter, Icon, IconButton, layout, ModePill, Press, radius, Row, space, T, Toast } from "@arena/ui-native";
 import { useApp } from "@/lib/store";
-import { endNewOwner } from "./arenas";
 import { arenaLabel } from "./data";
 import { useMerchantUi, type Wipe } from "./ui";
 
@@ -174,15 +173,13 @@ export function ModeWipe({ wipe, onCovered, onDone }: { wipe: Wipe; onCovered: (
 }
 
 /**
- * Plays the wipe the store asked for, then clears it. Rendered once at the merchant layout. Under the cover, a switch to
- * player also ends the new owner's state (no scenario switch is left in the UI, owner 22 Dec 2026, 13:42), so merchant
- * mode next time is the demo owner's full day.
+ * Plays the wipe the store asked for, then clears it. Rendered once at the merchant layout.
  */
 export function WipeHost({ onCovered }: { onCovered: (w: Wipe) => void }) {
   const wipe = useMerchantUi((s) => s.wipe);
   const start = useMerchantUi((s) => s.startWipe);
   if (!wipe) return null;
-  return <ModeWipe wipe={wipe} onCovered={() => { if (wipe.to === "player") endNewOwner(); onCovered(wipe); }} onDone={() => start(null)} />;
+  return <ModeWipe wipe={wipe} onCovered={() => onCovered(wipe)} onDone={() => start(null)} />;
 }
 
 /** The green cover merchant Today arrives under after a switch: the pin for a beat, then the day fades in. */
