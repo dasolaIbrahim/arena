@@ -2176,8 +2176,10 @@ export const en = {
     comingSoon: { who: "Coming soon", what: "Launch page", line: "The page before launch, with a waitlist." },
     // The last card (owner, 23 Dec 2026: "add the push notification prototype to the last card").
     push: { who: "Players and owners", what: "Push notifications", line: "Every alert as it lands on the phone." },
-    // The eighth card (owner, 23 Dec 2026: "the last 2 empty cards one should contain the design system"); the last card stays empty.
+    // The eighth card (owner, 23 Dec 2026: "the last 2 empty cards one should contain the design system").
     designSystem: { who: "Design system", what: "Floodlight", line: "Colour, type and every component, in one place." },
+    // The last card (owner, 23 Dec 2026, 01:32: "the last card should me imail templates, for all email templates scenerios").
+    emails: { who: "Email templates", what: "Every email", line: "Players, owners and the waitlist, one after the other." },
   },
 
   // The push notification prototype at /push (owner, 23 Dec 2026): each alert as it lands on a lock screen. The notification words are

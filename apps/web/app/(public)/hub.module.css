@@ -92,7 +92,7 @@
   outline: 2px solid var(--color-line-focus);
   outline-offset: 4px;
 }
-/* A card with nothing to open (the website while it is in design, and the empty card): the same shape, no lift, no hover, no pointer. */
+/* A card with nothing to open (the website while it is in design): the same shape, no lift, no hover, no pointer. */
 .door[data-static] {
   cursor: default;
 }
@@ -103,11 +103,8 @@
 .door[data-static]:hover .barLive {
   transform: scaleX(0.3333);
 }
-/* The empty card (owner, 22 Dec 19:13: "an empty card for the website"; 23 Dec: "the last one should be left empty for now"): a pitch
-   drawing and the foot, the picture filling the card. */
-.item[data-empty-only] .stage {
-  flex: 1;
-}
+/* The pitch drawing, the picture of a card with no shot yet (the website, while it is in design). The ninth card was empty until the
+   owner gave it the email templates (23 Dec 2026, 01:32). */
 .emptyLines {
   position: absolute;
   inset: 0;
@@ -215,10 +212,6 @@
 }
 
 @media (max-width: 960px) {
-  /* Nine cards do not fill two columns: the empty one is only a placeholder for the three-by-three grid. */
-  .item[data-empty-only] {
-    display: none;
-  }
   .doors {
     max-width: calc((1120px - 2 * var(--space-6)) / 3 * 2 + var(--space-6));
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,0 +1,24 @@
+/* Emails on Floodlight: the kit's blocks beside one email drawn with them. The email keeps its 600 px column. */
+.grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-12); }
+.side { flex: 1 1 320px; display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
+.blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+.block { display: grid; gap: var(--space-1); }
+.line { color: var(--color-text-secondary); }
+.open {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-target-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-secondary-bg);
+  color: var(--color-action-secondary-fg);
+  text-decoration: none;
+  transition: background-color var(--duration-change) var(--easing-brand);
+}
+.open:hover { background: var(--color-action-secondary-pressed); }
+.open:focus-visible { outline: var(--border-focus) solid var(--color-line-focus); outline-offset: var(--space-1); }
+.specimen { flex: 0 1 600px; min-width: 0; }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { .open { transition: none; } }

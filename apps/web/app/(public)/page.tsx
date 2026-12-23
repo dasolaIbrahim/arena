@@ -21,8 +21,7 @@ const t = en.hub;
 type Words = { who: string; what: string; line: string };
 // A card with an href is a link that opens in a new tab; without one it is a plain card that does nothing (the website, while it is in
 // design). Without a shot it shows the pitch drawing. So when /website/ ships, the lead adds href: "/website/" and, later, a shot.
-type Door = Words & { key: string; empty?: false; href?: string; shot?: string; kind?: "phone" | "web" };
-type EmptyDoor = { key: string; empty: true };
+type Door = Words & { key: string; href?: string; shot?: string; kind?: "phone" | "web" };
 
 // Three rows of three (owner, 22 Dec 19:13: "add admin portal to this and an empty card for the website... 3 card on a row").
 // 12:46: "add 2 more cards for website and coming soon page"; 12:48: "stick with the size of the current cards".
@@ -30,7 +29,8 @@ type EmptyDoor = { key: string; empty: true };
 // 23 Dec: "this page is supposed to be a 3 card per row.. add the push notification prototype to the last card": the push prototype (/push).
 // 23 Dec: "add one more row ... website card should come before coming soon page, the last 2 empty cards one should contain the design
 // system and the last one should be left empty for now": Website (no link yet) before Coming soon, the design system eighth, the ninth empty.
-const DOORS: (Door | EmptyDoor)[] = [
+// 23 Dec, 01:32: "the last card should me imail templates, for all email templates scenerios": the ninth is the email templates (/emails/).
+const DOORS: Door[] = [
   { key: "players", href: "/phone/?fresh=1", shot: "/hub/players.jpg", kind: "phone", ...t.players },
   { key: "owner-phone", href: "/phone/become-a-merchant?fresh=1", shot: "/hub/merchant-phone.jpg", kind: "phone", ...t.ownerPhone },
   { key: "owner-web", href: "/m/start/?fresh=1", shot: "/hub/merchant-web.jpg", kind: "web", ...t.ownerWeb },
@@ -39,10 +39,10 @@ const DOORS: (Door | EmptyDoor)[] = [
   { key: "coming-soon", href: "/coming-soon/", shot: "/hub/coming-soon.jpg", kind: "web", ...t.comingSoon },
   { key: "push", href: "/push/", shot: "/hub/push.jpg", kind: "web", ...t.push },
   { key: "design-system", href: "/design-system/", shot: "/hub/design-system.jpg", kind: "web", ...t.designSystem },
-  { key: "empty", empty: true },
+  { key: "emails", href: "/emails/", shot: "/hub/emails.jpg", kind: "web", ...t.emails },
 ];
 
-// The pitch drawing: the empty card's picture (and the Website card's, until it has a shot). Decorative.
+// The pitch drawing: the Website card's picture, until it has a shot. Decorative.
 function Pitch() {
   return (
     <svg className={s.emptyLines} viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
@@ -71,21 +71,6 @@ export default function Hub() {
       <ul className={s.doors}>
         {DOORS.map((d, i) => {
           const delay = { animationDelay: `${120 + i * 80}ms` };
-          // The empty card: a pitch and nothing else. Hidden from screen readers (nothing to say) and from the narrow layouts.
-          if (d.empty) {
-            return (
-              <li key={d.key} className={s.item} data-empty-only style={delay} aria-hidden>
-                <div className={s.door} data-static data-empty>
-                  <div className={s.stage}>
-                    <Pitch />
-                  </div>
-                  <span className={s.bar} aria-hidden>
-                    <span className={s.barLive} />
-                  </span>
-                </div>
-              </li>
-            );
-          }
           const inner = (
             <>
               <div className={s.stage} data-kind={d.kind}>
@@ -113,7 +98,7 @@ export default function Hub() {
           return (
             <li key={d.key} className={s.item} style={delay}>
               {d.href ? (
-                <a className={s.door} href={d.href} target="_blank" rel="noopener">
+                <a className={s.door} href={d.href} target="_blank" rel="noopener noreferrer">
                   {inner}
                 </a>
               ) : (

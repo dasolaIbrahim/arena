@@ -3,3 +3,4 @@ export { en, plural, ordinal } from "./en";
 export type { Copy } from "./en";
 export { statusLine } from "./status";
 export { site } from "./site";
+export { emails } from "./emails";
