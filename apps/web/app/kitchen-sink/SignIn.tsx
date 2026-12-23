@@ -2,12 +2,14 @@
 // Ways in (owner, 22 Dec 2026, 14:10: "sign up flows for both users should have different options, phone, gmail, appleid,
 // social link.. and all uses passeword .. no OTP"; about 14:21: "continue, social media (fb, x, IG, Tiktok)"; about 14:54:
 // "for signups, google before apple.. also for the phone input user should be able to switch between the phone or to email
-// within the input"). Google and Apple as full-width buttons, the social row of round buttons, the quiet "or", the phone
-// or email field with its switch, and the password field with its rule. Every state: default, hover, focus, connecting,
-// disabled; phone and email; the rule to do, met, and the errors. Used by /m/start and Settings → Sign-in.
+// within the input"); reordered 23 Dec 2026 (owner: "signup page signup with phone/email should come before other options
+// since its the primary button"). The phone or email field with its switch and the password field with its rule, the main
+// button under them, the quiet "or", then Google and Apple as full-width buttons and the social row of round buttons.
+// Every state: default, hover, focus, connecting, disabled; phone and email; the rule to do, met, and the errors. Used by
+// /m/start and Settings → Sign-in.
 import { useState, type ComponentProps } from "react";
 import { en } from "@arena/copy";
-import { OrDivider, PasswordField, PhoneOrEmailField, ProviderButton, SocialButton, SocialRow, type PhoneOrEmail } from "@arena/ui-web";
+import { Button, OrDivider, PasswordField, PhoneOrEmailField, ProviderButton, SocialButton, SocialRow, type PhoneOrEmail } from "@arena/ui-web";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
 
@@ -23,9 +25,20 @@ export function SignIn() {
   const [typed, setTyped] = useState("match");
   const [fresh, setFresh] = useState("goal2026!");
   return (
-    <Section id="signin" title="Sign-in" note="Google and Apple, the social row, or a phone number or email and a password · no codes">
+    <Section id="signin" title="Sign-in" note="A phone number or email and a password with the main button first, then the quiet or, then Google and Apple and the social row · no codes">
       <div className={s.specs}>
-        <Spec label="Provider buttons · Google · Apple · L 56 · M 48">
+        <Spec label="The order on sign up and log in · field and password, the main button (Signal), the quiet or, Google, Apple, the social row">
+          <div className={s.col}>
+            <Who initial={{ mode: "phone", phone: "", email: "" }} />
+            <PasswordField label={en.signIn.newPassword} isNew rule={en.signIn.rule} ruleMetLabel={D.account.ruleMet} defaultValue="" />
+            <Button variant="go" size="l" block>{D.account.create}</Button>
+            <OrDivider />
+            <ProviderButton provider="google" />
+            <ProviderButton provider="apple" />
+            <SocialRow />
+          </div>
+        </Spec>
+        <Spec label="Provider buttons · Google · Apple · L 56 · M 48 · secondary in weight, under the or">
           <div className={s.col}>
             <ProviderButton provider="google" />
             <ProviderButton provider="apple" />
@@ -71,7 +84,7 @@ export function SignIn() {
             <Who className={s.atPhone} initial={{ mode: "email", phone: "", email: "seyi@legendscourt.ng" }} />
           </div>
         </Spec>
-        <Spec label="The quiet or">
+        <Spec label="The quiet or · between the main button and the companies">
           <div className={s.col}><OrDivider /></div>
         </Spec>
         <Spec label="Phone or email · empty, waiting for either">

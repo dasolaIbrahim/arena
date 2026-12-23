@@ -256,8 +256,9 @@
   .noticeIcon { display: none; }
 }
 
-/* ── The ways in (account.tsx): Apple and Google, the social row, the quiet "or", the number and a password. One
-   column as wide as a form wants (the log-in card's width), so the sign-up step and Log in read the same. */
+/* ── The ways in (account.tsx), top to bottom (owner, 23 Dec 2026: the phone or email comes first): the number and a
+   password, the main button, the quiet "or", Google and Apple, the social row. One column as wide as a form wants (the
+   log-in card's width), so the sign-up step and Log in read the same. */
 .auth { max-width: 440px; width: 100%; }
 .ways { display: grid; gap: var(--space-5); }
 .mainWays { display: grid; gap: var(--space-3); }
@@ -266,16 +267,13 @@
 .forgot { justify-self: start; }
 /* Log in, under the number's "already has an account" error */
 .instead { justify-self: start; padding-top: var(--space-1); }
-/* Log in and the reset steps: the main button across the card, the other way below it. */
+/* Log in's foot holds only the other door; the reset steps keep their button here, the way back below it. */
 .authFoot { display: grid; justify-items: center; gap: var(--space-4); }
 .authFoot > button:first-child { width: 100%; }
 .centred { justify-content: center; text-align: center; }
-/* Sign up's foot keeps to the same column, so the panel reads as one block; on a phone-width window the main button
-   goes across, above the other way in, as on Log in. */
+/* Sign up's foot (the other door) keeps to the same column, so the panel reads as one block; centred on a phone-width
+   window, as on Log in. */
 .signUpFoot { max-width: 440px; width: 100%; }
 @media (max-width: 599px) {
-  .signUpFoot { flex-direction: column-reverse; align-items: stretch; gap: var(--space-4); }
-  .signUpFoot .footEnd { margin-left: 0; }
-  .signUpFoot .footEnd > button { width: 100%; }
   .signUpFoot .quiet { justify-content: center; }
 }

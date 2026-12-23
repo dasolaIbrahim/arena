@@ -1,13 +1,15 @@
 "use client";
-// The owner start's parts (/m/start, 22 Dec 2026), for Floodlight's web components page: the ways in (Google, Apple, the
-// social row, the quiet "or", the phone number or email and a password; owner 14:10, 14:21 and about 14:54, no codes), the steps rail and its
+// The owner start's parts (/m/start, 22 Dec 2026), for Floodlight's web components page: the ways in (the phone number or
+// email and a password, the main button, the quiet "or", then Google, Apple and the social row; owner 14:10, 14:21 and
+// about 14:54, no codes; the phone or email first since 23 Dec 2026: "signup with phone/email should come before other
+// options since its the primary button"), the steps rail and its
 // compact bar, the step markers, the ID photo drop zone in each state, the NIMC check, and the finish (the pin with its
 // status, and the setup list that Overview shows too). The parts live in features/merchant/start (parts.tsx,
 // account.tsx). Nothing here waits for review (owner, 22 Dec 2026, 13:33): a step is done, now, to do, or needs a fix
 // from an instant check.
 import { useState } from "react";
 import { en } from "@arena/copy";
-import { OrDivider, PasswordField, PhoneOrEmailField, cx, type PhoneOrEmail } from "@arena/ui-web";
+import { Button, OrDivider, PasswordField, PhoneOrEmailField, cx, type PhoneOrEmail } from "@arena/ui-web";
 import type { SetupRow } from "@/features/merchant/data-start";
 import { liftClass } from "@/features/merchant/shared";
 import { LogInInstead, WaysIn } from "@/features/merchant/start/account";
@@ -54,7 +56,7 @@ export function OwnerStart() {
   return (
     <Section id="start" title="Owner start" note="Ways in, business, NIN, ID photo, review, then the setup list · /m/start">
       <div className={ks.specs}>
-        <Spec label="Ways in · Google and Apple · the social row · each state" wide>
+        <Spec label="Ways in · Google and Apple · the social row · under the main button and the quiet or · each state" wide>
           <div className={s.grid}>
             {WAYS.map(([label, props]) => (
               <figure key={label} className={s.case}>
@@ -64,14 +66,15 @@ export function OwnerStart() {
             ))}
           </div>
         </Spec>
-        <Spec label="Account · the quiet or, the phone number or email and a new password · the rule met · already has an account" wide>
+        <Spec label="Account · the phone number or email and a new password, the main button, the quiet or · the rule met · already has an account" wide>
           <div className={cx(s.grid, s.gridAuth)}>
             <figure className={s.case}>
               <div className={s.panel}>
                 <div className={cx(liftClass, s.auth)}>
-                  <OrDivider />
                   <Who initial={{ mode: "phone", phone: "803 123 4567", email: "" }} />
                   <PasswordField label={en.signIn.newPassword} isNew rule={en.signIn.rule} ruleMet ruleMetLabel={D.account.ruleMet} defaultValue="Legends7pm" />
+                  <Button variant="go" size="l" block>{D.account.create}</Button>
+                  <OrDivider />
                 </div>
               </div>
               <figcaption className={`t-caption ${s.cap}`}>Sign up · the rule met</figcaption>

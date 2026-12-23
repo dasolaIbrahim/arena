@@ -1,14 +1,16 @@
 // Kit parts for the ways in (owner, 22 Dec 2026, 14:10: "sign up flows for both users should have different options,
 // phone, gmail, appleid, social link.. and all uses passeword .. no OTP"; about 14:21: "continue, social media (fb, x, IG,
 // Tiktok)"; about 14:54: "for signups, google before apple.. also for the phone input user should be able to switch
-// between the phone or to email within the input"). Players and owners, sign up and log in, use the same parts. Studio
-// tooling: spec labels are spec words; the parts speak the product's copy. Screens: features/auth/SignUp.tsx (the
-// chooser), WithPhone.tsx, Reset.tsx, YourName.tsx.
+// between the phone or to email within the input"); reordered 23 Dec 2026 (owner: "signup page signup with phone/email
+// should come before other options since its the primary button"): the field and password, the main button, a quiet "or",
+// then Google, Apple and the social row. Players and owners, sign up and log in, use the same parts. Studio tooling: spec
+// labels are spec words; the parts speak the product's copy. Screens: features/auth/SignUp.tsx (sign up and log in, one
+// screen), Reset.tsx, YourName.tsx.
 import { useState } from "react";
 import { View } from "react-native";
 import { en } from "@arena/copy";
 import { MAIN_PROVIDERS, PROVIDERS, SOCIAL_PROVIDERS } from "@arena/icons";
-import { PasswordField, PasswordRule, PhoneOrEmailField, ProviderButton, ProviderMark, Row, SocialButton, space, type IdMode } from "@arena/ui-native";
+import { Button, OrDivider, PasswordField, PasswordRule, PhoneOrEmailField, ProviderButton, ProviderMark, Row, SocialButton, space, type IdMode } from "@arena/ui-native";
 import { Section, Spec } from "./parts";
 
 /** Press shows itself by scaling to 0.97 while held; the kit holds it there to show the pressed state. */
@@ -24,8 +26,23 @@ export function SignInKit() {
   const [badMode, setBadMode] = useState<IdMode>("email");
   const [bad, setBad] = useState("tobi@gmail");
   return (
-    <Section title="Ways in" note="Google · Apple · Facebook · X · Instagram · TikTok · a phone number or email with a password · no codes">
-      <Spec label="Provider button · Google then Apple, first on the chooser · 56 pt, raised tone, mark 20 px">
+    <Section title="Ways in" note="A phone number or email with a password and the main button first, then a quiet or, then Google · Apple · Facebook · X · Instagram · TikTok · no codes">
+      <Spec label="The order on sign up and log in · field and password, the main button (Signal), the quiet or, Google, Apple, the social row">
+        <View style={{ gap: space[4] }}>
+          <PhoneOrEmailField mode="phone" onModeChange={() => {}} phone="" email="" onChangePhone={() => {}} onChangeEmail={() => {}} />
+          <PasswordField label={en.signIn.newPassword} isNew value="" onChangeText={() => {}} rule={en.signIn.rule} ruleMet={false} />
+          <Button variant="primary" disabled>{en.auth.create}</Button>
+          <OrDivider />
+          {MAIN_PROVIDERS.map((p) => <ProviderButton key={p} provider={p} onPress={() => {}} />)}
+          <Row style={{ gap: space[4], justifyContent: "center" }}>
+            {SOCIAL_PROVIDERS.map((p) => <SocialButton key={p} provider={p} onPress={() => {}} />)}
+          </Row>
+        </View>
+      </Spec>
+      <Spec label="The quiet or · a hairline either side of one small word · between the main button and the companies">
+        <OrDivider />
+      </Spec>
+      <Spec label="Provider button · Google then Apple, under the or, secondary in weight · 56 pt, raised tone, mark 20 px">
         {MAIN_PROVIDERS.map((p) => <ProviderButton key={p} provider={p} onPress={() => {}} />)}
       </Spec>
       <Spec label="Provider button · pressed (0.97) · connecting, the others disabled">

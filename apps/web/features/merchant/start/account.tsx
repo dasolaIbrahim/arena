@@ -2,11 +2,14 @@
 // The owner start's ways in on the web (owner, 22 Dec 2026, 14:10: "sign up flows for both users should have different
 // options, phone, gmail, appleid, social link.. and all uses passeword .. no OTP"; about 14:21: "continue, social media
 // (fb, x, IG, Tiktok)"); about 14:54: "for signups, google before apple.. also for the phone input user should be able to
-// switch between the phone or to email within the input"). One panel, top to bottom: Google and Apple, the social row
-// (Facebook, X, Instagram, TikTok), a quiet "or", the phone number or email (one field, "Phone" · "Email" inside it) and a
-// password, then the one main button at the panel's foot. Sign up asks for a new password with its rule; Log in asks for
-// the password and offers "Forgot password?": a link texted or emailed (never a code), whose page sets a new one. The companies use their own passwords: their sheet opens (about 0.8 s on the demo), every other
-// way in waits, then a new owner goes on to the business step and a returning one to the dashboard (Start.tsx decides).
+// switch between the phone or to email within the input"). Reordered 23 Dec 2026 (owner: "signup page signup with
+// phone/email should come before other options since its the primary button"). One panel, top to bottom: the phone number
+// or email (one field, "Phone" · "Email" inside it) and a password, the one main button right under them, a quiet "or",
+// then Google and Apple (secondary in weight) and the social row (Facebook, X, Instagram, TikTok); the other door at the
+// panel's foot. Sign up asks for a new password with its rule; Log in asks for the password and offers "Forgot
+// password?": a link texted or emailed (never a code), whose page sets a new one. The companies use their own passwords:
+// their sheet opens (about 0.8 s on the demo), every other way in waits, then a new owner goes on to the business step and
+// a returning one to the dashboard (Start.tsx decides).
 // States: a company connecting · cancelled (one quiet line above the buttons) · offline · not a mobile number · not an
 // email · the rule not met · the number or email already has an account (Log in, carried over) · wrong password (Forgot
 // password? under it) · no account on it · the reset steps, texted or emailed. Data: ../data-start.ts.
@@ -37,7 +40,7 @@ const idBad = (who: PhoneOrEmail) => (who.mode === "phone" ? D.account.phoneBad 
 /** Why a company's sign-in didn't finish: cancelled (quiet) or a failure (offline, our side). */
 export interface Trouble { text: string; cancelled: boolean }
 
-// ── The companies: Google and Apple, then the social row
+// ── The companies: Google and Apple, then the social row (under the main button and the quiet "or")
 /** Presentational (Floodlight shows each state). `busy` is the phone path submitting, which every company waits for. */
 export function WaysIn({ connecting, busy = false, trouble = null, onPick }: {
   connecting: AuthProvider | null;
@@ -136,8 +139,6 @@ export function SignUp({ who, onWho, titleRef, panelRef, onArrive, onLogIn }: {
         <h2 id="os-title" ref={titleRef} tabIndex={-1} className={cx("t-title-l", s.title)}>{D.account.title}</h2>
       </div>
       <div className={cx(liftClass, s.body, s.auth)}>
-        <WaysIn connecting={ways.connecting} busy={create.isPending} trouble={ways.trouble} onPick={ways.pick} />
-        <OrDivider />
         <div className={s.fields}>
           <div className={s.group}>
             <PhoneOrEmailField id="os-number" value={who} onChange={(v) => { onWho(v); if (create.isError) create.reset(); }} error={idError} />
@@ -156,15 +157,15 @@ export function SignUp({ who, onWho, titleRef, panelRef, onArrive, onLogIn }: {
           />
         </div>
         {formError && <FormError text={formError} />}
+        <Button type="submit" variant="go" size="l" block loading={create.isPending} disabled={ways.connecting !== null}>{D.account.create}</Button>
+        <OrDivider />
+        <WaysIn connecting={ways.connecting} busy={create.isPending} trouble={ways.trouble} onPick={ways.pick} />
       </div>
       <div className={cx(s.foot, s.signUpFoot)}>
         <p className={cx("t-body", s.secondary, s.quiet)}>
           {D.account.have}
           <button type="button" className={cx("t-label", s.linkButton)} onClick={() => onLogIn()}>{D.account.logIn}</button>
         </p>
-        <span className={s.footEnd}>
-          <Button type="submit" variant="go" size="m" loading={create.isPending} disabled={ways.connecting !== null}>{D.account.create}</Button>
-        </span>
       </div>
     </form>
   );
@@ -261,6 +262,7 @@ export function LogIn({ who, onWho, start, onArrive, onCreate }: {
   const typeWho = (v: PhoneOrEmail) => { onWho(v); if (login.isError) login.reset(); if (reset.isError) reset.reset(); };
 
   const title = view === "login" ? D.login.title : view === "new" ? R.newTitle : R.title;
+  const logIn = view === "login";
   const sentLine = sentTo && (sentTo.mode === "email" ? R.sentEmail(maskId(sentTo)) : R.sent(maskId(sentTo)));
   const line = view === "login" ? D.login.line : view === "reset" ? (email ? R.lineEmail : R.line) : view === "sent" ? sentLine : null;
   const action = view === "login" ? D.account.logIn : view === "reset" ? (email ? R.sendEmail : R.send) : view === "sent" ? R.open : R.save;
@@ -276,8 +278,6 @@ export function LogIn({ who, onWho, start, onArrive, onCreate }: {
         <div key={view} className={cx(liftClass, s.body, s.auth)}>
           {view === "login" && (
             <>
-              <WaysIn connecting={ways.connecting} busy={login.isPending} trouble={ways.trouble} onPick={ways.pick} />
-              <OrDivider />
               <div className={s.fields}>
                 <PhoneOrEmailField id="os-login-number" value={who} onChange={typeWho} error={loginIdError} />
                 <div className={s.group}>
@@ -286,6 +286,10 @@ export function LogIn({ who, onWho, start, onArrive, onCreate }: {
                   <button type="button" className={cx("t-label", s.linkButton, s.forgot)} onClick={() => go("reset")}>{en.signIn.forgot}</button>
                 </div>
               </div>
+              {failure && <FormError text={en.errors[failure]} />}
+              <Button type="submit" variant="go" size="l" block loading={pending} disabled={ways.connecting !== null}>{action}</Button>
+              <OrDivider />
+              <WaysIn connecting={ways.connecting} busy={login.isPending} trouble={ways.trouble} onPick={ways.pick} />
             </>
           )}
           {view === "reset" && (
@@ -295,11 +299,11 @@ export function LogIn({ who, onWho, start, onArrive, onCreate }: {
             <PasswordField id="os-new-password" label={D.reset.newLabel} isNew rule={en.signIn.rule} ruleMet={fresh.length >= RULE} ruleMetLabel={D.account.ruleMet}
               value={fresh} onChange={(e) => { setFresh(e.target.value); if (save.isError) save.reset(); }} error={freshError} />
           )}
-          {failure && <FormError text={en.errors[failure]} />}
+          {!logIn && failure && <FormError text={en.errors[failure]} />}
         </div>
       )}
       <div className={s.authFoot}>
-        <Button type="submit" variant="go" size="l" block loading={pending} disabled={ways.connecting !== null}>{action}</Button>
+        {!logIn && <Button type="submit" variant="go" size="l" block loading={pending} disabled={ways.connecting !== null}>{action}</Button>}
         {view === "login" ? (
           <p className={cx("t-body", s.secondary, s.quiet, s.centred)}>
             {D.login.newHere}

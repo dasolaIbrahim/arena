@@ -99,6 +99,20 @@ export function SocialButton({ provider, onPress, loading, disabled }: { provide
   );
 }
 
+/**
+ * The quiet "or" between the main button and the companies (owner, 23 Dec 2026: "signup with phone/email should come before
+ * other options since its the primary button"): a hairline either side of one small word. The twin of the web's OrDivider.
+ */
+export function OrDivider({ label = en.signIn.or }: { label?: string }) {
+  return (
+    <Row style={{ gap: space[4], alignItems: "center" }}>
+      <View style={{ flex: 1, height: 1, backgroundColor: c.line.default }} />
+      <T v="caption" tone="tertiary">{label}</T>
+      <View style={{ flex: 1, height: 1, backgroundColor: c.line.default }} />
+    </Row>
+  );
+}
+
 /** The rule under a new password: a hollow ring until it's met, then a tick. The symbol carries it, not the colour. */
 export function PasswordRule({ text, met }: { text: string; met: boolean }) {
   return (
