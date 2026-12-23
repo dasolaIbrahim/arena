@@ -152,6 +152,9 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Under 900 px the rail becomes "Step 2 of 6 · Where it is" over a thin progress bar. "How players see it" (the live card) sits under the rail on tall windows and in full on Review.
 - Six steps: The basics · Where it is · Photos · Hours and price · Rules and policy · Review and submit. Editing an arena uses the same steps, can jump anywhere, and saves with Save changes.
 
+## The become-an-owner head on Night (23 Dec 2026, about 01:44)
+- Owner: "Tone down this green". The head of `BecomeMerchant.tsx` was a Signal panel with black words; it is now Night (#0F3B2B) with the Chalk headline, the line in Mint, the Live Pin in colour (Chalk, the Signal dot lit) and the court drawing in Pitch at half strength. Signal is never a large ground: it stays the one main button and the live dot.
+
 ## The map's card and the map's gestures (23 Dec 2026, 01:13 and about 01:30)
 - Owner: "there is no way to hide or colapse this card back on the Arena map"; then "You should be able to swipe, pinch, and expand the map".
 - The peek card (one arena) and the cluster card (`MapPeekCard`, `MapClusterCard` over one `PeekCard` shell in `packages/ui-native/src/arena.tsx`; `MapPeekCard` in `packages/ui-web`) have a grabber, a 44 pt Close on the title row, a swipe down on the drag spring, and leave by map tap, the same pin, Escape or Back. Phone kit: `apps/mobile/src/dev/kit/MapCard.tsx` (live, with "Show the card again"); web kit: Arenas.

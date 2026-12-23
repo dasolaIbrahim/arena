@@ -40,14 +40,15 @@ export function BecomeMerchantScreen() {
       </BottomBar>
     }>
     <Screen bottom="bar" gutters={false} top={false}>
-      <StatusBar style="dark" />
-      <Settle i={0} style={{ backgroundColor: palette.signal, overflow: "hidden", paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: stack.section, gap: stack.block }}>
+      <StatusBar style="light" />
+      {/* Night, not Signal: the owner, 23 Dec 2026, about 01:44: "Tone down this green". Signal stays for the one button and the live dot (CLAUDE.md, docs/15 p 10: the mark in colour on Night). */}
+      <Settle i={0} style={{ backgroundColor: palette.night, overflow: "hidden", paddingTop: insets.top + space[3], paddingHorizontal: gutter, paddingBottom: stack.section, gap: stack.block }}>
         <FillArt />
-        <Row style={{ minHeight: 44 }}><IconButton icon="back" label={en.actions.back} tone="plain" color={palette.black} onPress={goBack} /></Row>
-        <PinMark size={64} dot="mono" color={palette.black} />
+        <Row style={{ minHeight: 44 }}><IconButton icon="back" label={en.actions.back} tone="plain" color={palette.chalk} onPress={goBack} /></Row>
+        <PinMark size={64} />
         <View style={{ gap: stack.item }}>
-          <T v="displayM" tone="inverse" accessibilityRole="header">{en.account.merchantTitle}</T>
-          <T v="body" tone="inverse" style={{ opacity: 0.8, maxWidth: 300 }}>{en.account.merchantLine}</T>
+          <T v="displayM" accessibilityRole="header">{en.account.merchantTitle}</T>
+          <T v="body" style={{ color: palette.mint, maxWidth: 300 }}>{en.account.merchantLine}</T>
         </View>
       </Settle>
 
@@ -85,14 +86,14 @@ function FillArt() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%" viewBox="0 0 390 340" preserveAspectRatio="xMaxYMin slice" {...svgA11y()}>
-        <G fill="none" stroke={palette.black} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={0.14}>
+        <G fill="none" stroke={palette.pitch} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={0.5}>
           <Rect x={176} y={28} width={300} height={136} rx={14} />
           <Path d="M330 28v136" />
           <Circle cx={330} cy={96} r={28} />
           <Path d="M176 66h30v60h-30" />
           <Path d="M176 82h12v28h-12" />
         </G>
-        <G fill={palette.black} opacity={0.16}>
+        <G fill={palette.pitch} opacity={0.45}>
           <Path d={HEAD_PATH} transform="translate(236 40) scale(0.52)" />
           <Path d={HEAD_PATH} transform="translate(352 104) scale(0.52)" />
           <Path d={HEAD_PATH} transform="translate(270 110) scale(0.44)" />
