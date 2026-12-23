@@ -89,6 +89,9 @@ function bookingOf(b: Booking): T.BookingEmail {
   };
 }
 
+// The waitlist sample is its own address, not the coming-soon form's placeholder: the emails don't lean on page copy.
+const WAITLIST_SAMPLE = "tobi@example.com";
+
 export function buildCatalog(ctx: Ctx = PREVIEW): Entry[] {
   const unsubscribe = `mailto:${E.chrome.help}?subject=${encodeURIComponent(E.chrome.unsubscribe)}`;
   const owner = SETTINGS.contacts[0]!;
@@ -156,7 +159,7 @@ export function buildCatalog(ctx: Ctx = PREVIEW): Entry[] {
   add("account", "password-changed", E.passwordChanged, P.both, T.passwordChanged({ at: iso(NOW.getTime() - 2 * MIN), resetLink: ctx.app("/reset-password") }, ctx));
 
   // ── Waitlist
-  add("waitlist", "waitlist-joined", E.waitlistJoined, P.waitlist, T.waitlistJoined({ email: en.comingSoon.form.placeholder, role: "play", unsubscribe }, ctx));
+  add("waitlist", "waitlist-joined", E.waitlistJoined, P.waitlist, T.waitlistJoined({ email: WAITLIST_SAMPLE, role: "play", unsubscribe }, ctx));
   add("waitlist", "launch-players", E.launchPlayers, P.waitlist, T.launchPlayers({ unsubscribe }, ctx));
   add("waitlist", "launch-owners", E.launchOwners, P.waitlist, T.launchOwners({ unsubscribe }, ctx));
 
