@@ -1981,6 +1981,8 @@ export const en = {
   // The hub at the root of arena-design-system.netlify.app (owner, 22 Dec 2026, 11:52): one card per audience, each opens in a new tab.
   hub: {
     title: "Pick your side",
+    // The scroll cue at the foot of the window while more cards wait below (owner, 23 Dec 2026, 01:04).
+    scroll: "Scroll",
     line: "Each opens in a new tab.",
     newTab: "opens in a new tab",
     players: { who: "Players", what: "Phone app", line: "From the first open: the walkthrough, then sign-up." },

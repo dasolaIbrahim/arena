@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Logo } from "@arena/brand";
 import { en } from "@arena/copy";
-import { Icon } from "@arena/ui-web";
+import { Icon, ScrollCue } from "@arena/ui-web";
 import s from "./hub.module.css";
 
 // The hub (owner, 22 Dec 2026, 11:52: "consolidate into one link … create a page like the one i attched, and add the
@@ -125,6 +125,7 @@ export default function Hub() {
           );
         })}
       </ul>
+      <ScrollCue label={t.scroll} />
     </main>
   );
 }

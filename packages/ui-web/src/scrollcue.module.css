@@ -1,0 +1,59 @@
+/* ScrollCue: floating chrome in the brand's control glass (docs/04 §9, as Glass variant="control"), so it stays apart
+   from whatever card it floats over; no gradient. It lifts in and fades over 250 ms;
+   the chevron is turned to point down, so its nudge along x moves it down the screen. Tokens only. */
+.cue {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight), 0 0 0 var(--border-hairline) var(--glass-border), var(--elevation-3);
+  color: var(--color-text-primary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+  opacity: 0;
+  transform: translate(-50%, var(--space-2));
+  transition:
+    opacity var(--duration-change) var(--easing-brand),
+    transform var(--duration-change) var(--easing-brand),
+    background var(--duration-feedback) var(--easing-brand);
+}
+.cue[data-show] { opacity: 1; transform: translate(-50%, 0); }
+.cue[data-show]:hover { background: var(--glass-frosted); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cue { background: var(--glass-frosted); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cue { background: var(--glass-reduced); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.cue[data-show]:active { transform: translate(-50%, 0) scale(0.97); }
+.cue:focus-visible { outline: 2px solid var(--color-line-focus); outline-offset: 3px; }
+
+.inline { position: static; transform: none; cursor: default; }
+.inline[data-show] { transform: none; }
+.inline[data-show]:active { transform: none; }
+
+.chevron { display: inline-flex; color: var(--color-text-secondary); transform: rotate(90deg); }
+.chevron > svg { animation: nudge var(--duration-pulse-every) var(--easing-brand) infinite; }
+@keyframes nudge {
+  0%, 40%, 100% { transform: translateX(0); }
+  20% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue, .cue[data-show] { transform: translate(-50%, 0); transition: opacity var(--duration-change) var(--easing-brand); }
+  .inline, .inline[data-show] { transform: none; }
+  .chevron > svg { animation: none; }
+}

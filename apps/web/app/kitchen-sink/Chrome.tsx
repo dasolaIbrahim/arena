@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { en } from "@arena/copy";
 import { TAB_ICON } from "@arena/icons";
-import { BottomSheet, Button, Dialog, FloatingTabBar, Glass, PriceBreakdown, type Tab } from "@arena/ui-web";
+import { BottomSheet, Button, Dialog, FloatingTabBar, Glass, PriceBreakdown, type Tab, ScrollCue } from "@arena/ui-web";
 import { A, PRICE } from "./data";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
@@ -24,6 +24,9 @@ export function Chrome() {
             <Glass variant="control" className={s.glassDemo}><span className="t-label">Control</span></Glass>
             <Glass variant="card" className={s.glassCard}><span className="t-body">Card · the peek card and the checkout bar</span></Glass>
           </div>
+        </Spec>
+        <Spec label="Scroll cue · while more waits below · gone once the page moves · tap goes most of a screen down">
+          <ScrollCue label={en.hub.scroll} inline />
         </Spec>
         <Spec label="Tab bar · icons only · the lens slides · hides on scroll">
           <div className={s.phoneShort}>
