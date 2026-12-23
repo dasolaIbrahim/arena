@@ -1,4 +1,4 @@
-// /website/help/players/ and /website/help/owners/: the title, then one group's guides as cards, in the order the copy gives them.
+// /help/players/ and /help/owners/: the title, then one group's guides as cards, in the order the copy gives them.
 import Link from "next/link";
 import { site } from "@arena/copy";
 import { Icon } from "@arena/ui-web";

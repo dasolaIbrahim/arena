@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { GroupList } from "@/features/website/help/GroupList";
 import { GROUPS, groupInfo, isGroup } from "@/features/website/help/data";
 
-// The two group lists: /website/help/players/ and /website/help/owners/. Both are drawn at build; reading `params` sits
+// The two group lists: /help/players/ and /help/owners/. Both are drawn at build; reading `params` sits
 // inside a Suspense boundary so the route's shell stays shareable (Next's instant-navigation check).
 export function generateStaticParams() {
   return GROUPS.map((group) => ({ group }));

@@ -56,7 +56,7 @@ export function PushDemo({ alerts, date }: { alerts: PushAlert[]; date: string }
     <main className={s.page}>
       <div className={s.grid}>
         <header className={s.head}>
-          <Link href="/" className={s.back}>‹ {P.back}</Link>
+          <Link href="/hub/" className={s.back}>‹ {P.back}</Link>
           <h1 className={s.title}>{P.title}</h1>
           <p className={s.lede}>{P.line}</p>
         </header>

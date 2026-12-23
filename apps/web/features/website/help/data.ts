@@ -20,7 +20,7 @@ export function findGuide(group: GroupId, slug: string): GuideData | undefined {
   return guidesOf(group).find((g) => g.slug === slug);
 }
 
-/** The link to one guide, as the copy writes it: /website/help/players/book-a-slot/ */
+/** The link to one guide, as the copy writes it: /help/players/book-a-slot/ */
 export const guideHref = (group: GroupId, slug: string) => site.guideUrl(group, slug);
 
 /** A picture on a card: its file, its fixed size, and whether it is a phone or a window. */

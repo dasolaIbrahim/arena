@@ -1,4 +1,4 @@
-// /website/help/: the title, a search over every guide, the two groups as picture cards, "Start here" as cards and the contact.
+// /help/: the title, a search over every guide, the two groups as picture cards, "Start here" as cards and the contact.
 import { site } from "@arena/copy";
 import { Reveal, TextReveal } from "@/features/site/motion";
 import { CourtLines } from "./CourtLines";

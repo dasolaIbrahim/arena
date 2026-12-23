@@ -1,4 +1,4 @@
-// /website/privacy/ and /website/terms/: the copy's plain facts, in the copy's order, with one quiet line that says the page
+// /privacy/ and /terms/: the copy's plain facts, in the copy's order, with one quiet line that says the page
 // is a draft waiting for a legal review. The copy's `note` lines ("To confirm: …", "To write: …") are the studio's own
 // reminders and are never drawn; the owner has not had these pages reviewed yet.
 import { site } from "@arena/copy";

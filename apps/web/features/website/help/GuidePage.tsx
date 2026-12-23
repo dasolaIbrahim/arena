@@ -1,4 +1,4 @@
-// /website/help/<group>/<guide>/: one guide. Its title and one line stay in view on the left while the steps scroll on the
+// /help/<group>/<guide>/: one guide. Its title and one line stay in view on the left while the steps scroll on the
 // right; then the tips, the related guides, the guides either side, and the way to a person. A guide's `toConfirm` lines
 // are for the studio and are never read here.
 import Link from "next/link";

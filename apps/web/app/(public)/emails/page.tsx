@@ -26,7 +26,7 @@ export default function EmailsPage() {
     <main className={s.page}>
       <div className={s.grid}>
         <header className={s.rail}>
-          <Link href="/" className={s.back}>‹ {P.back}</Link>
+          <Link href="/hub/" className={s.back}>‹ {P.back}</Link>
           <h1 className={s.title}>{P.title}</h1>
           <p className={s.lede}>{P.line}</p>
           <GroupIndex label={P.index} groups={groups.map((g) => ({ id: g.id, title: g.title, count: g.entries.length }))} />

@@ -1,6 +1,6 @@
 "use client";
 // The website's help centre (owner, 23 Dec 2026, 00:45: "a help/guide page with guides categorized by user group"): the parts
-// of /website/help/, the group lists, a guide, and the privacy and terms pages, from apps/web/features/website/. The kit
+// of /help/, the group lists, a guide, and the privacy and terms pages, from apps/web/features/website/. The kit
 // shows them with the real copy and the real guides. Their motion (cards, rows, the lit step) runs here as it does there.
 import { useState } from "react";
 import { site } from "@arena/copy";

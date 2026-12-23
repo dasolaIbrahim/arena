@@ -1,5 +1,5 @@
 "use client";
-// For arena owners, /website/owners/ (content.md "Arena owners", direction §21.2). janeb's hero; the dashboard lying back
+// For arena owners, /owners/ (content.md "Arena owners", direction §21.2). janeb's hero; the dashboard lying back
 // and standing up (loop-launch); janeb's stacking cards for going live, the NIN, the day, the calendar and payment
 // links; the refund rule a player sees; the escrow line; hosting a tournament; janeb's bento for reviews, numbers, the
 // Verified label, referrals and the two screens; bungee's questions; List your arena. Every screen is the prototype's own.

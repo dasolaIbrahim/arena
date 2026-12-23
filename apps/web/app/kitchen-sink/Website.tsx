@@ -4,7 +4,7 @@
 // of words and marks with its switch, the marks every display headline carries, the ring's glass tiles, the dark
 // sport tiles, the home's cards (numbers, steps, wheel, bento, plans, questions),
 // the brand's picture frames, the status board, the rolling sum, the bracket and the footer's big lockup. Each runs
-// here as it does on /website/.
+// here as it does on the live site.
 import { useEffect, useState, type CSSProperties } from "react";
 import { site } from "@arena/copy";
 import { Logo, PinMark, STATUS_LABEL } from "@arena/brand";
@@ -130,7 +130,7 @@ function RollDemo() {
 
 export function WebsiteKit() {
   return (
-    <Section id="website" title="Website" note="The frame and home of /website/ (23 Dec 2026): every effect is reproduced from a named studio reference in our own code, on plain grounds with the brand book's photos in the brand's frames.">
+    <Section id="website" title="Website" note="The website's frame and home, the root of the live site since 23 Dec 2026: every effect is reproduced from a named studio reference in our own code, on plain grounds with the brand book's photos in the brand's frames.">
       <div className={s.specs}>
         <Spec label="Header · the lockup and the Menu pill only; every link lives in the menu page (owner, 23 Dec 2026)" wide>
           <HeaderDemo />

@@ -70,16 +70,16 @@ const btn = (label: string, to: string): Button => ({ label, to });
 const st = (text: string, route: string, shows: string): Step => ({ text, route, shows });
 
 const links = {
-  home: "/website/",
-  players: "/website/players/",
-  owners: "/website/owners/",
-  tournaments: "/website/tournaments/",
-  about: "/website/about/",
-  help: "/website/help/",
-  helpPlayers: "/website/help/players/",
-  helpOwners: "/website/help/owners/",
-  privacy: "/website/privacy/",
-  terms: "/website/terms/",
+  home: "/",
+  players: "/players/",
+  owners: "/owners/",
+  tournaments: "/tournaments/",
+  about: "/about/",
+  help: "/help/",
+  helpPlayers: "/help/players/",
+  helpOwners: "/help/owners/",
+  privacy: "/privacy/",
+  terms: "/terms/",
   waitlist: "/coming-soon/",
 } as const;
 
@@ -110,7 +110,7 @@ export const site = {
   },
   /** Inline lists are written with " · " between items (owner, 18 Dec 2026). */
   inline: (items: readonly string[]) => items.join(" · "),
-  /** /website/help/players/book-a-slot/ */
+  /** /help/players/book-a-slot/ */
   guideUrl: (group: GuideGroup, slug: string) => `${links.help}${group}/${slug}/`,
 
   // ── The loader: three beats, then the page. The pin draws, the words land one by one, "It's on" lights the dot. ──
@@ -201,7 +201,7 @@ export const site = {
     screens: [sc("/phone/+not-found", "The app's own not-found screen, for the same moment")],
   },
 
-  // ── Home: /website/ ──
+  // ── Home: / ──
   home: {
     url: links.home,
     seo: {
@@ -373,7 +373,7 @@ export const site = {
     },
   } satisfies Page<"hero" | "stats" | "how" | "orbit" | "live" | "players" | "owners" | "tournaments" | "sports" | "money" | "questions" | "cta">,
 
-  // ── Players: /website/players/ ──
+  // ── Players: /players/ ──
   players: {
     url: links.players,
     seo: {
@@ -474,7 +474,7 @@ export const site = {
     },
   } satisfies Page<"hero" | "find" | "book" | "pay" | "checkIn" | "team" | "cancel" | "progress" | "tournaments" | "invite" | "questions" | "cta">,
 
-  // ── Arena owners: /website/owners/ ──
+  // ── Arena owners: /owners/ ──
   owners: {
     url: links.owners,
     seo: {
@@ -604,7 +604,7 @@ export const site = {
     },
   } satisfies Page<"hero" | "fill" | "live" | "verify" | "today" | "calendar" | "links" | "rules" | "payouts" | "tournaments" | "reviews" | "numbers" | "badge" | "refer" | "devices" | "questions" | "cta">,
 
-  // ── Tournaments: /website/tournaments/ ──
+  // ── Tournaments: /tournaments/ ──
   tournaments: {
     url: links.tournaments,
     seo: {
@@ -679,7 +679,7 @@ export const site = {
     },
   } satisfies Page<"hero" | "join" | "follow" | "start" | "formats" | "host" | "share" | "accolades" | "cta">,
 
-  // ── About: /website/about/ ──
+  // ── About: /about/ ──
   about: {
     url: links.about,
     seo: {
@@ -819,7 +819,7 @@ export const site = {
     contents: "On this page",
   },
 
-  // ── Privacy: /website/privacy/ ── NEEDS A LAWYER'S REVIEW BEFORE LAUNCH. Plain facts from the product only. ──
+  // ── Privacy: /privacy/ ── NEEDS A LAWYER'S REVIEW BEFORE LAUNCH. Plain facts from the product only. ──
   privacy: {
     url: links.privacy,
     legalReview: true,
@@ -887,7 +887,7 @@ export const site = {
     },
   } satisfies Page<"hero" | "collect" | "use" | "see" | "never" | "choices" | "contact"> & { legalReview: true },
 
-  // ── Terms: /website/terms/ ── ADDED PAGE (the app's sign-up says "you agree to ARENA's terms"). Lawyer's review needed. ──
+  // ── Terms: /terms/ ── ADDED PAGE (the app's sign-up says "you agree to ARENA's terms"). Lawyer's review needed. ──
   terms: {
     url: links.terms,
     legalReview: true,
@@ -921,7 +921,7 @@ export const site = {
     },
   } satisfies Page<"hero" | "players" | "owners"> & { legalReview: true },
 
-  // ── The help centre: /website/help/ ──
+  // ── The help centre: /help/ ──
   help: {
     url: links.help,
     seo: {

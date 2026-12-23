@@ -1,5 +1,5 @@
 "use client";
-// About, /website/about/ (content.md "About", direction §21.4). janeb's hero with the pin pill; the purpose as janeb's
+// About, /about/ (content.md "About", direction §21.4). janeb's hero with the pin pill; the purpose as janeb's
 // mixed-weight statement; four values as the home's number cards; Lagos in bungee's moving strip of
 // shaped windows; how we play fair, in three cards with the prototype's own numbers; janeb's project cards for the two
 // sides; janeb's contact pill; the green dot.

@@ -1,5 +1,5 @@
 "use client";
-// Tournaments, /website/tournaments/ (content.md "Tournaments", direction §21.3). janeb's hero with the format switch;
+// Tournaments, /tournaments/ (content.md "Tournaments", direction §21.3). janeb's hero with the format switch;
 // join in a few taps; every score (the live bracket and the league table from the prototype's fixtures); who it's for in
 // big type rows (rotating-face, cursr); league or knockout, each card drawing its shape; hosting at your arena on Night,
 // the screen standing up (loop-launch); the results card that leans to the pointer; janeb's awards list; the green dot.

@@ -36,7 +36,7 @@ const DOORS: Door[] = [
   { key: "owner-phone", href: "/phone/become-a-merchant?fresh=1", shot: "/hub/merchant-phone.jpg", kind: "phone", ...t.ownerPhone },
   { key: "owner-web", href: "/m/start/?fresh=1", shot: "/hub/merchant-web.jpg", kind: "web", ...t.ownerWeb },
   { key: "admin", href: "/admin/?fresh=1", shot: "/hub/admin.jpg", kind: "web", ...t.admin },
-  { key: "website", href: "/website/", shot: "/hub/website.jpg", kind: "web", ...t.website },
+  { key: "website", href: "/", shot: "/hub/website.jpg", kind: "web", ...t.website },
   { key: "coming-soon", href: "/coming-soon/", shot: "/hub/coming-soon.jpg", kind: "web", ...t.comingSoon },
   { key: "push", href: "/push/", shot: "/hub/push.jpg", kind: "web", ...t.push },
   { key: "design-system", href: "/design-system/", shot: "/hub/design-system.jpg", kind: "web", ...t.designSystem },

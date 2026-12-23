@@ -5,7 +5,7 @@ import { site } from "@arena/copy";
 import { GuidePage } from "@/features/website/help/GuidePage";
 import { GROUPS, findGuide, guidesOf, isGroup } from "@/features/website/help/data";
 
-// One page per guide, every one drawn at build: /website/help/players/book-a-slot/, /website/help/owners/add-an-arena/ …
+// One page per guide, every one drawn at build: /help/players/book-a-slot/, /help/owners/add-an-arena/ …
 // Reading `params` sits inside a Suspense boundary so the route's shell stays shareable (Next's instant-navigation check).
 export function generateStaticParams() {
   return GROUPS.flatMap((group) => guidesOf(group).map((guide) => ({ group, guide: guide.slug })));

@@ -6,7 +6,7 @@
 // 09:37: its own glass comes down over the page, bungee's menu); a page chosen in the menu raises the bank over both,
 // and the menu goes under it. A cover layer with the destination's name between routes is joyful-studies' "THE SIGNAL"; a page that
 // switches behind a moving wall is hoopss' colour wipe, here as solid lamps, no soft edge.
-//   Every internal /website link goes through it, next/link or not: one click listener (capture phase) takes the click
+//   Every internal link to one of the website's pages goes through it, next/link or not: one click listener (capture phase) takes the click
 // before Link does. Modified clicks, new tabs, downloads, other origins and same-page hashes pass through.
 //   While the bank covers, the page's own entrance animations wait (paused at their first frame) and play as it lifts,
 // so a page's headline always rises in view; the same holds while the first-visit splash plays.
@@ -16,7 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { PinMark } from "@arena/brand";
 import { motion as tokens } from "@arena/tokens";
 import { useReduceMotion } from "../motion";
-import { pageName } from "./pages";
+import { pageName, pageOf } from "./pages";
 import s from "./shell.module.css";
 
 export type BankState = "idle" | "cover" | "lift" | "down";
@@ -183,7 +183,7 @@ export function TransitionProvider({ children, onPageShown }: { children: ReactN
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download") || a.dataset.bank === "off") return;
       const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || !url.pathname.startsWith("/website")) return;
+      if (url.origin !== location.origin || pageOf(url.pathname) === null) return;
       if (url.pathname === location.pathname && url.hash) {
         if (live.current.phase === "menu") closeMenu({ restoreFocus: false });
         return;

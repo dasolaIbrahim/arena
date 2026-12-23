@@ -1,7 +1,7 @@
 "use client";
 // The four website pages' pieces (23 Dec 2026), from apps/web/features/site/pages/ (direction §21): janeb's hero
 // headline with its live controls (the switch at type size, the slot pill, the naira chip, the pin pill, the note and
-// its drawn arrow, the profile pill), then the new parts of /website/players/, /owners/, /tournaments/ and /about/.
+// its drawn arrow, the profile pill), then the new parts of /players/, /owners/, /tournaments/ and /about/.
 // Each runs here as it does on the pages; the heroes sit at a smaller poster size so they fit a card. The phone and
 // browser frames play their flows through the site's one LiveScreen.
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -171,7 +171,7 @@ function OdometerDemo() {
 export function WebsitePagesKit() {
   const P = site.players;
   return (
-    <Section id="website-pages" title="Website pages" note="Players, Arena owners, Tournaments and About on /website/ (23 Dec 2026, direction §21): janeb's hero with ARENA's own controls in the headline, and the parts the four pages share. Each effect is cloned from the named reference, on plain grounds, in tokens.">
+    <Section id="website-pages" title="Website pages" note="Players, Arena owners, Tournaments and About at /players/, /owners/, /tournaments/ and /about/ (23 Dec 2026, direction §21): janeb's hero with ARENA's own controls in the headline, and the parts the four pages share. Each effect is cloned from the named reference, on plain grounds, in tokens.">
       <div className={s.specs}>
         <Spec label="Hero headline · janeb's two lines in Sora 400 and 800 around a real switch and the slot pill; the words rise one by one, the controls grow in, the note slides in and its arrow draws; flip the switch and the floodlights light" wide>
           <Replay label="Replay the entrance"><PlayersDemo /></Replay>

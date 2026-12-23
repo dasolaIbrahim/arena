@@ -1,4 +1,4 @@
-// The public website (PW3, docs/screens/admin_and_public.md), at /website/ in the prototype because / is the hub.
+// The public website (PW3, docs/screens/admin_and_public.md), at / in the prototype because / is the hub.
 // Black canvas, calm and spaced: the header, the walkthrough as a scroll-linked hero, then one section each for players
 // and arena owners, the live counter with the store links, and the footer. Court lines are the only illustration.
 import type { IconName } from "@arena/icons";
@@ -32,7 +32,7 @@ export function Website() {
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <a className={s.home} href="/website/" aria-label={t.home}>
+        <a className={s.home} href="/" aria-label={t.home}>
           <Logo size={28} />
         </a>
         <nav className={s.topNav} aria-label={t.home}>

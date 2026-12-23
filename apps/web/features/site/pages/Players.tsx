@@ -1,5 +1,5 @@
 "use client";
-// For players, /website/players/ (content.md "Players", direction §21.1). janeb's hero; janeb's stacking cards for
+// For players, /players/ (content.md "Players", direction §21.1). janeb's hero; janeb's stacking cards for
 // Find, Book, Pay and Check in; a Just me / Your team switch that swaps the real screens; the refund you see before you
 // cancel, rolling in naira; the trophy cabinet that flips to the player card; tournaments; the ₦1,000 invite; bungee's
 // questions; the green dot. Every screen is the prototype's own (public/website/screens).

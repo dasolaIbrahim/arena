@@ -1,4 +1,4 @@
-// The website's home, /website/, rebuilt on sherbet's landing page (owner, 23 Dec 2026, 09:30: "clone this for the
+// The website's home, /, rebuilt on sherbet's landing page (owner, 23 Dec 2026, 09:30: "clone this for the
 // landing page: https://sherbet.framer.website"), with okayish's numbers and wheel (09:33) and the step cards (09:27).
 // Section by section (docs/website/direction.md §20): the pinned hero (the headline of words and status pills in the
 // Players hero's type, the phone climbing in; owner, 10:37 to 10:42), the booking rules in numbers, the four steps as
