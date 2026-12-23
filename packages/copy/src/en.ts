@@ -1528,7 +1528,7 @@ export const en = {
       appStore: "App Store",
       googlePlay: "Google Play",
     },
-    footer: { line: "Find, book, play and share", nav: "More on this page", rights: "© 2026 ARENA · Lagos" },
+    footer: { line: "Find, book, play and share", nav: "More on this page", rights: "© 2026 ARENA · Nigeria" },
   },
 
   // The page before launch (owner, 22 Dec 2026, 12:46: "coming soon page"): the Live Pin, one headline, a phone waitlist.
