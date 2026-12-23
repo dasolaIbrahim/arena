@@ -4,7 +4,8 @@ The whole team tests on one link, https://arena-design-system.netlify.app. The s
 
 | Path | What it is |
 | --- | --- |
-| `/` | The hub, with a card for each surface |
+| `/` | The public website: the home, then `/players`, `/owners`, `/tournaments`, `/about`, `/help`, `/privacy` and `/terms` |
+| `/hub` | The hub, with a card for each surface |
 | `/phone` | The players' app and the owner's phone mode (the Expo web build) |
 | `/m` | The owner's web dashboard |
 | `/admin` | The ARENA team's admin console |
@@ -13,7 +14,7 @@ The whole team tests on one link, https://arena-design-system.netlify.app. The s
 | `/s/<kind>/<id>` | The public pages behind shared links, with their share cards |
 | `/coming-soon` | The coming-soon page: the loader, the headline and the waitlist |
 | `/emails` | The email templates |
-| `/website` | The public website: the home, Players, Arena owners, Tournaments, About, the help centre, privacy and terms |
+| `/website/…` | The website's addresses before it became the root; each redirects to its new one (the build writes the rules) |
 
 ## How a build gets there
 
@@ -24,7 +25,7 @@ Two scripts do the work. They run the same way on a laptop and in GitHub Actions
 
 ## The website went live on 23 Dec 2026
 
-The owner approved the website at 13:19 on 23 Dec 2026 ("publish"), and the whole of `apps/web/out` has been published since, the website included, with the hub's Website card linking to `/website/`. Before that, each publish was built from a clean checkout with `apps/web/app/website` removed and the hub's card unlinked; nothing of that is needed now. A plain `node scripts/build-design-site.mjs` followed by `node scripts/deploy-netlify.mjs` publishes everything, and the build's last check confirms `website/index.html` is there.
+The owner approved the website at 13:19 on 23 Dec 2026 ("publish"), and the whole of `apps/web/out` has been published since, the website included. At 13:49 the same day the owner made the website the front door ("go ahead"): its pages moved from `/website/…` to the root, the hub moved to `/hub/`, every old `/website/…` address redirects to its new one, and a missing address shows the website's own 404 page (`apps/web/app/not-found.tsx`, exported as `404.html`). The photos and screens stay under `/website/photos` and `/website/screens`. Before that, each publish was built from a clean checkout with `apps/web/app/website` removed and the hub's card unlinked; nothing of that is needed now. A plain `node scripts/build-design-site.mjs` followed by `node scripts/deploy-netlify.mjs` publishes everything, and the build's last check confirms `website/index.html` is there.
 
 ## Route 1: GitHub publishes every merge to main (recommended)
 

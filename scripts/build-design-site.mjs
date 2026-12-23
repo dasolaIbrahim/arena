@@ -81,14 +81,14 @@ writeFileSync(
     // The website moved from /website/ to the root of the site (owner, 23 Dec 2026, 13:42: "go ahead"), so links shared
     // before then still land. A missing address gets 404.html, the offside page in the website's frame.
     "/website              /              301",
-    "/website/players      /players       301",
-    "/website/owners       /owners        301",
-    "/website/tournaments  /tournaments   301",
-    "/website/about        /about         301",
-    "/website/help         /help          301",
+    "/website/players      /players/      301",
+    "/website/owners       /owners/       301",
+    "/website/tournaments  /tournaments/  301",
+    "/website/about        /about/        301",
+    "/website/help         /help/         301",
     "/website/help/*       /help/:splat   301",
-    "/website/privacy      /privacy       301",
-    "/website/terms        /terms         301",
+    "/website/privacy      /privacy/      301",
+    "/website/terms        /terms/        301",
     "",
   ].join("\n"),
 );

@@ -21,7 +21,7 @@ A pnpm and Turborepo monorepo. Two apps, nine packages, one source of truth for 
 | Path | What it holds |
 |---|---|
 | `apps/mobile` | The phone app: routes in `src/app` (53 route files), screens in `src/features/<area>` (account, arena, auth, book, bookings, explore, feed, game, home, merchant, playercard, referral, share, sponsored, tournaments, walkthrough), app state in `src/lib/store.ts`, the API switch in `src/lib/api.ts`, the kitchen sink in `src/dev` |
-| `apps/web` | The web app: the hub, `/m`, `/admin`, `/design-system`, `/kitchen-sink`, `/s`, `/coming-soon`, `/website` (52 pages); screens in `features/merchant` and `features/admin` with their data adapters, and the website and coming soon in `features/site` |
+| `apps/web` | The web app: the hub, `/m`, `/admin`, `/design-system`, `/kitchen-sink`, `/s`, `/coming-soon`, the website at the root (52 pages); screens in `features/merchant` and `features/admin` with their data adapters, and the website and coming soon in `features/site` |
 | `packages/tokens` | `tokens/tokens.json` (palette, themes, font, space, layout, radius, border, elevation, motion, z, icon, image, brand, material, medal) built into typed theme objects and CSS variables. The only source of colours, type, spacing and motion |
 | `packages/brand` | The Live Pin and its badges, the sport pins, the lockup and wordmark, the app icon, and the 3D awards renderer (`scripts/medals`) |
 | `packages/icons` | 72 icons, one set for web and native, drawn by the brand's icon rules |
@@ -53,7 +53,7 @@ The master prompt set eleven phases with a client gate after each. The owner app
 | 7 Owner on the phone | M01 to M10, the owner start, Add arena, mini tournaments, referrals | Built 19 to 22 Dec |
 | 8 Owner on the web | W01 to W16 with the owner start | Built 22 Dec |
 | 9 Admin | The team's console | Built 22 to 23 Dec |
-| 10 Public web | Share pages and their previews; the website (the home, Players, Arena owners, Tournaments, About, the help centre, privacy and terms), built on the studio references the owner named | Built 23 Dec; live on the link since 13:19 that day |
+| 10 Public web | Share pages and their previews; the website (the home, Players, Arena owners, Tournaments, About, the help centre, privacy and terms), built on the studio references the owner named | Built 23 Dec; live on the link since 13:19 that day, as its root since 13:49 |
 | 11 Polish and proof | Motion, copy, accessibility and performance passes and their fixes, the push notification prototype, this handover | Done 23 Dec (the two final critiques were cut to save tokens) |
 
 ## The design in one paragraph
