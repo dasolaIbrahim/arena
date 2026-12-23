@@ -528,3 +528,9 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 23 Dec 2026, 08:20: the coming-soon headline in three lines at most
 - **Owner, about 08:20**, of v4's four-line headline: "the character length for the display text is too long.. 3 lines max".
 - **Done:** FIND, BOOK, / PLAY AND SHARE / LOCAL SPORT. at every width, sized to its widest line (8.85 em): 59 px at 1440, 38 at 390, 34 at 360. The rule holds for the website's display text too: three lines at most.
+
+## 23 Dec 2026, 09:25: the hero text in the Globus format
+- **Owner, about 09:25**, with our coming-soon headline and their own Globus hero ("Globus / Visa Card / is back", the last word in a tilted red label, a small globe as the full stop): "Redo the hero text in this format".
+- **Studio calls:** sentence case, as the reference sets it (the brand book's display capitals give way here, at the owner's word); the label is Chalk with Black words, tilted 3°, because a Signal label would read as a second main button next to Join the waitlist; the full stop is the Live Pin with its lit Signal dot, the brand's own mark standing where Globus puts its globe.
+- **Owner, 09:27:** "the how it works section on the website each step should be a card" (on the home page's "From phone to pitch" steps).
+- **Owner, 09:30:** "clone this for the landing page: https://sherbet.framer.website". Read as the website's home page; sherbet is cloned closely (structure, layout, motion, hovers, reveals, transitions) in ARENA's content and brand. The brand book still wins on easing and durations, and the standing bans hold (no gradients, Signal only for the main button and the live dot). The step cards go inside it.

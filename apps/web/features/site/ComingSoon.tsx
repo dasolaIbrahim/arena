@@ -43,13 +43,21 @@ export function ComingSoon() {
       <main className={cx(c.wrap, c.hero)}>
         <div className={c.copy}>
           <h1 id="hero-title" className={c.h1}>
-            {/* The same three lines at every width (owner: "3 lines max"); the spaces keep the words apart for anything that reads the text. */}
-            {t.headline.map((line, i) => (
-              <Fragment key={line}>
-                {i > 0 && <br />}
-                {i < t.headline.length - 1 ? `${line} ` : line}
-              </Fragment>
-            ))}
+            {/* Three lines at every width (owner, 08:20: "3 lines max"), set like the owner's Globus hero (09:25): sentence
+                case, the last word on a tilted Chalk label, the Live Pin with its lit dot standing for the full stop. The
+                spaces keep the words apart for anything that reads the text. */}
+            {t.headline.map((line, i) => {
+              if (i < t.headline.length - 1) return <Fragment key={line}>{i > 0 && <br />}{`${line} `}</Fragment>;
+              const [, lead = "", word = line] = /^(.*\s)?(\S+?)[.!?]?$/.exec(line) ?? [];
+              return (
+                <Fragment key={line}>
+                  <br />
+                  {lead}
+                  <span className={c.mark}>{word}</span>
+                  <span className={c.stop} aria-hidden="true"><PinMark size={48} /></span>
+                </Fragment>
+              );
+            })}
           </h1>
           <p className={c.lede}>
             {/* A sentence to a line, so the break falls where the voice does. */}

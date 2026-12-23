@@ -150,20 +150,58 @@
   justify-items: start;
   min-width: 0;
 }
-/* The headline, the owner's words in three lines at every width (owner, 23 Dec 2026: "3 lines max"), stacked like a
-   poster. It rises into place as one block, the way hoopss and outset bring in theirs. Its widest line, PLAY AND SHARE
-   (8.85 em), sets the size: the column over 9.1 em, never above 72 (the owner's ceiling). Older browsers without
-   container units take the clamp. */
+/* The headline, the owner's words in three lines at every width (owner, 23 Dec 2026: "3 lines max"), in sentence case
+   like their Globus hero (09:25). It rises into place as one block, the way hoopss and outset bring in theirs. Its widest
+   line, about 7.1 em with the label and the pin, sets the size: the column over 7.3 em, never above 72 (the owner's
+   ceiling). Older browsers without container units take the clamp. */
 .h1 {
   --rise: var(--space-12);
   font-family: var(--font-display), system-ui, sans-serif;
   font-weight: var(--type-display-xl-weight);
   font-size: clamp(calc(var(--type-display-l-size) + var(--space-1)), 5vw, var(--display-hero));
-  font-size: min(var(--display-hero), 100cqi / 9.1);
-  line-height: 1;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
+  font-size: min(var(--display-hero), 100cqi / 7.3);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   animation: rise var(--duration-reveal) var(--easing-brand) var(--seq-at) both;
+}
+/* The last word on a solid Chalk label, tilted 3°, the way the owner's Globus hero sets "back" (09:25). Chalk, not
+   Signal: a green label would read as a second main button beside Join the waitlist. It lands a beat after the words
+   rise, from a little larger; under the pointer it straightens. */
+.mark {
+  display: inline-block;
+  padding: 0.02em 0.14em 0.1em;
+  border-radius: 0.14em;
+  background: var(--color-text-primary);
+  color: var(--color-surface-canvas);
+  rotate: -3deg;
+  transition: rotate var(--duration-change) var(--easing-brand);
+  animation: stick var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 2) both;
+}
+.mark:hover {
+  rotate: 0deg;
+}
+@keyframes stick {
+  from {
+    opacity: 0;
+    scale: 1.2;
+  }
+}
+/* The full stop: the Live Pin, its dot lit, standing on the baseline where Globus puts its globe. */
+.stop {
+  display: inline-block;
+  width: 0.36em;
+  margin-inline-start: 0.12em;
+}
+.stop svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none;
+    transition: none;
+  }
 }
 /* The loader hands focus to the headline for screen readers; it is never a tab stop, so it shows no ring. */
 .h1:focus {
