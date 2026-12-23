@@ -10,13 +10,16 @@
 // ground fades; without it the lockup drifts out with the ground (the website's loader). Reduced motion: the logo whole
 // and still, the dot lit, then one 200 ms cross-fade. `contained` fills its parent instead of the window (the kit).
 //
-// The count (owner, 23 Dec 2026, about 10:47: "Website and coming soon page is supposed to have a animated loader screen
-// with percentage loading animation under the logo"): with `progress`, a percentage sits under the logo. It follows the
-// clock to 90% and finishes when the page has loaded (its fonts and the window's load), so on a quick page 100% lands as
-// the dot lights and the reveal keeps its 1.6 s; a slow page holds it no longer than COUNT_MAX. A small inline script counts from the HTML,
-// before the page's JavaScript arrives, and the component takes over from the number it reached.
+// The loader (owner, 23 Dec 2026: 10:47 "percentage loading animation under the logo"; 11:13 "the loader is too fast.. and
+// the loader animation should have a progress bar.. the loader screen should have a simple background effect elemengt of
+// surprise"): with `progress`, a hairline bar the lockup's width sits under the logo with the percentage under it. Both
+// run on a linear clock to 100% in 2.4 s, held at 90% until the page has loaded (its fonts and the window's load), 4 s at
+// most. Behind, the pitch's centre circle and halfway line draw in with them, quiet, in the dark. At 100% the floodlights
+// strike on (the surprise: the lines flicker up to the strong line tone, the way stadium lamps catch), and after a beat the
+// splash leaves, about 3.4 s in all. One value, --p, drives the bar and the lines. A small inline script counts from the
+// HTML, before the page's JavaScript arrives; the component takes over from the number it reached.
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { DOT, LOCKUP, MARK_BOX, PIN_VIEWBOX, PinMark, Wordmark } from "@arena/brand";
+import { DOT, LOCKUP, MARK_BOX, PIN_VIEWBOX, PinMark, WORDMARK, Wordmark } from "@arena/brand";
 import { motion } from "@arena/tokens";
 import { cx } from "./cx";
 import s from "./splash.module.css";
@@ -33,34 +36,15 @@ export const SPLASH_TOTAL = LEAVE_AT + LEAVE;
 const REDUCED_HOLD = reveal.dotOn[0] - 200;
 const REDUCED_FADE = 200;
 
-/** On a page that is ready, the count reaches 100% on this clock: as the dot lights. */
-const COUNT_CLOCK = reveal.dotOn[0];
-/** A slow page holds the count at 90% for no longer than this from the start (the overlay's own failsafe is 3 s). */
-const COUNT_MAX = LEAVE_AT * 2;
+/** The count's clock, linear (the clock under the sponsored board is too): 0 to 100% over six `enter` durations, 2.4 s. */
+const COUNT_CLOCK = dur.enter * 6;
+/** A slow page holds the count at 90% for no longer than this from the start. */
+const COUNT_MAX = dur.enter * 10;
 const COUNT_WAIT = 0.9;
 /** How closely the number follows its goal: it eases toward it, never jumps. */
 const COUNT_LAG = dur.feedback / 2;
-
-/** The brand easing as a function of time, for the count: the cubic-bezier, solved for x by Newton's method. */
-function bezier([x1, y1, x2, y2]: readonly [number, number, number, number]) {
-  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
-  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-  const X = (t: number) => ((ax * t + bx) * t + cx) * t;
-  const dX = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-  const Y = (t: number) => ((ay * t + by) * t + cy) * t;
-  return (x: number) => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let t = x;
-    for (let i = 0; i < 8; i++) {
-      const d = dX(t);
-      if (Math.abs(d) < 1e-6) break;
-      t = Math.min(1, Math.max(0, t - (X(t) - x) / d));
-    }
-    return Y(t);
-  };
-}
-const ease = bezier(motion.easing.brand);
+/** At 100% the floodlights strike on over `enter`, then a beat (`change`) before the splash leaves. */
+const LIGHTS_HOLD = dur.enter + dur.change;
 
 /** The page has loaded: its fonts, and the window's load (its scripts, styles and the pictures it doesn't defer). */
 function pageReady(): Promise<void> {
@@ -68,8 +52,20 @@ function pageReady(): Promise<void> {
   return Promise.all([loaded, document.fonts?.ready]).then(() => undefined);
 }
 
-/** Counts from the HTML until the component takes over (it marks the number data-js): the clock's curve, held at 90%. ES5. */
-const COUNT_SCRIPT = `(function(){var s=document.currentScript,e=s&&s.previousElementSibling;if(!e)return;var t0=performance.now();function f(){if(!e.isConnected||e.hasAttribute("data-js"))return;var x=Math.min(1,(performance.now()-t0)/${COUNT_CLOCK});e.textContent=Math.floor(${Math.round(COUNT_WAIT * 100)}*(1-Math.pow(1-x,3)))+"%";requestAnimationFrame(f)}requestAnimationFrame(f)})();`;
+/** Counts from the HTML until the component takes over (it marks the number data-js): the linear clock, held at 90%, writing
+ *  the number and --p on the overlay. ES5. */
+const COUNT_SCRIPT = `(function(){var s=document.currentScript,e=s&&s.previousElementSibling,r=e&&e.parentElement;if(!r)return;var t0=performance.now();function f(){if(!e.isConnected||e.hasAttribute("data-js"))return;var v=Math.floor(${Math.round(COUNT_WAIT * 100)}*Math.min(1,(performance.now()-t0)/${COUNT_CLOCK * COUNT_WAIT}));e.textContent=v+"%";r.style.setProperty("--p",String(v/100));requestAnimationFrame(f)}requestAnimationFrame(f)})();`;
+
+/** The pitch behind the loader, in a 1600 × 1000 field that covers the screen (the camera over the centre spot): the centre
+ *  circle, the halfway line drawn out from it, and the penalty arcs at the far edges. A real pitch's proportions at 22.9
+ *  units a metre; every path has a length of 1, so --p draws it. */
+const PITCH = [
+  "M800 291A209 209 0 0 1 800 709A209 209 0 0 1 800 291",
+  "M800 291V-100",
+  "M800 709V1100",
+  "M-23 333A209 209 0 0 1 -23 667",
+  "M1623 333A209 209 0 0 0 1623 667",
+];
 
 const noSubscribe = () => () => {};
 
@@ -153,7 +149,7 @@ export function Splash({ size = 64, landOn, contained = false, onLeave, onDone, 
     const num = count.current;
     if (!num) timer = window.setTimeout(leave, hold);
     else {
-      // The count takes over from the inline script, from the number it reached; the splash leaves at 100%.
+      // The count takes over from the inline script, from the number it reached; at 100% the lights strike, then it leaves.
       num.setAttribute("data-js", "");
       let shown = (parseInt(num.textContent ?? "", 10) || 0) / 100;
       let ready = false;
@@ -164,14 +160,16 @@ export function Splash({ size = 64, landOn, contained = false, onLeave, onDone, 
       const tick = (now: number) => {
         if (state !== "play") return;
         const t = now - t0;
-        const clock = ease(t / COUNT_CLOCK);
+        const clock = Math.min(1, t / COUNT_CLOCK);
         const goal = ready || t >= COUNT_MAX ? clock : Math.min(clock, COUNT_WAIT);
         shown += Math.max(0, goal - shown) * Math.min(1, (now - last) / COUNT_LAG);
         last = now;
         if (goal >= 1 && shown > 0.995) shown = 1;
         num.textContent = `${Math.round(shown * 100)}%`;
+        el.style.setProperty("--p", String(shown));
         if (shown >= 1) {
-          timer = window.setTimeout(leave, Math.max(dur.feedback, hold - (now - start)));
+          el.setAttribute("data-lights", "on");
+          timer = window.setTimeout(leave, Math.max(LIGHTS_HOLD, hold - (now - start)));
           return;
         }
         frame = requestAnimationFrame(tick);
@@ -194,17 +192,24 @@ export function Splash({ size = 64, landOn, contained = false, onLeave, onDone, 
 
   const C = size / LOCKUP.markC;
   const pinW = (size * MARK_BOX.w) / MARK_BOX.h;
+  const lockupW = pinW + LOCKUP.gapC * C + WORDMARK.widthC * C;
   return (
     <div
       ref={root}
       className={cx(s.root, contained && s.contained, className)}
-      style={{ "--splash-mark": `${size}px`, ...land } as CSSProperties}
+      style={{ "--splash-mark": `${size}px`, "--splash-lockup": `${lockupW}px`, ...land } as CSSProperties}
+      data-progress={progress ? "" : undefined}
       data-splash-overlay=""
       data-phase={phase}
       data-land={land ? "to" : "none"}
       aria-hidden="true"
     >
       <div className={s.ground} />
+      {progress && (
+        <svg className={s.pitch} viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          {PITCH.map((d) => <path key={d} d={d} pathLength={1} />)}
+        </svg>
+      )}
       <div ref={lockup} className={s.lockup} style={{ gap: LOCKUP.gapC * C }}>
         <div className={s.pin} style={{ width: pinW, height: size }}>
           <PinMark size={size} dot="mono" />
@@ -216,6 +221,7 @@ export function Splash({ size = 64, landOn, contained = false, onLeave, onDone, 
         </div>
         <div className={s.word}><Wordmark cap={C} /></div>
       </div>
+      {progress && <span className={s.bar}><span className={s.fill} /></span>}
       {progress && <span ref={count} className={s.count} suppressHydrationWarning>0%</span>}
       {progress && withScript && <script dangerouslySetInnerHTML={{ __html: COUNT_SCRIPT }} />}
     </div>

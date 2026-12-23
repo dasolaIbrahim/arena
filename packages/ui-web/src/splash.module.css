@@ -49,12 +49,33 @@
 @keyframes failsafe-out { to { opacity: 0; visibility: hidden; } }
 @keyframes fade-out { to { opacity: 0; } }
 
-/* ── The count under the logo (owner, 23 Dec 2026, about 10:47): the label type in tabular numerals, secondary text, a
-   group's space (24) under the mark. It comes up with the pin and goes first when the splash leaves. */
+/* ── The loader (owner, 23 Dec 2026: 10:47 "percentage loading animation under the logo"; 11:13 "the loader is too fast..
+   should have a progress bar.. a simple background effect elemengt of surprise"). --p (0 to 1) is written by the component
+   and, before it arrives, by its inline script; the bar and the pitch both read it. The splash's own failsafe waits longer. */
+.root { --p: 0; }
+.root[data-progress],
+.stage[data-progress] { --splash-failsafe: 6s; }
+
+/* The bar: a hairline the lockup's width, a group's space (24) under the mark; its Chalk fill scales from the left. */
+.bar {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--splash-mark) / 2 + var(--space-6));
+  width: var(--splash-lockup);
+  height: 2px;
+  translate: -50% 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+  animation: count-in var(--duration-change) var(--easing-brand) both;
+}
+.fill { position: absolute; inset: 0; background: var(--color-text-primary); transform-origin: 0 50%; transform: scaleX(var(--p)); }
+
+/* The count: the label type in tabular numerals, secondary text, an item's space (12) under the bar. */
 .count {
   position: absolute;
   inset-inline: 0;
-  top: calc(50% + var(--splash-mark) / 2 + var(--space-6));
+  top: calc(50% + var(--splash-mark) / 2 + var(--space-6) + 2px + var(--space-3));
   text-align: center;
   font-family: var(--type-label-family);
   font-size: var(--type-label-size);
@@ -66,7 +87,35 @@
   animation: count-in var(--duration-change) var(--easing-brand) both;
 }
 @keyframes count-in { from { opacity: 0; } }
+
+/* The pitch: the centre circle and the halfway line draw in with --p in the faintest line tone, in the dark. At 100% the
+   floodlights strike on: the lines catch twice, snapping like lamps, and settle lit in the tertiary grey (the brightest
+   quiet grey, well under the Chalk lockup). Strokes only: no fill, no glow. */
+.pitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-line-chalk);
+  stroke-width: 1.25;
+  pointer-events: none;
+}
+.pitch path { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p)); }
+.root[data-lights="on"] .pitch { stroke: var(--color-text-tertiary); animation: strike var(--duration-enter) step-end both; }
+@keyframes strike {
+  0% { stroke: var(--color-line-chalk); }
+  12% { stroke: var(--color-text-tertiary); }
+  26% { stroke: var(--color-line-chalk); }
+  42% { stroke: var(--color-text-tertiary); }
+  58% { stroke: var(--color-line-strong); }
+  72%, 100% { stroke: var(--color-text-tertiary); }
+}
+
+/* Leaving: the bar and the count go first; the pitch fades with the ground. */
+.root[data-phase="leave"] .bar,
 .root[data-phase="leave"] .count { animation: fade-out var(--duration-feedback) var(--easing-brand) forwards; }
+.root[data-phase="leave"] .pitch { animation: fade-out var(--duration-enter) var(--easing-brand) forwards; }
 
 /* ── Leaving: the ground fades; the lockup lands on the page's own lockup (--land-*), or drifts out when there is none. */
 .root[data-phase="leave"] { animation: none; pointer-events: none; }
@@ -96,8 +145,12 @@
 @media (prefers-reduced-motion: reduce) {
   .pin,
   .word,
+  .bar,
   .count,
   .core { animation: none; }
+  /* The pitch is drawn whole from the start; the lights come on without the flicker. */
+  .pitch path { stroke-dashoffset: 0; }
+  .root[data-lights="on"] .pitch { animation: none; }
   .dot { animation: none; opacity: 1; }
   .ring { display: none; }
   .root[data-phase="leave"],

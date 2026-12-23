@@ -111,7 +111,7 @@ export function SplashStage({ storageKey = "app", landOn, always = false, contai
   }, [storageKey, always]);
 
   return (
-    <div ref={ref} className={s.stage} data-splash-stage="" data-splash={phase} suppressHydrationWarning>
+    <div ref={ref} className={s.stage} data-splash-stage="" data-splash={phase} data-progress={progress ? "" : undefined} suppressHydrationWarning>
       {/* Only for the server's HTML and its hydration (a page load). A client-side visit creates no script, and decides itself. */}
       {withGate && <noscript><style>{NO_JS}</style></noscript>}
       {withGate && <script dangerouslySetInnerHTML={{ __html: gateScript(storageKey, always) }} />}

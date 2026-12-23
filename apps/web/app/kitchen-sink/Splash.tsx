@@ -3,7 +3,8 @@
 // reveal for the web, from @arena/ui-web. The brand book's sequence (docs/15 ed. 2 p 59): the pin fades up, the wordmark
 // slides in, the dot lights and pulses once, then the splash leaves: the lockup lands on the page's own lockup while the
 // ground fades and the page settles in. 1.6 s in all. The previews play on load and again on Replay. The website and coming
-// soon add the count under the logo (owner, 23 Dec 2026, about 10:47: "percentage loading animation under the logo").
+// soon add the loader (owner, 23 Dec 2026, 10:47 and 11:13): a progress bar and the percentage under the logo, the pitch
+// drawing in behind, and the floodlights striking on at 100%.
 import { useState } from "react";
 import { Logo } from "@arena/brand";
 import { Button, SplashStage } from "@arena/ui-web";
@@ -38,7 +39,8 @@ const TIMELINE: [string, string][] = [
   ["500–750 ms", "The wordmark slides in from the left"],
   ["1000 ms", "The dot lights Signal and pulses once, 1 → 1.3 over 400 ms"],
   ["1200–1600 ms", "The splash leaves: the lockup lands on the page's own, the ground fades, the page lifts in"],
-  ["The count", "With progress: 0 to 100% under the logo, in tabular numerals; it follows the clock to 90% and reaches 100% as the dot lights once the page has loaded (2.4 s at most), then the splash leaves"],
+  ["The loader", "With progress: a bar the lockup's width and the percentage under the logo run on a linear clock to 100% in 2.4 s (held at 90% until the page has loaded, 4 s at most); the pitch's centre circle and halfway line draw in behind, faint"],
+  ["At 100%", "The floodlights strike on: the lines catch twice and settle bright; a beat later the splash leaves, about 3.4 s in all"],
   ["Any tap, click or key", "Skips it: a 150 ms fade"],
   ["Reduced motion", "The logo whole and still, the dot lit, then one 200 ms cross-fade"],
   ["Once per visit", "A flag in sessionStorage per page; ?splash=1 plays it again, ?splash=0 never"],
@@ -47,7 +49,7 @@ const TIMELINE: [string, string][] = [
 export function SplashKit() {
   const [n, setN] = useState(0);
   return (
-    <Section id="splash" title="Splash" note="ARENA's own reveal for the web, 1.6 s: Black ground, the Chalk lockup, the Signal dot. The owners' start opens on it once per visit; the website and coming soon add the count under the logo">
+    <Section id="splash" title="Splash" note="ARENA's own reveal for the web, 1.6 s: Black ground, the Chalk lockup, the Signal dot. The owners' start opens on it once per visit; the website and coming soon add the loader: a bar, the count, and the pitch whose lights strike on at 100%">
       <div className={s.row}>
         <Button variant="secondary" size="m" icon="play" onClick={() => setN((x) => x + 1)}>Replay</Button>
       </div>
@@ -59,7 +61,7 @@ export function SplashKit() {
             </SplashStage>
           </div>
         </Spec>
-        <Spec label="With the count under the logo · the website and coming soon">
+        <Spec label="The loader · the bar, the count and the pitch, then the lights strike on · the website and coming soon">
           <div className={k.host}>
             <SplashStage key={`count${n}`} always contained size={48} progress landOn='[data-kit-land="b"] > *'>
               <MiniPage land="b" />
