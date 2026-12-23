@@ -1,0 +1,86 @@
+/* Motion pieces for the website. Tokens only: one easing, 150 / 250 / 400 ms, transform and opacity (and the court
+   lines' stroke-dashoffset). Every piece has a reduced-motion path at the bottom. */
+
+.reveal,
+.text,
+.draw {
+  --stagger: calc(var(--duration-feedback) / 2);
+}
+
+/* ---- Reveal: rises 16 px and fades in; a row staggers by --i ---- */
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, var(--space-4), 0);
+}
+.reveal[data-reveal="shown"] {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger)),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
+}
+
+/* ---- TextReveal: each line rises out of its own mask ---- */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-block: var(--space-1);
+  margin-block: calc(var(--space-1) * -1);
+}
+.line {
+  display: block;
+}
+.onLoad .line {
+  animation: lineUp var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.onView[data-reveal="hidden"] .line {
+  transform: translate3d(0, 110%, 0);
+}
+.onView[data-reveal="shown"] .line {
+  transition: transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
+}
+@keyframes lineUp {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* ---- Magnetic ---- */
+.magnetic {
+  display: inline-flex;
+  transition: transform var(--duration-feedback) var(--easing-brand);
+  will-change: transform;
+}
+.magneticBlock {
+  display: flex;
+}
+
+/* ---- DrawIn ---- */
+.draw {
+  fill: none;
+  stroke: var(--draw-stroke, var(--color-line-divider));
+  stroke-width: var(--border-hairline);
+}
+.draw * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.draw[data-reveal="hidden"] * {
+  stroke-dashoffset: 1;
+}
+.draw[data-reveal="shown"] * {
+  transition: stroke-dashoffset var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal],
+  .onView[data-reveal] .line,
+  .draw[data-reveal] * { transition: none; }
+  .onLoad .line {
+    animation: fade var(--duration-feedback) var(--easing-brand) both;
+    animation-delay: 0ms;
+  }
+  .magnetic { transition: none; transform: none !important; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
