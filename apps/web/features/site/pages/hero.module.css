@@ -1,0 +1,546 @@
+/* The four pages' heroes: janeb's hero, cloned in ARENA's words, type and controls (owner, 23 Dec 2026, 09:34: "the pages
+   for each user groups, their hero sections should look like this"; direction §21). Centred: the profile pill, the note
+   with its drawn arrow, a two-line headline that mixes Sora 400 with Sora 800 around one live control (janeb's light and heavy
+   weights, held to the brand's set: 400, 600, 800), one quiet line, and
+   a few very faint, very large shapes behind. Tokens only; one easing; transform and opacity only; no gradient, glow,
+   shadow, blur or dot field. Reduced motion: everything shown and still. */
+
+.hero {
+  --gutter: var(--layout-screen-gutter);
+  /* Phones: 32 to 44 px, sized to the screen so each line keeps its words on one row down to 360 px. From 768 px:
+     64 px up to 120 px on a wide screen (CLAUDE.md: the website's hero may go to about 120 px). */
+  --hero-size: clamp(calc(var(--type-display-m-size) + var(--space-2)), 10.6vw, calc(var(--type-display-l-size) + var(--space-1)));
+  /* The entrance runs on one step: half the feedback duration. */
+  --step: calc(var(--duration-feedback) / 2);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--bar-h, calc(var(--space-16) + var(--space-2))));
+  padding-block: var(--space-12) var(--space-20);
+  overflow: clip;
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  .hero {
+    --gutter: var(--space-10);
+    --hero-size: clamp(calc(var(--type-display-l-size) + var(--space-1)), 8.4vw, calc(var(--type-display-xl-size) * 2.15));
+  }
+}
+/* Longer words (the format switch's pair): a step smaller, so the first line still fits in one row on a wide screen. */
+.tight {
+  --hero-size: clamp(calc(var(--type-display-m-size) + var(--space-2)), 10.6vw, calc(var(--type-display-l-size) + var(--space-1)));
+}
+@media (min-width: 48rem) {
+  .tight { --hero-size: clamp(calc(var(--type-display-l-size) + var(--space-1)), 7.4vw, calc(var(--type-display-xl-size) * 1.9)); }
+}
+.stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
+}
+
+/* ---- The profile pill: a person (or an arena) from the app, on a raised tone; no outline, no shadow ---- */
+/* Quiet: a small step up from the canvas, small type; the headline stays the focal point. */
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1_5) var(--space-5) var(--space-1_5) var(--space-1_5);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+  text-align: start;
+  animation: rise var(--duration-enter) var(--easing-brand) both;
+}
+.face {
+  position: relative;
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-10);
+}
+.faceClip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+}
+/* The Arch, for a place (docs/15: the Arch frames places, the circle frames people). */
+.faceArch .faceClip {
+  border-radius: 50% 50% var(--radius-xs) var(--radius-xs) / 50% 50% var(--radius-xs) var(--radius-xs);
+}
+.faceImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--zoom, 1));
+  transform-origin: var(--origin, 58% 16%);
+}
+/* The Signal dot on the rim (docs/15: a person who is live wears the dot on the circle's rim), ringed in the pill's tone. */
+.dot {
+  position: absolute;
+  right: calc(var(--space-0_5) * -1);
+  bottom: calc(var(--space-0_5) * -1);
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--border-focus) solid var(--color-surface-base);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-live);
+  transform: scale(0);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.dot[data-on] {
+  transform: scale(1);
+}
+.personText {
+  display: grid;
+}
+.personName {
+  color: var(--color-text-primary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.personRole {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+/* ---- The headline: two rows of words and one control. Visual only: the h1 above says it for screen readers. ---- */
+.headline {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  /* Room above line one for the note and its arrow. */
+  margin-top: max(calc(var(--hero-size) * 0.95), calc(var(--space-20) + var(--space-4)));
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--hero-size);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--color-text-primary);
+}
+.headlinePlain {
+  margin-top: var(--space-12);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.2em;
+}
+/* Each word rises out of its own mask, one step after the last (janeb's words: from below the line, word by word). */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+  font-weight: var(--type-body-weight);
+}
+.word > span {
+  display: inline-block;
+  animation: wordUp var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--duration-feedback) + var(--k, 0) * var(--step));
+}
+.bold {
+  font-weight: var(--type-display-xl-weight);
+}
+/* A word that trades weight with its pair (the format switch): both weights stacked, so the width never jumps. */
+.word > .swap {
+  display: inline-grid;
+  justify-items: center;
+}
+.swap > span {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-change) var(--easing-brand);
+}
+.swap > .swapBold { font-weight: var(--type-display-xl-weight); opacity: 0; }
+.swap[data-on] > .swapLight { opacity: 0; }
+.swap[data-on] > .swapBold { opacity: 1; }
+/* A control's place in the line: it grows in from half size right after the word before it (janeb's toggle and pill). */
+.slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  animation: grow var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--duration-feedback) + var(--k, 0) * var(--step));
+}
+
+/* ---- The switch at type size: ARENA's Switch (docs/04), drawn as big as the words around it ---- */
+.switch {
+  --track-w: 1.72em;
+  --track-h: 0.74em;
+  --knob: 0.56em;
+  --inset: calc((var(--track-h) - var(--knob)) / 2);
+  --travel: calc(var(--track-w) - var(--knob) - var(--inset) * 2);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--layout-tap-target-min);
+  min-height: var(--layout-tap-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.track {
+  position: relative;
+  display: block;
+  width: var(--track-w);
+  height: var(--track-h);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  transition: background-color var(--duration-change) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+/* The stripes janeb's toggle shows when it is on: a hatched fill (stripes, not a gradient), in the canvas tone. */
+.stripes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-surface-canvas);
+  opacity: 0;
+  transition: opacity var(--duration-change) var(--easing-brand);
+}
+.knob {
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  display: grid;
+  place-items: center;
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+/* The live dot inside the knob: lit when the switch is on. */
+.knobDot {
+  width: 34%;
+  height: 34%;
+  border-radius: var(--radius-pill);
+  background: var(--color-status-available-dot);
+  transform: scale(0);
+  transition: transform var(--duration-change) var(--easing-brand);
+}
+.switch[aria-checked="true"] .track { background: var(--color-action-go-pressed); }
+.switch[aria-checked="true"] .stripes { opacity: 0.16; }
+.switch[aria-checked="true"] .knob { transform: translate3d(var(--travel), 0, 0); }
+.switch[aria-checked="true"] .knobDot { transform: scale(1); }
+/* The pointer over it: the knob leans a little toward the other side (janeb: about 0.05 em). */
+@media (hover: hover) {
+  .switch:hover .knob { transform: translate3d(0.05em, 0, 0); }
+  .switch[aria-checked="true"]:hover .knob { transform: translate3d(calc(var(--travel) - 0.05em), 0, 0); }
+}
+.switch:active .track { transform: scale(var(--press-scale)); }
+.switch:focus-visible { outline: none; }
+.switch:focus-visible .track {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-1);
+}
+/* The format switch (tournaments): Night, the brand's ground for a choice, both ways; no "off" state to read as off. */
+.switchFormat .track,
+.switchFormat[aria-checked="true"] .track { background: var(--color-surface-panel); }
+.switchFormat .knobDot { display: none; }
+
+/* ---- The pills at type size ---- */
+.pill {
+  position: relative;
+  display: inline-grid;
+  height: 0.9em;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.pillFace {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  padding-inline: 0.3em 0.34em;
+  border-radius: var(--radius-pill);
+  font-size: 0.34em;
+  line-height: 1;
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, 30%, 0);
+  transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand);
+}
+.pillFace[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.pillFace[data-was] {
+  transform: translate3d(0, -30%, 0);
+}
+.pillSym {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+}
+/* The slot pill (players): a raised slot that is free, then booked (Pitch), then live (Chalk, with the Signal dot). */
+.slotFree { background: var(--color-surface-raised); color: var(--color-text-primary); }
+.slotBooked { background: var(--color-status-booked-dot); color: var(--color-status-booked-on); }
+.slotLive { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+/* The naira chip (owners): Chalk, the brand's pill, with a ₦ that drops in like a payout landing. */
+.naira {
+  display: inline-grid;
+  place-items: center;
+  width: 1.32em;
+  height: 0.9em;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+.nairaSign {
+  grid-area: 1 / 1;
+  font-size: 0.56em;
+  line-height: 1;
+  font-weight: var(--type-display-xl-weight);
+  letter-spacing: 0;
+  transform: translate3d(0, -160%, 0);
+}
+.nairaSign[data-on] {
+  transform: none;
+  animation: dropIn var(--duration-enter) var(--easing-brand) both;
+}
+.nairaSign[data-was] {
+  transform: translate3d(0, 160%, 0);
+  animation: dropOut var(--duration-enter) var(--easing-brand) both;
+}
+/* The pin pill (about): Chalk, the Live Pin, and its status word, which runs through all six once. */
+.pin {
+  gap: 0.1em;
+  padding-inline: 0.22em 0.32em;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+}
+.pinMark {
+  flex: none;
+  width: auto;
+  height: 0.62em;
+}
+.pinWords {
+  display: inline-grid;
+  font-size: 0.3em;
+  line-height: 1;
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+}
+.pinWord {
+  grid-area: 1 / 1;
+  text-align: start;
+  opacity: 0;
+  transform: translate3d(0, 40%, 0);
+  transition: opacity var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.pinWord[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- The note and its hand-drawn arrow, above the control (janeb: a small note, turned a little, the arrow down) ---- */
+.note {
+  --arrow-w: clamp(var(--space-10), calc(var(--hero-size) * 0.62), calc(var(--space-20) + var(--space-2)));
+  position: absolute;
+  right: calc(50% - var(--space-2));
+  bottom: calc(100% + var(--space-1));
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+.noteText {
+  width: max-content;
+  /* The room left of the control (set by the page), less the arrow and the gap. */
+  max-width: min(15em, calc(var(--note-room, 100vw) - var(--arrow-w) - var(--space-2)));
+  margin: 0;
+  padding-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--type-body-weight);
+  letter-spacing: 0;
+  text-align: end;
+  transform: rotate(-4deg);
+  animation: noteIn var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--step) * 9);
+}
+@media (min-width: 48rem) {
+  .noteText { font-size: var(--type-body-size); line-height: var(--type-body-line); }
+}
+@media (min-width: 64rem) {
+  .noteText { font-size: var(--type-lede-size); line-height: var(--type-lede-line); }
+}
+.arrow {
+  flex: none;
+  width: var(--arrow-w);
+  height: auto;
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  overflow: visible;
+}
+.arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--duration-enter) var(--easing-brand) forwards;
+  animation-delay: calc(var(--step) * 12);
+}
+.arrow path + path {
+  animation-delay: calc(var(--step) * 15);
+}
+
+/* ---- The one quiet line under the headline ---- */
+.line {
+  max-width: 30ch;
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  font-weight: var(--type-lede-weight);
+  animation: rise var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--step) * 11);
+}
+
+/* ---- The one primary action: the page's Signal button, its label rolling under the pointer ---- */
+.go {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--space-12) + var(--space-2));
+  margin-top: var(--space-8);
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-go-bg);
+  color: var(--color-action-go-fg);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-line);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  animation: rise var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--step) * 13);
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.go:hover { background: var(--color-action-go-pressed); }
+.go:active { transform: scale(var(--press-scale)); }
+.go:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+}
+
+/* ---- The ground: a few very faint, very large shapes from ARENA's world, in the chalk-line tone ---- */
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--color-line-chalk);
+  animation: fade var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc(var(--step) * 6);
+}
+.shape {
+  position: absolute;
+  overflow: visible;
+}
+.shape path,
+.shape rect,
+.shape line,
+.shape circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+/* Floodlight masts: a pole and a lamp head; the lamps light one by one when the switch goes on (the "lights on" moment). */
+.mastLeft { left: 4%; top: 46%; width: clamp(calc(var(--space-20) * 1.2), 11vw, calc(var(--space-20) * 2.2)); height: auto; }
+.mastRight { right: 5%; top: 18%; width: clamp(calc(var(--space-20) * 1.2), 12vw, calc(var(--space-20) * 2.4)); height: auto; }
+.shape .lamp {
+  fill: var(--color-line-strong);
+  stroke: none;
+  opacity: 0;
+  transition: opacity var(--duration-change) var(--easing-brand);
+  /* 30 ms apart: the list stagger (tokens.stagger.list), a fifth of the feedback duration. */
+  transition-delay: calc(var(--n, 0) * var(--duration-feedback) / 5);
+}
+.ground[data-on] .lamp { opacity: 1; }
+/* Tournaments: a bracket and a league table; the chosen format steps up a tone. */
+.formatShape {
+  transition: color var(--duration-change) var(--easing-brand);
+}
+.ground[data-format="knockout"] .bracketShape,
+.ground[data-format="league"] .tableShape { color: var(--color-line-default); }
+.bracketShape { left: 3%; top: 22%; width: clamp(calc(var(--space-20) * 2), 22vw, calc(var(--space-20) * 4.2)); height: auto; }
+.tableShape { right: 3%; top: 50%; width: clamp(calc(var(--space-20) * 2), 22vw, calc(var(--space-20) * 4.2)); height: auto; }
+/* About: three courts from above. */
+.courtA { left: -3%; top: 14%; width: clamp(calc(var(--space-20) * 2.2), 24vw, calc(var(--space-20) * 4.4)); height: auto; transform: rotate(-8deg); }
+.courtB { right: -2%; top: 8%; width: clamp(calc(var(--space-20) * 1.8), 18vw, calc(var(--space-20) * 3.4)); height: auto; transform: rotate(10deg); }
+.courtC { right: 12%; bottom: -10%; width: clamp(calc(var(--space-20) * 1.6), 16vw, calc(var(--space-20) * 3)); height: auto; transform: rotate(-4deg); }
+@media (max-width: 47.99rem) {
+  .hero { min-height: calc(100svh - var(--bar-h, calc(var(--space-16) + var(--space-2))) - var(--space-16)); }
+  .mastLeft { left: -8%; top: 70%; }
+  .mastRight { right: -6%; top: 2%; }
+  .bracketShape { left: -12%; top: 8%; }
+  .tableShape { right: -14%; top: 70%; }
+  .courtC { display: none; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, var(--space-6), 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wordUp {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: none; }
+}
+@keyframes grow {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes noteIn {
+  from { opacity: 0; transform: translate3d(calc(var(--space-12) * -1), 0, 0) rotate(-4deg); }
+  to { opacity: 1; transform: rotate(-4deg); }
+}
+@keyframes dropIn {
+  from { transform: translate3d(0, -160%, 0); }
+  to { transform: none; }
+}
+@keyframes dropOut {
+  from { transform: none; }
+  to { transform: translate3d(0, 160%, 0); }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person, .word > span, .slot, .noteText, .line, .go, .ground { animation: none; }
+  .arrow path { animation: none; stroke-dashoffset: 0; }
+  .nairaSign[data-on], .nairaSign[data-was] { animation: none; }
+  .pillFace, .pinWord, .swap > span, .knob, .knobDot, .track, .stripes, .dot, .lamp { transition: none; }
+}

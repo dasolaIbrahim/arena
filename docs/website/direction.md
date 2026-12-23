@@ -701,3 +701,131 @@ The frame and the home were built on 23 Dec between 00:45 and 08:15, after the o
 - **Share images:** not built. `scripts/build-share-images.mjs` renders the app's `/share-card` route into `out/s/<kind>/<id>/og.png`; the website needs a 1200 × 630 capture route per page and one step in that script.
 - `/website/` is noindex until launch; the coming-soon page stays the front door.
 - Players, Owners, Tournaments and About are in the menu and footer and show the 404 until they are built.
+
+## 21 · The four pages (23 Dec 2026): Players, Arena owners, Tournaments, About
+
+Built on 23 Dec after the owner's notes of 09:34 (janeb's hero for "the pages for each user groups"), the bungee note (take what fits; its menu belongs to the frame) and the notes of 10:42 to 10:49 (no lone short words, the invite figures, Host a tournament, core values on About, every product screen animated). Local: `/website/players/`, `/website/owners/`, `/website/tournaments/`, `/website/about/` (add `?splash=0` to skip the loader); the parts are at `/kitchen-sink#website-pages` and in Floodlight under Website pages. Where this section and §8 or §19.5 disagree, this one wins.
+
+### 21.1 Where it lives
+
+- **Routes:** `apps/web/app/website/{players,owners,tournaments,about}/page.tsx`, each a title, a description and its page.
+- **Pages and parts:** `apps/web/features/site/pages/`: `Players`, `Owners`, `Tournaments`, `About`; `Heroes.tsx` with `hero.module.css` (the janeb hero and its parts); `parts.tsx` (heads, phones, browsers, the note, stacking cards, the lay-flat screen, the choice pill, rolling figures, the secondary pill, the questions, the closing); `money.tsx` (the refund dial, the escrow line); `play.tsx` (bracket, table, results card, type rows, awards); `flows.ts` (each product shot's frames and taps); `pages.module.css`.
+- **Screens:** `public/website/screens/`: every product shot on these pages is two or three stills of one flow from the prototype (`pl-times`, `pl-times-2`, `pl-times-3`), phones at 390 and 780 px, the web dashboard at 960 and 1600 px, played by the shared `LiveScreen` (§21.8).
+- **Words:** `packages/copy/src/site.ts`: `players`, `owners`, `tournaments`, `about` and `pagesUi` (the hero words, notes and the parts' small labels). Mirrored in `content.md`.
+- **Kit:** `apps/web/app/kitchen-sink/WebsitePages.tsx`: each hero with its live control and a replay, and every new part.
+
+### 21.2 The hero, cloned from janeb
+
+One hero for the four pages, in janeb's order, with ARENA's words, type and controls. The headline is the focal point, the line supports it, the page's one Signal button sits under it, and everything else is quieter and kept clear of the words (coordinator, 10:37).
+
+| janeb's part | Ours | Players | Arena owners | Tournaments | About |
+|---|---|---|---|---|---|
+| The profile pill: a face in a circle, a name, a role, a dot on the rim | `PersonPill`: a face in a circle, or a place in an Arch, with the Live dot on the rim | Tobi Adeyemi · Player · Surulere (the prototype's player), lit | Legends Court · Pitch A · Surulere, lit when the switch is on | None (the format is the story) | None (the pin pill is in the line) |
+| A small turned note with a hand-drawn arrow pointing at the control | `Note`: Sora 400, 14 to 20 px by width, turned 4°, sliding in, its arrow drawing itself in (stroke offset, 400 ms) | Flip it on, watch the lights | Flip it on, open for bookings | Flip it, pick a format | None |
+| A two-line headline mixing a light and a heavy weight | Sora 400 and Sora 800 (the brand's set; janeb's hairline weight is not used), capitals, 64 to 120 px from 768 px, 32 to 44 px on phones, every row on one line down to 360 px (Tournaments' first row stacks on phones) | LIGHTS · switch · ON / **PLAY** · 7 pm pill · TONIGHT | GO · switch · LIVE / **PAID** · naira chip · DAILY | LEAGUE · switch · KNOCKOUT / **NEAR** YOU | THE **HOME** OF / LOCAL · pin pill · SPORT |
+| A real toggle inside the line, with stripes when on | `BigSwitch` at type size, `role="switch"`, Space and Enter, hatched stripes in the canvas tone when on (stripes, not a gradient) | Floodlights: the masts behind light up | Live: the naira chip drops ₦12,500 and the arena's dot lights | Knockout: LEAGUE and KNOCKOUT trade weight (both weights stacked, so the width never jumps) and the shape behind steps up a tone | None |
+| A pill or picture inside the line | `SlotPill`, `NairaChip`, `PinPill`, growing in from half size after the word before | The slot: 7 pm, then Booked as the entrance lands, then It's on (Live) when the lights are on | ₦12,500, dropping in from above each time the switch goes on | None | The Live Pin; hover replays its pulse |
+| Words rising out of the line one by one | Each word from its own mask, one step (75 ms) after the last; the controls grow in, the note slides in, the line rises | Same on all four | | | |
+| Pinwheels that spin when the toggle is on, and a gentle sway | Not cloned as is: the switch lights ARENA's own floodlights instead | | | | |
+| One quiet line and a button | The page's line (Sora 400, 20) and the one Signal pill, label rolling | Get the app | List your arena | Get the app | Get the app |
+| A plain ground with faint shapes | Black, with a few very large shapes from ARENA's world in the chalk-line tone, far behind and clear of the words | Floodlight masts | Floodlight masts | The league table or the bracket, by the switch | Courts from above |
+
+Reduced motion: every word, control and note is shown and still; the slot reads Booked, the naira chip shows, the pin is lit.
+
+### 21.3 Players
+
+| Section | Focal point | Supporting | Structure and balance | Surprise | Finishing touches | Background | From |
+|---|---|---|---|---|---|---|---|
+| Hero | LIGHTS ON / PLAY TONIGHT with the switch and the slot pill | The player pill, the note, the line, Get the app | Centred stage | Flip the switch: the floodlights light and the slot goes Live | Keyboard switch; reduced motion all shown | Black, floodlight masts in chalk line | janeb |
+| How it works: Find · Book · Pay · Check in | The card in front, with its moving screen | Step number, headline, line, the items | Sticky heading and note left, cards right, from 1024 px; one column below | The cards pin one over the other; the one underneath steps back and dims as it is covered | "Step 1 of 4" for screen readers; no stepping back with reduced motion | Black; raised cards | janeb (stacking cards, "keep scrolling, they stack") |
+| Book it for your team | The checkout screen | The Just me · Your team choice | Copy and choice left, phone right | The choice swaps the screen behind it (the checkout, then the team share) | A real radio group with arrow keys | Surface base band | funky-elements (click swap) |
+| See your refund first | The refund, in naira | The arena's rule (Flexible · Moderate · Strict), the four rows | Copy left, the dial right | Pick a rule and the sums roll to the new refund, digit by digit | The prototype's own rule and numbers (₦12,875 paid, 6 hours before); tabular figures | Black; a raised card | arena-theta-plum (the refund slider); okayish, milastone (counters) |
+| Earn your badges | The trophy cabinet screen | The Tap to flip button | Copy left, phone right | Tap and the phone turns over to the player card | `aria-pressed`; both faces have alt text | Surface base band | The app's own card flip |
+| Join or start a tournament | The tournaments screen | Line and a pill | Copy left, phone right | The phone leans to the pointer while its flow plays | Label roll on the pill | Black | The site's Tilt (no single studio reference); joyful-studies (the pill) |
+| Bring your people | The two ₦1,000 figures | Their labels, the invite screen | Figures in two columns, each fitted to its own column; phone right | The figures roll up from nothing as they come in | Tabular figures, a gap of at least 24, no supporting line repeating the labels (owner, 10:46) | Surface base band | okayish, milastone (counters) |
+| Good to know | The questions | The heading and a help link held on the left | Two columns from 1024 px | Answers open in place | The site's `Faq`, buttons that open in place | Black | bungee (two-column FAQ) |
+| Tap the green dot | The headline | The line, the one Signal pill, the note | Pin-framed photo left, copy right | The pill leans to the pointer and ripples; the Pin frame drifts | The header's pill stays away while this is in view | Black; the Pin frame | Brand book; the site's Magnetic and Ripple; nightfold (depth) |
+
+### 21.4 Arena owners
+
+| Section | Focal point | Supporting | Structure and balance | Surprise | Finishing touches | Background | From |
+|---|---|---|---|---|---|---|---|
+| Hero | GO LIVE / PAID DAILY with the switch and the naira chip | The arena pill, the note, the line, List your arena | Centred stage | Flip it on: ₦12,500 drops in and the arena's dot lights | Keyboard switch | Black, floodlight masts | janeb |
+| Fill your arenas | The arenas dashboard | Your arena as players see it, on a phone in front | Heading, then the two screens overlapping | The dashboard lies back and stands up to face you as it scrolls in | Flat with reduced motion | Black | loop-launch, getpixl |
+| How it works: Live · NIN · Today · Calendar · Payment link | The card in front | Step, headline, line, items | As on Players; the NIN and calendar cards are wide (laptop screens) | Stacking | No review anywhere: live at once, NIN checked on the spot | Black; raised cards | janeb |
+| Set your own rules | The refund your player sees | Your rule, the rows | Copy left, the dial right | The sums roll when the rule changes | Same dial as Players, the owner's words | Surface base band | arena-theta-plum; okayish, milastone |
+| Every naira, tracked | The escrow line: Paid online · Held by ARENA · Game played · Paid to your bank | The payouts screens, laptop and phone | Line over the two screens | The line fills step by step as it comes in; the laptop rises in and the phone leans to the pointer | Paystack only, paid daily | Black | The brand's progress hairline; the site's Reveal and Tilt |
+| Host a tournament | The new-tournament screen | A compact live bracket under it | The headline has its own column; the screen and bracket stack in theirs (owner, 10:46: text never under a visual) | The screen plays its flow (Basics, then Format); the bracket rises in after it, its live game pulsing | Names wrap to two lines, then an ellipsis; scores right-aligned in tabular figures, inside their cell | Surface base band | The site's Reveal; the brand's Live dot |
+| Reviews · Numbers · Verified · Refer · Two screens | Five cards, each with its screen | Headline and line per card | janeb's bento: 7 and 5 columns, then three of 4; the laptop and phone of the last card share one cell, so neither reaches over its words | The cards rise in one after another; every screen plays its flow | Each card is its own labelled region | Black; raised cards | janeb (bento) |
+| Good to know | The questions (online-only payments, daily payouts, no review) | Heading and help link held left | Two columns | Answers open in place | | Black | bungee |
+| List your arena | The headline | Line, the Signal pill, the note | As on Players, the courts from above in the Pin | As on Players | | Black; the Pin frame | Brand book |
+
+### 21.5 Tournaments
+
+| Section | Focal point | Supporting | Structure and balance | Surprise | Finishing touches | Background | From |
+|---|---|---|---|---|---|---|---|
+| Hero | LEAGUE · KNOCKOUT / NEAR YOU around the format switch | The note, the line, Get the app | Centred stage | Flip it: the two words trade weight and the table behind becomes a bracket | Keyboard switch; widths never jump | Black, the format's shape in chalk line | janeb |
+| Join in a few taps | The tournament screen | The steps as a list | Copy left, phone right | The screen plays the join flow (the tournament, then Join) | | Black | LiveScreen |
+| Follow every score | The live bracket (Ikoyi Padel Open semi-finals) | The finished league table (Ikeja Winter League) | Two cards side by side, stacked on phones | The two cards rise in one after the other; the live game carries the Live symbol, pulsing, and its word | The bracket scrolls sideways inside its card if it must, and takes focus for the keys | Surface base band | The site's Reveal; the brand's Live dot |
+| Start your own | Who it's for, in big type rows | The Tournaments tab, then Start one | Rows left, phone right | Under the pointer a Chalk fill rises behind the row, its word turns Black and slides over, and its icon comes in | Pointer devices only; still with reduced motion | Black | rotating-face, cursr (big type rows) |
+| League or knockout | The two format cards | Each card's line | Two cards | Each card draws its shape in chalk line as it comes in | | Surface base band | The brand's line illustration |
+| Host one at your arena | The new-tournament screen on a laptop | Line and a light pill | Copy left, screen right | The screen lies back and stands up | | Night (the page's one Night panel) | loop-launch, getpixl |
+| Share the bracket | The results card | The line | Copy left, card right | The card leans to the pointer | Every share carries its design (the card is the share) | Black | The site's Tilt |
+| Win the accolades | The awards list | The trophy screen (a new badge, then the cabinet) | List left, phone right | The rows rise in one after another | Hairline rows; the app's own award names | Surface base band | janeb (awards list) |
+| Get in the game | As on Players | | | | | Black; a hoop at night in the Pin | Brand book |
+
+### 21.6 About
+
+| Section | Focal point | Supporting | Structure and balance | Surprise | Finishing touches | Background | From |
+|---|---|---|---|---|---|---|---|
+| Hero | THE HOME OF / LOCAL · pin · SPORT | The line, Get the app | Centred stage | The Live Pin grows into the line and pulses; hover replays it | Reduced motion: lit and still | Black, courts from above in chalk line | janeb |
+| Get more people playing | The purpose in janeb's mixed-weight statement | The headline above it | Centred, one column | The lines rise from their masks | | Black | janeb |
+| The rules we play by (core values) | Six value names in capitals | The dark tile with a Chalk glyph and one short line each | The heading held on the left, the six rows on the right (one column on phones) | Each name rises letter by letter as its row comes in; under the pointer the other rows step back to Stone | Names are real h3s (the letters are hidden from screen readers); reduced motion shows them standing | Night (the page's one Night panel) | bungee (big links rising, two columns); milastone (per letter); sherbet, nightfold (rows stepping back) |
+| Starting in Lagos | A moving strip of shaped windows (Arch and rounded) with the brand book's photos | The headline and line | Full-width strip under the head | The strip moves left at one steady speed and pauses under the pointer | Its own pause button; still and wrapped with reduced motion | Surface base band | bungee (moving strip) |
+| How we play fair | Three cards: the price, the refund and a strike | The prototype's own sums (₦12,875 total; the refund 6 hours before) and the strike screen | Three cards | The cards rise in one after another; the strike screen plays its flow | Real numbers from the prototype's rules only | Black | The site's Reveal; LiveScreen |
+| One app, two sides | Two cards, players and arena owners, each with its screen | The page's name and an arrow | Two cards side by side | Under the pointer the screen slides and grows a little, the arrow moves, and the View cursor follows | The whole card is one link | Surface base band | janeb (project cards); extended-moment, cursr (label cursor) |
+| Say hello | The contact pill | Copy the email, Based in Lagos, Nigeria | Centred | Copy changes to Copied | A live region says Copied | Black | janeb (contact pill) |
+| Tap the green dot | As on Players | | | | | Black; the Pin frame | Brand book |
+
+The values (owner, 10:47: "add core values to about us page") come only from the brand book's voice, the strategy's principles and the locked decisions; no claim or number is new. No surprises: the exact price and refund, before you pay. Paid online: every booking, through Paystack, when it's made. Held until played: owners are paid every day, after the game. Live at once: what an owner adds goes live straight away. One clear action: one main button on every screen. Fair by design: strikes and refunds show the evidence.
+
+### 21.7 Effects and their references
+
+| Effect | Where | Cloned from | Ours |
+|---|---|---|---|
+| Words rising one by one around a live toggle and pill | The four heroes | janeb | 75 ms apart, 400 ms each; controls from half size; the note slides in, its arrow draws |
+| The note with a hand-drawn arrow | Heroes, the stacking intro | janeb | Stroke offset to 0, 400 ms |
+| Stacking cards | Players, Owners | janeb ("keep scrolling, they stack") | Sticky cards, the one underneath scaled back and dimmed by how much it is covered, scroll-linked, from 1024 px |
+| Bento | Owners | janeb | 7 and 5 columns over three of 4; the cards rise in one after another |
+| Awards list, project cards, contact pill, mixed-weight statement | Tournaments, About | janeb | Hairline rows; cards whose screen moves under the pointer; a pill that copies; Sora 800 over Sora 400 |
+| Two-column questions | Players, Owners | bungee ("FAQ.") | The heading and help link held while the answers scroll |
+| Moving strip of shaped windows | About | bungee | One steady speed, pauses under the pointer, with a pause button |
+| Names rising letter by letter | About values | bungee (big links); milastone (per letter) | 12.5 ms a letter, rows 75 ms apart, 400 ms |
+| The other rows stepping back | About values | sherbet, nightfold | Stone, 150 ms |
+| A screen lying back and standing up | Owners, Tournaments | loop-launch, getpixl | Scroll-linked, flat when still |
+| The refund dial | Players, Owners | arena-theta-plum (the owner's refund slider) | Three rules, the prototype's own sums |
+| Rolling figures | The refund dials, the invite | okayish, milastone | Digit strips, rightmost first |
+| Big type rows | Tournaments | rotating-face, cursr | Capitals, hairlines between; a Chalk fill rises behind the row under the pointer |
+| Click swap | Players' team choice | funky-elements | The screen behind the choice swaps, 250 ms |
+| Secondary pill filling Chalk | Every page | joyful-studies (the home's) | 250 ms, label rolling |
+| Product screens that play their flow | Every product shot | The coordinator's `LiveScreen` (owner, 10:48: "make sure the screen is animated.. simplicity is key here") | Two or three stills of one flow, a tap where the next screen is opened, then rest |
+
+### 21.8 Fit, wrap and product screens
+
+- **No lone short words** (owner, 10:43). Headlines are balanced and paragraphs pretty (`globals.css`). Each section headline, and each stacking card's and bento card's title, is sized to its own column with a container query: `min(the role's size, 100cqi / its longest line in em)`, the width measured from Sora 800 capitals, so the longest line fits whole and no title runs past two lines (the calendar card's ran to four at 1440 px). The smallest this makes any title is 20.6 px (the calendar card at 1024 px). In the words, every "a", "an", "the", "of", "to", "in", "or", "on", "at", "by", "as" and "no" is tied to the next word with a no-break space, and times and units to their numbers (7 pm, 6 hours).
+- **Figures** fit their own column (`23cqi`, at most 56 px), tabular, nowrap, 24 px apart at least.
+- **Bracket cells:** a name gets two lines at most and then an ellipsis; the score never shrinks, sits right-aligned in tabular figures, inside the cell.
+- **Text never sits under a visual.** Where a headline met a screen, the two now stack or take their own columns; the bento's last card holds its laptop and phone in one grid cell, so the phone no longer reaches over the card's words (it did at 1024 px).
+- **The refund rule's names** (Flexible · Moderate · Strict) take the label size on phones up to 400 px, so Moderate stays inside its third.
+- **The closing button** is the same one-line Signal pill as the hero's (the 160 px green circle is gone: a large Signal fill and a label that broke onto two lines).
+- **Product screens** (`flows.ts`): every shot names its flow, two or three stills captured from the prototype at the same sizes, and where the next screen is opened. `LiveScreen` holds each still about 2.4 s, shows the tap, slides to the next, plays twice and rests on the first; it pauses off screen and under the pointer, and reduced motion or Save-Data shows the first still only.
+
+### 21.9 Questions for the owner
+
+1. **The players' pill** says Player · Surulere for the prototype's player (Tobi Adeyemi); the photo is the brand book's ball-head shot. Keep a named player, or show a role only?
+2. **janeb's pinwheels and sway** are left out; the switch lights ARENA's floodlights instead. Keep it so?
+3. **Light weight:** janeb's light words are set in Sora 400, the brand's reading weight, not a hairline. Or all 800?
+4. **WhatsApp:** the contact pill sends people to Help & support in the app, because there is no public number yet.
+5. **Two product shots are weak:** the payment-link flow ends on a small change (Copy link), and the NIN flow's three stills come from the studio's phase 11 shots, because the live wizard needs a real NIMC answer.
+6. **"Launching in Lagos"** still sits under the closing button on these pages, though it left the footer. Keep it there or drop it too?
+7. **The values** are written from the locked decisions; please approve the six names and lines.

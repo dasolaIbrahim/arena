@@ -23,6 +23,7 @@ import { SplashKit } from "./Splash";
 import { TeamsKit } from "./Teams";
 import { WalkthroughKit } from "./Walkthrough";
 import { WebsiteKit } from "./Website";
+import { WebsitePagesKit } from "./WebsitePages";
 import s from "./ks.module.css";
 
 import { KS_SECTIONS as NAV } from "./sections";
@@ -32,6 +33,7 @@ const SECTIONS: Record<(typeof NAV)[number][0], () => ReactNode> = {
   status: () => <Feedback />, arenas: () => <Arenas />, booking: () => <Bookings />, chrome: () => <Chrome />, splash: () => <SplashKit />, walkthrough: () => <WalkthroughKit />, owner: () => <Owner />,
   community: () => <Community />, teams: () => <TeamsKit />, referral: () => <ReferralKit />, admin: () => <AdminKit />, push: () => <PushKit />, help: () => <HelpKit />, live: () => <Live />,
   website: () => <WebsiteKit />,
+  "website-pages": () => <WebsitePagesKit />,
 };
 export type KsSection = keyof typeof SECTIONS;
 

@@ -184,9 +184,9 @@ URL `/website/players/` · SEO title: For players · ARENA · Description: Find 
 
 **1. hero**
 
-- Headline: **PLAY TONIGHT, NEAR YOU**
+- Headline: **LIGHTS ON, PLAY TONIGHT**
 - Line: Find a court, book a slot, check in and play.
-- Buttons: [Get the app](/coming-soon/)  [See how it works](#how)
+- Buttons: [Get the app](/coming-soon/)
 - Screens:
   - `/phone/home` — Home: your next game, then Live now and Near you
 
@@ -245,7 +245,7 @@ URL `/website/players/` · SEO title: For players · ARENA · Description: Find 
 - Headline: **EARN YOUR BADGES**
 - Line: A score that only goes up, a trophy cabinet and a player card.
 - Screens:
-  - `/phone/trophies` — The trophy cabinet: earned and locked badges
+  - `/phone/trophies` — A new badge, then the trophy cabinet: earned and locked badges
   - `/phone/player-card` — The player card: rating, form and best awards
 
 **9. tournaments**
@@ -259,7 +259,6 @@ URL `/website/players/` · SEO title: For players · ARENA · Description: Find 
 **10. invite**
 
 - Headline: **BRING YOUR PEOPLE**
-- Line: ₦1,000 off their first game. ₦1,000 for you when they play it.
 - Screens:
   - `/phone/invite` — Your code, Share your invite, and Invited · Played · Earned
 
@@ -293,9 +292,9 @@ URL `/website/owners/` · SEO title: For arena owners · ARENA · Description: L
 
 **1. hero**
 
-- Headline: **FILL YOUR ARENA EVERY NIGHT**
+- Headline: **GO LIVE, PAID DAILY**
 - Line: Bookings, walk-ins and payouts in one place.
-- Buttons: [List your arena](/coming-soon/)  [See how it works](#how)
+- Buttons: [List your arena](/coming-soon/)
 - Screens:
   - `/m/` — Overview: Bookings today, Fill rate, today's lanes and Needs you
 
@@ -418,7 +417,7 @@ URL `/website/owners/` · SEO title: For arena owners · ARENA · Description: L
   - **What ID do I need?** — Your NIN, checked with NIMC on the spot, and a photo of your ID.
   - **I have three pitches. What do I do?** — List each as its own arena. They can share a venue name and address.
   - **Can I take phone bookings?** — Yes. Add a call or a walk-in in seconds, and send a payment link on WhatsApp.
-  - **How do players pay?** — Online with Paystack, or at your arena if you allow it. You choose per arena.
+  - **How do players pay?** — Online with Paystack, when they book. Every arena works the same way.
   - **What if I cancel on a player?** — They get a full refund and you pay the Paystack fee.
 - Buttons: [Owner help](/website/help/owners/)
 - Screens:
@@ -439,9 +438,9 @@ URL `/website/tournaments/` · SEO title: Tournaments · ARENA · Description: J
 
 **1. hero**
 
-- Headline: **TOURNAMENTS NEAR YOU**
-- Line: Join one, or start your own.
-- Buttons: [Get the app](/coming-soon/)  [See how it works](#how)
+- Headline: **LEAGUE OR KNOCKOUT, NEAR YOU**
+- Line: Join a tournament, or start your own.
+- Buttons: [Get the app](/coming-soon/)
 - Screens:
   - `/phone/tournaments` — The Tournaments tab: Open to join, Happening now, Finished
 
@@ -452,7 +451,7 @@ URL `/website/tournaments/` · SEO title: Tournaments · ARENA · Description: J
 - Items: Team name · Captain · Pay
 - Note: If the organiser cancels, you get a full refund.
 - Screens:
-  - `/phone/tournaments/t_1` — A tournament: format, dates, entry fee, prize, spots left and Join
+  - `/phone/tournaments/t_2` — A tournament open to join: format, dates, entry fee and prize, then Join
 
 **3. follow**
 
@@ -469,7 +468,7 @@ URL `/website/tournaments/` · SEO title: Tournaments · ARENA · Description: J
 - Line: For the office, your friends, a school or a college.
 - Items: Workplace · Friends · School · College · Other
 - Screens:
-  - `/phone/tournaments/new` — Start one: Who's playing, Pick the game, Where and when, Who can join
+  - `/phone/tournaments` — The Tournaments tab, then Start one: Who's playing
 
 **5. formats**
 
@@ -503,7 +502,7 @@ URL `/website/tournaments/` · SEO title: Tournaments · ARENA · Description: J
 - Line: Earn them on the pitch. Share them anywhere.
 - Items: Player of the match · Top scorer · Clean sheets · Champions
 - Screens:
-  - `/phone/trophies` — Accolades in the trophy cabinet
+  - `/phone/trophies` — A new badge, then Accolades in the trophy cabinet
 
 **9. cta**
 
@@ -522,6 +521,7 @@ URL `/website/about/` · SEO title: About · ARENA · Description: ARENA is the 
 
 - Headline: **THE HOME OF LOCAL SPORT**
 - Line: ARENA helps people in Lagos find a game, book a slot and play.
+- Buttons: [Get the app](/coming-soon/)
 - Screens:
   - `/phone/walkthrough` — The Welcome: There's a game near you
 
@@ -532,14 +532,26 @@ URL `/website/about/` · SEO title: About · ARENA · Description: ARENA is the 
 - Screens:
   - `/phone/explore` — The map: every arena near you, the live ones lit
 
-**3. lagos**
+**3. values**
+
+- Headline: **THE RULES WE PLAY BY**
+- Line: What ARENA runs on.
+- Cards:
+  - **No surprises** — The exact price and refund, before you pay.
+  - **Paid online** — Every booking, through Paystack, when it's made.
+  - **Held until played** — Owners are paid every day, after the game.
+  - **Live at once** — What an owner adds goes live straight away.
+  - **One clear action** — One main button on every screen.
+  - **Fair by design** — Strikes and refunds show the evidence.
+
+**4. lagos**
 
 - Headline: **STARTING IN LAGOS**
 - Line: Prices in naira. Payments with Paystack. Areas you know.
 - Screens:
   - `/phone/explore` — Explore: arenas by area, with prices in naira
 
-**4. fair**
+**5. fair**
 
 - Headline: **HOW WE PLAY FAIR**
 - Line: Clear money, and a fair deal for both sides.
@@ -551,7 +563,7 @@ URL `/website/about/` · SEO title: About · ARENA · Description: ARENA is the 
   - `/phone/checkout` — Checkout: the breakdown and the cancel policy
   - `/phone/strike/booking_noshow` — A strike, with Dispute this strike
 
-**5. groups**
+**6. groups**
 
 - Headline: **ONE APP, TWO SIDES**
 - Line: Players find the game. Arena owners fill the pitch.
@@ -560,7 +572,7 @@ URL `/website/about/` · SEO title: About · ARENA · Description: ARENA is the 
   - `/phone/home` — The player's Home
   - `/phone/today` — The owner's Today, in the Dugout chrome
 
-**6. contact**
+**7. contact**
 
 - Headline: **SAY HELLO**
 - Line: Chat on WhatsApp or email help@arena.ng.
@@ -568,7 +580,7 @@ URL `/website/about/` · SEO title: About · ARENA · Description: ARENA is the 
 - Screens:
   - `/phone/profile` — Help & support: Chat on WhatsApp and Email us
 
-**7. cta**
+**8. cta**
 
 - Headline: **TAP THE GREEN DOT**
 - Line: Get the app and find a game near you.
@@ -576,6 +588,21 @@ URL `/website/about/` · SEO title: About · ARENA · Description: ARENA is the 
 - Note: Launching in Lagos
 - Screens:
   - `/phone/home` — Home with a Live pin
+
+### Words for the four pages' parts (`site.pagesUi`, 23 Dec 2026)
+
+- **Hero headlines** are drawn word by word around a live control; each page's `hero.headline` above is the h1 that says them for screen readers.
+  - Players: LIGHTS · [Floodlights switch] · ON / PLAY · [the slot: 7 pm, then Booked, then It's on] · TONIGHT. Note: Flip it on, watch the lights. Pill: the player, Player · their area.
+  - Arena owners: GO · [Live switch] · LIVE / PAID · [₦12,500] · DAILY. Note: Flip it on, open for bookings.
+  - Tournaments: LEAGUE · [Knockout switch] · KNOCKOUT / NEAR YOU. Note: Flip it, pick a format.
+  - About: THE HOME OF / LOCAL · [the Live Pin] · SPORT.
+- **Stacking cards:** How it works · They stack as you scroll · "Step 1 of 4" (screen readers only).
+- **Players:** If you cancel 6 hours before · The arena's rule · ₦1,000, Off their first game · ₦1,000, For you when they play it (the two figures replace the invite's old line, owner 10:46).
+- **Arena owners:** If a player cancels 6 hours before · Your rule · Paid online · Held by ARENA · Game played · Paid to your bank · On your phone · On your laptop.
+- **Tournaments:** Results · Champions.
+- **About:** Copy · Copied · Email · WhatsApp, In the app, under Help & support · Based in, Lagos, Nigeria.
+- **No lone short words** (owner, 10:43): in `site.ts`, every "a", "an", "the", "of", "to", "in", "or", "on", "at", "by", "as" and "no" on these four pages is tied to the next word with a no-break space (`\u00a0`), and each time or unit to its number (7 pm, 6 hours); this file shows plain spaces. Words the pages take from the app's own copy (the awards, the refund rule's line) are tied as they are drawn (`tie()` in `features/site/pages/parts.tsx`).
+- **The core values** (owner, 10:47: "add core values to about us page") are built only from the brand book's voice, the strategy's principles and the locked decisions; nothing in them is a new claim.
 
 ## Help centre
 
