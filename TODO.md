@@ -3,6 +3,7 @@
 Every request from the owner goes here the moment it's given, in their words, with the date. It stays under Open until it's done and reported.
 
 ## Open
+- **Update the handover PDF when the website work is done (23 Dec 2026, 11:55):** "update handoveer PDF when done". Open: once both agents' work is landed and checked, the handover docs take the loader (Splash `progress`, the floodlights), `LiveScreen`, the balanced-headline rule, the website's pages and the glass ring; then rebuild with `node scripts/build-handover-pdf.mjs` and copy it to ~/Downloads/ARENA-Handover.pdf.
 - **Interesting elements in every home headline (23 Dec 2026, about 11:19):** "the rest of the display texts accross the rest of the landing page of arena website should also have some interesting elements" (with "Booking rules, in numbers", "From phone to pitch", "The whole game in one app" and the words-and-pills reference). Open: the landing agent gives every display headline on the home page one or two meaningful inline elements in the hero's grammar.
 - **More space between the menu rows (23 Dec 2026, about 11:16):** "increase the spacing between each menu" (the website's menu page). Open: the landing agent opens the rows up.
 - **A switch in the home hero (23 Dec 2026, about 11:16):** "add a switch to the landing page hero also" (the switch from the Players hero). Open: the landing agent adds the same switch among the headline's words and pills.
