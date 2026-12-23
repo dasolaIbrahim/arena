@@ -1,0 +1,12 @@
+/* The kit's Walkthrough previews: the stage at its own width, the progress bars stacked, and the story's timeline.
+   Tokens only; solid tones. */
+.frame { width: 100%; max-width: 520px; margin: 0 auto; }
+.live { display: grid; gap: var(--space-4); width: 100%; }
+.bar { display: grid; gap: var(--space-4); width: 100%; max-width: 420px; }
+.bars { display: grid; gap: var(--space-2); width: 100%; max-width: 420px; }
+.timeline { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; width: 100%; }
+.timeline li { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: var(--space-4); align-items: baseline; }
+.when { color: var(--color-text-secondary); }
+@media (max-width: 599px) {
+  .timeline li { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+}

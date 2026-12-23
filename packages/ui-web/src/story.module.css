@@ -1,0 +1,17 @@
+/* StoryProgress: one segment per scene. The bar is 4 px (--space-1); the touch target is the full 44 px row. Flat tones, no
+   gradient. The fill moves on transform only, in a straight line (a progress bar is a clock, not a gesture). */
+.root { display: flex; align-items: center; gap: var(--space-1_5); width: 100%; }
+.seg { flex: 1; min-width: 0; display: flex; align-items: center; height: var(--layout-tap-target-min); padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: inherit; font: inherit; cursor: default; }
+button.seg { cursor: pointer; }
+button.seg:focus-visible { outline: var(--border-focus) solid var(--color-line-focus); outline-offset: 2px; }
+.bar { display: block; width: 100%; height: var(--space-1); overflow: hidden; border-radius: var(--radius-pill); background: var(--color-line-strong); transition: background-color var(--duration-feedback) var(--easing-brand); }
+button.seg:hover .bar { background: var(--color-text-tertiary); }
+.fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--color-text-primary); transform: scaleX(0); transform-origin: left center; }
+.full { transform: scaleX(1); }
+.running { animation: story-fill var(--story-ms) var(--easing-linear) forwards; }
+.paused .running { animation-play-state: paused; }
+@keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Reduced motion: no autoplay, so the open segment is just full. */
+@media (prefers-reduced-motion: reduce) {
+  .running { animation: none; transform: scaleX(1); }
+}

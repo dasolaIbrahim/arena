@@ -1,0 +1,185 @@
+/* The owners' walkthrough (owner, 23 Dec 2026, 02:24: "add walkthrough screen after the splash screen"). On a laptop the words
+   sit beside the stage; under 900 px the stage sits above them, and the one main button goes to the bottom of the screen.
+   Tokens only; spacing is the mature open scale (pair 6 · item 12 · group 24 · block 32 · section 48). Flat tones, no
+   gradient, no glow, no scrim. Motion is transform and opacity on the one easing at 150 / 250 / 400 ms. Signal is the one
+   main button and the live dot. */
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.secondary { color: var(--color-text-secondary); }
+
+/* ── The page: progress, the words and the buttons on the left, the stage on the right */
+.walk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--layout-stack-group);
+  padding-bottom: var(--space-20);
+}
+.left { display: contents; }
+.progress { order: 0; }
+.stageWrap { order: 1; touch-action: pan-y; transition: opacity var(--duration-feedback) var(--easing-brand); }
+.stageWrap[data-fading] { opacity: 0; }
+.words { order: 2; display: grid; gap: var(--layout-stack-item); align-content: start; }
+.words h1, .words p { margin: 0; }
+.headline { outline: none; min-height: var(--type-display-m-line); }
+.line { color: var(--color-text-secondary); max-width: 28em; text-wrap: pretty; }
+.swap { display: block; animation: swap var(--duration-enter) var(--easing-brand) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(var(--space-2)); } }
+.login { display: flex; align-items: center; min-height: var(--layout-tap-target-min); visibility: hidden; opacity: 0; transition: opacity var(--duration-change) var(--easing-brand); }
+.login[data-on] { visibility: visible; opacity: 1; }
+.quietLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-tap-target-min);
+  padding: 0;
+  border-radius: var(--radius-xs);
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--duration-feedback) var(--easing-brand);
+}
+.quietLink:hover { text-decoration-color: currentColor; }
+.quietLink:focus-visible { outline: var(--border-focus) solid var(--color-line-focus); outline-offset: 2px; }
+
+/* The buttons: Back and Next. On the last scene Next becomes the one main button (Signal), the same element, so focus stays. */
+.controls { order: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.off { visibility: hidden; }
+
+/* ── The stage: one panel one tone up from the canvas, a column of 320 px at most in the middle */
+.stage {
+  --col-w: min(calc(100% - var(--space-12)), 320px);
+  --col-h: 336px;
+  --row-h: calc(var(--space-12) + var(--space-2));
+  --top: calc(var(--row-h) + var(--space-3));
+  /* Delays are built from the motion tokens: a beat (400), a half beat (250), a step between rows (150), a long beat (1000). */
+  --beat: var(--duration-enter);
+  --half: var(--duration-change);
+  --step: var(--duration-feedback);
+  --long: var(--duration-reveal);
+  position: relative;
+  height: calc(var(--col-h) + var(--space-12));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-base);
+  isolation: isolate;
+}
+.col { position: absolute; top: 50%; left: 0; right: 0; width: var(--col-w); height: var(--col-h); margin: calc(var(--col-h) / -2) auto 0; }
+
+/* One transition for everything on the stage: opacity 250, transform 400, the one easing. --d is each element's delay in the
+   scene it enters (set below); --i is a row's place in its list. */
+.pinbox, .stack, .card, .row, .fig {
+  transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-enter) var(--easing-brand);
+  transition-delay: var(--d, 0s);
+}
+
+/* The head: the Live Pin, the arena's line, and its status badge. */
+.head { position: absolute; top: 0; left: 0; right: 0; height: var(--row-h); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.pinbox { display: grid; opacity: 0; transform: translateY(calc(var(--space-4) * -1)); }
+.cell { display: grid; }
+.headText { display: grid; gap: var(--layout-stack-pair); min-width: 0; }
+.stack { --d: 0s; grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; opacity: 0; white-space: nowrap; }
+.n2 { overflow: hidden; text-overflow: ellipsis; display: block; }
+.stage:not([data-scene="idle"]) .pinbox { opacity: 1; transform: none; }
+.stage[data-scene="0"] .pinbox { --d: var(--beat); }
+/* A pin leaves only once the next one is fully on top of it, so the pin never blinks; a label leaves first and the next
+   one comes in after the pin has changed, so two words are never on screen at once. */
+.p_a, .p_b, .p_l { --d: calc(var(--beat) + var(--half)); }
+.stage[data-scene="0"] :is(.p_a, .l_a, .n1) { opacity: 1; --d: var(--beat); }
+.stage:is([data-scene="1"], [data-scene="2"]) .p_b { opacity: 1; --d: var(--beat); }
+.stage:is([data-scene="1"], [data-scene="2"]) .l_b { opacity: 1; --d: calc(var(--beat) + var(--half)); }
+.stage[data-scene="3"] .p_l { opacity: 1; --d: var(--beat); }
+.stage[data-scene="3"] .l_l { opacity: 1; --d: calc(var(--beat) + var(--half)); }
+.stage:is([data-scene="1"], [data-scene="2"], [data-scene="3"]) .n2 { opacity: 1; --d: var(--step); }
+
+/* The arena card: it rises into scene 0 and lifts away when the bookings come in. Its photo is the arena's own, from the mocks. */
+.card { position: absolute; top: var(--top); left: 0; right: 0; opacity: 0; transform: translateY(var(--space-6)); transform-origin: 50% 0; }
+.card article { gap: var(--space-3); }
+.card article > div:first-child { aspect-ratio: 16 / 9; }
+.stage[data-scene="0"] .card { opacity: 1; transform: none; --d: var(--step); }
+.stage:is([data-scene="1"], [data-scene="2"], [data-scene="3"]) .card { opacity: 0; transform: translateY(calc(var(--space-6) * -1)) scale(0.94); }
+
+/* Lists under the head: the day's bookings, the money, today's games. Same place, one at a time. */
+.list { position: absolute; top: var(--top); left: 0; right: 0; display: grid; gap: var(--space-2); }
+.row {
+  display: grid;
+  grid-template-columns: var(--space-12) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--row-h);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  opacity: 0;
+  transform: translateY(var(--space-4));
+}
+.hour { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.who { display: grid; min-width: 0; }
+.who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { color: var(--color-text-secondary); }
+.stage[data-scene="1"] .day .row { opacity: 1; transform: none; --d: calc(var(--half) + var(--i) * var(--step)); }
+.stage:is([data-scene="2"], [data-scene="3"]) .day .row { transform: translateY(calc(var(--space-3) * -1)); --d: calc(var(--i) * var(--step) / 4); }
+.stage[data-scene="3"] .today .row { opacity: 1; transform: none; --d: calc(var(--half) + var(--i) * var(--step)); }
+
+/* The money: Held, then Next payout, then Paid, a beat apart. Each has a symbol and a word; the last one is chalk. */
+.fig {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  height: calc(var(--space-16) + var(--space-2));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  opacity: 0;
+  transform: translateY(var(--space-3));
+}
+.mark { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-base); color: var(--color-text-secondary); }
+.figPaid .mark { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.figText { display: grid; min-width: 0; }
+.figText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage[data-scene="2"] .money .fig { opacity: 1; transform: none; --d: calc(var(--half) + var(--i) * var(--long)); }
+.stage[data-scene="3"] .money .fig { transform: translateY(calc(var(--space-3) * -1)); --d: calc(var(--i) * var(--step) / 4); }
+
+/* A picture of a state, or reduced motion: everything is where its scene puts it, with no travel. */
+.stage[data-still] *,
+.stage[data-still] *::before { transition: none !important; }
+
+/* ── A laptop: the words beside the stage */
+@media (min-width: 900px) {
+  .walk {
+    grid-template-columns: minmax(320px, 464px) minmax(0, 520px);
+    column-gap: var(--space-16);
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100dvh - 200px);
+    padding-bottom: 0;
+  }
+  .left { display: grid; align-content: center; row-gap: var(--layout-stack-block); }
+  .stageWrap { order: 0; }
+  .stage { height: calc(var(--col-h) + var(--space-20)); }
+  .headline { font-size: var(--type-display-l-size); line-height: var(--type-display-l-line); letter-spacing: var(--type-display-l-tracking); min-height: var(--type-display-l-line); text-wrap: balance; }
+  .line { min-height: calc(var(--type-body-line) * 2); }
+  .controls { justify-content: flex-start; gap: var(--space-4); }
+  .controls > :last-child { margin-left: auto; }
+}
+
+/* ── A phone: the stage above the words; Back and the one main button sit at the bottom of the screen, on a solid ground. */
+@media (max-width: 899px) {
+  .controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding: var(--space-3) var(--layout-screen-gutter) calc(var(--space-4) + env(safe-area-inset-bottom));
+    background: var(--color-surface-canvas);
+  }
+  .controls > :last-child { flex: 1; }
+  .walk { padding-bottom: var(--space-12); }
+}
+
+/* ── Reduced motion: no travel. The stage cross-fades (the page fades it, 150 ms), the words fade in place. */
+@media (prefers-reduced-motion: reduce) {
+  .stage * { transition: none !important; }
+  .swap { animation: swap-fade var(--duration-feedback) var(--easing-brand) both; }
+  @keyframes swap-fade { from { opacity: 0; } }
+}

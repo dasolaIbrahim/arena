@@ -3012,6 +3012,42 @@ export const en = {
       continue: "Continue",
       toReview: "Back to Check",
       back: "Back",
+      // The owners' web walkthrough, after the splash and before the first step (owner, 23 Dec 2026, 02:24: "add walkthrough
+      // screen after the splash screen"): one arena, four moments on one stage. Headlines in capitals (the display style sets
+      // the case), six words at most, no full stop. Line 3 is the owner's 02:13 decision: daily payouts, money held in escrow.
+      walkthrough: {
+        label: "How ARENA works for owners",
+        skip: "Skip",
+        back: "Back",
+        next: "Next",
+        list: "List your arena",
+        logIn: "Log in",
+        progress: "Walkthrough progress",
+        step: (n: number, total: number) => `Step ${n} of ${total}`,
+        /** Read aloud when a scene opens. */
+        scene: (n: number, total: number, headline: string, line: string) => `Step ${n} of ${total}. ${headline}. ${line}`,
+        scenes: [
+          { headline: "List your arena", line: "Live the moment you publish. No review." },
+          { headline: "Get booked online", line: "Players near you book and pay when they book." },
+          { headline: "Paid every day", line: "ARENA holds the money until the game is played, then pays your bank the next day." },
+          { headline: "Run your day", line: "Games · check-ins · walk-ins · payment links. On your phone or laptop." },
+        ],
+        // The stage's own words (the illustration is hidden from screen readers; the scene line above says it all).
+        stage: {
+          published: "Published · live now",
+          paid: (amount: string) => `Paid ${amount}`,
+          held: { label: "Held", line: "Until played" },
+          next: { label: "Next payout", line: "Tomorrow" },
+          paidOut: { label: "Paid", line: "In your bank" },
+          who: ["Kunle B.", "Ada O.", "Femi S.", "Tolu A."],
+          today: [
+            { name: "Ada O.", line: "Checked in" },
+            { name: "Femi S.", line: "Booked online" },
+            { name: "Walk-in", line: "Paid by link" },
+            { name: "Open", line: "Payment link" },
+          ],
+        },
+      },
       // The ways in (owner, 22 Dec 2026, 14:10 and 14:21): Apple, Google, the social row, or a phone number and a
       // password. No codes. The shared words are en.signIn; these are the web start's own.
       account: {

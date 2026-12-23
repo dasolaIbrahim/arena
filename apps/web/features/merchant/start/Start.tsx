@@ -10,11 +10,14 @@
 // nothing waits for review): the status hero says so and the setup list offers the first arena (the six-step form at
 // /m/arenas/new) or the dashboard, whose Overview keeps the same list until it's done or hidden.
 // URL: ?fresh=1 starts from nothing (the hub's owner card) · ?mode=login opens Log in · ?step=photo reopens a step.
+// Before the first step a new owner sees the walkthrough once per browser, after the splash, in this same Frame so the
+// lockup never moves (Walkthrough.tsx; walk-flow.ts says who sees it): ?walkthrough=1 plays it again, ?fresh=1 plays it from
+// the start, ?mode=login and ?step= skip it.
 // States: loading · error with retry · offline · the account's own (account.tsx) · NIN no match · NIMC unreachable ·
 // wrong file type · upload failed (retry) · too blurry · finish failed · a saved draft and resume. Data: ../data-start.ts.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Logo } from "@arena/brand";
 import { en } from "@arena/copy";
@@ -30,6 +33,8 @@ import { liftClass } from "../shared";
 import { useMerchantUi } from "../ui";
 import { LogIn, SignUp, type Arrival } from "./account";
 import { SetupList, StatusHero, StepBar, StepRail, type DropState, type NinCheck, type RailStep } from "./parts";
+import { Walkthrough } from "./Walkthrough";
+import { dropWalkParam, focusPageHeading, markWalkSeen, shouldWalk } from "./walk-flow";
 import { BUSINESS_ID, BusinessStep, NinStep, PhotoStep, ReviewStep, focusById, type BusinessErrors, type BusinessField } from "./steps";
 import s from "./start.module.css";
 
@@ -48,12 +53,33 @@ export function Start() {
   const q = useQuery({ queryKey: ["start"], queryFn: () => loadStart(fresh), retry: false, staleTime: Infinity, gcTime: 0 });
   const live = useStartState();
   const [boot, setBoot] = useState<{ key: number; initial: StartState | null } | null>(null);
+  // The walkthrough: decided once, on the client (null until then, so the server's HTML and the first render agree).
+  const [walk, setWalk] = useState<boolean | null>(null);
+  const walked = useRef(false);
+  useLayoutEffect(() => { setWalk(shouldWalk(params)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
+  const leave = () => { markWalkSeen(); dropWalkParam(); setWalk(false); };
+  useEffect(() => {
+    if (walk) walked.current = true;
+    else if (walk === false && walked.current) { walked.current = false; focusPageHeading(); }
+  }, [walk]);
+  // Log in (the walkthrough's quiet link) or a reopened step ends it as the address changes.
+  useEffect(() => {
+    if (walk && (loginFirst || stepParam)) leave();
+  }, [walk, loginFirst, stepParam]); // eslint-disable-line react-hooks/exhaustive-deps -- leave only reads the address
 
   // ?fresh=1 has done its job once the saved sign-up is cleared; a reload shouldn't clear it again.
   useEffect(() => {
     if (fresh && q.isSuccess) history.replaceState(null, "", location.pathname);
   }, [fresh, q.isSuccess]);
 
+  if (walk === null) return <StartSkeleton />;
+  if (walk) {
+    return (
+      <Frame right={<Button variant="ghost" size="m" onClick={leave}>{D.walkthrough.skip}</Button>}>
+        <Walkthrough onLeave={leave} />
+      </Frame>
+    );
+  }
   if (q.isPending) return <StartSkeleton />;
   if (q.data === undefined) return <PageState offline={errorCode(q.error) === "offline"} onRetry={() => void q.refetch()} />;
   const current = boot ? boot.initial : q.data;

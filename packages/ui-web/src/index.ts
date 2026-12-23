@@ -22,3 +22,4 @@ export { PushBanner, LockScreen, type PushBannerProps, type PushItem } from "./p
 export { ScrollCue, type ScrollCueProps } from "./scrollcue";
 export { Splash, SPLASH_TOTAL, type SplashProps } from "./splash";
 export { SplashStage, type SplashStageProps } from "./splashstage";
+export { StoryProgress, type StoryProgressProps } from "./story";
