@@ -152,6 +152,10 @@ The current truth of the UI, updated every time a design decision is iterated or
 - Under 900 px the rail becomes "Step 2 of 6 · Where it is" over a thin progress bar. "How players see it" (the live card) sits under the rail on tall windows and in full on Review.
 - Six steps: The basics · Where it is · Photos · Hours and price · Rules and policy · Review and submit. Editing an arena uses the same steps, can jump anywhere, and saves with Save changes.
 
+## Sheets scroll, and owners' own photos (23 Dec 2026, about 01:47 to 01:51)
+- **Sheets** (owner: "the modals are suposed to be scrollable when contents overflow"): `BottomSheet` is up to 90% of the screen; past that its body scrolls, the grabber, title and Close on top and the footer below staying put. Sheets that already wrap a list in their own capped scroll (filters, location, mark in use) keep it, nested.
+- **Own photos** (owner: "you should be able to use ypur own pictures here also"): the arena photo sheet (`PhotoPicker`, used by Your first arena and Add arena) starts with a "From your phone" square on raised ground with the gallery icon; what the owner chooses joins the grid at the front, already numbered. `pickImages` (`apps/mobile/src/lib/`) opens the browser's own picker on the web and scales each picture to 1080 px.
+
 ## The become-an-owner head on Night (23 Dec 2026, about 01:44)
 - Owner: "Tone down this green". The head of `BecomeMerchant.tsx` was a Signal panel with black words; it is now Night (#0F3B2B) with the Chalk headline, the line in Mint, the Live Pin in colour (Chalk, the Signal dot lit) and the court drawing in Pitch at half strength. Signal is never a large ground: it stays the one main button and the live dot.
 

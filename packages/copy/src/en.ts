@@ -999,7 +999,7 @@ export const en = {
       retry: "Try again",
       photoAlt: (name: string, n: number) => `${name}, photo ${n}`,
       photoN: (n: number, total: number) => `Photo ${n} of ${total}`,
-      picker: { title: "Your photos", pick: "Pick photos", add: (n: number) => `Add ${plural(n, "photo", "photos")}`, left: (n: number) => `Up to ${n} more` },
+      picker: { title: "Your photos", pick: "Pick photos", add: (n: number) => `Add ${plural(n, "photo", "photos")}`, left: (n: number) => `Up to ${n} more`, fromPhone: "From your phone", yours: "Your photo" },
       price: "Price per hour",
       weekday: "Weekdays",
       weekdayNote: "Monday to Friday",

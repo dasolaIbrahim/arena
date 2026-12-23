@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { BlurView } from "expo-blur";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -87,7 +87,8 @@ export const PhoneFrame = createContext<{ width: number; height: number } | null
 
 /**
  * A sheet from the bottom. Drag the header down to dismiss: a critically damped spring that carries the release
- * velocity (owner: "best gestures possible"). Tap the scrim to close.
+ * velocity (owner: "best gestures possible"). Tap the scrim to close. Up to 90% of the screen tall; past that the body
+ * scrolls between the fixed head and footer.
  */
 export function BottomSheet({ open, onClose, title, children, footer, closeLabel = "Close", full, actions }: {
   open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string;
@@ -147,7 +148,16 @@ export function BottomSheet({ open, onClose, title, children, footer, closeLabel
             </View>
           </GestureDetector>
           <FieldGround.Provider value="base">
-            <View style={full ? { flex: 1 } : { paddingHorizontal: space[6], gap: space[6] }}>{children}</View>
+            {full ? (
+              <View style={{ flex: 1 }}>{children}</View>
+            ) : (
+              // The body scrolls when it is taller than the sheet allows, the head (grabber, title, Close) and the footer
+              // staying put (owner, 23 Dec 2026: "the modals are suposed to be scrollable when contents overflow").
+              <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: space[6], gap: space[6] }}
+                keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+                {children}
+              </ScrollView>
+            )}
             {footer && <View style={{ paddingHorizontal: space[6], paddingTop: space[6] }}>{footer}</View>}
           </FieldGround.Provider>
         </Animated.View>

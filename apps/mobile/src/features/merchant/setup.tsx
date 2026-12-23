@@ -12,6 +12,7 @@ import { MARK_BOX, PinMark, svgA11y } from "@arena/brand/native";
 import { en } from "@arena/copy";
 import { time } from "@arena/format";
 import { BottomSheet, Button, buzz, c, dur, ease, fadeIn, fadeOut, Icon, imageFade, photoUri, Press, radius, Row, Rows, space, stack, StatusBadge, T, type } from "@arena/ui-native";
+import { canPickImages, pickImages } from "@/lib/pickImages";
 import { FIRST_HOUR, LAST_HOUR, LIBRARY, LISTING_SYMBOL, MAX_PHOTOS, hhmm, metresBetween, type DraftPhoto, type LatLng, type MyArena } from "./arenas";
 
 const A = en.merchant.addArena;
@@ -261,17 +262,43 @@ export function PhotoGrid({ photos, name, error, onChange, onAdd, onRetry }: {
   );
 }
 
-/** The phone's library, three to a row: tap to pick (numbered in order), then Add. Photos already on the arena are ticked and stay. */
+/** The phone's library, three to a row: tap to pick (numbered in order), then Add. Photos already on the arena are ticked and stay.
+ *  The first square opens the owner's own pictures (owner, 23 Dec 2026: "you should be able to use ypur own pictures here also");
+ *  what they choose joins the grid at the front, already picked. */
 export function PhotoPicker({ open, onClose, taken, room, onAdd }: { open: boolean; onClose: () => void; taken: readonly string[]; room: number; onAdd: (picked: { url: string; alt: string }[]) => void }) {
   const [sel, setSel] = useState<string[]>([]);
-  useEffect(() => { if (open) setSel([]); }, [open]);
+  const [mine, setMine] = useState<{ url: string; alt: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) { setSel([]); setMine([]); } }, [open]);
+  const all = [...mine, ...LIBRARY];
   const toggle = (url: string) => { buzz("light"); setSel((s) => (s.includes(url) ? s.filter((x) => x !== url) : s.length < room ? [...s, url] : s)); };
+  const full = sel.length >= room;
+  const fromPhone = async () => {
+    buzz("light");
+    setBusy(true);
+    try {
+      const urls = await pickImages({ max: room - sel.length });
+      if (urls.length) {
+        setMine((m) => [...urls.map((url) => ({ url, alt: A.picker.yours })), ...m]);
+        setSel((s) => [...s, ...urls].slice(0, room));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <BottomSheet open={open} onClose={onClose} title={A.picker.title} closeLabel={en.menu.close}
-      footer={<Button variant="go" disabled={sel.length === 0} onPress={() => { onAdd(sel.map((u) => LIBRARY.find((p) => p.url === u)!)); onClose(); }}>{sel.length ? A.picker.add(sel.length) : A.picker.pick}</Button>}>
+      footer={<Button variant="go" disabled={sel.length === 0} onPress={() => { onAdd(sel.map((u) => all.find((p) => p.url === u)!)); onClose(); }}>{sel.length ? A.picker.add(sel.length) : A.picker.pick}</Button>}>
       <T v="caption" tone="secondary">{A.picker.left(Math.max(0, room - sel.length))}</T>
       <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-        {LIBRARY.map((p) => {
+        {canPickImages && (
+          <Press onPress={() => void fromPhone()} disabled={busy || full} accessibilityRole="button" accessibilityLabel={A.picker.fromPhone} accessibilityState={{ disabled: busy || full, busy }}
+            style={{ width: "31.5%", aspectRatio: 1, borderRadius: radius.sm, backgroundColor: c.surface.raised, alignItems: "center", justifyContent: "center", gap: space[2], padding: space[2], opacity: full ? 0.4 : 1 }}>
+            <Icon name="gallery" size={24} color={c.text.primary} />
+            <T v="caption" style={{ textAlign: "center" }}>{A.picker.fromPhone}</T>
+          </Press>
+        )}
+        {all.map((p) => {
           const had = taken.includes(p.url);
           const k = sel.indexOf(p.url);
           const off = had || (k < 0 && sel.length >= room);
