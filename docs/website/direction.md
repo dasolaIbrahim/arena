@@ -1,0 +1,597 @@
+# ARENA website · studio direction
+
+Studio art direction, 23 Dec 2026, for the builders of `/website/*`, `/website/help/*` and the menu page. Read `inspiration.md` for where each pattern comes from and what it measured. Copy and the page list are in `content.md`; this file does not rename any page. Where this file and a skill disagree with the brand book or the owner's rules, the brand and the owner win (dots between list items, a Black canvas with Signal green, capitals for display, no gradients, one easing).
+
+**Status.** Direction, not code. Nothing here is built. Anything marked **Question** is for the owner; the build goes ahead on the stated default.
+
+## 0 · The brief in one paragraph
+
+An official ARENA website that feels like a night game at a floodlit pitch in Lagos: black, quiet, real, then something switches on. Loader screens, one page per user group, a full-screen menu page instead of a top nav, a big animated logo in the footer, and motion everywhere (transitions, hover, click, text reveal), all smooth, all on the brand's single easing. A help centre with a guide per feature, grouped by user group. A separate coming-soon page (another agent) stays the front door until launch.
+
+## 1 · The signature
+
+**The idea: Lights on.** ARENA is the moment the dot comes on. The site is a night pitch: everything starts dark and still, and motion means something is switching on, never something performing. The brand book says it already: "motion is the live dot coming on". We turn that sentence into the whole site. It also continues the coming-soon page, whose headline is "Lights on in Lagos soon": the waitlist page says the lights are about to come on, the website is the lights coming on.
+
+**One gesture, three bookends.** The dot lights three times, and nowhere else is the site allowed to flourish.
+1. **The loader.** The brand reveal: pin up (0 to 250 ms), wordmark in (500 to 750), the Signal dot comes on (1000). The dot lights when the page is truly ready, not on a timer.
+2. **The signature moment: the city lights up.** At the end of the home hero's pinned scroll, the night map goes still, every pin on it shows Available (an open Pitch ring), and then the Live badges come on, in order of distance from the visitor, 20 ms apart, 12 at most, 250 ms each (the map markers' own stagger, docs/05). One shared pulse (1 → 1.3 over 800 ms) runs once across all of them, in sync, like stadium lights settling. The headline lines land with it: "There's a game / near you / It's on right now" (the Welcome lines the app already uses). This is the one big flourish on the site. It reuses `Stage.tsx`, the streets, the pins and the camera; what is new is only the Available-to-Live step.
+3. **The footer.** The lockup rises, and the Signal dot lights last. The visitor leaves on the same gesture they arrived on.
+
+**Why it belongs to ARENA and nobody else.**
+- It is the brand's own mechanic (the Live Pin's dot), not a borrowed effect.
+- Lagos sport is played at night under floodlights; the product's whole point is "there's a game on, now"; Signal green means live and nothing else.
+- It needs no glow and no gradient, which the owner banned. Light is shown by contrast and by the photo itself (real players under real floodlights), never by a halo.
+- Most pages of the 46 inspirations say "premium" with blur and gradient. This one says "live" with a dot and a bank of solid lamps, and cannot be mistaken for a template.
+
+**The supporting shape: the bank.** Six solid Black columns, side by side, are the site's transition shape: they cover and uncover the page, and they open the menu. Six is the token's maximum stagger (`stagger.list`: 30 ms, at most 6 items), so the bank is the token made visible, a row of lamps coming on one by one. Page transition, menu and the loader's exit all use it, so the visitor learns one move.
+
+**Rules the signature lives by.**
+- The Signal dot is the only thing that is ever Signal-coloured on the move. It never changes size outside the 1 → 1.3 pulse, which runs at most once every 2 s and only while something is live.
+- The pin never changes shape, colour or angle. Only opacity and a few pixels of position move.
+- Never more than two ambient animations on screen (the marquee and one live dot count).
+- Reveal on scroll is the exception, not the default. A fade-and-rise on every section is the commonest tell of a generated page; use `Reveal` for content blocks and `TextReveal` for headlines, and leave pictures, rows and footer parts to the moves named below.
+
+## 2 · Motion language
+
+Every duration, curve and distance maps to a token. No raw numbers in components.
+
+### 2.1 Tokens in use
+
+| Token | Value | Website use |
+|---|---|---|
+| `easing.brand` | `cubic-bezier(0.22, 1, 0.36, 1)` | Every move except marquees and progress lines |
+| `easing.linear` | linear | Marquee, progress hairlines, scroll-scrubbed values |
+| `duration.feedback` | 150 ms | Press, hover tone step, focus ring, cursor dot |
+| `duration.change` | 250 ms | Label roll, row hover, menu row hover, header hide and show, photo cross-fade, cursor disc scale, bank column (one) |
+| `duration.enter` | 400 ms | Text-line rise, `Reveal`, gallery snap, menu rows, page content settling after the bank |
+| `duration.reveal` | 1000 ms | The loader's brand reveal and the footer logo's reveal. These two only |
+| `duration.pulse` / `pulseEvery` | 800 / 2000 ms | The Live dot, once per 2 s at most, nothing else |
+| `stagger.list` | 30 ms, max 6 | Rows, cards in a row, the six bank columns, the menu rows, the six statuses |
+| text-line stagger | 75 ms (half of feedback; what `features/site/motion` already uses) | Lines of a headline, five footer letters |
+| `pressScale` | 0.97 | Every pressable, within 100 ms |
+
+Longer sequences come from staggering, not from slower moves. Nothing on the site is slower than 400 ms except the two 1 s reveals and the scroll-scrubbed values.
+
+### 2.2 Distances
+
+One short scale, so rises look related: **8 px** (a label, a chip, a caption), **16 px** (a content block, `Reveal`, equals `space-4`), **mask 110 %** (a headline line rising out of its own mask, equals the line's own height), **12 px** (a row's title shift on hover), **4 px** (a card lifts), **1.04** (the most a photo grows inside its frame on hover). Scroll-linked parallax travels at most **±32 px** per frame (a site-only extension of "a few pixels"; it is scroll-linked, so it never moves on its own). Rises that start from more than 24 px are not used.
+
+### 2.3 Springs: for drags only
+
+The brand allows no spring and no bounce in time-based motion. Drags are the one exception: they follow the finger and carry release velocity on a **critically damped** spring (damping ratio 1, no overshoot), the same as the app (`spring()` in `packages/ui-web/src/spring.ts`, `omega = 22`).
+
+- **Gallery drag.** 1:1 with the pointer, grab offset kept. On release the spring starts with the pointer's velocity; the resting slide is chosen from the **projected** end point (`project(v) = v/1000 · 0.998 / (1 − 0.998)`), then the spring settles on it. At the ends it rubber-bands with constant 0.55 (resistance grows with the pull) and settles back critically damped.
+- **Cursor disc.** Follows the pointer on the same spring (it is a drag, in effect).
+- **Smoothed scroll values.** The scroll position that drives scrubbed effects goes through the same spring (about 180 ms to settle), so effects feel smooth without taking over the scroll.
+- **Not used:** springs for hover, reveal, menu, transitions or anything the visitor did not grab.
+- **Interruptible.** Any drag can be grabbed mid-settle: the new drag starts from the live on-screen value, never from the target.
+
+### 2.4 Scroll-linked effects
+
+| Effect | Driver | Range and numbers | Reduced-motion version |
+|---|---|---|---|
+| Hero stage scrub (exists) | `progress` 0 → 4 from the pinned section's scroll (`Hero.tsx`) | Find · Book · Play · Share, then the lights-on climax. Scenes keep their `SCENES` times; the climax is new (§1) | Each scene is a still end frame, one after another, no pinning. The pins are lit, the dot is lit and still (the existing `StillHero`) |
+| Photo depth | scroll progress of the frame through the viewport | Depth factors **0.10 / 0.25 / 0.45** (far / mid / near), travel ≤ ±32 px, photo settles 1.08 → 1.0 | No parallax; the photo is at 1.0 |
+| Pinned "How it works" | the section's scroll progress | A phone stays; four steps change beside it; the screen in the phone cross-fades (250 ms) between the four real screens | The steps stack as four rows, each with its own phone image |
+| Statement paint | per-word scroll thresholds | One statement on Home. Each word steps Stone → Chalk as it passes the middle of the viewport (a solid colour step, 150 ms, never a gradient fill) | All words Chalk from the start |
+| Footer reveal | scroll progress of the footer's uncovered height | The lockup's letters rise, scrubbed (§6) | Static lockup, dot lit |
+| Header | scroll direction | Hides (translateY −100 %, 250 ms) after 80 px down, returns on any upward scroll or when focus is inside it | Always visible |
+| Progress hairline on a guide | page scroll | A 2 px Chalk hairline, `scaleX` from 0 to 1, linear | Still shown (it is information, not decoration) |
+
+### 2.5 Reduced motion, in one table
+
+Every effect above has a calmer twin. `prefers-reduced-motion: reduce` means: **no parallax, no pinning, no marquee, no cursor effects, no scrub**; slides become 150 ms fades; the loader is skipped (the page fades up in 150 ms); the bank becomes a 150 ms fade; the Live dot stays lit and still, with its "Live" label; nothing is hidden before it can be read (the existing `useReveal` already guarantees that). The site is also calm with **Save-Data on** (no video, 480 px images only) and on **touch** (no hover or cursor effects).
+
+## 3 · Look
+
+- **Canvas.** Black `#0A0B0A` everywhere. Night `#0F3B2B` for panels and one ground band at most per page; Pitch `#1F9D63` for courts, the Available and Booked states and nothing large. Chalk `#F3F1EA` for type, the logo and pill surfaces. Stone `#8A918D` for secondary text on Black only (6.1:1). Signal for the one main button per view, the live dot and live badges. No Chalk section, no light mode (owner: dark only; the Dark mode switch is the app's menu, not the website's).
+- **Type.** Sora only. Display Sora 800 capitals, six words or fewer, no full stop. Sizes 56 · 40 · 24 · 20 · 17 · 14; reading text 17, never below 14, captions only for metadata. Tabular figures for money and times. **Question 1** is about sizes above 56.
+- **Space.** Gutter 24 (`layout.screenGutter`), content max 1200 (`webMaxContent`), between sections 80 on desktop (`space-20`) and 48 on mobile (`stackSection`), between blocks 32, inside groups 12, a title and its line 6. More space between groups than within them. One idea per screen; no section carries more than one message and one action.
+- **Surfaces.** Cards step up in tone (`surface.raised`, `surface.selected`), not outlines. Dividers only to group, in `line.divider`. Radii: pill for buttons and chips, 16 cards, 24 panels, 36 heroes.
+- **Imagery.** Real night-game photography from `/tiles` (WebP at 480 and 960), in the brand's containers: **Pin** (the photo inside the head, once per layout, large), **Arch** (places), rounded rectangle (everything else). Text over a photo sits on a solid band beneath or beside it; never a scrim. Photos are warm and unedited, never tinted or duotoned. The tiles are Unsplash stand-ins (`public/tiles/PHOTOS.md`); real Lagos photography replaces them before launch.
+- **Lines are the only illustration:** court lines, streets, brackets, at hairline weight, drawn with `DrawIn`.
+- **One texture, the mown stripes.** Alternating bands of two close solid tones, 96 px tall, like a cut pitch, used only behind the hero's lower edge and in the footer. Never a gradient, never a grain layer.
+- **Glass** only on floating chrome: the Menu pill and the header's "Get the app" pill may use the one `<Glass>` component. The menu page, cards, forms and the footer are solid.
+
+## 4 · Loaders
+
+Three loaders, one grammar.
+
+### 4.1 The first-visit loader (the brand reveal)
+
+When: the first page view in a browser session (`sessionStorage`), on any `/website/*` route, never on an in-site navigation, never twice. Reduced motion, Save-Data and `?noloader` skip it. Click, any key or Escape skips it at once.
+
+Black full-viewport layer, `z-index` above everything, content already rendered beneath (so SEO, LCP and no-JS work). It is a layer, not a gate.
+
+| t (ms) | What happens |
+|---|---|
+| 0 | The Live Pin (Chalk, centred, 96 px tall) fades up 0 → 1 and rises 8 px |
+| 250 | Pin set |
+| 500 | The wordmark slides in beside it (opacity and 16 px of x), the pair sits as the horizontal lockup |
+| 750 | Wordmark set |
+| 750 to 950 | The line "Find · Book · Play · Share" rises out of its mask under the lockup, Sora 600, 17 px, Stone, four words 30 ms apart (the content agent's `words` beat) |
+| **1000, or when ready** | **The Signal dot lights** (opacity and the one 1 → 1.3 pulse, 800 ms) and the label "It's on" lands (the content agent's `on` beat). "Ready" is: Sora loaded, the hero photo or stage painted, and the first route's data in hand. Cap: 2000 ms, whatever is not ready |
+| ready + 250 | The lockup shrinks and travels (FLIP, transform only, 400 ms) to the header's Pin slot |
+| ready + 250 | The bank lifts: six columns, 250 ms each, 30 ms apart, Black going up and away |
+| ready + 650 | Layer removed from the tree; focus goes to `#main`; hero text lines rise (`TextReveal`, `on="load"`) |
+
+About 1.65 s on a fast connection, never more than 2.65 s. This is deliberately shorter than the 1 to 1.5 s template loaders plus their 1.1 to 1.2 s hero delay, because the brand reveal is the loader and the hero starts as it goes.
+
+**Where it differs from `content.md`.** The content draft says the pin "draws itself in chalk line". Do not stroke-trace the pin: the logo book lists outline versions as misuse. The pin fades up as the book's reveal says. The four words and "It's on" stay.
+
+**Truthful.** No counter, no fake percentage. The dot lights when the page is ready, which is the only honest "loading" signal ARENA has.
+
+**Accessibility.** The layer has `role="status"` and `aria-label="Loading ARENA"` (the content agent's label); it is `inert` for assistive tech when done and removed from the tree; it cannot trap focus (it is not a dialog); a visible "Skip" is not needed because any key skips, but the layer carries a Skip link for switch users.
+
+### 4.2 The route loader (the bank)
+
+Between pages the bank covers the screen while the next route renders (§7.1). While covered, the small Live Pin mark (72 px, Chalk, dot lit) sits in the centre for 120 ms and the destination's name appears under it in Sora 800 capitals at 24 px (the content agent's "Between pages the short loader says ARENA"; we show the page's name: PLAYERS, HELP, ABOUT). It waits for the new route's first paint, never for a fixed time.
+
+### 4.3 The inline loader
+
+Forms and search: a three-dot Chalk pulse inside the button (width kept), as the app does. The help search shows skeleton rows (opacity shimmer 1.2 s, off with reduced motion). No spinner anywhere.
+
+## 5 · The full-screen menu page
+
+The site has no top nav. The header is two things: the **Live Pin** (top left, links Home) and a **Menu** pill (top right, 44 px tall, label "Menu", two hairlines). A second pill to its left, "Get the app", is Signal and links to the waitlist. On scroll the header hides and returns (§2.4); it is the only persistent chrome.
+
+**Opening.** Click or press the Menu pill: the **bank** rises from the bottom, six solid Black columns, each 250 ms, 30 ms apart (about 400 ms in all), anchored to the trigger's side. Then the six page rows rise out of their masks, 30 ms apart, starting at 250 ms. The photo panel fades in (250 ms). The Menu pill becomes "Close" (label roll, 250 ms) and stays where it is, above the layer, so the same button opens and closes.
+
+**Closing.** Reverse, faster: rows drop (150 ms), the columns go back down (250 ms, 30 ms apart). Escape, the Close pill, a click on a link, or the Pin closes it.
+
+**Layout (desktop).**
+- Left, 7 of 12 columns: the six pages as big rows in Sora 800 capitals at 56 px, hairline between rows, a one-line description under each in Stone 17: **HOME** (Start here) · **FOR PLAYERS** (Find, book, play) · **FOR ARENA OWNERS** (Fill your arena) · **TOURNAMENTS** (Join or start one) · **ABOUT** (Why ARENA) · **HELP** (Guides for everyone). The current page shows its Live dot.
+- Right, 5 of 12 columns: a Night panel with one real night photo in a rounded 24 frame that cross-fades (250 ms) to the photo of the row in focus (hover or keyboard). Under it, **Pick your side**: two rows, "I play · Find a game near you" and "I run an arena · Fill your arena", each a 56 px target with an arrow.
+- Bottom strip: the Help centre line, the Signal **Get the app** button (waitlist), "Launching in Lagos", the footnote "© 2026 ARENA · Lagos". Social links only when the owner supplies handles (the content agent has none).
+- Mobile: one column; photo panel dropped; rows at 40 px; "Pick your side" under the rows.
+
+**Hover and focus.** A row's title shifts 12 px right and its arrow slides in (250 ms); the other rows drop to Stone, a solid colour step. The same on keyboard focus, with the visible 2 px focus ring.
+
+**Behaviour and a11y.** `role="dialog" aria-modal="true" aria-label="Site menu"`; focus moves to the first row on open and returns to the Menu pill on close; Tab and Shift+Tab are trapped (the page behind is `inert`); `Escape` closes; scroll is locked without layout shift (scrollbar gutter kept); links are real `<a>`s, so without JavaScript the footer, which lists every page, does the menu's job. Rows are ≥ 44 px. Reduced motion: one solid Black panel fades in, 150 ms, no columns, no photo cross-fade.
+
+## 6 · The footer's big animated logo
+
+The real lockup from `packages/brand`: the Live Pin plus the Sora ExtraBold wordmark, **as the shipped outline paths** (`WORDMARK.d`, never live text), in the book's geometry (`LOCKUP`: mark 1.75 C tall, 0.36 C from the dot to the A, wordmark 5.4 C wide, total 7.26 C). At a 1200 px content box one cap height C is about 165 px and the lockup stands about 289 px tall, which is the brand's own cover scale, not a type size. On 390 px phones it is about 82 px tall, still above the 96 px minimum width.
+
+**Why not trace it as an outline.** The logo book lists outlined (stroke-only) versions as misuse. The word "outlines" here means vector shapes, as in the brand's own file. We animate the solid logo only.
+
+**Structure.** A footer `position: sticky; bottom: 0` under the page (the page above slides over it and uncovers it, a curtain reveal with no transform). Over the logo: the link columns from `content.md` (Play · Run an arena · ARENA · Contact), then the lockup across the full content width, then the legal line.
+
+**Glyphs.** `glyphs.ts` splits `WORDMARK.d` at its `M` subpaths by x into five groups, keeping each letter's counter with it: A `[0, 896)`, R `[896, 1676)`, E `[1676, 2308)`, N `[2308, 3168)`, A `[3168, end)` (font units, the path is 3 942 wide and 730 tall). Each group is its own `<path>` inside its own clip box with `overflow: hidden`, so a letter can rise from the line.
+
+**Sequence** (scrubbed by the footer's uncovered height `p` from 0 to 1; if `IntersectionObserver` fires first on a short page it plays by time):
+
+| p / t | What happens |
+|---|---|
+| 0 → 0.25 | The pin fades up and rises 8 px (the book's reveal, pin first) |
+| 0.2 → 0.7 | The five letters rise out of their masks, translateY 110 % → 0, 75 ms apart in time terms (`p` offsets 0.06) |
+| ≥ 0.85, then by time | **The Signal dot lights** (opacity and one pulse, 800 ms). It lights last, always |
+
+The scrub value goes through the critically damped smoothing, so there is no jitter. Total on a normal scroll: about the 1 s of `duration.reveal`.
+
+**Pointer.** The letter under the pointer lifts 12 px, its neighbours 5 px, 150 ms, and they settle on leave (pointer devices only, off with reduced motion). The whole lockup is a link labelled "Back to top": click scrolls to the top (`scrollTo` smooth, instant with reduced motion). Its target is huge, so it is also reachable by keyboard (`Enter`), with the focus ring drawn as a 2 px Chalk rounded rectangle around the lockup.
+
+**Never.** No stroke trace, no recolour, no shadow or glow, no moving the dot, no rotation, no outline version, no typed text. Chalk lockup with the Signal dot on Black.
+
+**Reduced motion.** The lockup is simply there, dot lit and still. A small court-line `DrawIn` behind it (a pitch in `line.divider`) draws once on view and is drawn already with reduced motion.
+
+## 7 · The other effects
+
+### 7.1 Page transitions: the bank
+
+`TransitionLink` replaces `next/link` on the site. On click: (1) the bank covers (six columns, 250 ms each, 30 ms apart, Black, translateY 100 % → 0 from the bottom); (2) the route changes behind it and scroll goes to the top; (3) the destination name and the small Pin show for 120 ms; (4) the bank lifts away the same way (top to bottom); (5) the new page's hero lines rise (`TextReveal`). About 0.9 s (400 cover, 120 hold, 400 lift). The corner Pin and the Menu pill sit above the bank, so they never move. Focus goes to the new `<h1>` (`tabIndex={-1}`) and a polite live region announces the new title. Modified clicks (⌘, Ctrl, middle) and external links go through normally. If the destination is the same page, only the hash scrolls. No JavaScript: plain navigation. Reduced motion: a 150 ms fade.
+
+Why not the View Transitions API: its default is a cross-fade, and a shaped wipe needs `clip-path`, which we do not animate.
+
+### 7.2 Text reveal
+
+- **Hero and section headlines:** `TextReveal` (exists): each line rises out of its own mask, `duration.enter`, 75 ms apart. Hero on load, others on view.
+- **One statement per site** (Home) painted word by word on scroll (`StatementPaint`).
+- **Nothing else.** Body text, captions and help guides do not animate. People are reading.
+- Whole text keeps its accessible name; split pieces are `aria-hidden`.
+
+### 7.3 Scroll reveal
+
+`Reveal` (exists) for content blocks (16 px rise, `duration.enter`, `index` × 75 ms inside a row). Not for photos, rows, the stage, the menu or the footer: those have their own moves. Photos arrive with the depth effect (§2.4). Count: at most one `Reveal` group per screen height.
+
+### 7.4 Hover
+
+Pointer devices only (`@media (hover: hover)`); everything hover can do, focus can do.
+1. **Label roll** on nav links, text buttons and menu links: two stacked copies, the label slides up one line height and the copy arrives, 250 ms (`LabelRoll`).
+2. **Buttons:** a solid tone step, 150 ms. The Signal button steps to its pressed tone; no glow.
+3. **Cards:** the card lifts 4 px; the photo inside its frame grows to 1.04; 400 ms. The frame never changes size.
+4. **Rows** (menu, help list, sports): the row's hairline fills left to right (`scaleX` 0 → 1, origin left, 250 ms), the title shifts 12 px, an arrow slides in.
+5. **Status chips** and the Live dot never react to hover.
+
+### 7.5 Click
+
+1. **Press:** scale 0.97 within 100 ms and back (150 ms). Every pressable.
+2. **Chalk ring:** on primary buttons and the gallery only, one hairline ring grows from the click point (scale 0.4 → 1.4, opacity 0.6 → 0, 400 ms) and is gone. Pointer devices only. No confetti, no sound.
+3. **Menu button** turns into Close (label roll, 250 ms).
+4. **The refund dial** (Players page): choosing Flexible, Moderate or Strict re-prices a real example; the digits roll (translateY 180 ms, 20 ms apart from the right), as docs/05 §10 says.
+5. **Waitlist forms** keep the coming-soon page's behaviour (another agent); reuse, do not rebuild.
+
+### 7.6 Cursor (pointer devices only)
+
+The system cursor stays everywhere. A custom cursor appears only inside regions that opt in with `data-cursor`:
+- `data-cursor="drag"` (galleries): a 72 px Chalk disc with a Black "Drag" label replaces the pointer; it scales in from 0.17 in 250 ms and follows on the critically damped spring.
+- `data-cursor="view"` (photo cards that open a page): the same disc, label "View".
+- Links elsewhere: no follower. A 12 px Chalk dot may trail on links only if QA finds the site flat without it.
+- The dot is Signal only over a Live element.
+
+Off, entirely, for touch (`pointer: coarse`), for reduced motion, and while a keyboard is in use. Never `cursor: none` on `body`, text, forms or buttons. `Magnetic` (exists, `pull` 0.2) leans the main buttons.
+
+### 7.7 Backgrounds
+
+Black, Night bands, the mown stripes (two places), court lines drawn on. The night map in the hero is the one rich background and it is a drawing. No video, no WebGL, no particles.
+
+## 8 · Page by page (headlines and sections are in `content.md`)
+
+- **Home.** Hero (the pinned stage, lights-on climax) · From phone to pitch (pinned phone, four steps) · Green means it's on (the six statuses, symbol + label, one Live dot) · Play tonight (Pin container photo) · Fill your arena (Night panel with the real `/m/` screen) · Join or start a tournament (bracket line art drawn on) · Whatever you play (the sports marquee) · See what you pay (the refund dial) · Tap the green dot (waitlist button) · footer.
+- **Players.** The same hero language, smaller; find, book, pay (Paystack), check in, team, **See your refund first** (the dial from the owner's experiment: the best idea in that file), tournaments, invite, questions (accordion), call to action.
+- **Arena owners.** Seventeen sections in `content.md`: group them into four stage-sets (Run it · Get paid · Grow · Trust) so the page has a rhythm: one sticky phone or dashboard frame per set, and the owner-side motion language is the same but with the Night ground. The sponsored loop (`motion.sponsored`) can be shown once as the "Promote your arena" demo: paid listings move, unpaid stay still.
+- **Tournaments.** Brackets drawn with `DrawIn`; a spots-left meter (`scaleX`, linear); join and host paths.
+- **About.** Calm: text, one photo in an Arch, no stat rows.
+- **Help.** §11.
+- **Privacy and Terms.** Plain text pages: no reveal, no motion beyond the shell. A guide-style progress hairline is allowed.
+
+## 9 · Galleries
+
+Real app screens, not mock-ups. Every section of `content.md` names the prototype screen to show (`/phone/<route>`, `/m/<route>`). They exist as pages and as captures in `studio/shots/`.
+
+**Capture, once, by script** (`scripts/capture-website-screens.mjs`, new, owned by the build): Playwright against the built `/phone/` at 390 × 844 (device scale 2) and `/m/` at 1280 × 800, with the mock clock fixed (the app already has one), writing `apps/web/public/website/screens/<name>-480.webp` and `-960.webp` (quality 80). The routes are the ones in `content.md`. Re-run it after any app screen changes, so the website never shows a stale screen. Frames: a phone frame in `surface.raised` with a 36 radius and a hairline (no shadow), or a desktop frame with a hairline.
+
+**The track (`Gallery`).**
+- Horizontal, slides 1 per 1.5 viewport widths on desktop, 85 % on mobile, 24 px gap, snap to start, the current slide at scale 1, the others at 0.94 (a transform tied to distance).
+- Pointer devices: drag with the spring and projection of §2.3, the "Drag" disc cursor, rubber band at the ends.
+- Everyone: 44 px **Previous** and **Next** buttons, `←` `→` keys when the track has focus, `scroll-snap-type: x mandatory` as the base layer, so touch and no-JS work natively.
+- A 2 px hairline progress track under it (`scaleX`, linear). Captions are real text under each screen, never on the picture.
+- Reduced motion: no spring, instant snap, no scale difference, no cursor.
+- `role="region"`, `aria-roledescription="carousel"`, each slide `role="group"` with "3 of 7". Off-screen slides `aria-hidden` only if not focusable.
+
+**Where galleries appear.** Home "From phone to pitch" (the pinned phone, not a track); Players "Every screen" (a track of 6 to 8 phones); Owners "Run it" (a desktop `/m/` frame with a small phone beside it); Help guides (a single screen per step, no track).
+
+**Photo galleries.** The arena photos are a short grid, not a track: Pin, Arch and rounded containers, one Pin per layout. Hover gives the 1.04 growth; there is no carousel of photos.
+
+## 10 · Marquees
+
+- **Sports marquee** (Home "Whatever you play"): 5-a-side · Basketball · Tennis · Volleyball · Padel · Track · Swimming, each with its court-from-above icon, Sora 800 capitals at 40 px, a Stone dot between items. 40 px/s, linear, `translateX(0 → −50 %)` on a duplicated list, left. A second row, **Find · Book · Play · Share**, runs the other way at the same speed in Stone (decorative, `aria-hidden`).
+- **Rules.** The duplicate set is `aria-hidden`; the visible set is the real list for screen readers, as a plain `<ul>`. Paused when off screen (`IntersectionObserver`), on hover and on focus within. Reduced motion: no animation, the items wrap into a static row. It counts as an ambient animation (at most 2 on screen with the Live dot).
+- **Never** results, partners, press or counts in a marquee unless they are real and come from the product.
+
+## 11 · The help centre
+
+URLs and copy are in `content.md`: `/website/help/` (index), `/website/help/players/` and `/website/help/owners/` (group lists, added by the content agent), `/website/help/<group>/<guide>/` (30 guides).
+
+- **Help is the calm part of the site.** The same shell, menu and footer, but quieter: no pinning, no marquee, no cursor effects, only `TextReveal` on the page title and `Reveal` on lists. People come here to get something done.
+- **Index:** a title, a big search field (44 px+, Sora 17, filters the 30 guides as you type, results rise in 30 ms apart; empty state "Nothing matches …"), two group doors (Players, Arena owners), "Start here" (six guides), "Talk to a person" (WhatsApp and email). No numbers of "articles" unless exact.
+- **Group page:** the group's name, a list of its guides as rows (the row hover of §7.4), grouped by the content agent's categories (Get started · Find an arena · Book a slot · …).
+- **Guide page** (the template that repeats 30 times): breadcrumb (Help / Players / Book a slot) · title · one line · "5 steps" · a two-column body: steps on the left (numbered because the order matters, Sora 600 titles, 17 px text), the **real screen** for each step on the right in a sticky phone frame that cross-fades (250 ms) as each step reaches the middle of the viewport; tips; related guides; Previous and Next; the "Still stuck? Talk to a person" band. A 2 px progress hairline at the top. On mobile the screen sits under each step. The "Open it in the app" button points at the waitlist until the app is in the stores.
+- **A guide screen is one capture per step**, taken by the same script (§9).
+- **Access.** Headings in order (one `<h1>`, steps are `<h2>`), steps in an `<ol>`, images have alt text that says what the step shows, search has a label and a live result count (`aria-live="polite"`).
+
+## 12 · Sitemap
+
+The studio baseline holds; the content agent's additions (the two help group lists, Terms, 404) are right. Nothing is renamed.
+
+```
+/coming-soon/                         separate page (another agent), the front door until launch
+/website/                             Home
+/website/players/                     For players
+/website/owners/                      For arena owners
+/website/tournaments/                 Tournaments
+/website/about/                       About
+/website/help/                        Help centre (index, search, two groups)
+/website/help/players/                group list (added)
+/website/help/owners/                 group list (added)
+/website/help/<group>/<guide>/        one guide per feature, 30 in all
+/website/privacy/                     Privacy (needs a lawyer's review)
+/website/terms/                       Terms (added; needs a lawyer's review)
+(overlay)                             the full-screen menu, on every page
+(not found)                           404, "That page is offside"
+```
+
+**Pages I think are missing.**
+1. **A designed share image for every page** (and every guide): `og:image` at 1200 × 630, built from the same components (the Pin, a Night panel, the page's headline in Sora 800 capitals), because the owner's rule is that anything shared goes out as its designed card. Without it a WhatsApp link to a guide is a bare link. Generate them at build, one per route.
+2. **`sitemap.xml`, `robots.txt` and the 404 as a static file.** The site is a static export on Netlify; `404.html` must exist.
+3. **No separate menu page.** The menu is an overlay; for no-JS and crawlers the footer already lists every page, which is enough.
+4. **Not needed:** a contact page (email and WhatsApp live in Help and the footer), a press page (we never invent press), a pricing page (no fees to state), a blog.
+
+## 13 · Wireframes
+
+Desktop at 1440 unless stated. `▒` is a solid Night panel, `█` is a Black bank column, `●` the Signal dot, `◉` a lit Live Pin, `○` an Available pin (open ring), `┄` a hairline.
+
+### 13.1 Home
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ [pin]                                     [Get the app ●]  [ Menu ≡ ]   │ floating header, hides on scroll down
+│                                                                         │
+│  THERE'S A GAME                  ┌──────── night map (the stage) ─────┐  │ pinned: 4 screens of scroll
+│  NEAR YOU                        │  ╲  streets draw on                 │  │
+│                                  │     ○ pin drops   ○   ◉(live)       │  │
+│  Find, book, play and share.     │   ◉        ●you        ○       ○    │  │
+│  Starting in Lagos.              │        ┌─────────────────────┐      │  │
+│  [ Get the app ]  See how it works     │ Yaba Court · Live · 8    │      │  │ peek card (the prototype's mock arena)
+│                                  │        └─────────────────────┘      │  │
+│  ▬▬▬▬  ▭▭▭▭  ▭▭▭▭  ▭▭▭▭  Find · Book · Play · Share         scroll ↓   │  │
+│  ░░░░ mown stripes (two close tones) along the bottom ░░░░░░░░░░░░░░░░  │
+└─────────────────────────────────────────────────────────────────────────┘
+   climax of the pin: every ○ becomes ◉ in order of distance; "IT'S ON RIGHT NOW"
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  FROM PHONE TO PITCH           ┌───────────────┐   1  FIND               │ pinned phone, steps change beside it
+│  Everything a game needs.      │  ┌─────────┐  │      Every court near   │
+│                                │  │ screen  │  │      you, the live ones │
+│                                │  │ (cross- │  │      lit.               │
+│                                │  │  fades) │  │   2  BOOK ┄┄┄┄┄┄┄┄┄┄    │
+│                                │  └─────────┘  │   3  PLAY ┄┄┄┄┄┄┄┄┄┄    │
+│                                └───────────────┘   4  SHARE ┄┄┄┄┄┄┄┄┄    │
+├─────────────────────────────────────────────────────────────────────────┤
+│  GREEN MEANS IT'S ON                                                    │
+│  ◉ Live   ○ Available   ✓ Booked   ▮▮▮ Full   ? Ask   ▬ Closed          │ six statuses: symbol + label, 30 ms apart
+├─────────────────────────────────────────────────────────────────────────┤
+│  ╭───────────╮  PLAY TONIGHT, NEAR YOU        ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │
+│  │  (Pin)    │  A game tonight, not next      ▒  FILL YOUR ARENA        ▒ │
+│  │  photo    │  week.   [ For players → ]     ▒  EVERY NIGHT            ▒ │
+│  ╰───────────╯                                ▒  [owner screen /m/]     ▒ │
+├─────────────────────────────────────────────────────────────────────────┤
+│  JOIN OR START A TOURNAMENT   ┄ bracket draws on ┄          [ See → ]    │
+├─────────────────────────────────────────────────────────────────────────┤
+│  WHATEVER YOU PLAY                                                      │
+│  5-A-SIDE · BASKETBALL · TENNIS · VOLLEYBALL · PADEL · TRACK · SWIMMING ▶  │ marquee 40 px/s
+│  ◀ FIND · BOOK · PLAY · SHARE · FIND · BOOK · PLAY · SHARE · …          │
+├─────────────────────────────────────────────────────────────────────────┤
+│  SEE WHAT YOU PAY   [ Flexible | Moderate | Strict ]   you get back ₦…  │ the refund dial
+├─────────────────────────────────────────────────────────────────────────┤
+│  TAP THE GREEN DOT                     [ Join the waitlist ]            │ the one Signal button
+│  Launching in Lagos                                                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│  columns: Play · Run an arena · ARENA · Contact                         │ the footer, sticky, uncovered by the page
+│  ┌─┐                                                                    │
+│  │▲│ A  R  E  N  A ●   ← the lockup, full width, letters rise, dot last │
+│  └─┘                                                                    │
+│  © 2026 ARENA · Lagos                                                   │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 13.2 A user-group page (Players; Owners follows the same skeleton)
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ [pin]                                   [Get the app ●]  [ Menu ≡ ]     │
+│  PLAY TONIGHT,                          ┌─────────── Pin container ──┐   │
+│  NEAR YOU                               │      night-game photo      │   │ one Pin per layout
+│  Find a court, book a slot,             │   ┌───────────┐ ◉ Live 8   │   │ the photo sits inside the head,
+│  check in and play.                     │   │ solid band│            │   │ caption on a solid band under it
+│  [ Get the app ]  See how it works      └───┴───────────┴────────────┘   │
+├─────────────────────────────────────────────────────────────────────────┤
+│  FIND A GAME NEAR YOU      Map · List · Sport · Distance · Price · …     │ section = headline + line + items
+│  ┌───────────┐  Every court near you, the live ones lit.                 │ + the real screen in a phone frame
+│  │ /explore  │                                                           │
+│  └───────────┘                                                           │
+├──────────── (BOOK · PAY · CHECK IN · TEAM: the same band, phone on alternate sides) ───┤
+│  SEE YOUR REFUND FIRST                                                   │
+│  [ Flexible ] [ Moderate ] [ Strict ]   a ₦ example, digits roll         │ the dial: a real control
+│  ┄ a hairline timeline: when you cancel → what you get back ┄            │
+├─────────────────────────────────────────────────────────────────────────┤
+│  EVERY SCREEN   ◀ [phone][phone][phone][phone] ▶   ━━━━━━━━━ progress    │ Gallery, "Drag" disc cursor
+├─────────────────────────────────────────────────────────────────────────┤
+│  QUESTIONS   ▸ Do I pay upfront?  ▸ What if I miss a game?  …            │ accordion: the panel opens at once,
+│  TAP THE GREEN DOT   [ Join the waitlist ]                              │ its text fades and rises 8 px, 250 ms
+│  footer                                                                 │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 13.3 The menu page (open, desktop)
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ [pin]                                                    [ Close ✕ ]    │ both stay put above the bank
+│                                                                         │
+│  HOME                    Start here           ┌────────────────────┐   │
+│  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄    │  ▒ night photo ▒   │   │ cross-fades to the row in focus
+│  FOR PLAYERS  ●          Find, book, play     │  ▒ (rounded 24) ▒  │   │
+│  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄    └────────────────────┘   │
+│  FOR ARENA OWNERS        Fill your arena      PICK YOUR SIDE            │
+│  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄    I play        Find a game →  │
+│  TOURNAMENTS             Join or start one    I run an arena Fill it →   │
+│  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄                                │
+│  ABOUT                   Why ARENA                                       │
+│  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄                                │
+│  HELP                    Guides for everyone                             │
+│                                                                         │
+│  Help centre · Guides for players and arena owners                      │
+│  [ Get the app ● ]   Launching in Lagos              © 2026 ARENA · Lagos │
+└─────────────────────────────────────────────────────────────────────────┘
+ (● marks the current page with its Live dot; the rows rise 30 ms apart)
+```
+
+### 13.4 The help-centre index
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ [pin]                                                    [ Menu ≡ ]     │
+│  HELP FOR EVERY GAME                                                    │
+│  Guides for players and arena owners.                                   │
+│  ┌──────────────────────────────────────────────────────────────┐      │
+│  │ Search the guides                                        ⌘K  │      │ 56 px field, label, live result count
+│  └──────────────────────────────────────────────────────────────┘      │
+│  PICK YOUR GUIDE                                                        │
+│  ┌──────────────────────────┐  ┌──────────────────────────┐            │
+│  │ PLAYERS                  │  │ ARENA OWNERS              │            │ two Night cards, the lift on hover
+│  │ Find, book, play, share. │  │ Run your arenas, bookings │            │
+│  │ 15 guides            →   │  │ and payouts.  15 guides → │            │
+│  └──────────────────────────┘  └──────────────────────────┘            │
+│  START HERE                                                             │
+│  Book a slot ┄┄┄┄┄┄┄┄┄┄┄┄┄ Pay and refunds ┄┄┄┄┄┄┄┄┄┄┄┄┄ …   (6 rows)  │
+│  TALK TO A PERSON      [ Chat on WhatsApp ]  [ Email us ]               │
+│  footer                                                                 │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 13.5 A guide page
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ━━━━━━━━━━━━━━━━━━━━━━ progress hairline (scaleX, linear) ━━━━━━━━━━━━━━ │
+│ [pin]                                                    [ Menu ≡ ]     │
+│  Help / Players / Book a slot                                           │
+│  BOOK A SLOT                                                            │
+│  Pick a time and pay.   5 steps                                         │
+│                                                                         │
+│  1  Pick your arena                      ┌─────────────┐               │ the phone is sticky;
+│     Open Explore and tap an arena.       │  ┌───────┐  │               │ its screen cross-fades as
+│  2  Choose a day and a slot  ← in focus  │  │screen │  │               │ each step reaches the middle
+│     Slots in free tones…                 │  │ for   │  │               │
+│  3  Check the price                      │  │ step 2│  │               │
+│  4  Pay with Paystack                    │  └───────┘  │               │
+│  5  You're locked in                     └─────────────┘               │
+│                                                                         │
+│  TIPS  · …                    RELATED GUIDES  → Pay and refunds  → …    │
+│  ◀ Previous guide                                   Next guide ▶        │
+│  STILL STUCK?  Talk to a person.   [ Talk to us ]                       │
+│  footer                                                                 │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+## 14 · Components
+
+**Reuse first.** Another agent is building the reusable motion pieces in `apps/web/features/site/motion/` for the coming-soon page right now: `Reveal`, `TextReveal`, `Magnetic`, `DrawIn`, `useReveal`, `useReduceMotion` and `motion.module.css`. **The website reuses and extends those; it does not start a second set.** New motion pieces below are added to that same folder and exported from its `index.ts`, so the coming-soon page can use them too. `features/website/` holds composition only: the shell, the loader, the menu, the footer logo, the transition, the sections and the help pages. Existing site parts to reuse as they are: `features/site/Stage.tsx`, `Hero.tsx`, `anim.ts`, `scenes.ts`, `Roll.tsx` (the digit roll), `Waitlist.tsx`, `StoreLinks.tsx`, `Faq.tsx`, `AppPreview.tsx`; `@arena/brand` (`Logo`, `LOCKUP`, `WORDMARK`, `MapPin`, `StatusSymbol`); `@arena/ui-web` (`Button`, `StatusBadge`, `Icon`, `Glass`, `spring()`); `@arena/copy` (`en.site`, the content agent's `site.ts`).
+
+**Names.** The primitives the brief names (`TextReveal`, `Reveal`, `Magnetic`, `Marquee`, `Gallery`, `Cursor`) live in `features/site/motion/` and are re-exported from `features/website/motion.ts`, with `PageTransition` from `features/website/transition/`, so website code imports from one place.
+
+**One timing rule for all of it.** Components read `motion` from `@arena/tokens` (or the CSS custom properties `--duration-*`, `--easing-brand`); no raw milliseconds or curves. Each has a reduced-motion path in its CSS module.
+
+### 14.1 Already built (in `features/site/motion/`), used as they are
+
+| Component | What it does | Props |
+|---|---|---|
+| `TextReveal` | A headline whose lines rise out of their own masks, 75 ms apart | `lines: readonly string[]` · `as?` · `id?` · `on?: "load" \| "view"` · `delay?: number` (steps) · `className?` · `lineClassName?` |
+| `Reveal` | A block that rises 16 px and fades in on view | `as?` · `index?: number` (stagger step) · `className?` · `children` |
+| `Magnetic` | A control that leans toward the pointer, pointer devices only | `pull?: number` (0.2) · `block?: boolean` · `className?` · `children` |
+| `DrawIn` | Court lines that draw on when scrolled to (`stroke-dashoffset`) | `viewBox` · `preserveAspectRatio?` · `className?` · `children` (shapes with `pathLength={1}`) |
+| `useReveal` / `useReduceMotion` | Scroll-reveal state; the reduced-motion setting, safe through hydration | none |
+
+### 14.2 New motion primitives (add to `features/site/motion/`)
+
+| File | What it does | Props |
+|---|---|---|
+| `Marquee.tsx` | A linear, looping row on a duplicated list; pauses when off screen, hovered or focused; static and wrapped under reduced motion | `items: ReactNode[]` · `speed?: number` (px/s, 40) · `direction?: "left" \| "right"` · `separator?: ReactNode` (Stone dot) · `gap?: string` (token) · `ariaLabel?: string` |
+| `Gallery.tsx` | The gallery: drag with a critically damped spring, velocity projection and rubber band, with scroll-snap as the base layer, buttons, keys and a progress hairline | `children: ReactNode[]` · `ariaLabel: string` · `slideWidth?: "viewport" \| number` · `gap?: string` · `cursorLabel?: string` ("Drag") · `onIndex?: (i: number) => void` |
+| `Cursor.tsx` | The one custom cursor: a Chalk disc with a label, shown only inside `[data-cursor]` regions, pointer devices only; mounted once in the shell | none. Regions set `data-cursor="drag\|view"` and optional `data-cursor-label` |
+| `useScrollProgress.ts` | Scroll progress 0 → 1 of an element through the viewport, passed through the critically damped smoother | `ref` · `{ start?: number; end?: number; omega?: number }` → `MotionValue<number>` |
+| `ScrollDepth.tsx` | The photo parallax: moves its child by `depth × travel`, capped at ±32 px, with the 1.08 → 1.0 settle | `depth: 0.1 \| 0.25 \| 0.45` · `max?: number` (32) · `settle?: boolean` · `children` |
+| `StatementPaint.tsx` | One statement whose words step Stone → Chalk as the scroll passes them | `text: string` · `as?` · `className?` |
+| `LabelRoll.tsx` | The hover and focus label roll for links and buttons | `children: string` · `className?` |
+| `useChalkRing.ts` | The click ring on `[data-chalk-ring]` elements, pointer devices only | none (delegated listener, mounted once in the shell) |
+| `Mask.tsx` | A single clip box (`overflow: hidden`) used by `TextReveal`, the footer letters and the menu rows | `as?` · `className?` · `children` |
+| `Frame.tsx` | The brand's picture containers: Pin, Arch, rounded; takes a `/tiles` name and emits `srcset` at 480 and 960 | `shape: "pin" \| "arch" \| "rounded"` · `tile: TileName` · `alt: string` · `sizes: string` · `priority?: boolean` · `caption?: ReactNode` (set on a solid band) · `depth?: 0.1 \| 0.25 \| 0.45` |
+| `ScreenFrame.tsx` | A captured app screen in a phone or desktop frame (hairline, no shadow) | `screen: ScreenName` · `device: "phone" \| "desktop"` · `alt: string` · `priority?: boolean` |
+
+### 14.3 The website itself (`features/website/`)
+
+```
+features/website/
+  index.ts
+  shell/
+    WebsiteShell.tsx     the layout every /website route sits in
+    Header.tsx           Live Pin + Get the app pill + Menu pill; hides on scroll down
+    SkipLink.tsx         "Skip to content", first tab stop
+    RouteAnnouncer.tsx   polite live region + focus to the new <h1>
+  loader/
+    Loader.tsx           the first-visit brand reveal (§4.1)
+    useLoaderGate.ts     once per session, skip rules, the "ready" signal
+  transition/
+    PageTransition.tsx   provider + the bank overlay (§7.1)
+    TransitionLink.tsx   the link every internal anchor uses
+    Bank.tsx             six Black columns; also used by the menu and the loader exit
+  menu/
+    MenuPage.tsx         the full-screen dialog (§5)
+    MenuButton.tsx       the Menu / Close pill
+    menu-data.ts         the six rows, the two sides, from `en.site`
+  footer/
+    Footer.tsx           the link columns, the legal line, the sticky curtain
+    FooterLogo.tsx       the big animated lockup (§6)
+    glyphs.ts            splits WORDMARK.d into the five letters
+  sections/              Hero, HowItWorks, StatusWall, DoorPanel, RefundDial, SportsMarquee,
+                         ScreensGallery, SideBySide, Faq (wraps site/Faq), WaitlistCta, ClimaxStage
+  help/
+    HelpIndex.tsx · GroupList.tsx · GuidePage.tsx · GuideSteps.tsx · HelpSearch.tsx · ProgressHairline.tsx
+  website.module.css     page-level layout only; no colours, sizes or durations of its own
+```
+
+| Component | What it does | Props |
+|---|---|---|
+| `WebsiteShell` | Mounts the skip link, `Loader`, `PageTransition`, `Header`, `MenuPage`, `Cursor`, `<main id="main" tabIndex={-1}>` and `Footer` around every `/website` route | `children` |
+| `Header` | The only persistent chrome. The Menu pill may be `Glass variant="control"`; the Signal pill is the page's one main button, so it is hidden when the page already shows one in view | `showCta?: boolean` (true) |
+| `Loader` | §4.1. Black layer over rendered content; sequence by time with the ready gate; skip by key, click or Escape | `minMs?: number` (1000) · `maxMs?: number` (2000) · `ready?: Promise<void>` · `once?: "session"` |
+| `PageTransition` | §7.1. Provides `usePageTransition()` → `{ go(href, label), covering }` | `children` |
+| `TransitionLink` | An anchor that runs the bank before navigating; passes through modified clicks and externals | `href: string` · `label?: string` (destination name shown while covered) · anchor props |
+| `Bank` | Six solid columns that cover or uncover, 250 ms each, 30 ms apart; transform only | `state: "covered" \| "open"` · `from?: "bottom" \| "top"` · `onDone?: () => void` |
+| `MenuPage` | §5. Dialog with focus trap, `inert` page behind, scroll lock, six rows, photo panel, sides, Get the app | `open: boolean` · `onClose: () => void` · `items: MenuItem[]` (`label`, `line`, `href`, `tile`) · `sides: Side[]` · `help: { label: string; line: string; href: string }` · `getApp: { label: string; href: string }` |
+| `MenuButton` | A 44 px pill that reads Menu or Close with the label roll | `open: boolean` · `onToggle: () => void` · `controls: string` (dialog id) |
+| `FooterLogo` | §6. The lockup across the content box, letters rise from masks, dot lights last, pointer lift, back to top | `className?` · `onTop?: () => void` |
+| `Footer` | Sticky curtain footer: columns from `content.md`, `FooterLogo`, the legal line | `columns: FooterColumn[]` · `legal: string` |
+| `Hero` (sections) | Wraps `features/site/Hero` (the pinned stage) with the lights-on climax and the headline | `headline: string[]` · `line: string` · `ctas: Cta[]` |
+| `StatusWall` | The six statuses, symbol and label, one Live dot; staggered 30 ms | `items?: Status[]` |
+| `RefundDial` | The refund control: three policy buttons (radio group) re-price a real example; digits roll | `policies: Policy[]` (from `@arena/mocks`) · `price: number` (naira, from the mock arena) |
+| `DoorPanel` | A big link panel to a group page (photo in a `Frame`, headline, arrow) with the card hover | `href` · `tile` · `title` · `line` · `cta` |
+| `SideBySide` | A text block and a `ScreenFrame` or `Frame`, alternating sides on desktop | `flip?: boolean` · `title` · `line` · `items?: string[]` (shown with " · ") · `children` |
+| `SportsMarquee` | The two-row sports and pillars marquee | `sports: Sport[]` |
+| `ScreensGallery` | A `Gallery` of captured screens with captions | `screens: { screen: ScreenName; caption: string }[]` · `ariaLabel: string` |
+| `HelpSearch` | A labelled search over the 30 guides with a live count and a "Nothing matches" empty state | `guides: GuideMeta[]` |
+| `GuidePage` | The guide template: breadcrumb, title, steps beside a sticky phone, tips, related, previous and next, "Still stuck?" | `guide: Guide` (steps with `screen`, `title`, `body`) · `group: "players" \| "owners"` |
+| `ProgressHairline` | A 2 px linear progress line of the page's scroll | none |
+
+## 15 · Performance and accessibility budgets
+
+The site is a static export on Netlify and runs on mid-range Android over mobile data (docs/05: a Moto G or Tecno Camon class phone). These are budgets to build against, not measurements.
+
+**Speed.**
+- **LCP ≤ 2.0 s** on desktop broadband and **≤ 2.5 s** on a Moto G on Fast 4G. CLS 0. INP ≤ 200 ms. Lighthouse ≥ 95 on mobile for Performance, 100 for Accessibility and SEO (the landing spec, PW3).
+- The LCP element is the hero headline or the stage's first frame, in the server-rendered HTML, under the loader layer. The loader never gates it.
+- **JavaScript:** home ≤ 180 KB gzipped on first load (the stage and gallery chunks load after the headline paints, via dynamic import), a guide page ≤ 120 KB, text pages ≤ 100 KB. Use `LazyMotion` with `domAnimation` and the `m` component for everything except the stage; do not add GSAP, Lenis, Three or a Lottie player.
+- **Images:** from `/tiles` as **WebP at 480 and 960 wide**, `srcset` and `sizes` on every one, `loading="lazy"` and `decoding="async"` except the single hero image (`priority`). Measured sizes today: 480 px files are 10 to 37 KB, 960 px files are 35 to 131 KB. Budget: hero photo ≤ 60 KB, any other ≤ 40 KB on mobile, home total ≤ 1.2 MB over the wire. Captured app screens follow the same 480 and 960 rule at WebP quality 80 (about 20 to 60 KB each). Width and height on every image (no shift). No video; no animated GIF.
+- **Fonts:** Sora variable through `next/font`, Latin subset, only the 400, 600 and 800 weights in use, preloaded, `display: swap`. The logo is paths, so it needs no font.
+- **Animation cost:** transform and opacity only; `will-change` set only while something moves; no more than two ambient animations on screen; `IntersectionObserver` pauses off-screen marquees and the stage's idle pulse; the Live dot uses one shared animation value.
+- **Save-Data and weak devices:** no cursor, no marquee, no parallax, 480 px images only, the stage as stills. The check is `navigator.connection.saveData` or a low `hardwareConcurrency`/`deviceMemory`, and it degrades to the reduced-motion version.
+
+**Accessibility.**
+- **A skip link** ("Skip to content") is the first tab stop on every page and moves focus to `#main`.
+- **The menu is a dialog:** `role="dialog"`, `aria-modal`, a focus trap, the page behind `inert`, Escape closes, focus returns to the Menu pill, scroll locked without shift.
+- **Cursor effects are off on touch and with reduced motion** (and the system cursor is never hidden outside opted-in regions).
+- **Focus is visible** everywhere: the 2 px ring with a 2 px offset, never removed, never hidden behind the header (scroll padding top 96 px).
+- **Targets ≥ 44 px**, body text ≥ 16 px (we set 17), contrast AA (Chalk on Black and Night is AAA; Stone only on Black; Black on Signal for buttons; Signal text only on Black).
+- **Status is symbol plus label,** never colour alone. Every icon-only control has a name.
+- **Route changes** are announced and move focus to the `<h1>`; headings run in order; landmarks are `header`, `nav` (the footer's), `main`, `footer`; the menu overlay is a labelled dialog.
+- **Motion:** `prefers-reduced-motion` honoured by every piece (see §2.5); the carousel and marquee have pause controls via hover, focus and the static fallback; nothing flashes.
+- **Text splits** keep an accessible name; decorative duplicates are `aria-hidden`.
+- **Language and metadata:** `lang="en"` (Nigerian English spelling in copy is the content agent's), one `<h1>`, titles and descriptions from `content.md`, share images per page.
+
+## 16 · Build order
+
+1. **Foundations.** `WebsiteShell`, `Header`, `SkipLink`, `MenuPage`, `Bank`, `TransitionLink`, `Footer` with `FooterLogo`. The menu, transition and footer first, because every page needs them and they carry the signature shape.
+2. **Primitives.** `Marquee`, `Gallery`, `Cursor`, `useScrollProgress`, `ScrollDepth`, `Frame`, `ScreenFrame`, `LabelRoll`, `Mask`, `StatementPaint`, `useChalkRing`. Add each to the kit page (`apps/web/app/design-system/`, Floodlight) and redeploy it in the same piece of work (owner rule, 22 Dec).
+3. **Screen capture script** and the first set of screens.
+4. **Home** with the stage and the lights-on climax, then **Loader**.
+5. **Players** and **Owners**, then **Tournaments**, **About**.
+6. **Help:** index, group lists, the guide template, search; then the 30 guides from content.
+7. **Privacy and Terms,** 404, share images, `sitemap.xml`, `robots.txt`.
+8. **QA:** reduced motion, touch, keyboard-only, a Moto G profile for the stage and the footer, no-JS. Audit every page against the unslop catalogue and `refactoring-ui` before the gate. Shoot to `studio/shots/website-<date>/` with the loader at 0, 300, 1000 and 1650 ms.
+
+## 17 · Questions for the owner
+
+1. **Display type above 56 px.** The 46 inspirations set headlines at a median 95 px; ARENA's six sizes stop at 56, and the footer logo is a drawing, not type. The brand book's own poster scale reaches 112 px (leading 0.94, tracking −1.2 %). **Proposal:** allow 112 px for the one hero headline on Home and the one on each group page (clamped down to 56 on phones), and keep 56 and 40 for everything else. **The build assumes 56 until you say yes;** the layouts hold at 56 and only gain weight at 112.
+2. **Real photography.** The tile photos are Unsplash stand-ins. The brand wants real Lagos players on real courts at night. Do you want a shoot brief, or should we search further for licensed images before launch?
+3. **A glide on scroll (Lenis).** 17 of the 45 templates add it. The default here is native scroll, smoothed in the effects only (cheaper, kinder to keyboards and anchors). Say if you want the inertia glide, and we add it behind a flag, off for touch and reduced motion.
+4. **Parallax travel up to 32 px.** The brand says motion moves "a few pixels". 32 px is a site-only extension, scroll-linked only. Confirm or we cap at 16.
+5. **The prototype on the public site.** The screens in the galleries are real captures of the working prototype. Do you want a "Try it in your browser" door to `/phone/` on the public site, or only for review?
+
+## 18 · What this file assumed (so it can be checked)
+
+- The loader is the brand reveal, not a chalk-line pin. This departs from the content draft on purpose (§4.1).
+- The signature moment is the pins' status changing from Available (an open Pitch ring) to Live (the Signal badge), in order of distance. The logo's own dot is never shown unlit: before the reveal it is absent, then it comes on.
+- No Lenis; no video; no WebGL; no grain; no gradients; no Chalk band; no theme switch on the website.
+- The text-line stagger is 75 ms (what `features/site/motion` already uses); lists use the token's 30 ms. If the owner wants one number, 30 ms is the token and the site would move to it.
+- Numbers on the site are real or absent. The home "live" count appears only from the realtime feed; in the prototype the page carries no count.
