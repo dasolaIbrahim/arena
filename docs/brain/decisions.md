@@ -340,6 +340,7 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 ## 23 Dec 2026, about 01:57: referral history on every refer screen
 - Owner: "show referal history in the refer screens". Built on the player's Invite and the owner's Referrals on the phone and the owner's Referrals on the web: who was invited, where each one stands (invited · joined · booked or arena live · earned · expired), the date, and the reward.
 - Studio calls, to confirm with the owner: an invite nobody uses expires after 30 days (the terms say so); the middle figure became Pending (invited, joined or booked) in place of Played or Arenas live, because earned was already shown; an owner's reward shows as free days ("30 free days"), not naira, because the programme gives owners a free month, not money; Remind is offered only on an invite nobody has used and re-shares the invite card; "No one yet" has no second Share button because the one in the bar (phone) or the code panel (web) is the invite action.
+- **"ok" (owner, 23 Dec 2026, 02:23)** to the referral history's four studio defaults: an invite lasts 30 days, Pending is the middle figure, an owner's reward shows as free days, and no second Share button when no one is invited yet.
 
 ## 22 Dec 2026, about 14:51: the awards' finish is ARENA's own, not Apple's
 - Owner: "i dont know how you want to do it, but dont make it look too much like apple awards, in terms of the fihisning, so that people dont easily remeber the apple awards when they see it".
@@ -454,3 +455,13 @@ Applied by three builders: the phone owner start and Add arena; the web owner st
 
 ## 23 Dec 2026, about 01:59: the owners' web opens on its own splash
 - About 01:59, owner: "arena ownsers web should start from its own splash screen https://arena-design-system.netlify.app/m/start/". /m/start opens on ARENA's own splash (the brand book's reveal: pin 0–250 ms, wordmark 500–750 ms, dot lit at 1000 ms and one pulse), once per visit, 1.6 s in all. Studio calls: the hand-off lands the splash's lockup on the start page's own lockup (top left) while the ground fades and the page lifts in, because the start's one fixed landmark is that lockup; the dot's pulse is 400 ms (inside the brand's 800 ms) so the 1.6 s holds; a tap, click or key skips it; `?splash=1` plays it again and `?splash=0` skips it (for reviews). `Splash` and `SplashStage` in @arena/ui-web are the one component, reused by the website's loader (coordinator, same night: a `storageKey` per page, `onDone`, `landOn` for the shared lockup).
+
+## 23 Dec 2026, 02:13: payouts every day, the money held in escrow
+
+- **Approved (owner, 02:13): "Payout should happen everyday.. holding the money in escrow".** It replaces the studio default of payouts every Monday for the week before. The model, with the studio's defaults marked:
+  - Every payment goes to ARENA first and is held in escrow: a booking, a payment link, a tournament entry.
+  - A booking's money is released when its game ends; a tournament's fees when the tournament ends (default). A disputed game stays held until ARENA decides (default).
+  - Every day, ARENA pays each owner what was released the day before, by Paystack Transfer to the payout account (default: it lands the next day). This answers docs/11 #4: Transfers, because a split payment settles to the owner by itself and can't be held.
+  - Refunds come out of escrow, so an owner never pays anything back. The tournament rule "fees already paid out to you are taken back from your next payouts" goes.
+  - Owners see Held (games not yet played), Next payout (tomorrow) and Paid out. Players see one line at checkout: ARENA holds the payment until the game is played.
+- **"ok" (owner, 02:20)** to the model as the studio described it, with its two calls: tournament fees held until the tournament ends, and a disputed game held until ARENA decides.
