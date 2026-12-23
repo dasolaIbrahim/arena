@@ -186,21 +186,31 @@
     scale: 1.2;
   }
 }
-/* The full stop: the Live Pin, its dot lit, standing on the baseline where Globus puts its globe. */
+/* The full stop is the Signal dot, ARENA's live light (owner, 23 Dec, 10:32: "use the greendot as full stop
+   instead of the logo"). It sits on the baseline after the label and comes on last, the way the brand's reveal lights
+   the dot. */
 .stop {
   display: inline-block;
-  width: 0.36em;
-  margin-inline-start: 0.12em;
+  width: 0.2em;
+  height: 0.2em;
+  margin-inline-start: 0.1em;
+  border-radius: 50%;
+  background: var(--color-brand-live);
+  animation: light var(--duration-change) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 3) both;
 }
-.stop svg {
-  display: block;
-  width: 100%;
-  height: auto;
+@keyframes light {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mark {
     animation: none;
     transition: none;
+  }
+  .stop {
+    animation: none;
   }
 }
 /* The loader hands focus to the headline for screen readers; it is never a tab stop, so it shows no ring. */

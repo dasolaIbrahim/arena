@@ -54,7 +54,7 @@ export function ComingSoon() {
                   <br />
                   {lead}
                   <span className={c.mark}>{word}</span>
-                  <span className={c.stop} aria-hidden="true"><PinMark size={48} /></span>
+                  <span className={c.stop} aria-hidden="true" />
                 </Fragment>
               );
             })}
