@@ -1,10 +1,20 @@
 import { useState } from "react";
 import { MapPin } from "@arena/brand";
 import { ARENAS } from "@arena/mocks";
-import { ArenaCard, ArenaCardSkeleton, ArenaRow, Cluster, MapMarker, MapPeekCard, PeekRail, ROW_INSET, Rows } from "@arena/ui-web";
+import { ArenaCard, ArenaCardSkeleton, ArenaRow, Button, Cluster, MapMarker, MapPeekCard, PeekRail, ROW_INSET, Rows } from "@arena/ui-web";
 import { A } from "./data";
 import { Section, Spec } from "./Section";
 import s from "./ks.module.css";
+
+/** A map card that can be put away: swipe it down by the grabber, press Close, or Escape. It leaves, then this brings it back. */
+function PutAway() {
+  const [shown, setShown] = useState(true);
+  return (
+    <div className={s.phone}>
+      {shown ? <MapPeekCard arena={A.live} nextFree="7 pm" onBook={() => {}} onOpen={() => {}} onClose={() => setShown(false)} /> : <Button variant="secondary" size="m" onClick={() => setShown(true)}>Show the card again</Button>}
+    </div>
+  );
+}
 
 export function Arenas() {
   const [saved, setSaved] = useState(true);
@@ -35,6 +45,7 @@ export function Arenas() {
             </PeekRail>
           </div>
         </Spec>
+        <Spec label="Map card · put away: swipe down by the grabber · Close (44 px) · Escape"><PutAway /></Spec>
       </div>
     </Section>
   );

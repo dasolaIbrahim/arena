@@ -11,7 +11,7 @@ import { ICONS, TAB_ICON, type IconName } from "@arena/icons";
 import { showcase } from "@arena/mocks";
 import {
   ActionCard, ArenaCard, ArenaCardSkeleton, ArenaRow, Avatar, AvatarStack, Banner, BookingCard, BottomSheet, Bracket, Button, Chip,
-  Cluster, DayLanes, DayRibbon, EmptyState, FeedPost, FloatingTabBar, Fold, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input, MapPeekCard,
+  Cluster, DayLanes, DayRibbon, EmptyState, FeedPost, FloatingTabBar, Fold, FormDots, Glass, HoldButton, HoldTimer, Icon, IconButton, Input,
   HeroStat, KpiTile, MatchdayTicket, ModePill, ModeSwitch, PolicyBadge, PriceBreakdown, ProgressSteps, RatingStars, Row,
   ROW_INSET, Rows, SegmentedControl, Skeleton, SlotChip, SlotPicker, StackHeader, StackedCard, StandingsTable, StatusBadge, SwipeRow, T, Toast, TournamentCard, c,
   gutter, photoUri, radius, space, stack, useNow, type LaneBlock,
@@ -27,6 +27,7 @@ import { OwnerSetupKit } from "./kit/OwnerSetup";
 import { GameKit } from "./kit/Game";
 import { SignInKit } from "./kit/SignIn";
 import { ReferralKit } from "./kit/Referral";
+import { MapCardKit } from "./kit/MapCard";
 import { PlayerCardKit } from "./kit/PlayerCard";
 import { ShareKit } from "./kit/Share";
 
@@ -185,16 +186,16 @@ function Arenas() {
       <Spec label="List rows · quiet dividers">
         <Rows inset={ROW_INSET}>{[A.live, A.hoops, A.padel, A.closed, A.ask].map((a) => <ArenaRow key={a.id} arena={a} onOpen={() => {}} />)}</Rows>
       </Spec>
-      <Spec label="Map · pins by sport and status · clusters · peek card">
+      <Spec label="Map · pins by sport and status · clusters">
         <View style={{ backgroundColor: c.surface.map, borderRadius: radius.lg, padding: space[6], gap: stack.block }}>
           <Row style={{ flexWrap: "wrap", gap: space[4] }}>
             {pins.map((a, i) => <MapPin key={a.id} sport={a.sport} status={a.status} selected={i === 0} size={40} />)}
             <Cluster count={12} live={3} onExpand={() => {}} />
             <Cluster count={4} live={0} onExpand={() => {}} />
           </Row>
-          <MapPeekCard arena={A.live} nextFree="7 pm" onBook={() => {}} onOpen={() => {}} />
         </View>
       </Spec>
+      <MapCardKit />
     </Section>
   );
 }

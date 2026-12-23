@@ -574,6 +574,10 @@ export const en = {
       mapFailed: "The map didn't load. Here's the list.",
       lastUpdated: (at: string) => `Last updated ${at}`,
       venue: (n: number) => `${plural(n, "arena", "arenas")} here`,
+      /** The label of the map card's close button (and of the map itself while a card is up). */
+      closeCard: "Close",
+      /** The map's re-centre control: back to the whole city, you in the middle. */
+      recentre: "Centre the map",
     },
     arena: {
       weekends: (price: string) => `Weekends ${price}/hr`,

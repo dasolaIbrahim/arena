@@ -94,16 +94,24 @@
 .cluster:active { transform: scale(var(--press-scale)); }
 .peek {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+  flex-direction: column;
   border-radius: var(--radius-lg);
   color: var(--color-text-primary);
   background: var(--glass-tint);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   box-shadow: inset 0 var(--border-hairline) 0 var(--glass-highlight), 0 0 0 var(--border-hairline) var(--glass-border), var(--elevation-3);
+  will-change: transform, opacity;
 }
+/* The grabber: a full-width strip to drag the card down by, with the handle in the middle. */
+.peekGrab { display: grid; place-items: center; height: var(--space-8); cursor: grab; touch-action: none; }
+.peekGrab:active { cursor: grabbing; }
+.peekHandle { display: block; width: var(--space-10); height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-line-strong); }
+.peekBody { display: grid; gap: var(--space-5); padding: var(--space-5); }
+.peekBodyGrab { padding-top: var(--space-1); }
+.peekRow { display: flex; align-items: flex-start; gap: var(--space-2); }
+/* 44 px, tucked into the corner so the row stays as tall as its title. */
+.peekClose { margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; flex: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .cluster, .peek { background: var(--glass-frosted); }
 }
