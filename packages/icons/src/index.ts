@@ -145,3 +145,6 @@ export * from "./empty";
 
 // The sign-in marks (Apple, Google, Facebook), drawn as their owners publish them.
 export * from "./providers";
+
+// The team badge shapes.
+export * from "./badges";

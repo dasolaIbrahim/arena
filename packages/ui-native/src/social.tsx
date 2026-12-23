@@ -4,6 +4,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, withTiming } from "react-nati
 import { c, dur, ease, fadeIn, radius, space, stack } from "./theme";
 import { Icon, Row, T } from "./primitives";
 import { StatusBadge } from "./feedback";
+import { TeamFace } from "./teams";
 
 /**
  * How full a tournament is. Up to 24 teams it is one segment per team (so "6 of 16 spots left" is countable);
@@ -37,20 +38,24 @@ export function SpotsMeter({ taken, total, label, few }: { taken: number; total:
 export function LiveScore({ home, away, homeScore, awayScore, status, live, yourTeam, label }: {
   home: string; away: string; homeScore?: number; awayScore?: number; status: string; live?: boolean; yourTeam?: string; label: string;
 }) {
-  const name = (n: string, align: "right" | "left") => (
-    <T v={n === yourTeam ? "bodyStrong" : "body"} tone="onPanel" numberOfLines={2} style={{ flex: 1, textAlign: align }}>{n}</T>
+  // Each side: the team's avatar over its name, centred in its half.
+  const name = (n: string) => (
+    <View style={{ flex: 1, alignItems: "center", gap: space[2] }}>
+      <TeamFace name={n} size={40} />
+      <T v={n === yourTeam ? "bodyStrong" : "body"} tone="onPanel" numberOfLines={2} style={{ textAlign: "center" }}>{n}</T>
+    </View>
   );
   return (
     <View accessibilityRole="summary" accessibilityLabel={label} style={{ padding: space[6], gap: stack.group, borderRadius: radius.lg, backgroundColor: c.surface.panel, overflow: "hidden" }}>
       {live && <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: space[1], backgroundColor: c.status.live.dot }} />}
       <Row style={{ gap: space[4] }}>
-        {name(home, "right")}
+        {name(home)}
         <Row style={{ gap: space[2], alignItems: "baseline" }}>
           <T v="scoreM" tone="onPanel">{homeScore ?? "–"}</T>
           <T v="body" tone="onPanelMuted">–</T>
           <T v="scoreM" tone="onPanel">{awayScore ?? "–"}</T>
         </Row>
-        {name(away, "left")}
+        {name(away)}
       </Row>
       <Row style={{ justifyContent: "center", gap: space[2] }}>
         {live ? <StatusBadge status="live" pulse>{status}</StatusBadge> : (

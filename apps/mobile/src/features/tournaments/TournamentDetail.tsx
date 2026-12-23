@@ -11,7 +11,7 @@ import { en } from "@arena/copy";
 import { arenaName, naira } from "@arena/format";
 import { ME, type Tournament } from "@arena/mocks";
 import type { Status } from "@arena/brand/native";
-import { AvatarStack, Banner, BottomSheet, Bracket, Button, buzz, c, EmptyState, Icon, imageFade, Input, LiveScore, photoUri, Press, radius, Row, space, SpotsMeter, stack, StandingsTable, StatusBadge, T, gutter, useScreenPx } from "@arena/ui-native";
+import { AvatarStack, Banner, BottomSheet, Bracket, Button, buzz, c, EmptyState, Icon, imageFade, Input, LiveScore, photoUri, Press, radius, Row, space, SpotsMeter, stack, StandingsTable, StatusBadge, T, gutter, useScreenPx, TeamAvatarStack, TeamFace } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, Shell, href, useRequireSession, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, datesLine, formatLine, getTournament, joinedAs, liveMatch, spotsLabel, useTournamentsLocal } from "./data";
@@ -116,7 +116,7 @@ function Detail({ t }: { t: Tournament }) {
             </Row>
           </View>
           {t.status === "cancelled" && <Banner tone="warning">{en.tournaments.cancelledLine(naira(t.feeKobo))}</Banner>}
-          {team && upcoming && <Banner tone="info">{en.tournaments.joinedLine(team)}</Banner>}
+          {team && upcoming && <Banner tone="info" leading={<TeamFace name={team} size={32} />}>{en.tournaments.joinedLine(team)}</Banner>}
         </Settle>
 
         {live && (
@@ -186,7 +186,7 @@ function Detail({ t }: { t: Tournament }) {
 
         <Settle i={7} style={{ gap: stack.item }}>
           <SectionLabel>{en.tournaments.teamsIn}</SectionLabel>
-          <AvatarStack people={t.teams.slice(0, 4).map((x) => ({ name: x.name }))} total={t.teamsTaken} more={en.tournaments.more} />
+          <TeamAvatarStack teams={t.teams.map((x) => x.name)} total={t.teamsTaken} more={en.tournaments.more} />
         </Settle>
       </View>
     </Screen>

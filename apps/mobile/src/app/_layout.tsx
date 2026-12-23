@@ -12,8 +12,8 @@ import { Sora_800ExtraBold } from "@expo-google-fonts/sora/800ExtraBold";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { PhoneFrame, c, motion, radius, setPhotoBase } from "@arena/ui-native";
-import { initScenarios } from "@arena/mocks";
+import { PhoneFrame, TeamAvatarsProvider, c, motion, radius, setPhotoBase } from "@arena/ui-native";
+import { initScenarios, teamAvatarFor } from "@arena/mocks";
 import { queryClient } from "@/lib/query";
 import { NoteHost } from "@/features/shared/actions";
 import { ShareHost } from "@/features/share";
@@ -112,6 +112,8 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
+          {/* Every team shown by its name (bracket, table, fixtures, entries) gets its own avatar. TODO(api): the tournament's entries carry them. */}
+          <TeamAvatarsProvider lookup={teamAvatarFor}>
           <BadgeRoom>
           <PhoneOnWide>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface.canvas }, animation: "fade" }}>
@@ -126,6 +128,7 @@ export default function RootLayout() {
             <ShareHost />
           </PhoneOnWide>
           </BadgeRoom>
+          </TeamAvatarsProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

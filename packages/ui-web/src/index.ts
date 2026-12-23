@@ -15,6 +15,7 @@ export { spring } from "./spring";
 export { ArenaLanes, LaneSwatch, ModePill, ModeSwitch, KpiTile, DataTable, type LaneBooking, type LaneSource, type Column } from "./owner";
 export { WeekGrid, type GridBlock, type GridKind } from "./scheduler";
 export { TournamentCard, Bracket, StandingsTable, FeedPost, type TournamentStatus, type Match, type Round, type StandingRow, type FeedMedia } from "./community";
+export { TeamAvatar, TeamAvatarBlank, TeamAvatarsProvider, TeamFace, crestInitials, NO_AVATAR, type TeamLookup } from "./teams";
 export { useNow, buzz } from "./now";
 export { ShareDialog, shareImageSrc } from "./share";
 export { PushBanner, LockScreen, type PushBannerProps, type PushItem } from "./push";

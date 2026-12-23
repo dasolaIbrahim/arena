@@ -2,7 +2,8 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { en } from "@arena/copy";
-import { CommandPalette } from "@arena/ui-web";
+import { teamAvatarFor } from "@arena/mocks";
+import { CommandPalette, TeamAvatarsProvider } from "@arena/ui-web";
 import { ScenarioPanel } from "../_dev/ScenarioPanel";
 import { AdminKit } from "./Admin";
 import { Arenas } from "./Arenas";
@@ -17,6 +18,7 @@ import { Owner } from "./Owner";
 import { PushKit } from "./Push";
 import { ReferralKit } from "./Referral";
 import { SignIn } from "./SignIn";
+import { TeamsKit } from "./Teams";
 import s from "./ks.module.css";
 
 import { KS_SECTIONS as NAV } from "./sections";
@@ -24,7 +26,7 @@ import { KS_SECTIONS as NAV } from "./sections";
 const SECTIONS: Record<(typeof NAV)[number][0], () => ReactNode> = {
   icons: () => <Icons />, buttons: () => <Buttons />, hold: () => <Holds />, inputs: () => <Inputs />, signin: () => <SignIn />, choices: () => <Choices />,
   status: () => <Feedback />, arenas: () => <Arenas />, booking: () => <Bookings />, chrome: () => <Chrome />, owner: () => <Owner />,
-  community: () => <Community />, referral: () => <ReferralKit />, admin: () => <AdminKit />, push: () => <PushKit />, live: () => <Live />,
+  community: () => <Community />, teams: () => <TeamsKit />, referral: () => <ReferralKit />, admin: () => <AdminKit />, push: () => <PushKit />, live: () => <Live />,
 };
 export type KsSection = keyof typeof SECTIONS;
 
@@ -34,6 +36,7 @@ export type KsSection = keyof typeof SECTIONS;
  */
 export function KitchenSink({ embedded = false, only }: { embedded?: boolean; only?: KsSection }) {
   return (
+    <TeamAvatarsProvider lookup={teamAvatarFor}>
     <div className={`${s.root} ${embedded ? s.embedded : ""}`}>
       {!embedded && (
         <header className={s.top}>
@@ -58,5 +61,6 @@ export function KitchenSink({ embedded = false, only }: { embedded?: boolean; on
       />
       <ScenarioPanel />
     </div>
+    </TeamAvatarsProvider>
   );
 }

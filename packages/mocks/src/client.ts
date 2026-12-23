@@ -2,6 +2,7 @@
 // the front-end team swaps it for createHttpClient at the app root and nothing else changes.
 import { ApiError, type ApiClient, type Arena, type Booking, type Hold, type PlayerPrefs, type RealtimeEvent, type Slot } from "@arena/api";
 import { arenaSummary, ARENAS, ME, demoBooking } from "./fixtures";
+import { teamSummaries } from "./teams";
 import { HOLD_MINUTES, afterNoShow, priceBreakdown, refundPreview } from "./rules";
 import { emit, startAmbient, subscribe } from "./realtime";
 import { is } from "./scenarios";
@@ -106,7 +107,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
           if (password.length < 8) throw new ApiError("password_weak");
           return { token: "mock-token", user: { ...ME, standing, prefs } };
         }),
-      me: () => net(() => (is("new_user") ? { ...ME, name: "", standing, prefs } : { ...ME, standing, prefs })),
+      me: () => net(() => (is("new_user") ? { ...ME, name: "", standing, prefs, teams: teamSummaries() } : { ...ME, standing, prefs, teams: teamSummaries() })),
       savePrefs: (next) =>
         net(() => {
           prefs = structuredClone(next);
@@ -165,7 +166,7 @@ export function createMockClient(opts: MockOptions = {}): ApiClient {
     bookings: {
       hold: (slot, bookFor = { kind: "me" }) =>
         net(() => {
-          const team = bookFor.kind === "team" ? ME.teams.find((t) => t.id === bookFor.teamId) : undefined;
+          const team = bookFor.kind === "team" ? teamSummaries().find((t) => t.id === bookFor.teamId) : undefined;
           if (bookFor.kind === "team" && !team) throw new ApiError("not_found");
           if (standing.blockedByArenaIds.includes(slot.arenaId)) throw new ApiError("blocked_by_arena");
           if (is("slot_conflict_realtime")) throw new ApiError("slot_taken");

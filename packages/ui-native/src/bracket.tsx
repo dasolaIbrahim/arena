@@ -11,6 +11,7 @@ import { en } from "@arena/copy";
 import { c, radius, space, type } from "./theme";
 import { Icon, Row, T } from "./primitives";
 import type { Match, Round } from "./community";
+import { TeamAvatarBlank, TeamFace } from "./teams";
 
 const F = en.tournaments.full;
 const LINE = type.caption.lineHeight ?? 20;
@@ -19,6 +20,7 @@ const GAP_Y = { fit: space[6], row: space[4] }; // between the first round's gam
 const PAD_X = space[2];
 const PAD_Y = space[2];
 const SCORE_W = space[4];
+const FACE = 24; // a team's avatar, at the smallest size the app draws
 const TITLE = LINE + space[2]; // a round's name and the space under it
 const CHAMP_GAP = space[5];
 const CHAMP_H = 24 + space[2] + LINE + space[0.5] + LINE * 2;
@@ -32,7 +34,7 @@ type Tone = "base" | "raised";
 
 /** One line of name or two: two when the longest name won't fit one, wrapped at the word. */
 function linesFor(rounds: ReadonlyArray<Round>, colW: number): 1 | 2 {
-  const room = colW - PAD_X * 2 - SCORE_W - space[1];
+  const room = colW - PAD_X * 2 - SCORE_W - space[1] - FACE - space[1];
   const names = rounds.flatMap((r) => r.matches.flatMap((m) => [m.a.name, m.b.name]));
   return names.some((n) => n.length * CHAR_W > room) ? 2 : 1;
 }
@@ -52,6 +54,7 @@ function Game({ m, left, top, w, lines, yourTeam, tone }: { m: Match; left: numb
     const lost = !!m.winner && !won;
     return (
       <Row style={{ height: rowH, paddingHorizontal: PAD_X, gap: space[1] }}>
+        {WAITING.test(t.name) ? <TeamAvatarBlank size={FACE} /> : <TeamFace name={t.name} size={FACE} />}
         <T v={won || t.name === yourTeam ? "label" : "caption"} tone={WAITING.test(t.name) ? "tertiary" : lost ? "secondary" : "primary"} numberOfLines={lines} style={{ flex: 1 }}>{t.name}</T>
         <T v={won ? "label" : "caption"} tone={lost ? "secondary" : "primary"} style={{ minWidth: SCORE_W, textAlign: "right", fontVariant: ["tabular-nums"] }}>{t.score ?? ""}</T>
       </Row>
@@ -205,7 +208,10 @@ function Result({ m, yourTeam, first }: { m: Match; yourTeam?: string; first: bo
   const name = (k: "a" | "b") => {
     const t = m[k];
     const lost = played && !level && !won(k);
-    return <T v={won(k) || t.name === yourTeam ? "label" : "caption"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1, textAlign: k === "a" ? "right" : "left" }}>{t.name}</T>;
+    const face = WAITING.test(t.name) ? <TeamAvatarBlank size={FACE} /> : <TeamFace name={t.name} size={FACE} />;
+    const text = <T v={won(k) || t.name === yourTeam ? "label" : "caption"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1, textAlign: k === "a" ? "right" : "left" }}>{t.name}</T>;
+    // Each side's face sits on the outside, by the edge: a's after its name, b's before its name.
+    return <Row style={{ flex: 1, gap: space[2] }}>{k === "a" ? <>{text}{face}</> : <>{face}{text}</>}</Row>;
   };
   return (
     <View accessibilityRole="summary" accessible accessibilityLabel={spoken(m)} style={{ borderTopWidth: first ? 0 : 1, borderTopColor: c.line.divider }}>

@@ -15,13 +15,13 @@ export function SelectFill({ on, color = c.surface.selected }: { on: boolean; co
 }
 
 /** A filter or choice chip. Selection is the quiet raised tone, never green and never an outline. */
-export function Chip({ selected, icon, count, onPress, children }: { selected?: boolean; icon?: IconName; count?: number; onPress?: () => void; children: ReactNode }) {
+export function Chip({ selected, icon, leading, count, onPress, children }: { selected?: boolean; icon?: IconName; /** Something of your own before the label, in place of the icon (a team's avatar). */ leading?: ReactNode; count?: number; onPress?: () => void; children: ReactNode }) {
   return (
     <Press onPress={() => { buzz("light"); onPress?.(); }} accessibilityRole="button" accessibilityState={{ selected: !!selected }}
       style={{ minHeight: 44, paddingHorizontal: space[4], borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: space[2],
         overflow: "hidden", backgroundColor: c.surface.base }}>
       <SelectFill on={!!selected} />
-      {icon && <Icon name={icon} size={16} color={selected ? c.text.primary : c.text.secondary} />}
+      {leading ?? (icon && <Icon name={icon} size={16} color={selected ? c.text.primary : c.text.secondary} />)}
       <T v="label" tone={selected ? "primary" : "secondary"}>{children}</T>
       {count !== undefined && <T v="label" tone="tertiary">{count}</T>}
     </Press>

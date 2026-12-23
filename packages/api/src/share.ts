@@ -5,6 +5,7 @@
 // The demo builds both for every demo item (scripts/build-share-images.mjs). TODO(api): GET /s/:kind/:id and
 // GET /s/:kind/:id/og.png | story.png for things made after the build (HANDOFF.md, "Share pages and images").
 import type { Arena, ArenaSummary, Booking, Photo, Sport } from "./schema";
+import type { TeamAvatarData } from "./team";
 
 /** Everything that can leave ARENA. "invite" is the referral invite, for players and for owners. */
 export const SHARE_KINDS = ["arena", "game", "team", "tournament", "results", "award", "player", "payment", "invite", "post"] as const;
@@ -42,7 +43,7 @@ export interface ShareStanding { pos: number; team: string; p: number; w: number
 export type ShareCardData =
   | { kind: "arena"; arena: Arena }
   | { kind: "game"; booking: Booking }
-  | { kind: "team"; name: string; count: number; captain: { name: string; avatarUrl?: string }; area?: string; record?: string; form?: ReadonlyArray<"W" | "D" | "L"> }
+  | { kind: "team"; name: string; count: number; captain: { name: string; avatarUrl?: string }; area?: string; record?: string; form?: ReadonlyArray<"W" | "D" | "L">; avatar?: TeamAvatarData; sport?: Sport }
   | { kind: "tournament"; name: string; sport: Sport; dates: string; fee: string; taken: number; total: number; status: ShareTournamentStatus; photo?: Photo; steps: ReadonlyArray<string>; code?: string }
   | { kind: "results"; name: string; sport: Sport; format: "knockout" | "league"; rounds: ReadonlyArray<ShareRound>; standings?: ReadonlyArray<ShareStanding>; champion?: string; stage?: string }
   | { kind: "award"; badge: string; name: string; how: string; tier: "night" | "chalk" | "signal"; art: { glyph: string } | { text: string }; earnedBy: string; earnedOn?: string }

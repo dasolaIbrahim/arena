@@ -16,6 +16,7 @@ import { BottomSheet } from "./chrome";
 import { photoUri, useScreenPx } from "./arena";
 import { buzz } from "./now";
 import { BracketTree, ResultsList } from "./bracket";
+import { TeamFace } from "./teams";
 
 export type TournamentStatus = keyof typeof en.tournament.status;
 
@@ -101,6 +102,7 @@ export function Bracket({ rounds, yourTeam, label, tone = "base", inset = 0, dra
     const lost = !!m.winner && !level && !won;
     return (
       <Row key={k} style={{ justifyContent: "space-between", gap: space[3], paddingVertical: space[3] }}>
+        <TeamFace name={t.name} size={24} />
         <T v={t.name === yourTeam ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1 }}>{t.name}</T>
         <T v={won ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} style={{ fontVariant: ["tabular-nums"] }}>{t.score ?? ""}</T>
       </Row>
@@ -153,7 +155,8 @@ export function StandingsTable({ rows, yourTeam, label, onPress }: { rows: Reado
         const cells = (
           <>
             <T v="body" tone="secondary" style={{ width: 32 }}>{r.pos}</T>
-            <T v={yours ? "bodyStrong" : "body"} numberOfLines={1} style={{ flex: 1 }}>{r.team}</T>
+            <TeamFace name={r.team} size={24} />
+            <T v={yours ? "bodyStrong" : "body"} numberOfLines={1} style={{ flex: 1, marginLeft: space[2] }}>{r.team}</T>
             {nums.map((k) => <T key={k} v="label" tone="secondary" style={cell}>{r[k]}</T>)}
             <T v="label" tone="secondary" style={{ ...cell, width: 32 }}>{r.gd > 0 ? `+${r.gd}` : r.gd}</T>
             <T v="bodyStrong" style={{ ...cell, width: 32 }}>{r.pts}</T>
@@ -249,6 +252,7 @@ export function FixtureRow({ a, b, winner, draw, yourTeam, meta, action, onPress
     const lost = !!winner && !draw && winner !== k;
     return (
       <Row style={{ gap: space[3] }}>
+        <TeamFace name={s.name} size={24} />
         <T v={s.name === yourTeam ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} numberOfLines={1} style={{ flex: 1 }}>{s.name}</T>
         {s.score !== undefined && <T v={winner === k && !draw ? "bodyStrong" : "body"} tone={lost ? "secondary" : "primary"} style={{ fontVariant: ["tabular-nums"] }}>{s.score}</T>}
       </Row>

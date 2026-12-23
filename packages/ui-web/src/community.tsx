@@ -8,6 +8,7 @@ import { SPORT_ICON } from "@arena/icons";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
 import { Avatar } from "./controls";
+import { TeamFace } from "./teams";
 import s from "./community.module.css";
 
 export type TournamentStatus = keyof typeof en.tournament.status;
@@ -53,6 +54,7 @@ export function Bracket({ rounds, yourTeam, label }: { rounds: ReadonlyArray<Rou
                   return (
                     <div key={side} className={cx(s.team, lost && s.lost, t.name === yourTeam && s.yours)}>
                       {side === "a" && m.live && <StatusSymbol status="live" size={16} pulse />}
+                      <TeamFace name={t.name} size={24} />
                       <span className={cx("t-body", s.teamName)}>{t.name}</span>
                       {t.score !== undefined && <span className={cx("t-body-strong", s.score)}>{t.score}</span>}
                     </div>
@@ -89,7 +91,7 @@ export function StandingsTable({ rows, yourTeam, label }: { rows: ReadonlyArray<
           {rows.map((row) => (
             <tr key={row.team} className={cx(row.team === yourTeam && s.yours)} aria-current={row.team === yourTeam || undefined}>
               <td className={cx("t-body", s.num, s.secondary)}>{row.pos}</td>
-              <td className={cx("t-body", s.teamCol)}>{row.team}</td>
+              <td className={cx("t-body", s.teamCol)}><span className={s.teamCell}><TeamFace name={row.team} size={24} />{row.team}</span></td>
               {nums.map((k) => <td key={k} className={cx("t-body", s.num)}>{row[k]}</td>)}
               <td className={cx("t-body", s.num)}>{row.gd > 0 ? `+${row.gd}` : row.gd}</td>
               <td className={cx("t-body-strong", s.num)}>{row.pts}</td>

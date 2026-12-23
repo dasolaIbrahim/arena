@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName, clock, day } from "@arena/format";
 import { ME, type Tournament, type TournamentMatch } from "@arena/mocks";
-import { Bracket, Button, Chip, Divider, EmptyState, FormDots, LiveScore, Row, SegmentedControl, StandingsTable, T, gutter, space, stack } from "@arena/ui-native";
+import { Bracket, Button, Chip, Divider, EmptyState, FormDots, LiveScore, Row, SegmentedControl, StandingsTable, T, gutter, space, stack, TeamFace } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, Headline, RowsSkeleton, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { arenaOf, joinedAs, listTournaments, myNextMatch, useTournamentsLocal } from "./data";
@@ -102,7 +102,7 @@ function One({ t, team }: { t: Tournament; team: string }) {
     <View style={{ gap: stack.block }}>
       <Settle i={0} style={{ gap: stack.pair }}>
         <T v="titleM">{t.name}</T>
-        <T v="body" tone="secondary">{team}{arena ? ` · ${arenaName(arena)}` : ""}</T>
+        <Row style={{ gap: space[2] }}><TeamFace name={team} size={24} /><T v="body" tone="secondary" style={{ flexShrink: 1 }}>{team}{arena ? ` · ${arenaName(arena)}` : ""}</T></Row>
       </Settle>
 
       {next?.live ? (

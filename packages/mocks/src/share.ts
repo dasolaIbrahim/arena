@@ -3,7 +3,7 @@
 // words one thing as a ShareItem: the card's data, its headline and line, the page's one action. shareItems() lists
 // every demo item: the build draws each as two images and a page. Words come from en.share, as the real server's will.
 // TODO(api): GET /share/:kind/:id returns the same ShareItem; the server issues the ids (a payment link's is random).
-import { shareUrl, type Arena, type Booking, type ShareCardData, type ShareItem, type ShareKind, type TeamSummary } from "@arena/api";
+import { shareUrl, type Arena, type Booking, type ShareCardData, type ShareItem, type ShareKind, type Sport, type TeamAvatarData, type TeamSummary } from "@arena/api";
 import { en, statusLine } from "@arena/copy";
 import { arenaName, clock, clockRange, day, dayMonth, lagosHHMM, naira, time, weekday } from "@arena/format";
 import { ARENAS, ME, demoBooking } from "./fixtures";
@@ -13,6 +13,7 @@ import { playerTournamentSeeds } from "./tournaments.run";
 import { ACCOLADE_ART, BADGES, PLAYER_PROGRESS, levelFor, type AccoladeKind, type BadgeId } from "./fixtures.game";
 import { FEED_POSTS, type FeedPostFixture } from "./fixtures.feed";
 import { OWNER, OWNER_BOOKINGS } from "./fixtures.merchant";
+import { TEAM_SEEDS } from "./fixtures.teams";
 import { NEW_OWNER_REFERRAL, NEW_PLAYER_REFERRAL, OWNER_REFERRAL, PLAYER_REFERRAL } from "./fixtures.referral";
 
 const S = en.share;
@@ -63,7 +64,7 @@ function game(b: Booking, built: boolean): ShareItem {
   });
 }
 
-function team(t: TeamSummary, built: boolean, captain: { name: string; avatarUrl?: string; area?: string } = ME): ShareItem {
+function team(t: TeamSummary, built: boolean, captain: { name: string; avatarUrl?: string; area?: string } = ME, avatar?: TeamAvatarData, sport?: Sport): ShareItem {
   const st = TOURNAMENTS.flatMap((x) => x.standings ?? []).find((s) => s.team === t.name);
   const players = S.team.players(t.members);
   return item("team", t.id, built, {
@@ -74,7 +75,7 @@ function team(t: TeamSummary, built: boolean, captain: { name: string; avatarUrl
     alt: S.team.alt(t.name, players),
     action: { label: S.team.action, path: "/phone/" },
     ground: "black",
-    card: { kind: "team", name: t.name, count: t.members, captain: { name: captain.name, avatarUrl: captain.avatarUrl }, area: captain.area, record: st ? S.team.record(st.w, st.d, st.l) : undefined, form: st?.form },
+    card: { kind: "team", name: t.name, count: t.members, captain: { name: captain.name, avatarUrl: captain.avatarUrl }, area: captain.area, record: st ? S.team.record(st.w, st.d, st.l) : undefined, form: st?.form, ...(avatar ? { avatar } : {}), ...(sport ? { sport } : {}) },
   });
 }
 
@@ -258,7 +259,11 @@ export function shareItems(kind?: ShareKind): ShareItem[] {
     const live = BOOKING_BY_ID.get("booking_live");
     out.push(...[...tonight, ...BOOKING_MORE_UPCOMING, ...(live ? [live] : [])].map((b) => game(b, true)));
   }
-  if (want("team")) out.push(...ME.teams.map((t) => team(t, true)));
+  if (want("team")) out.push(...ME.teams.map((t) => {
+    const seed = TEAM_SEEDS.find((x) => x.id === t.id);
+    const cap = seed?.members.find((m) => m.role === "captain");
+    return team(t, true, cap ? { name: cap.name, avatarUrl: cap.avatarUrl, area: cap.id === ME.id ? ME.area : undefined } : undefined, seed?.avatar, seed?.sport);
+  }));
   const seeds = playerRun();
   if (want("tournament")) out.push(...[...seeds, ...TOURNAMENTS].filter((t) => ["open", "few", "full", "closed"].includes(t.status)).map((t) => tournament(t, true)));
   if (want("results")) out.push(...[...seeds, ...TOURNAMENTS].filter((t) => (t.rounds ?? []).some((r) => r.matches.some(played))).map((t) => results(t, true)));
@@ -291,7 +296,7 @@ export const shareItem = (kind: ShareKind, id: string): ShareItem | undefined =>
 export const shareFor = {
   arena: (a: Arena) => arena(a, shareIsBuilt("arena", a.id)),
   game: (b: Booking) => game(b, shareIsBuilt("game", gameId(b))),
-  team: (t: TeamSummary, captain?: { name: string; avatarUrl?: string; area?: string }) => team(t, shareIsBuilt("team", t.id), captain),
+  team: (t: TeamSummary, captain?: { name: string; avatarUrl?: string; area?: string }, avatar?: TeamAvatarData, sport?: Sport) => team(t, shareIsBuilt("team", t.id), captain, avatar, sport),
   tournament: (t: Tournament) => tournament(t, shareIsBuilt("tournament", t.id)),
   results: (t: Tournament) => results(t, shareIsBuilt("results", t.id)),
   award: (id: BadgeId | AccoladeKind, who?: { name: string }) => award(id, shareIsBuilt("award", id), who),

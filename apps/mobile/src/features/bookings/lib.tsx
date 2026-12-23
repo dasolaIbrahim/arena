@@ -101,14 +101,14 @@ export function SwitchRow(props: ComponentProps<typeof Switch>) {
   return <View style={{ paddingHorizontal: space[5], paddingVertical: space[1.5] }}><Switch {...props} /></View>;
 }
 
-export function GroupRow({ label, value, icon, onPress, trailing, tone = "primary", chevron }: {
-  label: string; value?: string; icon?: IconName; onPress?: () => void; trailing?: ReactNode; tone?: "primary" | "error" | "secondary"; chevron?: boolean;
+export function GroupRow({ label, value, icon, leading, onPress, trailing, tone = "primary", chevron }: {
+  label: string; value?: string; icon?: IconName; /** Your own mark before the label, in place of the icon (a team's avatar). */ leading?: ReactNode; onPress?: () => void; trailing?: ReactNode; tone?: "primary" | "error" | "secondary"; chevron?: boolean;
 }) {
   const chev = chevron ?? (!!onPress && !trailing);
   return (
     <Press onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : "none"} accessibilityLabel={value ? `${label}, ${value}` : label}
       style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] }}>
-      {icon && <Icon name={icon} size={20} color={c.text.secondary} />}
+      {leading ?? (icon && <Icon name={icon} size={20} color={c.text.secondary} />)}
       {/* The label keeps its width; a long value wraps to a second line, never an ellipsis (money must read in full at 1.3×). */}
       <T v="body" tone={tone} style={value ? { flexShrink: 0 } : { flex: 1 }}>{label}</T>
       {value && <T v="body" tone="secondary" style={{ flex: 1, textAlign: "right" }}>{value}</T>}

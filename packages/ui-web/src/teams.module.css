@@ -1,0 +1,29 @@
+/* TeamAvatar (web twin of the phone's). Solid fills only: a palette tone behind the initials or the sport icon. Light tones take
+   the dark ink and Night takes Chalk (AA: pitch 5.7, stone 6.1, mint 16.5, chalk 17.4). The theme never recolours an avatar. */
+.avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); }
+.square { overflow: hidden; }
+.r24, .r32 { border-radius: var(--radius-xs); }
+.r40 { border-radius: var(--radius-sm); }
+.r64 { border-radius: var(--radius-md); }
+.r96 { border-radius: var(--radius-lg); }
+.photo { background: var(--color-surface-raised); }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.blank { background: var(--color-surface-raised); }
+.shape { position: absolute; inset: 0; }
+.badgeMark { position: relative; display: grid; place-items: center; }
+.mark { text-align: center; line-height: 1; }
+.bg_pitch { background: var(--palette-pitch); }
+.fill_pitch path { fill: var(--palette-pitch); }
+.ink_pitch { color: var(--palette-ink-950); }
+.bg_night { background: var(--palette-night); }
+.fill_night path { fill: var(--palette-night); }
+.ink_night { color: var(--palette-chalk); }
+.bg_chalk { background: var(--palette-chalk); }
+.fill_chalk path { fill: var(--palette-chalk); }
+.ink_chalk { color: var(--palette-ink-950); }
+.bg_mint { background: var(--palette-mint); }
+.fill_mint path { fill: var(--palette-mint); }
+.ink_mint { color: var(--palette-ink-950); }
+.bg_stone { background: var(--palette-stone); }
+.fill_stone path { fill: var(--palette-stone); }
+.ink_stone { color: var(--palette-ink-950); }

@@ -66,6 +66,7 @@
 .table tr:last-child td { box-shadow: none; }
 .num { text-align: right; font-variant-numeric: tabular-nums; width: var(--space-10); }
 .teamCol { text-align: left; width: auto; }
+.teamCell { display: flex; align-items: center; gap: var(--space-2); }
 .table .yours td { background: var(--color-surface-selected); }
 
 /* ---- FeedPost ---- */

@@ -139,6 +139,30 @@ Rules the server keeps:
 - **Unknown ids fall back** to the kind's own card and page (`/s/:kind/`), the way `_redirects` does on the demo site, so a link made after the build still unfurls into an ARENA card.
 - `invite` takes `{ role: "player" | "owner", name, code, reward }`; its page body says what the code gives (`en.share.invite.gives`).
 
+### Teams (23 Dec, `apps/mobile/src/features/teams/data.ts`, `packages/api/src/team.ts`, `packages/mocks/src/fixtures.teams.ts`, `packages/mocks/src/teams.ts`)
+
+Owner, 23 Dec 2026: "yes" to "No screen lets players create or edit a team. Should they be able to, and who pays when a team books?", and: "each team should have their own avatar, with either their badge, or an image, or initials for those who didn't use an image when creating a team". Players create and run teams. A team has one captain and members; the captain edits it, anyone can leave. Spec: `docs/screens/teams.md`. The adapter calls the mock store through `net()` (latency and the offline, slow and error scenarios); replace each body with the call below.
+
+| Call | Request | Response |
+|---|---|---|
+| `listTeams()` | `GET /me/teams` | `Team[]` (the player's teams, captain's first); `auth.me().teams` and a booking's `bookedFor.team` keep the contract's `TeamSummary { id, name, members }`; add `avatar` to it so the checkout chips can draw it |
+| `createTeam({ name, sport, avatar })` | `POST /teams` | `Team` (the caller is the captain); name 2 to 28 characters; `avatar` as below; the sport is one of the 7 |
+| `getTeam(id)` | `GET /teams/:id` | `Team` + `games: { id, at, title, line, href }[]` (slots booked for the team, and its next tournament matches) |
+| `updateTeam(id, { name?, sport?, avatar? })` | `PATCH /teams/:id` | `Team` · captain only, else 403 |
+| `uploadAvatar(photo)` | `POST /teams/:id/avatar` (multipart, field `photo`) | `{ url }` · the server crops to a square, 512 px, JPEG; the client then sends `avatar: { kind: "image", url }` in the create or the `PATCH` |
+| `deleteTeam(id)` | `DELETE /teams/:id` | 204 · captain only; games booked for the team stay |
+| `inviteLink(id)` | `POST /teams/:id/invites` | `{ url }` (the share link, `GET /s/team/:id`; the card is the designed team-invite card) |
+| `removeMember(id, userId)` | `DELETE /teams/:id/members/:userId` | `Team` · captain only; the captain cannot be removed |
+| `makeCaptain(id, userId)` | `POST /teams/:id/captain` `{ userId }` | `Team` · captain only; the old captain becomes a member |
+| `leaveTeam(id)` | `POST /teams/:id/leave` | 204 · any member except the captain, who hands over or deletes first (`server_error` otherwise) |
+
+Shapes:
+- `Team { id, name, sport, avatar, members: TeamMember[], createdAt }` · `TeamMember { id, name, role: "captain" | "member", avatarUrl?, joinedAt }`.
+- `avatar` is `{ kind: "image", url } | { kind: "badge", shape, tone, mark? } | { kind: "initials", tone }` (zod `TeamAvatarData` in `packages/api/src/team.ts`). Shown in that order of priority: the photo, else the badge, else the initials, so a team that chose neither has initials. `shape` is `shield | circle | hexagon | pennant | diamond | arch`; `tone` is `pitch | night | chalk | mint | stone` (never Signal, never red); `mark` is `initials | sport` (default `initials`). Drawn at 24, 32, 40, 64 and 96 pt by `TeamAvatar`.
+- **Every place that shows a team by name needs its `avatar` from the server:** tournament entries and teams lists, bracket slots, standings, fixtures and results, live score, "You're in as ...", and the booking team picker. The prototype resolves it from the team's name (`teamAvatarFor` in `packages/mocks`, read through `TeamAvatarsProvider`); with the API, add `avatar` to the tournament's entry and match objects and delete the provider lookup. The share card (`ShareCardData` team) carries `avatar` and `sport`.
+- **Who pays (studio default, `docs/11` #16, not yet answered):** the player who books pays the whole slot; one quiet line says so where a team is chosen at booking (`en.teams.pays`). No split payment; `BookFor { kind: "team", teamId }` (contract) only names the team the slot is for.
+- **Mock-only:** the native photo picker cycles six photos (`pickTeamPhoto` in `features/teams/photo.ts`); the real one is `expo-image-picker` plus the multipart upload. The web uses a file input and a 256 px square data URL.
+
 ## 4. Scenarios (how every state is reachable)
 
 `packages/mocks/src/scenarios.ts` lists the switchable states (new user, a game tonight, check-in open, one strike, prepay required, hold expiring, payment failed, offline, slow network, server error, empty, owner not verified…). On the web they live in the URL (`?scenario=offline,slow_network`) and the panel; on the phone in the Scenarios sheet (Menu → Studio). The mock client reads them on every call. They are a test harness, not product: with a real API they do nothing.

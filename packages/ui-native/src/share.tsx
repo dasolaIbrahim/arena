@@ -22,6 +22,7 @@ import { MatchdayTicket } from "./booking";
 import { FeedPost, FormDots, StandingsTable, TournamentCard } from "./community";
 import { BracketTree } from "./bracket";
 import { Medal, type MedalArtProp } from "./game";
+import { TeamAvatar } from "./teams";
 
 /** The canvas each size is drawn on; the images are these at 2× (SHARE_SIZES in @arena/api). */
 export const SHARE_CANVAS = { og: { width: 600, height: 315 }, story: { width: 540, height: 960 } } as const;
@@ -58,7 +59,6 @@ export function ShareCard({ item, size, scale = 1, onReady, label = item.alt }: 
 }
 
 const groundOf = (item: ShareItem) => (item.ground === "night" ? c.surface.panel : c.surface.canvas);
-const words = (s: string) => s.trim().split(/\s+/);
 const NB = "\u00A0";
 /** Keeps "7 pm", "22 Dec", "Tue 22" and a closing number ("LEKKI PHASE 1") on one line, so no line ends on half of one. */
 const nb = (s: string) =>
@@ -200,17 +200,13 @@ function Perforation({ cut, inset }: { cut: string; inset: number }) {
   );
 }
 
-const initials = (name: string) => words(name).slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
-
-/** A team: its crest (the initials on Night), name and size, the captain, then the record and form when it has one. */
+/** A team: its avatar (photo, badge or initials; Night initials when it has none), name and size, the captain, then the record and form when it has one. */
 function TeamCard({ card }: { card: Extract<Card, { kind: "team" }> }) {
   const k = en.share.team;
   return (
     <View style={{ padding: space[6], gap: stack.group, borderRadius: radius.lg, borderCurve: "continuous", backgroundColor: c.surface.base }}>
       <Row style={{ gap: space[4] }}>
-        <View style={{ width: 64, height: 64, borderRadius: radius.md, borderCurve: "continuous", backgroundColor: c.surface.panel, alignItems: "center", justifyContent: "center" }}>
-          <T v="displayM" tone="onPanel">{initials(card.name)}</T>
-        </View>
+        <TeamAvatar name={card.name} avatar={card.avatar} sport={card.sport} size={64} />
         <View style={{ flex: 1, gap: stack.pair }}>
           <T v="titleL" numberOfLines={2}>{card.name}</T>
           <T v="body" tone="secondary">{card.area ? `${k.players(card.count)} · ${card.area}` : k.players(card.count)}</T>

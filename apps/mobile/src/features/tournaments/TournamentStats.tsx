@@ -5,7 +5,7 @@ import { ScrollView, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { en, ordinal } from "@arena/copy";
 import { ME, type Tournament } from "@arena/mocks";
-import { BottomSheet, Chip, EmptyState, FormDots, Press, Row, SegmentedControl, StandingsTable, T, c, gutter, radius, space, stack } from "@arena/ui-native";
+import { BottomSheet, Chip, EmptyState, FormDots, Press, Row, SegmentedControl, StandingsTable, T, c, gutter, radius, space, stack, TeamFace } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Async, Group, GroupRow, RowsSkeleton, SectionLabel, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { getTournament, joinedAs, useTournamentsLocal } from "./data";
@@ -113,6 +113,7 @@ function TeamList({ teams, yourTeam, onOpen }: { teams: TeamStat[]; yourTeam?: s
           <Press key={s.team} onPress={() => onOpen(s.team)} accessibilityLabel={`${ordinal(s.pos)}, ${s.team}, ${en.tournaments.stats.record(s.w, s.d, s.l)}`}
             style={{ minHeight: 60, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[2], borderRadius: radius.sm, backgroundColor: yours ? c.surface.selected : "transparent", borderTopWidth: yours || i === 0 ? 0 : 1, borderTopColor: c.line.divider }}>
             <T v="body" tone="secondary" style={{ width: 32, fontVariant: ["tabular-nums"] }}>{s.pos}</T>
+            <TeamFace name={s.team} size={32} />
             <View style={{ flex: 1, gap: space[0.5] }}>
               <T v={yours ? "bodyStrong" : "body"} numberOfLines={1}>{s.team}</T>
               <T v="caption" tone="secondary" numberOfLines={1}>{yours ? `${en.tournament.you} · ` : ""}{en.tournaments.stats.record(s.w, s.d, s.l)}</T>

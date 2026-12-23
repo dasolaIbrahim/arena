@@ -44,10 +44,10 @@ const BANNER_ICON: Record<BannerTone, IconName> = { offline: "offline", warning:
 const BANNER_COLOR: Record<BannerTone, string> = { offline: c.text.secondary, warning: c.feedback.warning, info: c.feedback.info, pending: c.text.secondary };
 
 /** A quiet raised strip at the top of a screen: offline, a warning, a pending payment. */
-export function Banner({ tone, children, action, onAction, onDismiss, dismissLabel }: { tone: BannerTone; children: ReactNode; action?: string; onAction?: () => void; onDismiss?: () => void; dismissLabel?: string }) {
+export function Banner({ tone, children, leading, action, onAction, onDismiss, dismissLabel }: { tone: BannerTone; children: ReactNode; /** Your own mark in place of the tone's icon (a team's avatar for "You're in as…"). */ leading?: ReactNode; action?: string; onAction?: () => void; onDismiss?: () => void; dismissLabel?: string }) {
   return (
     <Row accessibilityRole={tone === "warning" ? "alert" : "summary"} style={{ gap: space[3], paddingVertical: space[4], paddingLeft: space[4], paddingRight: space[3], borderRadius: radius.md, backgroundColor: c.surface.base }}>
-      <Icon name={BANNER_ICON[tone]} size={20} color={BANNER_COLOR[tone]} />
+      {leading ?? <Icon name={BANNER_ICON[tone]} size={20} color={BANNER_COLOR[tone]} />}
       <T v="body" style={{ flex: 1 }}>{children}</T>
       {action && <Button variant="secondary" size="s" full={false} onPress={onAction}>{action}</Button>}
       {onDismiss && <IconButton icon="close" label={dismissLabel ?? "Dismiss"} tone="plain" onPress={onDismiss} />}

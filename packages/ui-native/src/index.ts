@@ -26,3 +26,4 @@ export * from "./game";
 export * from "./signin";
 export * from "./share";
 export * from "./playercard";
+export * from "./teams";

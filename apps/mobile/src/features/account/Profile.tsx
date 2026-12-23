@@ -9,13 +9,14 @@ import { useQuery } from "@tanstack/react-query";
 import { en } from "@arena/copy";
 import { arenaName } from "@arena/format";
 import { ARENAS, ME, MY_REVIEWS, OWNER, PLAYER_SPORTS, PLAYER_STATS } from "@arena/mocks";
-import { Avatar, Chip, Press, Row, SelectFill, T, c, photoUri, radius, space, stack } from "@arena/ui-native";
+import { Avatar, Chip, Press, Row, SelectFill, T, TEAM_ROW_INSET, TeamRow, c, photoUri, radius, space, stack } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
 import { useApp } from "@/lib/store";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { Group, GroupRow, SwitchRow, Headline, SectionLabel, href, Settle, useScenarioParam } from "@/features/bookings/lib";
 import { useFeedLocal } from "@/features/feed/data";
+import { useMyTeams } from "@/features/teams/data";
 import { useAccountLocal, type AlertType, type Appearance } from "./data";
 import { AccountSheet, type AccountSheetName } from "./sheets";
 import { PREF_SPORTS, prefsSummary } from "@/features/auth/prefs";
@@ -44,6 +45,7 @@ export function ProfileScreen() {
   const setDataSaver = useFeedLocal((s) => s.setDataSaver);
   const me = useQuery({ queryKey: keys.me, queryFn: () => api().auth.me() });
   const user = me.data ?? ME;
+  const teams = useMyTeams();
   const [sheet, setSheet] = useState<AccountSheetName | null>(null);
   // Progress (owner, 22 Dec 2026: "badges, accolades, payer score (like snap score)"): the score and level under the
   // name, the week's rings and streak, the cabinet and the player card.
@@ -96,9 +98,10 @@ export function ProfileScreen() {
 
         <Settle i={i++} style={{ gap: stack.item }}>
           <SectionLabel>{en.menu.teams}</SectionLabel>
-          <Group>
-            {user.teams.map((t) => <GroupRow key={t.id} label={t.name} value={en.core.checkout.players(t.members)} />)}
-            {user.teams.length === 0 && <GroupRow label={en.emptyStates.profileTeams} tone="secondary" />}
+          <Group inset={TEAM_ROW_INSET}>
+            {(teams.data ?? []).map((t) => <TeamRow key={t.id} name={t.name} avatar={t.avatar} sport={t.sport} line={en.teams.line(en.sport[t.sport], t.members.length)} onPress={() => router.push(href(`/teams/${t.id}`))} />)}
+            {teams.data?.length === 0 && <GroupRow label={en.emptyStates.profileTeams} tone="secondary" />}
+            <GroupRow label={en.teams.create} icon="plus" onPress={() => router.push(href("/teams/new"))} />
             <GroupRow label={en.account.personal} onPress={() => setSheet("personal")} />
           </Group>
         </Settle>

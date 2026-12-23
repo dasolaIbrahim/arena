@@ -1839,6 +1839,87 @@ export const en = {
     },
   },
 
+  // Teams (owner, 23 Dec 2026: "yes" to "No screen lets players create or edit a team"). The captain runs a team; any
+  // member can leave. Whoever books a slot for a team pays all of it: the studio default for docs/11 #16, no split payment.
+  // Every team has an avatar: its photo, else its badge, else its initials (owner, 23 Dec 2026).
+  teams: {
+    title: "Your teams",
+    /** "5-a-side · 8 players". */
+    line: (sport: string, n: number) => `${sport} · ${plural(n, "player", "players")}`,
+    empty: { title: "No teams yet", body: "Make one, then send the link." },
+    create: "Create a team",
+    /** Under the team chosen at checkout. */
+    pays: "You pay the whole slot",
+    roles: { captain: "Captain", member: "Member" },
+    you: "You",
+    tones: { pitch: "Pitch", night: "Night", chalk: "Chalk", mint: "Mint", stone: "Stone" },
+    shapes: { shield: "Shield", circle: "Circle", hexagon: "Hexagon", pennant: "Pennant", diamond: "Diamond", arch: "Arch" },
+    /** The avatar: a photo, a badge or the initials, with a live preview as the name is typed. */
+    avatar: {
+      label: "Team avatar",
+      kinds: { initials: "Initials", badge: "Badge", image: "Photo" },
+      add: "Add a photo",
+      change: "Change photo",
+      photoNote: "Cropped to a square",
+      shape: "Badge shape",
+      tone: "Colour",
+      mark: "Badge shows",
+      marks: { initials: "Initials", sport: "Sport icon" },
+      pickFailed: "We couldn't open that photo. Try another.",
+    },
+    new: {
+      headline: "New team",
+      name: "Team name",
+      namePlaceholder: "Surulere Stars",
+      sport: "Sport",
+      need: "Give your team a name",
+      make: "Create team",
+      failed: "We couldn't make your team. Try again.",
+    },
+    invite: {
+      headline: "Invite your team",
+      line: "Send the link. Players join when they open it.",
+      link: "Team link",
+      send: "Send the invite",
+      later: "Not now",
+      copy: "Copy",
+      copied: "Link copied",
+    },
+    page: {
+      members: "Members",
+      games: "Upcoming games",
+      noGames: "No games yet. Book a slot for the team and it shows here.",
+      invite: "Invite",
+      edit: "Edit",
+      leave: "Leave team",
+      /** A tournament game: "vs Ojuelegba FC · Surulere 5s". */
+      versus: (opponent: string, tournament: string) => `vs ${opponent} · ${tournament}`,
+    },
+    edit: {
+      headline: "Edit team",
+      name: "Team name",
+      sport: "Sport",
+      save: "Save changes",
+      saved: "Team saved",
+      members: "Members",
+      makeCaptain: "Make captain",
+      remove: "Remove from team",
+      delete: "Delete team",
+      failed: "We couldn't save that. Try again.",
+      captainNow: (name: string) => `${name} is the captain now`,
+      removed: (name: string) => `${name} is off the team`,
+    },
+    /** Delete is the one red moment. Leave and remove ask first too, in the plain tone. */
+    confirm: {
+      delete: { head: (team: string) => `Delete ${team}?`, body: "The team and its link go for good. Games you booked for it stay.", go: "Delete team", keep: "Keep team" },
+      leave: { head: (team: string) => `Leave ${team}?`, body: "You'll need a new invite to come back.", go: "Leave team", stay: "Stay" },
+    },
+    left: (team: string) => `You left ${team}`,
+    deleted: (team: string) => `${team} is deleted`,
+    /** A member row's options, for screen readers. */
+    options: (name: string) => `Options for ${name}`,
+  },
+
   // Referrals (owner, 22 Dec 2026, 14:45: "add a referal screen to both interfaces"): players bring friends, owners bring
   // owners. The rules are the studio's defaults until the owner confirms them (docs/brain/decisions.md). Money comes in
   // formatted ("₦1,000"); dates as "21 Dec".

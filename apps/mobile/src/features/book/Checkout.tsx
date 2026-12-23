@@ -8,10 +8,10 @@ import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, withTiming } from
 import { ApiError, type BookFor, type Booking, type Hold } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, clock, clockRange, day, naira } from "@arena/format";
-import { Banner, BottomSheet, Button, buzz, c, Chip, dur, ease, fadeIn, HoldTimer, PolicyBadge, Press, PriceBreakdown, radius, Row, Skeleton, space, stack, T, useNow } from "@arena/ui-native";
+import { Banner, BottomSheet, Button, buzz, c, Chip, dur, ease, fadeIn, HoldTimer, PolicyBadge, Press, PriceBreakdown, radius, Row, Skeleton, space, stack, T, TeamAvatar, useNow } from "@arena/ui-native";
 import { api } from "@/lib/api";
 import { keys, queryClient } from "@/lib/query";
-import { useApp } from "@/lib/store";
+import { useBookableTeams } from "@/features/teams/data";
 import { useScenarios } from "@/dev/ScenarioSheet";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { BarScreen } from "./BottomBar";
@@ -24,7 +24,6 @@ export function Checkout({ holdId }: { holdId: string }) {
   const router = useRouter();
   const goBack = useGoBack("/explore");
   const sc = useScenarios();
-  const session = useApp((s) => s.session);
   const [hold, setHold] = useState<Hold | undefined>(() => queryClient.getQueryData<Hold>(["hold", holdId]));
   const [expired, setExpired] = useState<{ taken: boolean } | undefined>();
   const [late, setLate] = useState<Booking | undefined>();
@@ -34,7 +33,7 @@ export function Checkout({ holdId }: { holdId: string }) {
 
   const arena = useQuery({ queryKey: keys.arena(hold?.slot.arenaId ?? ""), queryFn: () => api().arenas.get(hold!.slot.arenaId), enabled: !!hold });
   const a = arena.data;
-  const teams = session?.user.teams ?? [];
+  const teams = useBookableTeams();
   const bookFor: BookFor = hold?.bookedFor.kind === "team" ? { kind: "team", teamId: hold.bookedFor.team.id } : { kind: "me" };
   const forValue = bookFor.kind === "team" ? bookFor.teamId : "me";
   const prepay = hold ? hold.price.commission !== undefined && hold.price.commission.amount > 0 : true;
@@ -133,9 +132,9 @@ export function Checkout({ holdId }: { holdId: string }) {
             <T v="label" tone="secondary">{en.book.bookingFor}</T>
             <Row style={{ flexWrap: "wrap", gap: space[2] }} accessibilityRole="radiogroup" accessibilityLabel={en.book.bookingFor}>
               <Chip selected={forValue === "me"} onPress={() => forValue !== "me" && rehold.mutate({ kind: "me" })}>{en.book.justMe}</Chip>
-              {teams.map((t) => <Chip key={t.id} icon="team" selected={forValue === t.id} onPress={() => forValue !== t.id && rehold.mutate({ kind: "team", teamId: t.id })}>{t.name}</Chip>)}
+              {teams.map((t) => <Chip key={t.id} leading={<TeamAvatar name={t.name} avatar={t.avatar} sport={t.sport} size={24} />} selected={forValue === t.id} onPress={() => forValue !== t.id && rehold.mutate({ kind: "team", teamId: t.id })}>{t.name}</Chip>)}
             </Row>
-            {hold.bookedFor.kind === "team" && <T v="caption" tone="secondary">{en.core.checkout.players(hold.bookedFor.team.members)}</T>}
+            {hold.bookedFor.kind === "team" && <T v="caption" tone="secondary">{en.core.checkout.players(hold.bookedFor.team.members)} · {en.teams.pays}</T>}
           </View>
         )}
 

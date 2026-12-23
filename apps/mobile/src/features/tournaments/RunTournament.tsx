@@ -9,7 +9,7 @@ import { ApiError } from "@arena/api";
 import { en } from "@arena/copy";
 import { arenaName, clock, day, naira } from "@arena/format";
 import { readyToScore, shareFor, type Tournament, type TournamentMatch } from "@arena/mocks";
-import { Banner, BottomSheet, Bracket, Button, Chip, EmptyState, FixtureRow, Icon, IconButton, Input, InviteLink, Rise, Row, SegmentedControl, StandingsTable, StatusBadge, Stepper, T, buzz, c, space, stack } from "@arena/ui-native";
+import { Banner, BottomSheet, Bracket, Button, Chip, EmptyState, FixtureRow, Icon, IconButton, Input, InviteLink, Rise, Row, SegmentedControl, StandingsTable, StatusBadge, Stepper, T, buzz, c, space, stack, TeamFace } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { useNote } from "@/features/shared/actions";
 import { SharePreview } from "@/features/share";
@@ -94,7 +94,7 @@ export function RunTournament({ t }: { t: Tournament }) {
                 <Group>
                   {t.teams.map((x) => (
                     <Rise key={x.name} from={space[1]}>
-                      <GroupRow label={x.name} value={x.captain || undefined} onPress={() => setSheet({ kind: "team", from: x.name })} />
+                      <GroupRow leading={<TeamFace name={x.name} size={32} />} label={x.name} value={x.captain || undefined} onPress={() => setSheet({ kind: "team", from: x.name })} />
                     </Rise>
                   ))}
                   {t.teams.length < MAX_TEAMS ? <GroupRow icon="plus" label={R.addTeam} chevron={false} onPress={() => setSheet({ kind: "team" })} /> : null}
