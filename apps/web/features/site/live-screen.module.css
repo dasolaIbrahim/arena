@@ -1,0 +1,55 @@
+/* LiveScreen: the website's product screens, moving the way the app moves (owner, 23 Dec 2026, about 10:45: "make sure
+   the screen is animated.. simplicity is key here"). The frames stack in one clipped box at the capture's ratio; the one on
+   screen sits at 0, the one just left slips a quarter to the left (forward) or all the way right (back), the rest wait out
+   of sight. Transform only, on the `enter` duration and the brand easing. No gradient, glow or shadow. */
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  contain: paint;
+  border-radius: inherit;
+  background: var(--color-surface-canvas);
+}
+.desktop { aspect-ratio: 1600 / 1000; }
+
+.frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  transition: transform var(--duration-enter) var(--easing-brand);
+}
+.frame[data-pos="here"] { transform: none; }
+.frame[data-pos="left"] { transform: translateX(-25%); }
+.frame[data-pos="right"] { transform: translateX(100%); }
+/* Out of sight: no transition, so a frame waiting its turn never crosses the screen. */
+.frame[data-pos="left-off"] { transform: translateX(-25%); visibility: hidden; transition: none; }
+.frame[data-pos="right-off"] { transform: translateX(100%); visibility: hidden; transition: none; }
+
+/* The finger: a Chalk disc that presses (comes in a touch large, settles, lifts away), about a fingertip on the screen. */
+.tap {
+  position: absolute;
+  z-index: 9;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-text-primary);
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: press var(--duration-enter) var(--easing-brand) both;
+}
+@keyframes press {
+  0% { opacity: 0; scale: 1.3; }
+  40% { opacity: 0.4; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame { transition: none; }
+  .tap { display: none; }
+}

@@ -1,5 +1,5 @@
 import { Children, Fragment, useEffect, type ReactNode } from "react";
-import { Pressable, Text, View, type PressableProps, type StyleProp, type TextProps, type ViewProps, type ViewStyle } from "react-native";
+import { Platform, Pressable, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewProps, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { svgA11y } from "@arena/brand/native";
@@ -13,9 +13,25 @@ const TONE: Record<Tone, string> = {
   onPanelMuted: c.text.onPanelMuted, inverse: c.text.inverse, link: c.text.link,
 };
 
+/** Headlines and titles balance their lines, so no word is left alone (owner, 23 Dec 2026: "fix everywhere"):
+ *  Android's balanced breaks, iOS's push-out, and CSS text-wrap on the web build. */
+const BALANCE_WEB = { textWrap: "balance" } as unknown as TextStyle;
+const balanced = (v: TypeName) => v.startsWith("display") || v.startsWith("title");
+
 /** Type from the six-size scale (Sora). Scales with the system font size up to 1.3×. */
 export function T({ v = "body", tone = "primary", style, children, ...rest }: { v?: TypeName; tone?: Tone; children?: ReactNode } & TextProps) {
-  return <Text maxFontSizeMultiplier={1.3} style={[type[v], { color: TONE[tone] }, style]} {...rest}>{children}</Text>;
+  const head = balanced(v);
+  return (
+    <Text
+      maxFontSizeMultiplier={1.3}
+      textBreakStrategy={head ? "balanced" : undefined}
+      lineBreakStrategyIOS={head ? "push-out" : undefined}
+      style={[type[v], { color: TONE[tone] }, head && Platform.OS === "web" ? BALANCE_WEB : null, style]}
+      {...rest}
+    >
+      {children}
+    </Text>
+  );
 }
 
 /** The one Icon API: brand sizes 16 / 20 / 24 / 32, one colour. */

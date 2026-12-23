@@ -10,6 +10,7 @@ import { Chars, Frame, LabelRoll, pictureSrc, pictureSrcSet } from "../../featur
 import { Bracket } from "../../features/site/home/Bracket";
 import { Rolling } from "../../features/site/home/Rolling";
 import { StatusBoard } from "../../features/site/home/StatusBoard";
+import { LiveScreen } from "../../features/site/LiveScreen";
 import { FooterLogo } from "../../features/site/shell/FooterLogo";
 import shell from "../../features/site/shell/shell.module.css";
 import menu from "../../features/site/shell/menu.module.css";
@@ -89,6 +90,11 @@ export function WebsiteKit() {
             <div style={{ width: 180 }}><Frame shape="pin" tile="phone-wall" alt="" sizes="180px" position="50% 12%" /></div>
             <div style={{ width: 200 }}><Frame shape="arch" tile="hoop-night" alt="" sizes="200px" ratio="4 / 5" /></div>
             <div style={{ width: 320 }}><Frame shape="rounded" tile="court-floodlight" alt="" sizes="320px" ratio="16 / 9" /></div>
+          </div>
+        </Spec>
+        <Spec label="Live screen · every product screen moves the way the app moves: a tap, the next screen pushes in, then back to the first (owner, 23 Dec 2026)">
+          <div style={{ width: 220, borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
+            <LiveScreen frames={["find", "book", "play"]} taps={[{ x: 46, y: 55 }, { x: 76, y: 93 }]} alt="Find a pitch, pick a time, then check in" sizes="220px" />
           </div>
         </Spec>
         <Spec label="Status board · the legend lights with the scroll, each pin drops as its word lights (halvorne, oko)" wide>

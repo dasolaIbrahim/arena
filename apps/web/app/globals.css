@@ -42,6 +42,11 @@ body {
 .t-score-l { font-size: var(--type-score-l-size); line-height: var(--type-score-l-line); letter-spacing: var(--type-score-l-tracking); font-variant-numeric: tabular-nums; }
 .t-score-m { font-size: var(--type-score-m-size); line-height: var(--type-score-m-line); letter-spacing: var(--type-score-m-tracking); font-variant-numeric: tabular-nums; }
 
+/* No word left alone on a line (owner, 23 Dec 2026, 10:42: "this looks weird because of the orphan A in the middle, fix
+   everywhere"). Headlines balance their lines; reading text never ends on a lone word. */
+h1, h2, h3, h4, .t-display-xl, .t-display-l, .t-display-m, .t-title-l, .t-title-m { text-wrap: balance; }
+p, li, dd, figcaption, blockquote, .t-lede, .t-body { text-wrap: pretty; }
+
 /* Text type is Sora in sentence case. */
 .t-title-l,
 .t-title-m,

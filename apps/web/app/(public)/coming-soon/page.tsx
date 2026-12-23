@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function ComingSoonPage() {
   return (
-    <SplashStage storageKey="coming-soon" landOn="[data-splash-land] > *" always>
+    <SplashStage storageKey="coming-soon" landOn="[data-splash-land] > *" always progress>
       <ComingSoon />
     </SplashStage>
   );

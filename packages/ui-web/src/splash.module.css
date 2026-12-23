@@ -49,6 +49,25 @@
 @keyframes failsafe-out { to { opacity: 0; visibility: hidden; } }
 @keyframes fade-out { to { opacity: 0; } }
 
+/* ── The count under the logo (owner, 23 Dec 2026, about 10:47): the label type in tabular numerals, secondary text, a
+   group's space (24) under the mark. It comes up with the pin and goes first when the splash leaves. */
+.count {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + var(--splash-mark) / 2 + var(--space-6));
+  text-align: center;
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-label-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  animation: count-in var(--duration-change) var(--easing-brand) both;
+}
+@keyframes count-in { from { opacity: 0; } }
+.root[data-phase="leave"] .count { animation: fade-out var(--duration-feedback) var(--easing-brand) forwards; }
+
 /* ── Leaving: the ground fades; the lockup lands on the page's own lockup (--land-*), or drifts out when there is none. */
 .root[data-phase="leave"] { animation: none; pointer-events: none; }
 .root[data-phase="leave"] .ground { animation: fade-out var(--duration-enter) var(--easing-brand) forwards; }
@@ -77,6 +96,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pin,
   .word,
+  .count,
   .core { animation: none; }
   .dot { animation: none; opacity: 1; }
   .ring { display: none; }

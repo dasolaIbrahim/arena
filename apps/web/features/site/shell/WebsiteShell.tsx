@@ -23,7 +23,7 @@ export function WebsiteShell({ children }: { children: ReactNode }) {
     setSaid(document.title);
   }, []);
   return (
-    <SplashStage storageKey="website" landOn="[data-splash-land] > *">
+    <SplashStage storageKey="website" landOn="[data-splash-land] > *" progress>
       <TransitionProvider onPageShown={shown}>
         <Frame said={said}>{children}</Frame>
       </TransitionProvider>

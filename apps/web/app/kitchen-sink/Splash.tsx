@@ -2,7 +2,8 @@
 // Splash (owner, 23 Dec 2026, about 01:59: "arena ownsers web should start from its own splash screen"): ARENA's own
 // reveal for the web, from @arena/ui-web. The brand book's sequence (docs/15 ed. 2 p 59): the pin fades up, the wordmark
 // slides in, the dot lights and pulses once, then the splash leaves: the lockup lands on the page's own lockup while the
-// ground fades and the page settles in. 1.6 s in all. Both previews play on load and again on Replay.
+// ground fades and the page settles in. 1.6 s in all. The previews play on load and again on Replay. The website and coming
+// soon add the count under the logo (owner, 23 Dec 2026, about 10:47: "percentage loading animation under the logo").
 import { useState } from "react";
 import { Logo } from "@arena/brand";
 import { Button, SplashStage } from "@arena/ui-web";
@@ -37,6 +38,7 @@ const TIMELINE: [string, string][] = [
   ["500–750 ms", "The wordmark slides in from the left"],
   ["1000 ms", "The dot lights Signal and pulses once, 1 → 1.3 over 400 ms"],
   ["1200–1600 ms", "The splash leaves: the lockup lands on the page's own, the ground fades, the page lifts in"],
+  ["The count", "With progress: 0 to 100% under the logo, in tabular numerals; it follows the clock to 90% and reaches 100% as the dot lights once the page has loaded (2.4 s at most), then the splash leaves"],
   ["Any tap, click or key", "Skips it: a 150 ms fade"],
   ["Reduced motion", "The logo whole and still, the dot lit, then one 200 ms cross-fade"],
   ["Once per visit", "A flag in sessionStorage per page; ?splash=1 plays it again, ?splash=0 never"],
@@ -45,7 +47,7 @@ const TIMELINE: [string, string][] = [
 export function SplashKit() {
   const [n, setN] = useState(0);
   return (
-    <Section id="splash" title="Splash" note="ARENA's own reveal for the web, 1.6 s: Black ground, the Chalk lockup, the Signal dot. The owners' start opens on it once per visit; the website's loader reuses it">
+    <Section id="splash" title="Splash" note="ARENA's own reveal for the web, 1.6 s: Black ground, the Chalk lockup, the Signal dot. The owners' start opens on it once per visit; the website and coming soon add the count under the logo">
       <div className={s.row}>
         <Button variant="secondary" size="m" icon="play" onClick={() => setN((x) => x + 1)}>Replay</Button>
       </div>
@@ -57,7 +59,14 @@ export function SplashKit() {
             </SplashStage>
           </div>
         </Spec>
-        <Spec label="No landing · drifts out with the ground · the website's loader">
+        <Spec label="With the count under the logo · the website and coming soon">
+          <div className={k.host}>
+            <SplashStage key={`count${n}`} always contained size={48} progress landOn='[data-kit-land="b"] > *'>
+              <MiniPage land="b" />
+            </SplashStage>
+          </div>
+        </Spec>
+        <Spec label="No landing · drifts out with the ground">
           <div className={k.host}>
             <SplashStage key={`fade${n}`} always contained size={48}>
               <MiniPage />

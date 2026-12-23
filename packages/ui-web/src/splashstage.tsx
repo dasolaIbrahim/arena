@@ -29,6 +29,8 @@ export type SplashStageProps = {
   size?: number;
   /** The page is in: the hand-off has ended, or this visit had seen the splash already. From a client component only. */
   onDone?: () => void;
+  /** The loading count under the logo (the website and coming soon). */
+  progress?: boolean;
   children: ReactNode;
 };
 
@@ -84,7 +86,7 @@ function focusHeading(root: HTMLElement | null) {
 
 const noSubscribe = () => () => {};
 
-export function SplashStage({ storageKey = "app", landOn, always = false, contained = false, size, onDone, children }: SplashStageProps) {
+export function SplashStage({ storageKey = "app", landOn, always = false, contained = false, size, onDone, progress = false, children }: SplashStageProps) {
   const ref = useRef<HTMLDivElement>(null);
   // The server's HTML is always "play": the splash is in it and the page is hidden. The gate decides before paint.
   const [phase, setPhase] = useState<"play" | "leave" | "done" | "skip">("play");
@@ -118,6 +120,7 @@ export function SplashStage({ storageKey = "app", landOn, always = false, contai
         <Splash
           size={size}
           landOn={landOn}
+          progress={progress}
           contained={contained}
           // A skip shows the page at once, under the fading splash; a leave settles it in.
           onLeave={(how) => setPhase(how === "skip" ? "done" : "leave")}
