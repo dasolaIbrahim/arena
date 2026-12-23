@@ -75,7 +75,7 @@ function Frame({ right, children, busy }: { right?: ReactNode; children: ReactNo
   return (
     <div className={s.frame}>
       <header className={s.top}>
-        <Link href="/" className={s.lockup} aria-label={en.brand.name}><Logo size={22} /></Link>
+        <Link href="/" className={s.lockup} aria-label={en.brand.name} data-splash-land=""><Logo size={22} /></Link>
         {right && <div className={s.topRight}>{right}</div>}
       </header>
       <main id="content" className={s.main} tabIndex={-1} aria-busy={busy || undefined}>{children}</main>
@@ -302,7 +302,7 @@ function Flow({ initial, loginFirst, reopen, onRestart }: { initial: StartState 
       <div className={s.layout}>
         <aside className={s.aside}>
           <div className={s.intro}>
-            <h1 className="t-display-m">{D.title}</h1>
+            <h1 tabIndex={-1} className={cx("t-display-m", s.heading)}>{D.title}</h1>
             <p className={cx("t-body", s.secondary)}>{D.line}</p>
           </div>
           <StepRail steps={rail} label={D.stepsLabel} onPick={goTo} foot={saved} />

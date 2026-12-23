@@ -1,0 +1,24 @@
+/* The kit's Splash previews: a small stand-in for a page (its own lockup, a heading, a panel), so the hand-off is seen the
+   way it lands. Tokens only; solid tones, one hairline round the sample. */
+.host {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-canvas);
+  box-shadow: 0 0 0 var(--border-hairline) var(--color-line-default);
+}
+.page { aspect-ratio: 16 / 10; display: grid; grid-template-rows: auto 1fr; gap: var(--space-6); padding: var(--space-5) var(--space-6) var(--space-6); }
+.top { display: flex; align-items: center; min-height: var(--space-8); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--space-6); align-items: start; }
+.intro { display: grid; gap: var(--space-3); }
+.line { height: var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface-raised); }
+.title { height: var(--space-5); width: 80%; border-radius: var(--radius-pill); background: var(--color-text-secondary); }
+.short { width: 55%; }
+.panel { display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-surface-base); }
+.field { height: var(--space-8); border-radius: var(--radius-sm); background: var(--color-surface-raised); }
+.go { height: var(--space-8); border-radius: var(--radius-pill); background: var(--color-status-live-fg); opacity: 0.7; }
+
+.timeline { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.timeline li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-4); align-items: baseline; }
+.when { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }

@@ -1,0 +1,89 @@
+/* Splash: the brand's logo reveal for the web (docs/15 ed. 2 p 59; the phone's Splash.tsx draws the same). Solid Black
+   ground, the Chalk lockup, the Signal dot lit; no gradient, no glow. Everything is CSS on transform and opacity, from the
+   tokens: the pin fades up over --duration-change, the wordmark slides in at half of --duration-reveal, the dot lights at
+   --duration-reveal and pulses once, then the splash leaves over --duration-enter on the one easing. The animations start
+   with the HTML, so the reveal doesn't wait for JavaScript; the component only decides when the splash leaves.
+   Total 1.6 s: dot 1000, leave 1200 to 1600. */
+.root,
+.stage {
+  --splash-pulse: var(--duration-enter);
+  --splash-word-at: calc(var(--duration-reveal) / 2);
+  /* Reduced motion: the logo whole and still, then one 200 ms cross-fade (owner's brief, 23 Dec 2026). */
+  --splash-fade-reduced: calc(var(--duration-change) * 4 / 5);
+  /* If the page's script never takes over, the splash gives way by itself. */
+  --splash-failsafe: 3s;
+}
+
+/* ── The overlay */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  contain: paint;
+  -webkit-tap-highlight-color: transparent;
+  animation: failsafe-out 1ms linear var(--splash-failsafe) forwards;
+}
+.contained { position: absolute; z-index: 1; border-radius: inherit; }
+.ground { position: absolute; inset: 0; background: var(--color-surface-canvas); }
+
+/* The lockup at the book's geometry (mark 1.75 C, gap 0.36 C, wordmark 5.4 C); its size comes from the component. */
+.lockup { position: relative; display: inline-flex; align-items: center; transform-origin: 50% 50%; }
+.pin { position: relative; flex: none; animation: pin-in var(--duration-change) var(--easing-brand) both; }
+.word { flex: none; animation: word-in var(--duration-change) var(--easing-brand) var(--splash-word-at) both; }
+
+/* The live dot lights over the pin's chalk one (opacity), then pulses once with its ring (brand book p 53). */
+.dot { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; animation: dot-on var(--duration-feedback) var(--easing-brand) var(--duration-reveal) forwards; }
+.core,
+.ring { transform-box: fill-box; transform-origin: center; }
+.core { animation: dot-pulse var(--splash-pulse) var(--easing-brand) var(--duration-reveal) both; }
+.ring { opacity: 0; animation: ring-out var(--splash-pulse) var(--easing-brand) var(--duration-reveal) forwards; }
+
+@keyframes pin-in { from { opacity: 0; transform: translateY(var(--space-1_5)); } to { opacity: 1; transform: none; } }
+@keyframes word-in { from { opacity: 0; transform: translateX(calc(var(--space-3) * -1)); } to { opacity: 1; transform: none; } }
+@keyframes dot-on { to { opacity: 1; } }
+@keyframes dot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--pulse-scale-to)); } }
+@keyframes ring-out { from { opacity: var(--pulse-ring-opacity-from); transform: scale(1); } to { opacity: 0; transform: scale(var(--pulse-ring-scale-to)); } }
+@keyframes failsafe-out { to { opacity: 0; visibility: hidden; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* ── Leaving: the ground fades; the lockup lands on the page's own lockup (--land-*), or drifts out when there is none. */
+.root[data-phase="leave"] { animation: none; pointer-events: none; }
+.root[data-phase="leave"] .ground { animation: fade-out var(--duration-enter) var(--easing-brand) forwards; }
+.root[data-phase="leave"] .lockup { animation: land var(--duration-enter) var(--easing-brand) forwards; }
+.root[data-phase="leave"][data-land="none"] .lockup { animation: drift var(--duration-enter) var(--easing-brand) forwards; }
+@keyframes land { to { transform: translate(var(--land-x), var(--land-y)) scale(var(--land-k)); } }
+@keyframes drift { to { opacity: 0; transform: scale(0.96); } }
+/* Skipped by a tap or a key: the whole splash fades over --duration-feedback, the page is already there. */
+.root[data-phase="skip"] { animation: fade-out var(--duration-feedback) var(--easing-brand) forwards; pointer-events: none; }
+
+/* ── The stage: the page behind the splash. Hidden until the splash leaves, so it never flashes before it. */
+.stage { position: relative; }
+.stage[data-splash="play"] > .page { opacity: 0; animation: failsafe-in 1ms linear var(--splash-failsafe) forwards; }
+.stage[data-splash="leave"] > .page { animation: settle var(--duration-enter) var(--easing-brand) both; }
+.stage[data-splash="play"] [data-splash-land],
+.stage[data-splash="leave"] [data-splash-land] { visibility: hidden; }
+/* Already seen this visit: the gate script says so before the first paint, so nothing is hidden and nothing plays. */
+.stage[data-splash-gate="skip"] > .page { opacity: 1; animation: none; }
+.stage[data-splash-gate="skip"] > .root { display: none; }
+.stage[data-splash-gate="skip"] [data-splash-land] { visibility: visible; }
+@keyframes settle { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }
+@keyframes failsafe-in { to { opacity: 1; } }
+@keyframes page-fade { from { opacity: 0; } }
+
+/* ── Reduced motion: the lockup whole and still, the dot lit, then one cross-fade; no flight, no lift. */
+@media (prefers-reduced-motion: reduce) {
+  .pin,
+  .word,
+  .core { animation: none; }
+  .dot { animation: none; opacity: 1; }
+  .ring { display: none; }
+  .root[data-phase="leave"],
+  .root[data-phase="skip"] { animation: fade-out var(--splash-fade-reduced) var(--easing-brand) forwards !important; }
+  .root[data-phase="leave"] .ground,
+  .root[data-phase="leave"] .lockup { animation: none; }
+  .stage[data-splash="leave"] > .page { animation: page-fade var(--splash-fade-reduced) var(--easing-brand) both !important; }
+  .stage[data-splash="leave"] [data-splash-land] { visibility: visible; }
+}

@@ -24,6 +24,8 @@
 .aside { position: sticky; top: var(--space-8); display: grid; gap: var(--layout-stack-block); min-width: 0; }
 .intro { display: grid; gap: var(--layout-stack-pair); }
 .intro h1, .intro p { margin: 0; }
+/* The splash hands focus to this heading (a programmatic focus, not a control): no ring. */
+.heading { outline: none; }
 .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--layout-stack-group); min-width: 0; }
 
 /* Rail: on the canvas, no box; the open step sits on one tone up. */
