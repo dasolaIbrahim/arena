@@ -53,7 +53,7 @@ The master prompt set eleven phases with a client gate after each. The owner app
 | 7 Owner on the phone | M01 to M10, the owner start, Add arena, mini tournaments, referrals | Built 19 to 22 Dec |
 | 8 Owner on the web | W01 to W16 with the owner start | Built 22 Dec |
 | 9 Admin | The team's console | Built 22 to 23 Dec |
-| 10 Public web | Share pages and their previews; the website (the home, Players, Arena owners, Tournaments, About, the help centre, privacy and terms), built on the studio references the owner named | Built 23 Dec; the website is held back from the live link until the owner's word |
+| 10 Public web | Share pages and their previews; the website (the home, Players, Arena owners, Tournaments, About, the help centre, privacy and terms), built on the studio references the owner named | Built 23 Dec; live on the link since 13:19 that day |
 | 11 Polish and proof | Motion, copy, accessibility and performance passes and their fixes, the push notification prototype, this handover | Done 23 Dec (the two final critiques were cut to save tokens) |
 
 ## The design in one paragraph
