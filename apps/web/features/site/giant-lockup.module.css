@@ -1,0 +1,39 @@
+/* The giant lockup (GiantLockup.tsx). Chalk pin and letters, the Signal dot. Each part rises out of its own window
+   (transform only), one step apart (a tenth of the enter duration, 40 ms), 400 ms each; the dot switches on last.
+   Reduced motion: no movement, whole and lit. */
+.lockup {
+  --step: calc(var(--duration-enter) / 10);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--color-brand-pin);
+}
+.part {
+  transform-box: fill-box;
+}
+.dot {
+  fill: var(--color-brand-live);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lockup[data-reveal="hidden"] .part {
+  transform: translate3d(0, 104%, 0);
+}
+.lockup[data-reveal="hidden"] .dot {
+  transform: scale(0);
+}
+.lockup[data-reveal="shown"] .part {
+  transition: transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--step));
+}
+/* The dot waits for the last letter to land. */
+.lockup[data-reveal="shown"] .dot {
+  transition: transform var(--duration-change) var(--easing-brand) calc((var(--i, 0) - 1) * var(--step) + var(--duration-enter));
+}
+@media (prefers-reduced-motion: reduce) {
+  .lockup .part,
+  .lockup .dot {
+    transition: none;
+    transform: none;
+  }
+}

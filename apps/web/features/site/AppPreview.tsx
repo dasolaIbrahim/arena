@@ -12,7 +12,7 @@ import { lin } from "./anim";
 import { Stage } from "./Stage";
 import { COPY_AT, END_FRAME, sceneAt } from "./scenes";
 import { useReduceMotion } from "./motion";
-import c from "./coming-soon.module.css";
+import c from "./app-preview.module.css";
 
 const t = en.comingSoon.preview;
 const STEPS = (["find", "book", "play", "share"] as const).map((k) => en.pillars[k].title);

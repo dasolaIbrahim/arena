@@ -1,0 +1,85 @@
+/* Questions and answers (Faq.tsx). Kept for the website; moved out of the coming-soon page's stylesheet (23 Dec 2026)
+   so it stands alone. Tokens only. */
+
+.faq {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.faqItem {
+  border-top: var(--border-hairline) solid var(--color-line-divider);
+}
+.faqItem:last-child {
+  border-bottom: var(--border-hairline) solid var(--color-line-divider);
+}
+.faqHead {
+  margin: 0;
+}
+.faqButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: calc(var(--layout-tap-target-min) + var(--space-6));
+  padding: var(--space-3) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand);
+}
+.faqButton:hover .faqIcon {
+  color: var(--color-text-primary);
+}
+.faqButton:active {
+  color: var(--color-text-secondary);
+}
+.faqButton:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: calc(var(--space-1) * -1);
+  border-radius: var(--radius-xs);
+}
+.faqIcon {
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-change) var(--easing-brand), color var(--duration-feedback) var(--easing-brand);
+}
+.faqItem[data-open] .faqIcon {
+  transform: rotate(45deg);
+  color: var(--color-text-primary);
+}
+/* The answer's row changes height at once (no layout animation); its text fades and rises in. */
+.faqPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: visibility 0s linear var(--duration-change);
+}
+.faqItem[data-open] .faqPanel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.faqInner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, calc(var(--space-2) * -1), 0);
+  transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand);
+}
+.faqItem[data-open] .faqInner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.faqInner p {
+  max-width: 56ch;
+  padding-bottom: var(--space-6);
+  color: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faqInner { transform: none; }
+  .faqIcon { transition-duration: var(--duration-feedback); }
+}

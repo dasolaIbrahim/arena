@@ -1,0 +1,98 @@
+/* The app preview (AppPreview.tsx): the night map, four steps with a progress line each, a pause control. Kept for
+   the website; moved out of the coming-soon page's stylesheet (23 Dec 2026) so it stands alone. Tokens only. */
+
+.preview {
+  display: grid;
+  gap: var(--layout-stack-item);
+  margin: 0;
+}
+.stageWrap {
+  width: 100%;
+}
+.stage {
+  width: 100%;
+  aspect-ratio: 390 / 500;
+}
+.controls {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+.step {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-target-min);
+  padding: var(--space-2) var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.step[data-on] {
+  color: var(--color-text-primary);
+}
+.step:hover {
+  color: var(--color-text-primary);
+}
+.step:active {
+  transform: scale(var(--press-scale));
+}
+.step:focus-visible,
+.pause:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+}
+.bar {
+  display: block;
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-default);
+}
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-text-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.pause {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  align-self: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.pause:hover {
+  background: var(--color-surface-raised);
+}
+.pause:active {
+  transform: scale(var(--press-scale));
+}
+.caption {
+  color: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step:active, .pause:active { transform: none; transition-duration: var(--duration-feedback); }
+}

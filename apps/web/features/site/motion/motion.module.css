@@ -6,6 +6,10 @@
 .draw {
   --stagger: calc(var(--duration-feedback) / 2);
 }
+/* A headline can set its own step and start: --text-stagger (the gap between lines) and --text-from (when line one moves). */
+.text {
+  --stagger: var(--text-stagger, calc(var(--duration-feedback) / 2));
+}
 
 /* ---- Reveal: rises 16 px and fades in; a row staggers by --i ---- */
 .reveal[data-reveal="hidden"] {
@@ -30,13 +34,13 @@
 }
 .onLoad .line {
   animation: lineUp var(--duration-enter) var(--easing-brand) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger));
+  animation-delay: calc(var(--text-from, 0ms) + var(--i, 0) * var(--stagger));
 }
 .onView[data-reveal="hidden"] .line {
   transform: translate3d(0, 110%, 0);
 }
 .onView[data-reveal="shown"] .line {
-  transition: transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
+  transition: transform var(--duration-enter) var(--easing-brand) calc(var(--text-from, 0ms) + var(--i, 0) * var(--stagger));
 }
 @keyframes lineUp {
   from { transform: translate3d(0, 110%, 0); }
@@ -68,6 +72,98 @@
 }
 .draw[data-reveal="shown"] * {
   transition: stroke-dashoffset var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--stagger));
+}
+
+/* ---- Ripple: a Signal ring grows from where the control was pressed and fades as it goes ---- */
+.ripple {
+  position: relative;
+  display: inline-flex;
+}
+.rippleBlock {
+  display: flex;
+}
+.ring {
+  --ring: calc(var(--space-20) * 2);
+  position: absolute;
+  width: var(--ring);
+  height: var(--ring);
+  margin: calc(var(--ring) / -2) 0 0 calc(var(--ring) / -2);
+  border: var(--border-focus) solid var(--color-brand-live);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  animation: ring var(--duration-enter) var(--easing-brand) both;
+}
+@keyframes ring {
+  from { opacity: 1; transform: scale(0); }
+  to { opacity: 0; transform: scale(1); }
+}
+
+/* ---- Marquee: the items twice over, moved left by half the track at one steady speed ---- */
+.marquee {
+  --marquee-gap: var(--space-10);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.marqueeWindow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, calc(var(--duration-reveal) * 60)) var(--easing-linear) infinite;
+}
+.marquee:hover .marqueeTrack,
+.marquee:focus-within .marqueeTrack,
+.marquee[data-paused] .marqueeTrack {
+  animation-play-state: paused;
+}
+.marqueeGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--marquee-gap);
+  flex: none;
+  margin: 0;
+  padding: 0 var(--marquee-gap) 0 0;
+  list-style: none;
+}
+.marqueeToggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color var(--duration-feedback) var(--easing-brand), background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
+}
+.marqueeToggle:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-base);
+}
+.marqueeToggle:active {
+  transform: scale(var(--press-scale));
+}
+.marqueeToggle:focus-visible {
+  outline: var(--border-focus) solid var(--color-line-focus);
+  outline-offset: var(--space-0_5);
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring { display: none; }
+  .marqueeTrack { width: auto; animation: none; }
+  .marqueeGroup { flex-wrap: wrap; flex: 1; row-gap: var(--space-3); padding: 0; }
+  .marqueeGroup + .marqueeGroup, .marqueeToggle { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

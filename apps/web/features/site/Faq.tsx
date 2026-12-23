@@ -3,7 +3,7 @@
 // transform only); the row's height changes at once so nothing is animated through layout. The plus turns to a cross.
 import { useId, useState } from "react";
 import { Icon } from "@arena/ui-web";
-import c from "./coming-soon.module.css";
+import c from "./faq.module.css";
 
 export function Faq({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
   const id = useId();

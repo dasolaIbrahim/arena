@@ -1544,7 +1544,9 @@ export const en = {
     skip: "Skip to the waitlist",
     /** The headline, one line per row; each row rises into place. */
     headline: ["Lights on", "in Lagos", "soon"],
-    line: "Find, book, play and share local sport. We'll email you the day we open.",
+    line: "Find, book and play near you. We'll email you the day we open",
+    /** The photo inside the pin (brand poster 01's grammar). */
+    photo: "A player on a floodlit pitch at night",
     form: {
       label: "Email",
       placeholder: "you@example.com",
@@ -1567,60 +1569,39 @@ export const en = {
       pause: "Pause the preview",
       play: "Play the preview",
     },
-    summary: {
-      title: "One home for local sport",
-      line: "Players find and book arenas. Owners list them and run them.",
-      players: {
-        title: "Find a game near you",
-        line: "Every arena on one night map, with the live ones lit.",
-        items: [
-          { icon: "map", title: "Find an arena near you", line: "See what is free, what is live and how far it is" },
-          { icon: "calendar", title: "Book a slot", line: "Two taps, and the price shows before you pay" },
-          { icon: "card", title: "Pay with Paystack", line: "Card, transfer or USSD, safe and quick" },
-          { icon: "live", title: "Play", line: "Check in at the arena and it's on" },
-          { icon: "share", title: "Share your card", line: "Your player card and your scores, ready to post" },
-          { icon: "tournaments", title: "Join tournaments", line: "Enter, follow the bracket, climb the table" },
-        ],
-      },
-      owners: {
-        title: "Run your arena",
-        line: "List it once. Bookings and payments follow.",
-        items: [
-          { icon: "plus", title: "List your arena", line: "Photos, sports, prices and opening hours" },
-          { icon: "verified", title: "Live at once", line: "Checked by NIN with NIMC on the spot, no waiting for review" },
-          { icon: "bookings", title: "Take bookings and payments", line: "Online, by phone or at the gate, all in one calendar" },
-          { icon: "tournaments", title: "Run tournaments", line: "Open entries, build the bracket, publish at once" },
-        ],
-        panel: "Today at your arenas",
-        sample: "Sample bookings",
-        booked: "Booked",
-      },
-      lagos: {
-        title: "Built for Lagos",
-        line: "The areas players search and the sports they play.",
-        areas: "Areas in the app",
-        sports: "Sports",
-      },
-      facts: ["Pay with Paystack", "Owners checked by NIN", "Listings go live at once"],
+    /** Section 2: one poster per user group, headline in lines, the line's items joined with " · ". */
+    players: {
+      title: ["There's a game", "on near you"],
+      items: ["Find an arena near you", "Book a slot", "Pay with Paystack", "Share your card"],
     },
-    close: {
-      title: "Be there at kick-off",
-      line: "One email on launch day. Nothing else.",
-      faq: {
-        title: "Questions",
-        items: [
-          { q: "When does ARENA open?", a: "Soon. We'll email everyone on the list the day it opens." },
-          { q: "Is it free for players?", a: "Browsing is free. When you book a slot you pay the slot price and a service fee, and you see both before you pay." },
-          { q: "How do arena owners join?", a: "List your arena in the app. We check your NIN with NIMC on the spot and your arena goes live at once." },
-          { q: "Which sports are on ARENA?", a: "5-a-side, basketball, tennis, volleyball, padel, track and swimming." },
-        ],
-      },
+    owners: {
+      title: ["Your arena,", "live at once"],
+      items: ["List your arena", "Take bookings and payments", "Run tournaments", "Checked by NIN on the spot"],
+      panel: "Today at your arenas",
+      sample: "Sample bookings",
+      booked: "Booked",
+    },
+    /** The poster buttons: they take you up to the one form. */
+    toForm: "Join the waitlist",
+    marquee: {
+      label: "Sports and areas on ARENA",
+      pause: "Pause the moving list",
+      play: "Play the moving list",
+    },
+    /** Not on the page since 23 Dec 2026; kept for the website (Faq.tsx). */
+    faq: {
+      title: "Questions",
+      items: [
+        { q: "When does ARENA open?", a: "Soon. We'll email everyone on the list the day it opens." },
+        { q: "Is it free for players?", a: "Browsing is free. When you book a slot you pay the slot price and a service fee, and you see both before you pay." },
+        { q: "How do arena owners join?", a: "List your arena in the app. We check your NIN with NIMC on the spot and your arena goes live at once." },
+        { q: "Which sports are on ARENA?", a: "5-a-side, 11-a-side, basketball, tennis, volleyball, padel, track and swimming." },
+      ],
     },
     footer: {
-      line: "Find, book and play near you",
+      contact: "help@arena.ng",
       stores: "App Store · Google Play",
       soon: "Coming soon",
-      contact: "help@arena.ng",
       rights: "© 2026 ARENA · Lagos",
     },
   },

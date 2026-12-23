@@ -4,12 +4,14 @@
 // it posts with fetch to "/" and shows the joined state only when Netlify answers ok. Without JavaScript the browser
 // posts the form itself. States: idle, invalid (says what to fix), sending, joined, error (says what to do), and
 // "already on the list" on a return visit, from this browser's storage, with the email partly hidden.
+// The look (23 Dec 2026): one pill, the email field with the Signal button inside it (stacked on a phone), the optional
+// role as two small chips, one quiet line. The button's label rolls on hover; a press rings out in Signal.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { StatusSymbol } from "@arena/brand";
 import { en } from "@arena/copy";
 import { motion as tokens } from "@arena/tokens";
 import { Button, Icon, cx } from "@arena/ui-web";
-import { Magnetic } from "./motion";
+import { Ripple } from "./motion";
 import c from "./waitlist.module.css";
 
 const t = en.comingSoon.form;
@@ -151,34 +153,37 @@ export function Waitlist({ source, align = "start" }: { source: "hero" | "close"
         </label>
       </p>
 
-      <label htmlFor={`${id}-email`} className={cx("t-label", c.label)}>{t.label}</label>
-      <div className={c.row}>
-        <div className={cx(c.box, invalid && c.boxInvalid)}>
-          <input
-            ref={input}
-            id={`${id}-email`}
-            name="email"
-            className={cx("t-body", c.input)}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            placeholder={t.placeholder}
-            value={email}
-            readOnly={sending}
-            aria-invalid={invalid || undefined}
-            aria-describedby={`${id}-note`}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if ((invalid || failed) && EMAIL.test(e.target.value.trim())) setState({ kind: "idle" });
-            }}
-          />
-        </div>
-        <Magnetic>
-          <Button variant="go" type="submit" loading={sending} className={c.join}>{t.join}</Button>
-        </Magnetic>
+      <label htmlFor={`${id}-email`} className={c.hidden}>{t.label}</label>
+      <div className={cx(c.pill, invalid && c.pillInvalid)}>
+        <input
+          ref={input}
+          id={`${id}-email`}
+          name="email"
+          className={cx("t-body", c.input)}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          placeholder={t.placeholder}
+          value={email}
+          readOnly={sending}
+          aria-invalid={invalid || undefined}
+          aria-describedby={`${id}-note`}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if ((invalid || failed) && EMAIL.test(e.target.value.trim())) setState({ kind: "idle" });
+          }}
+        />
+        <Ripple className={c.joinWrap}>
+          <Button variant="go" type="submit" loading={sending} className={c.join}>
+            <span className={c.roll}>
+              <span className={c.rollText}>{t.join}</span>
+              <span className={c.rollText} aria-hidden="true">{t.join}</span>
+            </span>
+          </Button>
+        </Ripple>
       </div>
 
       <fieldset className={c.roles} disabled={sending}>
