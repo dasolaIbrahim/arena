@@ -122,12 +122,18 @@ export function LiveScreen({ frames, taps = [], alt, desktop = false, priority =
   const where = tap ? taps[tap.i] : null;
   const fit = sizes ?? (desktop ? "(min-width: 64rem) 880px, 92vw" : "(min-width: 64rem) 240px, 56vw");
 
+  // The capture's size, as an empty SVG that sizes the box: a picture's own intrinsic width, there before any frame
+  // loads, so a column that shrink-wraps its content holds the screen the way it held a plain <img>. The frames sit over it.
+  const W = desktop ? 1600 : 780, H = desktop ? 1000 : 1688;
   return (
     <div ref={box} className={[s.screen, desktop && s.desktop, className].filter(Boolean).join(" ")} role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
+      <svg className={s.size} width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false" />
       {shown.map((name, i) => (
         <img
           key={name}
           {...still(name, desktop)}
+          width={W}
+          height={H}
           sizes={fit}
           alt=""
           className={s.frame}

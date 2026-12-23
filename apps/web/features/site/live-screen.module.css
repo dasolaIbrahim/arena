@@ -1,17 +1,19 @@
 /* LiveScreen: the website's product screens, moving the way the app moves (owner, 23 Dec 2026, about 10:45: "make sure
    the screen is animated.. simplicity is key here"). The frames stack in one clipped box at the capture's ratio; the one on
    screen sits at 0, the one just left slips a quarter to the left (forward) or all the way right (back), the rest wait out
-   of sight. Transform only, on the `enter` duration and the brand easing. No gradient, glow or shadow. */
+   of sight. Transform only, on the `enter` duration and the brand easing. No gradient, glow or shadow.
+   An empty SVG at the capture's size sits in flow and sizes the box, so the component has a picture's own intrinsic
+   width before any frame loads: a column that shrink-wraps its content (the Tournaments page's Host section) holds it
+   the way it held a plain <img>. The frames sit over it. */
 .screen {
   position: relative;
+  display: block;
   width: 100%;
-  aspect-ratio: 390 / 844;
   overflow: hidden;
   contain: paint;
   border-radius: inherit;
   background: var(--color-surface-canvas);
 }
-.desktop { aspect-ratio: 1600 / 1000; }
 
 .frame {
   position: absolute;
@@ -23,6 +25,7 @@
   user-select: none;
   transition: transform var(--duration-enter) var(--easing-brand);
 }
+.size { display: block; width: auto; max-width: 100%; height: auto; }
 .frame[data-pos="here"] { transform: none; }
 .frame[data-pos="left"] { transform: translateX(-25%); }
 .frame[data-pos="right"] { transform: translateX(100%); }
