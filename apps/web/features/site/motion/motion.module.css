@@ -194,15 +194,16 @@
   transform: translate3d(0, 0, 0);
 }
 
-/* ---- Reveal: a block rises 16 px from nothing, once ---- */
+/* ---- Reveal: a block rises 16 px from nothing, once. A host may set --reveal-rise (how far) and --reveal-from (when the
+   first block moves), as sherbet's cards and phones rise further and later than its words (home, 23 Dec 2026). ---- */
 .reveal[data-reveal="hidden"] {
   opacity: 0;
-  transform: translate3d(0, var(--space-4), 0);
+  transform: translate3d(0, var(--reveal-rise, var(--space-4)), 0);
 }
 .reveal[data-reveal="shown"] {
   transition:
-    opacity var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--duration-feedback) / 2),
-    transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--duration-feedback) / 2);
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--reveal-from, 0ms) + var(--i, 0) * var(--duration-feedback) / 2),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--reveal-from, 0ms) + var(--i, 0) * var(--duration-feedback) / 2);
 }
 
 /* ---- Frame: the Pin, the Arch, the rounded rectangle ---- */

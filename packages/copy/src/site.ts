@@ -19,6 +19,23 @@
 export type Screen = { route: string; shows: string };
 export type Button = { label: string; to: string };
 export type Card = { title: string; line: string };
+/** An element set among a drawn headline's words (owner, 23 Dec 2026, 10:38: "the hero text should be in the format of
+ *  this section"; 11:19: "the rest of the display texts accross the rest of the landing page of arena website should
+ *  also have some interesting elements"): a status pill (the status symbol and its word), an icon pill (an icon and a
+ *  word), an icon chip (the icon alone), the app tile, the live dot, or the switch (owner, about 11:16: "add a switch to
+ *  the landing page hero also"; its label is for screen readers). `{n}` in a label is a figure the page reads from the
+ *  prototype's own rules and data, never typed here. */
+export type Mark =
+  | { look: "status"; status: "live" | "available" | "booked" | "full"; label: string }
+  | { look: "icon"; icon: "card" | "location" | "team"; label: string }
+  | { look: "chip"; icon: "phone" | "pitch" | "eye" | "info" }
+  | { look: "app" }
+  | { look: "dot" }
+  | { look: "switch"; label: string };
+/** A mark in a section headline, set after the word `after` (as the headline writes it, punctuation and all). */
+export type PlacedMark = Mark & { after: string };
+/** One row of the hero's drawn headline: its words and marks, in order. */
+export type HeroRow = readonly (string | Mark)[];
 export type Section = {
   headline: string;
   line: string;
@@ -26,6 +43,8 @@ export type Section = {
   cards?: readonly Card[];
   buttons?: readonly Button[];
   note?: string;
+  rows?: readonly HeroRow[];
+  marks?: readonly PlacedMark[];
   screens: readonly Screen[];
 };
 export type Step = { text: string; route: string; shows: string };
@@ -78,8 +97,11 @@ export const site = {
   links,
   cta,
   contact,
-  /** The phone prototype, open to everyone (owner, 23 Dec 2026, 01:26: "yes" to a "Try it in your browser" link to /phone). */
-  tryIt: { label: "Try it in your browser", short: "Try it", to: "/phone/", newTab: "opens in a new tab" },
+  /** The phone prototype, open to everyone (owner, 23 Dec 2026, 01:26: "yes" to a "Try it in your browser" link to /phone).
+   *  Kept and relabelled (owner, 23 Dec 2026, about 10:40: "remove the try this in your browser button except if its
+   *  needed for the user, if yes change the label to a more explanatory one"): before launch it is the only way to try
+   *  the app, since the stores say Coming soon. It lives in the menu page and the home finale, not in the header. */
+  tryIt: { label: "Try the app demo", short: "Try the app demo", to: "/phone/", newTab: "opens in a new tab" },
   /** The frame every page sits in: the skip link, the header, the page change. */
   shell: {
     skip: "Skip to content", home: "ARENA home", pages: "Pages", footer: "Site links", current: "This page",
@@ -111,20 +133,22 @@ export const site = {
     open: "Menu",
     close: "Close",
     label: "Site menu",
+    /** Every page of the site lives here (owner, 23 Dec 2026, 10:38: "there is no need for top menu, add all the menus
+     *  inside the menu page"). Each row is an icon, the label and its picture, with no supporting text (owner, about
+     *  10:45: "on the menu page, each menu label doesnt need supporting text"). */
     pages: [
-      { label: "Home", to: links.home, hint: "Start here" },
-      { label: "For players", to: links.players, hint: "Find, book, play" },
-      { label: "For arena owners", to: links.owners, hint: "Fill your arena" },
-      { label: "Tournaments", to: links.tournaments, hint: "Join or start one" },
-      { label: "About", to: links.about, hint: "Why ARENA" },
-      { label: "Help", to: links.help, hint: "Guides for everyone" },
+      { label: "Home", to: links.home },
+      { label: "For players", to: links.players },
+      { label: "For arena owners", to: links.owners },
+      { label: "Tournaments", to: links.tournaments },
+      { label: "About", to: links.about },
+      { label: "Help", to: links.help },
     ],
-    groups: {
-      title: "Pick your side",
-      players: { title: "I play", line: "Find a game near you", to: links.players },
-      owners: { title: "I run an arena", line: "Fill your arena", to: links.owners },
-    },
-    help: { label: "Help centre", line: "Guides for players and arena owners", to: links.help },
+    /** The small links at the foot of the menu page. */
+    legal: [
+      { label: "Privacy", to: links.privacy },
+      { label: "Terms", to: links.terms },
+    ],
     getApp: { label: cta.getApp, note: "Coming soon. Join the waitlist.", to: links.waitlist },
     socials: {
       title: "Follow ARENA",
@@ -136,14 +160,14 @@ export const site = {
         { label: "WhatsApp", to: null },
       ],
     },
-    footnote: "© 2026 ARENA · Lagos",
+    /** Nigeria, not Lagos (owner, 23 Dec 2026, about 10:43: "remove the lagos and replace with nigeria"). */
+    footnote: "© 2026 ARENA · Nigeria",
   },
 
   // ── The footer, with the big animated logo ──
   footer: {
     line: "Find, book and play near you",
     logo: { text: "ARENA", a11y: "ARENA, the home of local sport" },
-    launching: "Launching in Lagos",
     columns: [
       { title: "Play", links: [
         { label: "For players", to: links.players },
@@ -164,7 +188,9 @@ export const site = {
     ],
     contact: { label: contact.emailLabel, value: contact.email },
     backToTop: "Back to top",
-    rights: (year: number) => `© ${year} ARENA · Lagos`,
+    /** Nigeria, not Lagos (owner, 23 Dec 2026, about 10:43); no "Launching in Lagos" beside it (about 10:42: "remove
+     *  launching in lagos from the footer"). */
+    rights: (year: number) => `© ${year} ARENA · Nigeria`,
   },
 
   // ── The 404 ──
@@ -182,10 +208,23 @@ export const site = {
       title: "ARENA · The home of local sport in Lagos",
       description: "Find, book, play and share. Local sport near you, for players and arena owners in Lagos.",
     },
-    order: ["hero", "how", "live", "players", "owners", "tournaments", "sports", "money", "cta"],
+    /** The page in order (sherbet's structure, okayish's numbers and wheel: direction.md §20). */
+    order: ["hero", "stats", "how", "orbit", "live", "sports", "players", "owners", "tournaments", "money", "questions", "cta"],
+    /** The headline is three short rows with a status pill set in each (owner, 23 Dec 2026, 10:38: "the hero text should
+     *  be in the format of this section"), in the Players hero's type (owner, about 10:42: "blend some of the elements
+     *  here to the landing page hero section"): `rows` are drawn, words and marks in order, the first word of row two
+     *  heavy. The Players hero's switch sits in row one (owner, about 11:16: "add a switch to the landing page hero
+     *  also"): it flips on as the headline lands, and Live shows while it is on. "near you" moved to the line so row one
+     *  keeps to one line on a 360 px phone. `headline` says it for screen readers. `note` is the drawn note aimed at Live. */
     hero: {
-      headline: "There's a game near you",
-      line: "Find, book, play and share. Starting in Lagos.",
+      headline: "It's on. Book 7 pm tonight. You're in",
+      line: "Find a court near you, book a slot, play and share the game.",
+      rows: [
+        ["It's", { look: "switch", label: "Live" }, "on", { look: "status", status: "live", label: "Live" }],
+        ["Book", { look: "status", status: "available", label: "7 pm" }, "tonight"],
+        ["You're", "in", { look: "status", status: "booked", label: "Booked" }],
+      ],
+      note: "People are playing now",
       buttons: [GET_APP, SEE_HOW],
       screens: [
         sc("/phone/walkthrough", "The Find scene: a night map, pins dropping, live dots breathing"),
@@ -195,6 +234,7 @@ export const site = {
     how: {
       headline: "From phone to pitch",
       line: "Everything a game needs.",
+      marks: [{ after: "phone", look: "chip", icon: "phone" }, { after: "pitch", look: "chip", icon: "pitch" }],
       cards: [
         { title: "Find", line: "Every court near you, the live ones lit." },
         { title: "Book", line: "Two taps. The price you see is what you pay." },
@@ -207,6 +247,46 @@ export const site = {
         sc("/phone/booking/booking_hoops/check-in", "Play: the check-in radar closing on the arena"),
         sc("/phone/live", "Share: a post from the pitch in the feed"),
       ],
+    },
+    /** The booking rules, in numbers (okayish's number cards), titled so it says what the numbers are (owner, 23 Dec
+     *  2026, 10:39: "the title for this stat doesnt explain anything"). Each figure is a product rule: the checkout hold
+     *  (docs/00_brief.md, "holds the slot for 10 minutes"; mocks HOLD_MINUTES), the check-in window (docs/00, "until 15 min
+     *  after it starts"; the fixtures' closesAt), the full refund when an arena cancels (docs/00, "the player always gets
+     *  a full refund") and payouts every day (owner, 23 Dec 2026, 02:13). Only a number counts up; "Daily" only rises in. */
+    stats: {
+      headline: "Booking rules, in numbers",
+      line: "What happens to your slot and your money.",
+      /** The refund when an arena cancels, in naira, back to the card or account it came from: every naira of the
+       *  money section's ₦12,500 slot and its fee. */
+      marks: [{ after: "rules,", look: "icon", icon: "card", label: "{n} back" }],
+      cards: [
+        { title: "10 min", line: "Your slot is held while you pay" },
+        { title: "15 min", line: "Check-in stays open after kick-off" },
+        { title: "100%", line: "Back to you if the arena cancels" },
+        { title: "Daily", line: "Payouts to arena owners" },
+      ],
+      screens: [],
+    },
+    /** What a game needs, turning round the phone (okayish's wheel), then gathered into it, and the check-in screen
+     *  slides up. The two sums come from the prototype's own price and refund rules (packages/mocks), as in "See what
+     *  you pay". */
+    orbit: {
+      headline: "The whole game in one app",
+      line: "Pins, slots, tickets and payouts, in one place.",
+      marks: [{ after: "one", look: "app" }],
+      cards: [
+        { title: "Live", line: "8 playing now" },
+        { title: "Available", line: "Book a slot at 6 pm" },
+        { title: "Booked", line: "Thursday, 7 pm. See you there" },
+        { title: "Slot price", line: "Shown before you pay" },
+        { title: "Your team", line: "Book as a team" },
+        { title: "Paid out", line: "Every day, after the game" },
+        { title: "Checked in", line: "It's on" },
+        { title: "You get back", line: "Shown before you cancel" },
+        { title: "Full tonight", line: "A slot at 8 pm nearby" },
+        { title: "5-a-side", line: "And 7 more sports" },
+      ],
+      screens: [sc("/phone/booking/booking_hoops/check-in", "Play: the check-in radar closing on the arena")],
     },
     live: {
       headline: "Green means it's on",
@@ -224,18 +304,23 @@ export const site = {
     players: {
       headline: "Play tonight, near you",
       line: "A game tonight, not next week.",
+      /** The nearest arena in the prototype's data, from where the demo player stands. */
+      marks: [{ after: "you", look: "icon", icon: "location", label: "{n}" }],
       buttons: [btn("For players", links.players)],
       screens: [sc("/phone/home", "Home: your next game, Free now and the Near you shelf")],
     },
     owners: {
       headline: "Fill your arena every night",
       line: "Bookings, walk-ins and payouts in one place.",
+      marks: [{ after: "arena", look: "status", status: "full", label: "Full" }],
       buttons: [btn("For arena owners", links.owners)],
       screens: [sc("/m/", "Overview: today's lanes, one lane per arena, and Needs you")],
     },
     tournaments: {
       headline: "Join or start a tournament",
       line: "From the office league to the school cup.",
+      /** The open tournament with the fewest places left in the prototype's data. */
+      marks: [{ after: "Join", look: "icon", icon: "team", label: "{n} spots left" }],
       buttons: [btn("See tournaments", links.tournaments)],
       screens: [
         sc("/phone/tournaments", "The Tournaments tab: Open to join, with spots left"),
@@ -251,6 +336,7 @@ export const site = {
     money: {
       headline: "See what you pay",
       line: "The price and your refund, before you commit.",
+      marks: [{ after: "See", look: "chip", icon: "eye" }],
       cards: [
         { title: "Price first", line: "Slot price, service fee and total, before you pay." },
         { title: "Refund first", line: "The exact naira back, before you cancel." },
@@ -258,19 +344,34 @@ export const site = {
       ],
       /** The Paystack card's three ways to pay, as chips (its line, split). */
       items: ["Card", "Bank transfer", "USSD"],
+      /** Under the big figure on each money card: the total, the refund, the count of ways to pay. */
+      note: "ways to pay",
       screens: [
         sc("/phone/checkout", "Checkout: the price breakdown and What if I cancel?"),
         sc("/phone/booking/booking_hoops/cancel", "Cancel: You paid, Arena price back, You'll get back"),
       ],
     },
+    /** The short answers on the home: the players' and owners' own (players.questions, owners.questions), picked in code. */
+    questions: {
+      headline: "Good to know",
+      line: "Short answers. The help centre has the rest.",
+      marks: [{ after: "know", look: "chip", icon: "info" }],
+      buttons: [btn("Open the help centre", links.help)],
+      screens: [],
+    },
+    /** The closing (coordinator, 23 Dec 2026, about 12:35: the 160 px Signal circle became the one-line Signal pill, so
+     *  "Tap the green dot" pointed at nothing). The live dot follows "it's on", the brand's word for Live, so the
+     *  closing keeps an element like every home headline (owner, about 11:19). "when it's on" holds together, so a phone
+     *  sets it in two lines and never leaves "when" on a line of its own. */
     cta: {
-      headline: "Tap the green dot",
+      headline: "Be there when\u00a0it's\u00a0on",
       line: "Get the app and find a game near you.",
+      marks: [{ after: "on", look: "dot" }],
       buttons: [WAIT],
       note: "Launching in Lagos",
       screens: [sc("/phone/walkthrough", "The Welcome: There's a game near you. It's on right now")],
     },
-  } satisfies Page<"hero" | "how" | "live" | "players" | "owners" | "tournaments" | "sports" | "money" | "cta">,
+  } satisfies Page<"hero" | "stats" | "how" | "orbit" | "live" | "players" | "owners" | "tournaments" | "sports" | "money" | "questions" | "cta">,
 
   // ── Players: /website/players/ ──
   players: {
@@ -365,7 +466,7 @@ export const site = {
       screens: [sc("/phone/booking/booking_hoops/cancel", "Cancel: You paid, Arena price back, You'll get back")],
     },
     cta: {
-      headline: "Tap the\u00a0green dot",
+      headline: "Be there when it's\u00a0on",
       line: "Get the\u00a0app and find a\u00a0game near you.",
       buttons: [WAIT],
       note: "Launching in\u00a0Lagos",
@@ -648,7 +749,7 @@ export const site = {
       screens: [sc("/phone/profile", "Help & support: Chat on\u00a0WhatsApp and Email us")],
     },
     cta: {
-      headline: "Tap the\u00a0green dot",
+      headline: "Be there when it's\u00a0on",
       line: "Get the\u00a0app and find a\u00a0game near you.",
       buttons: [WAIT],
       note: "Launching in\u00a0Lagos",

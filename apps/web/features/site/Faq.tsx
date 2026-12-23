@@ -1,15 +1,17 @@
 "use client";
 // Questions and answers: one button per question, the answer opens under it. The answer fades and rises in (opacity and
 // transform only); the row's height changes at once so nothing is animated through layout. The plus turns to a cross.
+// `look="cards"`: each question on its own raised card with round corners that steps up a tone under the pointer
+// (sherbet's questions, measured 23 Dec 2026; the home's "Good to know").
 import { useId, useState } from "react";
-import { Icon } from "@arena/ui-web";
+import { Icon, cx } from "@arena/ui-web";
 import c from "./faq.module.css";
 
-export function Faq({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
+export function Faq({ items, look = "rows", className }: { items: ReadonlyArray<{ q: string; a: string }>; look?: "rows" | "cards"; className?: string }) {
   const id = useId();
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <ul className={c.faq}>
+    <ul className={cx(c.faq, look === "cards" && c.faqCards, className)}>
       {items.map((it, i) => {
         const on = open === i;
         return (

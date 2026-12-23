@@ -702,6 +702,142 @@ The frame and the home were built on 23 Dec between 00:45 and 08:15, after the o
 - `/website/` is noindex until launch; the coming-soon page stays the front door.
 - Players, Owners, Tournaments and About are in the menu and footer and show the 404 until they are built.
 
+## 20 · The home rebuilt on sherbet (23 Dec 2026)
+
+The home was rebuilt on 23 Dec from 09:30 on sherbet's landing page (owner: "clone this for the landing page: https://sherbet.framer.website"; 00:45 and 07:11: "clone everything (movements, mouse clicks, animations, background effect, hover, text reveal, gallery, layout etc)"), with okayish's numbers, headings and the wheel round the phone (09:33: "clone animations and the section where the components are moving in a circular movement around the phone"; "the stats section and the animation also makes a lot of sense"), bungee's menu (09:37) and the step cards (09:27: "the how it works section on the website each step should be a card"). Then the owner's notes of 10:37 to 11:19, one by one in §20.6. The brand wins over the references: Black, Sora, Signal only on the one main button and the live dot, no gradient, glow, scrim or soft mask, words never on a photo, no dot, halftone, pixel, LED or particle field. Local: `/website/?splash=0`. This section replaces §19's rows for the header, the menu and the home (§19.3, §19.4); the loader, the bank, the footer and the 404 stand as §19 has them.
+
+### 20.1 Where it lives
+
+- **Home:** `apps/web/features/site/home/`: `Home` (server), `HeroStage` (the hero, its switch and the ring), `Words` (headings word by word, with marks), `Mark` (the one inline element), `Stats`, `StepCards`, `Wheel`, `Bento`, `Stack`, `Plans`, `Tile` (the dark sport tiles), `shots.ts` (a shot is a flow from `pages/flows.ts` plus its alt), `tie.ts`, `home.module.css`. `HowSteps` is gone.
+- **Frame:** `shell/Header` (the lockup and the Menu pill only), `shell/Menu` (bungee's menu on glass), `shell/Footer` (Nigeria, no "Launching in Lagos"). `GlassScreen` (`packages/ui-web/src/glassScreen.tsx`) is the shared `Glass` at full screen.
+- **From the Players hero (pages agent):** `BigSwitch`, `Note`, `Row`, `Slot` and `Word` (`features/site/pages/Heroes.tsx`), imported, never forked. The home's flows (book, find, play, share, owner) sit in the one table, `features/site/pages/flows.ts`.
+- **Words:** `site.home` in `packages/copy/src/site.ts`: the hero's `rows` (words and marks) and `note`, each section's `marks`, `stats`, `orbit`, `questions`, `money.note`, `tryIt` ("Try the app demo").
+- **Screens:** `public/website/screens/`: find-2, book-2, play-2, share-2 (390 and 780) and owner-2 (960 and 1600) are new; book and play were recaptured so each flow's frames agree.
+
+### 20.2 Section map
+
+| sherbet (or okayish, bungee) | ARENA | Notes |
+|---|---|---|
+| Hero: the phone under the headline, pinned while the words lift away and the phone climbs | **Hero** (`HeroStage`) | Three rows of words and status pills in the Players hero's type, its switch in row one, the find flow on the phone |
+| okayish: the components circling the phone | **The ring** round the hero's phone | The eight sports on glass tiles |
+| Proof row (logos, user counts) | **Booking rules, in numbers** (`Stats`, okayish's number cards) | Real product rules, never invented counts |
+| Row of phones (how it works) | **From phone to pitch** (`StepCards`) | Each step a card under its phone |
+| okayish: the wheel of good bits | **The whole game in one app** (`Wheel`) | Ten pieces of the app turning round the phone |
+| Features bento | **Bento** (`Bento`) | Green means it's on, the eight sports, check-in, your team, the ₦1,000 invite |
+| Moments (stacked cards) | **Play tonight · Fill your arena · Join or start a tournament** (`Stack`) | Players, owners, tournaments |
+| Pricing plans | **See what you pay** (`Plans`) | Price first, refund first, Paystack |
+| Questions | **Good to know** (`Faq look="cards"`) | The players' and owners' own questions |
+| Closing: a moving row of app tiles and the last call | **Be there when it's on** | Dark sport tiles, the Signal pill, Try the app demo |
+| Testimonials, ratings, press logos | Left out (§20.8) | No invented facts |
+| okayish: headings word by word | Every display headline (`Words`) | With the hero's marks |
+| bungee: the menu page | **Menu** (`Menu`, `GlassScreen`) | Icons for numbers, a picture per row, glass |
+
+### 20.3 Effects and their references
+
+| Effect | Where | Cloned from (measured live, 23 Dec) | Ours |
+|---|---|---|---|
+| Pinned hero: the words lift away, the phone climbs to the middle | Hero | sherbet's hero | Stage pinned for one window; the words rise 90 px and fade, the phone rises, eased to the scroll (an 80 ms follow); transform only |
+| Words rising out of masks, one heavy word, marks growing from half size | Hero | The Players hero (janeb, pages agent) | `Word` and `Slot`, half the feedback duration a step |
+| The switch flips once as the headline lands | Hero | The Players hero's `BigSwitch` | Flips after its slot lands (+150 ms); on shows Live and turns the ring, off shows Closed and stops it; click, tap, Space, Enter |
+| Components circling the phone, behind it and in front | Hero | okayish | Eight glass tiles on an ellipse, one lap in 40 s; size by depth only (0.62 to 1); z-order by angle (front over the phone, back under it); the radii worked out so two tiles are always 16 px apart or more; drag to turn, the release speed carried and settled back over 0.6 s |
+| Headings word by word | Every display headline | okayish (each word from nothing and 44 px low, a step after the last) | 40 px, 400 ms, 75 ms apart; marks rise as one more word |
+| Number pops | Booking rules | okayish (28 px low, 0.7 and −10° to upright while the digits roll; a small figure in the corner moves once) | The same; corner glyphs: the clock turns over, the pin drops, the arrow comes back, the calendar drops |
+| A row of phones rising, the outer two leaning 4° and lower | From phone to pitch | sherbet (phones rise 90 px one after another, then the words 30 px) | The same; the step in view lights (card a tone up, icon to Chalk, number lit, phone lifted), or the one under the pointer or focus |
+| The wheel of good bits | The whole game in one app | okayish (a tall room, a pinned stage, cards at 36° steps turning about 0.05° a pixel, some 170°; then they close in, shrink and fade behind the phone, and the app slides up inside it) | The same, with the app's own pieces kept upright to read; the check-in flow plays inside |
+| Cards rising about 56 px, their piece landing a beat later | Bento | sherbet (a widget turning upright, a lock from half size, faces sliding in) | Status pins dropping onto courts from above, sport pins, the check-in disc, team crests, ₦1,000 |
+| Cards pinned 120 px from the top, the next sliding over | Stacked cards | sherbet (44 px corners; the picture rises as its card comes in) | The same on tablets and laptops; a plain column on phones |
+| Three plans rising together, the middle picked out, the last on the light ground | See what you pay | sherbet | Price (raised), refund (Night), Paystack (Chalk); the sums roll |
+| Questions as cards that step up a tone | Good to know | sherbet | Opacity and transform only; the plus turns to a cross |
+| A moving row of tiles over the last call | Closing | sherbet | The eight sport tiles in one dark tone, with a pause button (WCAG 2.2.2) |
+| The panel drops, rows come down 40 px one after another, the row under the pointer draws its line across | Menu | bungee | On glass; an icon where bungee has a number; the row's picture in the Arch crossfades, settling from 1.06 |
+| Every product screen plays | Hero, steps, wheel, owners | Owner, 10:45 (`LiveScreen`) | 2 frames a flow with the tap between |
+
+### 20.4 Six parts per section
+
+| Section | Focal point | Supporting | Structure and balance | Surprise | Finishing touches | Background | From |
+|---|---|---|---|---|---|---|---|
+| Header | The lockup | The Menu pill | One bar, full width; lockup left, pill right | The pill's lines cross into a close mark | Solid ground and a hairline once the page moves; 44 px targets | Black | sherbet, milastone |
+| Menu | Six page names in capitals | An icon before each; the row's picture in the Arch; Try the app demo, Get the app, Privacy, Terms, © 2026 ARENA · Nigeria | List left, picture right; the strip at the foot; one column on phones | Rows come down one after another; the hovered row draws its line; the picture changes with the row | A dialog: focus inside, Escape, the page inert, focus back to the pill; fits 1440 × 900, 1280 × 720 and 390 × 700 without scrolling | `GlassScreen`: the page frosted and greyed behind | bungee |
+| Hero | The three rows: It's [switch] on [Live] / Book [7 pm] tonight / You're in [Booked] | The drawn note "People are playing now"; the line; Get the app; See how it works | Centred, one order top to bottom (headline, line, buttons, phone); 104 px at 1440, 36 at 390 | The switch flips on as the headline lands; the ring starts turning | The ring passes behind and in front of the phone and blurs it through the glass; drag to turn; reduced motion: on, still, in place | Black | Players hero, sherbet, okayish |
+| Booking rules, in numbers | The four figures: 10 min, 15 min, 100%, Daily | The headline with its ₦12,875 back pill; each card's label | Four big cards, as many to a row as fit (240 px at least); the label at the top, the figure at the foot | The figures pop and roll | Corner glyphs move once; only numbers roll | Black; the cards on their own grounds: Night, Chalk, raised, Mint | okayish |
+| From phone to pitch | The lit step's phone | Four cards: icon, number, title, line | Each card under its phone: four columns from 1024 px, two from 640, one on phones | Phones rise one after another, outer ones leaning | The lit step follows the page, or the pointer and focus | Black | sherbet |
+| The whole game in one app | The phone | Ten pieces of the app | A pinned room; the pieces round the phone | They turn with the scroll, close in, and the app slides up inside the phone | Upright pieces; reduced motion: a tidy grid, each piece with its line | Black | okayish |
+| Bento | The status pins on the courts | Sport pins, check-in, team, invite | One wide and one narrow card over three | Cards rise and their pieces land a beat later | Photos alone in their frames, words beside them | Black, cards a tone up | sherbet |
+| Stacked cards | Each card's picture | Headline with its mark, line, pill | Text and picture side by side from 1024 px | The next card slides over the last | Pinned 120 px from the top; phones get a plain column | Raised, Night, raised | sherbet |
+| See what you pay | The ₦12,875 total | The ₦6,144 refund; Card · Bank transfer · USSD | Three tall cards | They rise together and the sums roll | Real sums from the prototype's rules; tabular figures | Raised, Night, Chalk | sherbet |
+| Good to know | The questions | The headline and the help centre pill | Head left, cards right | A card steps up a tone; its answer rises in | One button per question | Black | sherbet, bungee |
+| Closing | BE THERE WHEN IT'S ON with the live dot | The line, the Join the waitlist pill, Try the app demo, the note | Centred under the moving row | The row of sport tiles moves past | Its own pause button; the pill leans and ripples | Black | sherbet |
+| Footer | The lockup | Every page in columns, the line | As §6 | As §19 | "© 2026 ARENA · Nigeria"; no "Launching in Lagos" | Black | §6 |
+
+### 20.5 The headlines and their marks
+
+Every display headline carries the hero's grammar (owner, 11:19): one or two elements among its words, each meaning something, all from `Mark` (in the headline's em: 0.88 em tall, 0.3 em on the icon's side, 0.42 em after the word, 0.16 em between; dark, one tone; Signal only in the live dot). Each rises with its line as one more word and is held to its word so it never starts a line alone.
+
+| Headline | Mark | What it shows | Value from |
+|---|---|---|---|
+| It's on · Book tonight · You're in | The switch, Live, 7 pm, Booked | The game going live, a free slot, your booking | The Players hero's switch; status symbols and words |
+| Booking rules, in numbers | Card icon, "₦12,875 back" | What comes back when an arena cancels | `refundPreview` (cancelled by the arena: every naira of the ₦12,500 slot and its fee) |
+| From phone to pitch | Phone chip, pitch chip | The two ends of the steps | @arena/icons (`phone` is a handset; there is no smartphone glyph) |
+| The whole game in one app | The app tile | ARENA's own icon | `AppIcon` |
+| Play tonight, near you | Location, "0.8 km" | The nearest arena | `ARENAS`, least `distanceKm` |
+| Fill your arena every night | Full | The status an owner wants | Status symbol and word |
+| Join or start a tournament | Team, "2 spots left" | The open tournament closest to full | `TOURNAMENTS`, open or few, least places left (16 teams, 14 in) |
+| See what you pay | Eye chip | Seeing the price first | @arena/icons |
+| Good to know | Info chip | The answers | @arena/icons |
+| Be there when it's on | The live dot | It's on: the brand's word for Live | `StatusSymbol` live |
+
+### 20.6 The owner's notes, one by one
+
+1. **10:37, "there is no heirachy in the hero section":** one order: headline, line, Get the app with a quiet See how it works, then the phone.
+2. **10:38, "there is no need for top menu, add all the menus inside the menu page":** the header is the lockup and the Menu pill; every page, Try the app demo, Get the app, Privacy and Terms are in the menu.
+3. **10:38, the hero text "in the format of this section":** three rows of words with a status pill in each, symbol and word, three lines at every width.
+4. **10:39, "the title for this stat doesnt explain anything":** "Booking rules, in numbers" over four product rules: the 10-minute hold (docs/00; mocks `HOLD_MINUTES`), check-in open 15 minutes after kick-off (docs/00; fixtures `closesAt`), 100% back if the arena cancels (docs/00), daily payouts (owner, 02:13).
+5. **10:39, "all the icons should all be in dark mode":** the sport tiles and every mark in one dark tone with Chalk pins.
+6. **10:40, the browser button:** kept, since before launch it is the only way to try the app, and relabelled "Try the app demo"; it opens /phone/ in a new tab and says so to screen readers. It lives in the menu and the closing.
+7. **10:42, "remove launching in lagos from the footer":** gone from the footer.
+8. **10:43, "© 2026 ARENA · Lagos" to Nigeria:** in the menu's foot and the footer.
+9. **10:42, "blend some of the elements here to the landing page hero section":** the Players hero's words, slots, note and switch, imported.
+10. **10:45, "each menu label doesnt need supporting text":** icon, label and its picture only.
+11. **10:45, "whenever a product screenshot is displayed … make sure the screen is animated":** every home screen is a `LiveScreen` flow.
+12. **About 10:49, "this green circle is weird and too big":** the dome is gone; the phone and the ring stand on Black. No lone words: the global balance rules (never overridden in a module) and `tie()`.
+13. **11:15, "the rotating icon should still remain in better quality … use glass for the icon containers":** the shared `Glass` on every tile, one tone, Chalk pins, one radius and icon ratio, sizes by depth only, no tile over another at any angle (checked every 5°), behind and in front of the phone, which shows blurred through the front tiles.
+14. **11:17, "The padding for each batch is too tight/small":** pill padding in em (0.3 / 0.42 / 0.16), height 0.88 em.
+15. **About 11:16, "increase the spacing between each menu":** rows open to 1.4 times the cap height of clear air on desktop (1.65 on phones), icons on the capitals; the soft spots seen behind the list were the home's green switch, pill and button through the glass, not pictures and not glows, and the full-screen glass now takes the colour out of what it shows (green lift 20 → under 3 of 255).
+16. **About 11:16, "add a switch to the landing page hero also":** the Players hero's switch in row one, live, flipping once on load.
+17. **11:19, "the rest of the display texts … should also have some interesting elements":** §20.5.
+18. **Coordinator, about 12:35:** the closing's 160 px Signal circle became the hero's one-line Signal pill, and "Tap the green dot" became "Be there when it's on" on the home, Players and About.
+
+### 20.7 Checks (23 Dec, 12:40)
+
+- `tsc` clean. No console errors, no sideways scroll at 1440, 1280, 1024, 768, 390 and 360, with motion and with reduced motion.
+- Text at the six widths, both modes: no short word ending a line, no lone last word, no text out of its box, no text under another element.
+- The hero at the six widths: three rows of one line each (104, 92, 74, 55, 36 and 34 px); the switch on and Live showing after the load; no tile over the words.
+- The ring, stopped with the switch and turned by hand 72 × 5°: no overlap at any angle at 1440 × 900, 1280 × 800, 1024 × 768, 768 × 1024, 390 × 844 and 360 × 740; the least gap 16.6 to 18.7 px.
+- The switch: off until it lands, on at about 1 s; Space turns it off (Closed, ring still), Enter on (ring turns).
+- Frames: 16.7 ms median and 16.8 ms at the 95th percentile, none over 20 ms (headless, 1440 and 390).
+- Every home headline: three lines at most at the six widths, none past its column.
+
+### 20.8 Left out, and why
+
+- Testimonials, ratings, press logos and user counts: there are none yet, and nothing is invented. The proof row carries the booking rules instead.
+- Store badges with ratings: the stores say Coming soon; Get the app goes to the waitlist.
+- sherbet's pastel grounds, gradients, soft glows and floating blur: against the brand. Depth is tone steps and the one shadow.
+- sherbet's tilted mockups in the wheel: okayish's pieces stay upright so they can be read.
+- The manifesto block, the dome and the masts: cut for a calmer page (owner, 10:37 and about 10:49).
+- sherbet's code, images, fonts and words: never used.
+
+### 20.9 Open questions for the owner
+
+1. The hero is in the Players hero's sentence case (light words, one heavy) rather than display capitals; the other home headlines stay in capitals.
+2. "near you" moved from the hero's first row to its line, so the row keeps to one line on a 360 px phone.
+3. The switch drives Live and Closed and also pauses the ring (the ring's pause control).
+4. Glass on the ring's tiles goes past the rule of glass on floating chrome only; the owner asked for it.
+5. The closing keeps the live dot after "it's on" (the coordinator asked to drop the old dot that pointed at the circle).
+6. "Launching in Lagos" is still the closing's note on the home and the group pages.
+7. The bento's card titles have no marks; each card already carries its own piece.
+8. The full-screen menu's glass is denser than the bars' and greys what shows through.
+9. The hero phone's first frame (`find`) shows the app's own glass sheet over map pins, which read as soft shapes in a still.
+
 ## 21 · The four pages (23 Dec 2026): Players, Arena owners, Tournaments, About
 
 Built on 23 Dec after the owner's notes of 09:34 (janeb's hero for "the pages for each user groups"), the bungee note (take what fits; its menu belongs to the frame) and the notes of 10:42 to 10:49 (no lone short words, the invite figures, Host a tournament, core values on About, every product screen animated). Local: `/website/players/`, `/website/owners/`, `/website/tournaments/`, `/website/about/` (add `?splash=0` to skip the loader); the parts are at `/kitchen-sink#website-pages` and in Floodlight under Website pages. Where this section and §8 or §19.5 disagree, this one wins.

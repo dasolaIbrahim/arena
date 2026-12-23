@@ -11,6 +11,7 @@ export { StatusBadge, PolicyBadge, Banner, Toast, EmptyState, EmptyArtLines, typ
 export { ArenaCard, ArenaCardSkeleton, ArenaRow, ROW_INSET, MapMarker, Cluster, MapPeekCard, PeekRail, statusLine } from "./arena";
 export { DateStrip, SlotChip, SlotPicker, PriceBreakdown, HoldTimer, MatchdayTicket, BookingCard, ticketState, type TicketState, type SlotChipState } from "./booking";
 export { Glass, FloatingTabBar, BottomSheet, SideDrawer, CommandPalette, Dialog, type GlassVariant, type Tab, type Command } from "./chrome";
+export { GlassScreen } from "./glassScreen";
 export { spring } from "./spring";
 export { ArenaLanes, LaneSwatch, ModePill, ModeSwitch, KpiTile, DataTable, type LaneBooking, type LaneSource, type Column } from "./owner";
 export { WeekGrid, type GridBlock, type GridKind } from "./scheduler";

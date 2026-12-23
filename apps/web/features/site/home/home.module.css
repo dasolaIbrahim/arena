@@ -1,6 +1,6 @@
-/* The home (direction §8, §13.1). Tokens only, one easing, transform and opacity only. Plain grounds: Black, and Surface
-   base for the inset bands; Night for the owners' panel. No gradient, glow, blur, scrim, dot or particle field. */
-
+/* The home (docs/website/direction.md §20): sherbet's landing page section by section, okayish's numbers and wheel, the
+   step cards. Tokens only, one easing, transform and opacity only. Plain grounds: Black, Surface base and raised, Night,
+   Chalk and Mint cards. No gradient, glow, blur, scrim, dot or particle field. */
 .home {
   --gutter: var(--layout-screen-gutter);
   --section: clamp(var(--space-20), 11vw, calc(var(--space-20) * 2));
@@ -10,6 +10,10 @@
 }
 @media (min-width: 48rem) {
   .home { --gutter: var(--space-10); }
+}
+/* A narrow phone: the section headlines a step smaller, so a headline and its mark keep to three lines. */
+@media (max-width: 24.99rem) {
+  .home { --h2: calc(var(--space-8) + var(--space-1)); }
 }
 .wrap {
   width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
@@ -24,7 +28,6 @@
   font-weight: var(--type-display-xl-weight);
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  text-wrap: balance;
 }
 .display {
   font-size: var(--display);
@@ -49,7 +52,6 @@
   font-size: var(--type-lede-size);
   line-height: var(--type-lede-line);
   font-weight: var(--type-lede-weight);
-  text-wrap: pretty;
 }
 
 /* ---- Buttons and links ---- */
@@ -127,8 +129,7 @@
 }
 .go:focus-visible,
 .textLink:focus-visible,
-.pill:focus-visible,
-.dotButton:focus-visible {
+.pill:focus-visible {
   outline: var(--border-focus) solid var(--color-line-focus);
   outline-offset: var(--space-0_5);
 }
@@ -147,201 +148,7 @@
   to { opacity: 1; transform: translate3d(-50%, -100%, 0); }
 }
 
-/* ======== Hero ======== */
-.hero {
-  padding-block: var(--space-8) var(--space-16);
-}
-@media (min-width: 64rem) {
-  .hero { padding-top: var(--space-12); }
-}
-.heroTop {
-  display: grid;
-  gap: var(--space-8);
-  align-items: end;
-}
-@media (min-width: 64rem) {
-  .heroTop {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: var(--space-12);
-  }
-}
-.heroAside {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-8);
-}
-@media (min-width: 64rem) {
-  .heroAside { padding-bottom: var(--space-2); }
-}
-.heroLine {
-  margin: 0;
-  max-width: 26ch;
-  color: var(--color-text-secondary);
-  font-size: var(--type-lede-size);
-  line-height: var(--type-lede-line);
-  font-weight: var(--type-lede-weight);
-  animation: rise var(--duration-enter) var(--easing-brand) both;
-  animation-delay: calc(var(--duration-feedback) * 2);
-}
-.sentence {
-  display: block;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-6);
-  animation: rise var(--duration-enter) var(--easing-brand) both;
-  animation-delay: calc(var(--duration-feedback) * 2.5);
-}
-/* The floodlit court, wide, in the poster's rounded rectangle; the Live Pin drops onto the court where the game is. */
-.heroPhoto {
-  --pin-x: 32.5%;
-  --pin-y: 68%;
-  position: relative;
-  margin: var(--space-12) 0 0;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-image-panel);
-  background: var(--color-surface-raised);
-  isolation: isolate;
-  animation: photoIn var(--duration-enter) var(--easing-brand) both;
-  animation-delay: calc(var(--duration-feedback) * 1.5);
-}
-@media (min-width: 48rem) {
-  .heroPhoto { --pin-x: 36%; --pin-y: 71%; aspect-ratio: 16 / 9; border-radius: var(--radius-image-poster); }
-}
-@media (min-width: 64rem) {
-  .heroPhoto { --pin-y: 78%; aspect-ratio: 21 / 9; }
-}
-.heroDepth {
-  position: absolute;
-  inset: 0;
-}
-.heroImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 40% 50%;
-}
-@media (min-width: 48rem) {
-  .heroImg { object-position: 50% 50%; }
-}
-.heroPin {
-  position: absolute;
-  left: var(--pin-x);
-  top: var(--pin-y);
-  transform: translate3d(-50%, -100%, 0);
-  animation: pinDrop var(--duration-enter) var(--easing-brand) both;
-  animation-delay: calc(var(--duration-enter) + var(--duration-change));
-}
 
-/* ======== Bands: inset panels a step up from Black ======== */
-.band {
-  margin-inline: var(--space-2);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-base);
-}
-@media (min-width: 48rem) {
-  .band { margin-inline: var(--space-4); }
-}
-
-/* ======== From phone to pitch ======== */
-.how {
-  padding-block: var(--section);
-}
-.howGrid {
-  display: grid;
-  gap: var(--space-12);
-}
-@media (min-width: 64rem) {
-  .howGrid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-16);
-  }
-}
-.steps {
-  display: grid;
-  gap: var(--space-10);
-  margin: var(--space-12) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.step {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-5);
-  row-gap: var(--space-2);
-  align-content: start;
-  padding-top: var(--space-5);
-  border-top: var(--border-hairline) solid var(--color-line-divider);
-}
-.stepNo {
-  grid-row: 1 / span 2;
-  padding-top: var(--space-1);
-  color: var(--color-text-secondary);
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: var(--type-label-size);
-  line-height: var(--type-label-line);
-  font-weight: var(--type-display-xl-weight);
-  font-variant-numeric: tabular-nums;
-  transition: color var(--duration-change) var(--easing-brand);
-}
-.stepTitle {
-  margin: 0;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: var(--type-display-l-size);
-  line-height: 1;
-  font-weight: var(--type-display-xl-weight);
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  transition: color var(--duration-change) var(--easing-brand);
-}
-.stepLine {
-  grid-column: 2;
-  margin: 0;
-  max-width: 30ch;
-  color: var(--color-text-secondary);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-}
-.stepBar {
-  position: absolute;
-  inset: calc(var(--border-hairline) * -1) 0 auto;
-  height: var(--border-hairline);
-  background: var(--color-text-primary);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-enter) var(--easing-brand);
-}
-.stepShot {
-  grid-column: 1 / -1;
-  width: min(100%, calc(var(--space-20) * 3.75));
-  height: auto;
-  margin-top: var(--space-5);
-  border: var(--border-hairline) solid var(--color-line-default);
-  border-radius: var(--radius-image-panel);
-}
-.stage {
-  display: none;
-}
-@media (min-width: 64rem) {
-  .steps { gap: 0; }
-  .step { min-height: 56vh; }
-  .stepTitle { color: var(--color-text-secondary); }
-  .step[data-on] .stepNo,
-  .step[data-on] .stepTitle { color: var(--color-text-primary); }
-  .step[data-on] .stepBar { transform: none; }
-  .stepShot { display: none; }
-  .stage {
-    display: block;
-    position: sticky;
-    top: max(calc(var(--space-16) + var(--space-6)), calc(50vh - var(--space-20) * 4.2));
-    align-self: start;
-  }
-}
 /* The phone: Surface raised, the poster's 36 radius, a hairline, no shadow (direction §9). */
 .phone {
   width: calc(var(--space-20) * 4);
@@ -358,18 +165,1163 @@
   border-radius: calc(var(--radius-image-poster) - var(--space-2));
   background: var(--color-surface-canvas);
 }
-.screen img {
+/* A product screen in the phone: LiveScreen plays the flow, rounded inside the phone's rim. */
+.phone > .phoneScreen {
+  border-radius: calc(var(--radius-image-poster) - var(--space-2));
+}
+
+
+/* ======== Words: a heading that comes in word by word (okayish's headings) ======== */
+.word {
+  display: inline-block;
+}
+.wordsLoad .word {
+  animation: wordIn var(--duration-enter) var(--easing-brand) both;
+  animation-delay: calc((var(--w-from, 0) + var(--w, 0)) * var(--duration-feedback) / 2);
+}
+.wordsView[data-reveal="hidden"] .word {
+  opacity: 0;
+  transform: translate3d(0, var(--space-10), 0);
+}
+.wordsView[data-reveal="shown"] .word {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--w, 0) * var(--duration-feedback) / 2),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--w, 0) * var(--duration-feedback) / 2);
+}
+/* A word and the mark after it, held together so the mark never starts a line alone. */
+.held {
+  white-space: nowrap;
+}
+/* The mark's place in the line: one more word, rising in with it. */
+.markIn {
+  line-height: 1;
+}
+@keyframes wordIn {
+  from { opacity: 0; transform: translate3d(0, var(--space-10), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ======== Marks: the hero's grammar in every display headline (owner, 23 Dec 2026, 10:38 and 11:19) ======== */
+/* In the headline's em, so a mark scales with its words: a pill is 0.88 em tall (the cap height and its padding),
+   with 0.3 em on the icon's side, 0.42 em after the word and 0.16 em between (owner, 11:17: "The padding for each
+   batch is too tight/small making it look weird"). Its word is a third of the type, never under the label size, in
+   Sora 600, sentence case. Set on the capitals' middle (optically, not the line box's). Dark, in one tone: the raised
+   surface and Chalk; the hero's status pills keep the Players hero's tones. */
+.mark {
+  position: relative;
+  top: var(--mark-drop, -0.04em);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16em;
+  height: 0.88em;
+  padding-inline: 0.3em 0.42em;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-weight: var(--type-label-weight);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.markWord {
+  font-size: max(0.34em, var(--type-label-size));
+}
+.markSym {
+  flex: none;
+  width: max(0.32em, calc(var(--type-label-size) * 0.94));
+  height: max(0.32em, calc(var(--type-label-size) * 0.94));
+}
+/* An icon chip and the live dot: a round chip, the icon at half its height. */
+.mark[data-look="chip"] {
+  width: 0.88em;
+  padding: 0;
+}
+.markIcon {
+  flex: none;
+  width: 0.44em;
+  height: 0.44em;
+}
+/* The app tile: the brand's app icon (Night, the Chalk pin, the live dot) at the pill's height. */
+.mark[data-look="app"] {
+  width: 0.88em;
+  padding: 0;
+  background: none;
+}
+.markApp {
+  width: 100% !important;
+  height: 100% !important;
+}
+/* On a raised card a mark steps down to the canvas, so it still reads as its own shape. */
+.stackCard[data-tone="raised"] .mark:not([data-look="app"]) { background: var(--color-surface-canvas); }
+/* The hero's status pills, in the Players hero's tones: Live on Chalk (the Signal dot), Booked on Pitch. */
+.mark[data-status="live"] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.mark[data-status="booked"] { background: var(--color-status-booked-dot); color: var(--color-status-booked-on); }
+/* Live and Closed, stacked so the line never moves; the face that comes in rises a little (the Players hero's slot). */
+.faces {
+  display: inline-grid;
+  justify-items: start;
+}
+.face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  opacity: 0;
+  transform: translate3d(0, 30%, 0);
+  transition: opacity var(--duration-change) var(--easing-brand), transform var(--duration-change) var(--easing-brand);
+}
+.face[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.centreHead {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.centreHead .lede {
+  margin-inline: auto;
+}
+
+/* ======== Hero: one order (owner, 23 Dec 2026, 10:37), the Players hero's type (10:42), sherbet's pinned scroll ======== */
+/* Two windows tall: the stage is pinned for one. It starts under the header, so the stage fills the window. */
+.hero {
+  position: relative;
+  height: 200svh;
+  margin-top: calc(var(--bar-h, 0px) * -1);
+}
+.hero[data-still] {
+  height: auto;
+}
+.heroStage {
+  /* The Players hero's scale and step (pages/hero.module.css), so the two heroes read as one site. Three rows here, so
+     the size stops where the longest row ("Book [7 pm] tonight", 8.75 em in the Players hero's Sora 400) fits the
+     column with room to spare: 36 px on a 390 px phone, 34 px on a 360 px one, 104 px on a wide screen. */
+  --hero-size: clamp(min(calc(var(--space-8) + var(--space-1)), calc((100vw - var(--gutter) * 2) / 9.1)), 7.2vw, calc(var(--type-display-xl-size) * 1.86));
+  --step: calc(var(--duration-feedback) / 2);
+  /* The ring's tiles: their front size (depth only ever scales them down, so the pins stay sharp). */
+  --tile: clamp(var(--space-16), 6vw, calc(var(--space-20) + var(--space-2)));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: calc(var(--space-20) * 7.5);
+  overflow: hidden;
+}
+@media (min-width: 25rem) {
+  .heroStage { --hero-size: clamp(var(--type-display-l-size), 7.2vw, calc(var(--type-display-xl-size) * 1.86)); }
+}
+@media (max-width: 47.99rem) {
+  .heroStage { --tile: calc(var(--space-12) + var(--space-2)); }
+}
+.hero[data-still] .heroStage {
+  position: relative;
+  height: auto;
+  padding-bottom: var(--section);
+}
+.heroCopy {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
+  margin-inline: auto;
+  padding-top: calc(var(--bar-h, var(--space-16)) + var(--space-4));
+  text-align: center;
+}
+/* The headline: the Players hero's type (light Sora with one heavy word, tight tracking), rows of words and marks. */
+.heroWords {
+  --mark-drop: 0em;
+  display: grid;
+  justify-items: center;
+  /* Room above the first row for the note and its arrow. */
+  margin-top: max(calc(var(--hero-size) * 0.95), calc(var(--space-20) + var(--space-4)));
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--hero-size);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--color-text-primary);
+}
+.heroLine {
+  margin: var(--space-8) 0 0;
+  max-width: 34ch;
+  color: var(--color-text-secondary);
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--step) * 12) both;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-8);
+  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--step) * 13) both;
+}
+.heroPhone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: clamp(calc(var(--space-20) * 2.5), 20vw, calc(var(--space-20) * 3.6));
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform;
+}
+.heroPhone .phone {
+  width: 100%;
+  animation: photoIn var(--duration-enter) var(--easing-brand) calc(var(--step) * 14) both;
+}
+/* Reduced motion: the phone stands in the flow under the buttons. */
+.hero[data-still] .heroPhone {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: var(--space-12) auto 0;
+  transform: none;
+}
+/* The ring: okayish's wheel round the phone, on the design system's glass (owner, 23 Dec 2026, 11:15: "use glass for
+   the icon containers"). Every tile is the same Glass card at one size, one dark tone, one radius, the Chalk pin at the
+   same share of it; depth only scales a tile down. Placed every frame by the hero (transform only); it starts at
+   nothing and grows in once the phone has landed. A tile passes behind the phone (z 1) or in front of it (z 3), where
+   the glass shows the phone blurred, never sharp; the radii keep every tile clear of every other at any angle. */
+.ringTile.ringTile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: var(--radius-lg);
+  transform: scale(0);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.ringTile.ringTile:active {
+  cursor: grabbing;
+}
+@media (max-width: 47.99rem) {
+  .ringTile.ringTile { border-radius: var(--radius-md); }
+}
+.ringPin {
+  width: auto !important;
+  height: 46% !important;
+}
+/* The closing ticker's tiles: the dark raised surface, the Chalk pin and its dot, all in one tone. */
+.tile {
+  display: grid;
+  place-items: center;
+  width: clamp(var(--space-16), 6.8vw, calc(var(--space-20) * 1.25));
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+.tilePin {
+  width: auto !important;
+  height: 44% !important;
+}
+
+/* ======== The numbers: okayish's number cards ======== */
+.stats {
+  padding-block: var(--section);
+}
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-20) * 3)), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stat {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: clamp(calc(var(--space-20) * 2.25), 24vw, calc(var(--space-20) * 4));
+  padding: var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-image-poster);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.stat[data-tone="night"] { background: var(--color-surface-panel); color: var(--color-text-on-panel); }
+.stat[data-tone="chalk"] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.stat[data-tone="mint"] { background: var(--palette-mint); color: var(--palette-black); }
+.statLabel {
+  grid-row: 1;
+  max-width: 17ch;
+  font-size: var(--type-title-m-size);
+  line-height: var(--type-title-m-line);
+  font-weight: var(--type-title-m-weight);
+}
+.statFigure {
+  grid-row: 3;
+  justify-self: start;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(var(--type-display-l-size), 5.2vw, calc(var(--type-display-xl-size) * 1.36));
+  font-weight: var(--type-display-xl-weight);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 0 100%;
+}
+.statUnit {
+  font-size: 0.42em;
+  letter-spacing: 0;
+}
+.statGlyph {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  line-height: 0;
+}
+.stat[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, var(--space-12), 0);
+}
+.stat[data-reveal="shown"] {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--duration-feedback) / 2),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--duration-feedback) / 2);
+}
+/* The figure pops up from 28 px low at 0.7 and a −10° tilt (okayish's "Number pops"). */
+.stat[data-reveal="hidden"] .statFigure {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--space-6) + var(--space-1)), 0) scale(0.7) rotate(-10deg);
+}
+.stat[data-reveal="shown"] .statFigure {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) + var(--i, 0) * var(--duration-feedback) / 2),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) + var(--i, 0) * var(--duration-feedback) / 2);
+}
+/* Each corner glyph moves once: the clock turns over, the pin drops, the arrow comes back, the calendar drops. */
+.stat[data-reveal="hidden"] .statGlyph { opacity: 0; transform: translate3d(0, calc(var(--space-4) * -1), 0); }
+.stat[data-reveal="hidden"] .statGlyph[data-glyph="turn"] { opacity: 1; transform: rotate(-180deg); }
+.stat[data-reveal="hidden"] .statGlyph[data-glyph="back"] { transform: translate3d(var(--space-4), 0, 0); }
+.stat[data-reveal="shown"] .statGlyph {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) * 2 + var(--i, 0) * var(--duration-feedback) / 2),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) * 2 + var(--i, 0) * var(--duration-feedback) / 2);
+}
+
+/* ======== From phone to pitch: sherbet's phones, each step a card ======== */
+.how {
+  padding-block: var(--section);
+}
+.steps {
+  display: grid;
+  gap: var(--space-16) var(--space-6);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.step {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-8);
+}
+.stepPhoneIn {
+  --reveal-rise: calc(var(--space-20) + var(--space-2));
+}
+.stepPhone {
+  transition: transform var(--duration-enter) var(--easing-brand);
+}
+.stepPhone .phone {
+  width: min(100%, calc(var(--space-20) * 2.9));
+}
+@media (min-width: 64rem) {
+  .step[data-edge="start"] .stepPhone { transform: translate3d(0, var(--space-12), 0) rotate(-4deg); }
+  .step[data-edge="end"] .stepPhone { transform: translate3d(0, var(--space-12), 0) rotate(4deg); }
+  .step[data-lit] .stepPhone { transform: translate3d(0, calc(var(--space-4) * -1), 0); }
+  .step[data-lit][data-edge="start"] .stepPhone { transform: translate3d(0, var(--space-8), 0) rotate(-4deg); }
+  .step[data-lit][data-edge="end"] .stepPhone { transform: translate3d(0, var(--space-8), 0) rotate(4deg); }
+}
+.stepCardIn {
+  --reveal-rise: var(--space-8);
+  --reveal-from: var(--duration-change);
+  height: 100%;
+}
+.stepCard {
+  height: 100%;
+  padding: var(--space-6);
+  border-radius: var(--radius-image-panel);
+  background: var(--color-surface-base);
+  transition: background-color var(--duration-change) var(--easing-brand);
+}
+.stepTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  transition: background-color var(--duration-change) var(--easing-brand), color var(--duration-change) var(--easing-brand);
+}
+.stepNo {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--type-display-m-size);
+  font-weight: var(--type-display-xl-weight);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-tertiary);
+  transition: color var(--duration-change) var(--easing-brand);
+}
+.stepTitle {
+  margin: var(--space-6) 0 0;
+  font-size: var(--type-title-l-size);
+  line-height: var(--type-title-l-line);
+  font-weight: var(--type-title-l-weight);
+}
+.stepLine {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.step[data-lit] .stepCard { background: var(--color-surface-raised); }
+.step[data-lit] .stepIcon { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.step[data-lit] .stepNo { color: var(--color-text-primary); }
+
+/* ======== The wheel: okayish's good bits round the phone ======== */
+.orbit {
+  padding-top: var(--section);
+}
+.orbitRoom {
+  position: relative;
+  height: 320svh;
+}
+.orbitStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.orbitPhone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: clamp(calc(var(--space-20) * 2.25), 18vw, calc(var(--space-20) * 3.25));
+  transform: translate3d(-50%, calc(-50% + 55svh), 0);
+  will-change: transform;
+}
+.orbitPhone .phone {
+  width: 100%;
+}
+.orbitSplash {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--duration-enter) var(--easing-brand), opacity var(--duration-change) var(--easing-brand);
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-map);
 }
-.screen img[data-at="past"] { opacity: 0; transform: translate3d(0, -6%, 0); }
-.screen img[data-at="next"] { opacity: 0; transform: translate3d(0, 6%, 0); }
-.screen img[data-at="on"] { opacity: 1; transform: none; }
+.orbitApp {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 100%, 0);
+  will-change: transform;
+}
+.orbitCards {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orbitCards:not([data-ready]) {
+  visibility: hidden;
+}
+.orbitCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  width: max-content;
+  max-width: calc(var(--space-20) * 3.5);
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
+  border-radius: var(--radius-image-panel);
+  background: var(--color-surface-raised);
+}
+.orbitCards > .orbitCard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+.orbitLead {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  min-width: var(--space-8);
+}
+.orbitTitle {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-label-weight);
+}
+.orbitLine {
+  grid-column: 2;
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.orbitFigureCard {
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-4) var(--space-6);
+}
+.orbitFigureCard .orbitLine {
+  grid-column: 1;
+}
+.orbitFigure {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--type-display-m-size);
+  font-weight: var(--type-display-xl-weight);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+/* Phones: smaller pieces, so the ring of ten stays clear of itself on a narrow window. */
+@media (max-width: 47.99rem) {
+  .orbitCards > .orbitCard {
+    column-gap: var(--space-2);
+    max-width: calc(var(--space-20) * 2.1);
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    border-radius: var(--radius-image-card);
+  }
+  .orbitCards > .orbitFigureCard {
+    padding: var(--space-2) var(--space-4);
+  }
+  .orbitCards .orbitTitle {
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+  }
+  /* The line stays for screen readers; the title carries the piece on a phone. */
+  .orbitCards .orbitLine {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .orbitCards .orbitFigure {
+    font-size: var(--type-title-m-size);
+  }
+}
+.pieceIcon {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+}
+/* Reduced motion: no room; the phone stands still and the pieces sit in a tidy grid under it. */
+.orbitRoom[data-still] {
+  height: auto;
+}
+.orbitRoom[data-still] .orbitStage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-10);
+  width: min(calc(100% - var(--gutter) * 2), var(--layout-web-max-content));
+  height: auto;
+  margin-inline: auto;
+  padding-block: var(--space-12) 0;
+  overflow: visible;
+}
+.orbitRoom[data-still] .orbitPhone {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+}
+.orbitRoom[data-still] .orbitApp {
+  transform: none;
+}
+.orbitRoom[data-still] .orbitCards {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-20) * 2.75)), 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  visibility: visible;
+}
+.orbitRoom[data-still] .orbitCard {
+  position: static;
+  width: auto;
+  max-width: none;
+}
+/* Still, on a phone: the grid has room, so each piece keeps its full size and its line. */
+@media (max-width: 47.99rem) {
+  .orbitRoom[data-still] .orbitCards > .orbitCard {
+    column-gap: var(--space-3);
+    padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
+    border-radius: var(--radius-image-panel);
+  }
+  .orbitRoom[data-still] .orbitCards > .orbitFigureCard {
+    padding: var(--space-4) var(--space-6);
+  }
+  .orbitRoom[data-still] .orbitCards .orbitTitle {
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+  .orbitRoom[data-still] .orbitCards .orbitLine {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  .orbitRoom[data-still] .orbitCards .orbitFigure {
+    font-size: var(--type-display-m-size);
+  }
+}
 
+/* ======== The bento: sherbet's features ======== */
+.bento {
+  padding-block: var(--section);
+}
+.bentoGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 40rem) {
+  .bentoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bentoWide { grid-column: 1 / -1; }
+}
+@media (min-width: 64rem) {
+  .bentoGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bentoCard { grid-column: span 2; }
+  .bentoWide { grid-column: span 4; }
+}
+.bentoCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-height: calc(var(--space-20) * 5);
+  padding: var(--space-8);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-base);
+}
+.bentoCard[data-tone="night"] { background: var(--color-surface-panel); }
+.bentoCard[data-tone="night"] .bentoLine { color: var(--color-text-on-panel-muted); }
+@media (min-width: 64rem) {
+  .bentoWide {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-8);
+    min-height: calc(var(--space-20) * 6);
+  }
+  .bentoWide .bentoBoard { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
+.bentoTitle {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(var(--type-display-m-size), 2.6vw, var(--type-display-l-size));
+  font-weight: var(--type-display-xl-weight);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.bentoLine {
+  margin: var(--space-3) 0 0;
+  max-width: 30ch;
+  color: var(--color-text-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.bentoBadges {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  align-self: end;
+  gap: var(--space-3) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bentoBoard {
+  border-radius: var(--radius-image-panel);
+}
+.boardPin.bentoPin { opacity: 1; }
+.bentoPin .boardPinIn { transform: none; }
+.bentoNote {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.bentoSports {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: var(--space-5) var(--space-6);
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-primary);
+}
+.bentoSports li {
+  line-height: 0;
+}
+.bentoHold {
+  display: grid;
+  place-items: center;
+  margin-top: auto;
+  padding-block: var(--space-6);
+}
+/* The hold-to-check-in disc with its two radar rings: solid rings, no blur. */
+.bentoHoldDisc {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-20) * 1.2);
+  height: calc(var(--space-20) * 1.2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  box-shadow: 0 0 0 var(--space-4) var(--color-line-inverse), 0 0 0 var(--space-8) var(--color-line-chalk);
+}
+.bentoTeams {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+.bentoTeams > span {
+  display: block;
+  line-height: 0;
+}
+.bentoFigure {
+  margin: auto 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(var(--type-display-l-size), 5vw, calc(var(--type-display-xl-size) * 1.3));
+  font-weight: var(--type-display-xl-weight);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+/* Each card rises about 56 px; its piece lands a beat later (sherbet's widget, lock and faces). */
+.bentoCard[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--space-12) + var(--space-2)), 0);
+}
+.bentoCard[data-reveal="shown"] {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--duration-feedback) / 2),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--i, 0) * var(--duration-feedback) / 2);
+}
+.bentoCard[data-reveal="hidden"] .bentoPin { opacity: 0; }
+.bentoCard[data-reveal="hidden"] .bentoPin .boardPinIn { transform: translate3d(0, calc(var(--space-6) * -1), 0); }
+.bentoCard[data-reveal="shown"] .bentoPin,
+.bentoCard[data-reveal="shown"] .bentoPin .boardPinIn {
+  transition-delay: calc(var(--duration-enter) + var(--p, 0) * var(--duration-feedback) / 2);
+}
+.bentoCard[data-reveal="hidden"] .bentoSports li,
+.bentoCard[data-reveal="hidden"] .bentoTeams > span,
+.bentoCard[data-reveal="hidden"] .bentoHoldDisc {
+  opacity: 0;
+}
+.bentoCard[data-reveal="hidden"] .bentoSports li { transform: scale(0.5); }
+.bentoCard[data-reveal="hidden"] .bentoHoldDisc { transform: scale(0.5) rotate(-20deg); }
+.bentoCard[data-reveal="hidden"] .bentoTeams > span { transform: translate3d(calc(var(--space-8) * -1), 0, 0) scale(0.6); }
+.bentoCard[data-reveal="shown"] .bentoSports li,
+.bentoCard[data-reveal="shown"] .bentoTeams > span,
+.bentoCard[data-reveal="shown"] .bentoHoldDisc {
+  transition:
+    opacity var(--duration-enter) var(--easing-brand) calc(var(--duration-change) + var(--p, 0) * var(--duration-feedback) / 3),
+    transform var(--duration-enter) var(--easing-brand) calc(var(--duration-change) + var(--p, 0) * var(--duration-feedback) / 3);
+}
+
+/* ======== The stacked cards: sherbet's moments ======== */
+.stack {
+  padding-block: var(--section);
+}
+.stackList {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+.stackCard {
+  display: grid;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-raised);
+}
+.stackCard[data-tone="night"] { background: var(--color-surface-panel); }
+.stackCard[data-tone="night"] .stackLine { color: var(--color-text-on-panel-muted); }
+@media (min-width: 48rem) {
+  .stackList { gap: var(--space-8); }
+  .stackCard {
+    position: sticky;
+    top: calc(var(--bar-h, var(--space-16)) + var(--space-6));
+    gap: var(--space-12);
+    min-height: min(calc(var(--space-20) * 7), calc(100svh - var(--bar-h, var(--space-16)) - var(--space-12)));
+    padding: var(--space-12);
+    overflow: hidden;
+  }
+}
+/* The words beside the picture from a laptop up; on a tablet the picture sits under the words, so the headline and
+   its mark have the card's width. */
+@media (min-width: 64rem) {
+  .stackCard { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+.stackText {
+  display: grid;
+  justify-items: start;
+}
+/* Headlines in a narrow column (the stacked cards' words, the questions' side): a step smaller, so a headline and its
+   mark keep to three lines in their column (owner, 23 Dec 2026: three lines at most). */
+.stackText .h2,
+.questionsHead .h2 {
+  font-size: clamp(min(var(--h2), var(--type-display-l-size)), 3.4vw, var(--type-display-xl-size));
+}
+/* On a phone a card's column is the window less the gutters and the card's padding (four gutters); the longest run
+   that cannot break ("a tournament", or "Join" held to its mark) is about 8.5 em, so the size follows the window with
+   some room to spare (9 em) and the card never grows past it. */
+@media (max-width: 47.99rem) {
+  .stackText .h2 { font-size: min(var(--h2), calc((100vw - var(--gutter) * 4) / 9)); }
+}
+.stackLine {
+  margin: var(--space-5) 0 0;
+  max-width: 30ch;
+  color: var(--color-text-secondary);
+  font-size: var(--type-lede-size);
+  line-height: var(--type-lede-line);
+}
+.stackVisual {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.stackArch {
+  width: min(100%, calc(var(--space-20) * 4.5));
+}
+.stackBracket {
+  width: 100%;
+}
+.ownerShot {
+  width: 100%;
+}
+.rise {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.ownerShot > .ownerScreen {
+  border: var(--border-hairline) solid var(--color-line-default);
+  border-radius: var(--radius-image-card);
+}
+
+/* ======== Join or start a tournament ======== */
+.bracketWrap {
+  position: relative;
+}
+.bracketSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.seg {
+  fill: var(--color-line-strong);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.segV { transform-origin: center top; }
+.segUp { transform-origin: center bottom; }
+.segWin { fill: var(--color-text-primary); }
+.bracketWrap[data-reveal="hidden"] .seg { transform: scaleX(0); }
+.bracketWrap[data-reveal="hidden"] .segV { transform: scaleY(0); }
+.bracketWrap[data-reveal="shown"] .seg {
+  transition: transform var(--duration-change) var(--easing-brand) calc(var(--d) * var(--duration-feedback));
+}
+.champion {
+  position: absolute;
+  left: 90%;
+  top: 50%;
+  color: var(--color-text-primary);
+  transform: translate3d(0, -100%, 0) translate3d(var(--space-2), calc(var(--space-1) * -1), 0);
+  transition: opacity var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) * 8), transform var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) * 8);
+}
+.bracketWrap[data-reveal="hidden"] .champion {
+  opacity: 0;
+  transform: translate3d(0, -100%, 0) translate3d(var(--space-2), var(--space-2), 0);
+}
+
+
+/* ======== See what you pay: sherbet's plans ======== */
+.plans {
+  padding-block: var(--section);
+}
+.plansGrid {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 64rem) {
+  .plansGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--space-20) * 6);
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.plan[data-tone="night"] { background: var(--color-surface-panel); }
+.plan[data-tone="chalk"] { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.planTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.planIcon {
+  display: grid;
+  place-items: center;
+  width: var(--layout-tap-target-min);
+  height: var(--layout-tap-target-min);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+}
+.plan[data-tone="chalk"] .planIcon { background: var(--palette-ink-100); }
+.planTitle {
+  margin: 0;
+  font-size: var(--type-title-l-size);
+  line-height: var(--type-title-l-line);
+  font-weight: var(--type-title-l-weight);
+}
+.planFigure {
+  margin: var(--space-10) 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(var(--type-display-l-size), 4.4vw, calc(var(--type-display-xl-size) * 1.15));
+  font-weight: var(--type-display-xl-weight);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.planNote {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.planLine {
+  margin: var(--space-6) 0 0;
+  max-width: 30ch;
+  color: var(--color-text-secondary);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.planFoot {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+.plan[data-tone="night"] .planNote,
+.plan[data-tone="night"] .planLine,
+.plan[data-tone="night"] .rows dt { color: var(--color-text-on-panel-muted); }
+.plan[data-tone="chalk"] .planNote,
+.plan[data-tone="chalk"] .planLine { color: var(--color-text-inverse-muted); }
+.plan[data-tone="chalk"] .chips li { background: var(--palette-ink-100); }
+.plan[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--space-12) + var(--space-1)), 0);
+}
+.plan[data-reveal="shown"] {
+  transition: opacity var(--duration-enter) var(--easing-brand), transform var(--duration-enter) var(--easing-brand);
+}
+.rows {
+  display: grid;
+  margin: var(--space-6) 0 0;
+}
+.rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-top: var(--border-hairline) solid var(--color-line-divider);
+  font-variant-numeric: tabular-nums;
+}
+.rows dt {
+  color: var(--color-text-secondary);
+}
+.rows dd {
+  margin: 0;
+}
+.rowTotal {
+  padding-top: var(--space-5) !important;
+}
+.rowTotal dt {
+  color: var(--color-text-primary);
+  font-weight: var(--type-label-weight);
+}
+.rowTotal dd {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(var(--type-display-l-size), 5vw, calc(var(--type-display-l-size) * 1.6));
+  font-weight: var(--type-display-xl-weight);
+  letter-spacing: -0.02em;
+}
+.rowBack dd {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--type-display-m-size);
+  font-weight: var(--type-display-xl-weight);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+
+/* Rolling digits: each digit a strip of 0 to 9 in a one-line window. */
+.rolling {
+  display: inline-block;
+  line-height: 1;
+}
+.rollingFaces {
+  display: inline-flex;
+  align-items: flex-end;
+}
+.rollCol {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.rollStrip {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--n) * -10%), 0);
+}
+.rollStrip > span {
+  display: block;
+  height: 1em;
+}
+.rolling[data-reveal="hidden"] .rollStrip {
+  transform: translate3d(0, 0, 0);
+}
+.rolling[data-reveal="shown"] .rollStrip {
+  transition: transform var(--duration-enter) var(--easing-brand) calc(var(--k) * var(--duration-feedback) / 5);
+}
+
+
+/* ======== Good to know: sherbet's questions ======== */
+.questions {
+  padding-block: var(--section);
+}
+.questionsGrid {
+  display: grid;
+  gap: var(--space-10);
+}
+.questionsHead {
+  display: grid;
+  justify-items: start;
+}
+@media (min-width: 64rem) {
+  .questionsGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+  .questionsHead {
+    position: sticky;
+    top: calc(var(--bar-h, var(--space-16)) + var(--space-10));
+  }
+}
+
+/* ======== Be there when it's on: sherbet's closing row of tiles and its last call ======== */
+.finale {
+  padding-block: var(--section);
+}
+.ticker {
+  --marquee-gap: var(--space-4);
+  --marquee-duration: calc(var(--duration-reveal) * 55);
+}
+.tickerItem {
+  line-height: 0;
+}
+.tickerTile {
+  width: calc(var(--space-20) + var(--space-6));
+}
+.finaleBody {
+  display: grid;
+  justify-items: center;
+  margin-top: var(--section);
+  text-align: center;
+}
+/* The closing's poster line. On a phone it sizes to its longest run, "when it's on" and its dot (about 8.3 em), so it
+   sets in two lines with room to spare. */
+.finaleTitle {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(min(var(--type-display-xl-size), calc((100vw - var(--gutter) * 2) / 8.8)), 7vw, calc(var(--type-display-xl-size) * 1.8));
+  font-weight: var(--type-display-xl-weight);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.finaleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-10);
+}
+.finaleTry {
+  margin-top: 0;
+}
+.finaleBody .note {
+  margin-top: var(--space-8);
+}
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+
+
+/* ======== Kept for the kit and the help pages: the status board (StatusBoard) ======== */
 /* ======== Green means it's on ======== */
 .live {
   padding-block: var(--section);
@@ -461,359 +1413,18 @@
   line-height: var(--type-caption-line);
 }
 
-/* ======== Split sections: a photo or drawing beside the words ======== */
-.players,
-.tournaments {
-  padding-block: var(--section);
-}
-.split {
-  display: grid;
-  gap: var(--space-10);
-  align-items: center;
-}
-@media (min-width: 64rem) {
-  .split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-16);
-  }
-  .splitFlip {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-}
-.splitCopy {
-  display: grid;
-  justify-items: start;
-}
-.photoLink {
-  display: block;
-  border-radius: var(--radius-image-panel);
-}
-
-/* ======== Fill your arena every night ======== */
-.owners {
-  padding-block: var(--space-8) var(--section);
-}
-.panel {
-  position: relative;
-  overflow: hidden;
-  padding: var(--space-12) var(--space-6) 0;
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-panel);
-  color: var(--color-text-on-panel);
-}
-@media (min-width: 64rem) {
-  .panel { padding: var(--space-16) var(--space-16) 0; }
-}
-.panelHead {
-  display: grid;
-  gap: var(--space-6);
-}
-@media (min-width: 64rem) {
-  .panelHead {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-12);
-    align-items: end;
-  }
-}
-.panelAside {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-6);
-}
-.panelLine {
-  margin: 0;
-  max-width: 30ch;
-  color: var(--color-text-on-panel-muted);
-  font-size: var(--type-lede-size);
-  line-height: var(--type-lede-line);
-  font-weight: var(--type-lede-weight);
-}
-.ownerShot {
-  margin-top: var(--space-12);
-  margin-bottom: calc(var(--space-20) * -1);
-}
-.rise {
-  transform-origin: 50% 100%;
-  will-change: transform;
-}
-.ownerShot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: var(--border-hairline) solid var(--color-line-default);
-  border-radius: var(--radius-image-card);
-}
-
-/* ======== Join or start a tournament ======== */
-.bracketWrap {
-  position: relative;
-}
-.bracketSvg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.seg {
-  fill: var(--color-line-strong);
-  transform-box: fill-box;
-  transform-origin: left center;
-}
-.segV { transform-origin: center top; }
-.segUp { transform-origin: center bottom; }
-.segWin { fill: var(--color-text-primary); }
-.bracketWrap[data-reveal="hidden"] .seg { transform: scaleX(0); }
-.bracketWrap[data-reveal="hidden"] .segV { transform: scaleY(0); }
-.bracketWrap[data-reveal="shown"] .seg {
-  transition: transform var(--duration-change) var(--easing-brand) calc(var(--d) * var(--duration-feedback));
-}
-.champion {
-  position: absolute;
-  left: 90%;
-  top: 50%;
-  color: var(--color-text-primary);
-  transform: translate3d(0, -100%, 0) translate3d(var(--space-2), calc(var(--space-1) * -1), 0);
-  transition: opacity var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) * 8), transform var(--duration-enter) var(--easing-brand) calc(var(--duration-feedback) * 8);
-}
-.bracketWrap[data-reveal="hidden"] .champion {
-  opacity: 0;
-  transform: translate3d(0, -100%, 0) translate3d(var(--space-2), var(--space-2), 0);
-}
-
-/* ======== Whatever you play ======== */
-.sports {
-  padding-block: var(--section) calc(var(--section) * 0.75);
-}
-.marquee {
-  --marquee-gap: var(--space-12);
-  --marquee-duration: calc(var(--duration-reveal) * 90);
-  margin-top: var(--space-12);
-  padding-inline-end: var(--gutter);
-  padding-block: var(--space-8);
-  border-block: var(--border-hairline) solid var(--color-line-divider);
-}
-.sport {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-5);
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: var(--display);
-  line-height: 1;
-  font-weight: var(--type-display-xl-weight);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-/* The pin grows with the word (the marquee runs at the hero's display size, a clear step above the section titles). */
-.sportPin {
-  flex: none;
-  width: auto;
-  height: 0.8em;
-  color: var(--color-text-primary);
-}
-
-/* ======== See what you pay: one main card and two beside it (never a row of equal cards) ======== */
-.money {
-  padding-block: var(--section);
-}
-.moneyGrid {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-12);
-}
-@media (min-width: 64rem) {
-  .moneyGrid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-}
-.moneyStack {
-  display: grid;
-  gap: var(--space-4);
-}
-.card {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-image-panel);
-  background: var(--color-surface-raised);
-}
-@media (min-width: 48rem) {
-  .card { padding: var(--space-8); }
-}
-/* The main card keeps its words at the top and its sum at the foot, however tall the pair beside it makes it. */
-.cardMain {
-  display: flex;
-  flex-direction: column;
-}
-.cardMain .rows {
-  margin-top: auto;
-  padding-top: var(--space-8);
-}
-/* The card's icon stands bare in Stone above its title: no tinted tile behind it. */
-.cardIcon {
-  display: block;
-  margin-bottom: var(--space-4);
-  color: var(--color-text-secondary);
-}
-.cardIcon svg { display: block; }
-.cardTitle {
-  margin: 0;
-  font-size: var(--type-title-l-size);
-  line-height: var(--type-title-l-line);
-  font-weight: var(--type-title-l-weight);
-}
-.cardLine {
-  margin: 0;
-  max-width: 34ch;
-  color: var(--color-text-secondary);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-}
-.rows {
-  display: grid;
-  margin: var(--space-6) 0 0;
-}
-.rows > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-3);
-  border-top: var(--border-hairline) solid var(--color-line-divider);
-  font-variant-numeric: tabular-nums;
-}
-.rows dt {
-  color: var(--color-text-secondary);
-}
-.rows dd {
-  margin: 0;
-}
-.rowTotal {
-  padding-top: var(--space-5) !important;
-}
-.rowTotal dt {
-  color: var(--color-text-primary);
-  font-weight: var(--type-label-weight);
-}
-.rowTotal dd {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: clamp(var(--type-display-l-size), 5vw, calc(var(--type-display-l-size) * 1.6));
-  font-weight: var(--type-display-xl-weight);
-  letter-spacing: -0.02em;
-}
-.rowBack dd {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: var(--type-display-m-size);
-  font-weight: var(--type-display-xl-weight);
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.chips li {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-selected);
-  font-size: var(--type-label-size);
-  line-height: var(--type-label-line);
-  font-weight: var(--type-label-weight);
-}
-
-/* Rolling digits: each digit a strip of 0 to 9 in a one-line window. */
-.rolling {
-  display: inline-block;
-  line-height: 1;
-}
-.rollingFaces {
-  display: inline-flex;
-  align-items: flex-end;
-}
-.rollCol {
-  display: inline-block;
-  height: 1em;
-  overflow: hidden;
-}
-.rollStrip {
-  display: flex;
-  flex-direction: column;
-  transform: translate3d(0, calc(var(--n) * -10%), 0);
-}
-.rollStrip > span {
-  display: block;
-  height: 1em;
-}
-.rolling[data-reveal="hidden"] .rollStrip {
-  transform: translate3d(0, 0, 0);
-}
-.rolling[data-reveal="shown"] .rollStrip {
-  transition: transform var(--duration-enter) var(--easing-brand) calc(var(--k) * var(--duration-feedback) / 5);
-}
-
-/* ======== Tap the green dot ======== */
-.cta {
-  padding-block: var(--section);
-}
-.ctaGrid {
-  display: grid;
-  gap: var(--space-10);
-  align-items: center;
-}
-@media (min-width: 64rem) {
-  .ctaGrid {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: var(--space-16);
-  }
-}
-.ctaPin {
-  width: min(100%, calc(var(--space-20) * 4.5));
-}
-.ctaCopy {
-  display: grid;
-  justify-items: start;
-}
-.ctaRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-6) var(--space-8);
-  margin-top: var(--space-10);
-}
-/* The green dot itself: the page's one Signal button at its largest, a circle you can tap. */
-.dotButton {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-1);
-  width: calc(var(--space-20) * 2);
-  height: calc(var(--space-20) * 2);
-  padding: var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-action-go-bg);
-  color: var(--color-action-go-fg);
-  font-size: var(--type-button-size);
-  line-height: var(--type-button-line);
-  font-weight: var(--type-button-weight);
-  text-align: center;
-  text-decoration: none;
-  transition: background-color var(--duration-feedback) var(--easing-brand), transform var(--duration-feedback) var(--easing-brand);
-}
-.dotButton:hover { background: var(--color-action-go-pressed); }
-.dotButton:active { transform: scale(var(--press-scale)); }
-.note {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--type-label-size);
-  line-height: var(--type-label-line);
-  font-weight: var(--type-label-weight);
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .heroPin { animation: none; transform: translate3d(-50%, -100%, 0); }
-  .boardPin, .boardPinIn, .screen img, .stepBar { transition: none; }
+  .boardPin, .boardPinIn, .stepPhone, .stepCard, .stepIcon, .stepNo { transition: none; }
   .bracketWrap[data-reveal] .seg { transform: none; transition: none; }
   .bracketWrap[data-reveal] .champion { opacity: 1; transition: none; }
   .rolling[data-reveal] .rollStrip { transform: translate3d(0, calc(var(--n) * -10%), 0); transition: none; }
+  .wordsLoad .word,
+  .heroLine,
+  .heroActions,
+  .heroPhone .phone { animation: none; }
+  .face { transition: none; }
+  .orbitApp { transform: none; }
+  .stackCard { position: relative; top: auto; }
+  .questionsHead { position: static; }
 }

@@ -1,0 +1,20 @@
+/* GlassScreen: <Glass> at full screen (docs/04 §9). The doubled class outranks the card variant's radius and shadow
+   whatever order the sheets load in. Tokens only. At full screen the glass is denser than a bar's: half way between
+   the frosted solid and the reduced-transparency solid, with the blur, and the colour taken out of what shows through,
+   so the page behind reads as faint grey shapes and never as coloured spots (the lighter tint let the hero's green
+   switch, pill and button through as soft green blobs, which read as glow; coordinator, 23 Dec 2026, from the owner's
+   menu shot). Measured on the home behind the menu: the largest green lift over the glass's own tone fell from 20 to 10
+   (denser tint), then to the value in docs/website/direction.md §20 (no colour). */
+.screen.screen {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--glass-frosted) 50%, var(--glass-reduced));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(0);
+  backdrop-filter: blur(var(--glass-blur)) saturate(0);
+  box-shadow: inset 0 calc(var(--border-hairline) * -1) 0 var(--glass-border);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .screen.screen { background: var(--glass-frosted); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .screen.screen { background: var(--glass-reduced); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

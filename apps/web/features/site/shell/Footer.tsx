@@ -2,6 +2,8 @@
 // and without JavaScript), then the big lockup and the legal line. On tall enough screens it sits under the page, which
 // slides away and uncovers it (the curtain footers of joyful-studies and spinn).
 import { site } from "@arena/copy";
+import { Icon } from "@arena/ui-web";
+import { tie } from "../home/tie";
 import { LabelRoll } from "../motion";
 import { FooterLogo } from "./FooterLogo";
 import f from "./footer.module.css";
@@ -12,7 +14,7 @@ export function Footer({ inert }: { inert?: boolean }) {
     <footer className={f.footer} inert={inert || undefined}>
       <div className={f.inner}>
         <div className={f.top}>
-          <p className={f.line}>{footer.line}</p>
+          <p className={f.line}>{tie(footer.line)}</p>
           <nav className={f.columns} aria-label={site.shell.footer}>
             {footer.columns.map((col) => (
               <div key={col.title} className={f.column}>
@@ -35,9 +37,13 @@ export function Footer({ inert }: { inert?: boolean }) {
           </nav>
         </div>
         <FooterLogo />
+        {/* The legal line as sherbet's floating bar at the foot: a raised, rounded strip with the way back up. */}
         <div className={f.legal}>
           <p>{footer.rights(2026)}</p>
-          <p>{footer.launching}</p>
+          <a className={f.toTop} href="#top">
+            <LabelRoll>{footer.backToTop}</LabelRoll>
+            <Icon name="down" size={16} className={f.toTopIcon} />
+          </a>
         </div>
       </div>
     </footer>

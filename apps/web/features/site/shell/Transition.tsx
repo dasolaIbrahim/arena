@@ -2,8 +2,9 @@
 // The bank (docs/website/direction.md §4.2, §5, §7.1): six solid columns, the token's six-item stagger made visible,
 // that cover the page and uncover it again. Between pages they rise one after another (30 ms apart, 250 ms each, on
 // the brand curve), the route changes behind them, the Live Pin and the page's name show, and they carry on up and away
-// as soon as the new page has painted (never on a fixed timer). The menu opens on the same bank from the right and closes
-// it back down. A cover layer with the destination's name between routes is joyful-studies' "THE SIGNAL"; a page that
+// as soon as the new page has painted (never on a fixed timer). The menu no longer rides the bank (owner, 23 Dec 2026,
+// 09:37: its own glass comes down over the page, bungee's menu); a page chosen in the menu raises the bank over both,
+// and the menu goes under it. A cover layer with the destination's name between routes is joyful-studies' "THE SIGNAL"; a page that
 // switches behind a moving wall is hoopss' colour wipe, here as solid lamps, no soft edge.
 //   Every internal /website link goes through it, next/link or not: one click listener (capture phase) takes the click
 // before Link does. Modified clicks, new tabs, downloads, other origins and same-page hashes pass through.
@@ -29,7 +30,7 @@ type Ctx = {
   closeMenu: (opts?: { restoreFocus?: boolean }) => void;
   /** The bank is moving or covering: the page behind is inert. */
   busy: boolean;
-  /** Menu rows are in (after the bank has covered) or leaving. */
+  /** The menu is in (its glass coming down, then shown) or leaving (going back up). */
   menuContent: "out" | "in" | "leaving";
 };
 
@@ -114,7 +115,12 @@ export function TransitionProvider({ children, onPageShown }: { children: ReactN
     const path = href.split(/[?#]/)[0] ?? href;
     if (path === here || `${path}` === `${here}/`) {
       // The same page: no bank, just home to the top (the hash, if any, scrolls itself).
-      if (live.current.phase === "menu") { setMenuContent("leaving"); setBank("down"); setPhase("idle"); later(() => { setBank("idle"); setMenuContent("out"); }, ms(BANK_MS)); }
+      if (live.current.phase === "menu") {
+        setMenuContent("leaving");
+        later(() => { setPhase("idle"); setMenuContent("out"); }, ms(D.enter));
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
       window.scrollTo({ top: 0, behavior: live.current.reduce ? "auto" : "smooth" });
       return;
     }
@@ -131,10 +137,11 @@ export function TransitionProvider({ children, onPageShown }: { children: ReactN
       later(() => { if (target.current) { target.current = null; lift(); } }, 4000);
     };
     if (now === "menu") {
-      // The menu's bank already covers the page: the rows leave, the route changes under it.
-      setMenuContent("leaving");
+      // The bank rises over the page and the menu together; under it, the menu goes and the route changes.
+      setFrom("left");
       setPhase("going");
-      later(navigate, ms(D.feedback));
+      setBank("cover");
+      later(() => { setMenuContent("out"); navigate(); }, ms(BANK_MS));
       return;
     }
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -149,27 +156,22 @@ export function TransitionProvider({ children, onPageShown }: { children: ReactN
     if (live.current.phase !== "idle") return;
     clear();
     menuTrigger.current = document.activeElement as HTMLElement | null;
-    setFrom("right");
+    // The menu's glass comes down over the page at once; its rows follow (menu.module.css).
     setPhase("menu");
-    setBank("cover");
-    // The rows rise once the first columns are up and the last are on their way (direction §5 says 250 ms; the
-    // two-lamp tail adds its 60).
-    later(() => setMenuContent("in"), ms(D.change + TAIL));
+    setMenuContent("in");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const closeMenu = useCallback((opts?: { restoreFocus?: boolean }) => {
     if (live.current.phase !== "menu") return;
     clear();
+    // The glass goes back up; the page is live again once it has gone.
     setMenuContent("leaving");
-    later(() => {
-      setBank("down");
-      setPhase("idle");
-      later(() => { setBank("idle"); setMenuContent("out"); }, ms(BANK_MS));
-    }, ms(D.feedback));
+    later(() => { setPhase("idle"); setMenuContent("out"); }, ms(D.enter));
     if (opts?.restoreFocus !== false) {
       const back = menuTrigger.current;
-      later(() => back?.focus?.({ preventScroll: true }), ms(D.feedback) + 10);
+      // The header is no longer inert once the menu is leaving: the Menu pill takes the focus back at once.
+      later(() => back?.focus?.({ preventScroll: true }), 10);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

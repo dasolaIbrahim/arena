@@ -1,262 +1,221 @@
-// The website's home, /website/ (content.md "Home", direction §8 and §13.1), built to the owner's section rule (23 Dec
-// 2026, 07:17): every section has a focal point, supporting elements, structure and balance, an element of surprise,
-// finishing touches and a background, each taken from a named reference (docs/website/direction.md §19). The photos are
-// the brand book's own night photography in the brand's frames; words never sit on a photo; no scrims, no gradients.
-import { en, site } from "@arena/copy";
-import { MapPin, PinMark, type Sport } from "@arena/brand";
-import { naira } from "@arena/format";
-import { priceBreakdown, refundPreview } from "@arena/mocks";
+// The website's home, /website/, rebuilt on sherbet's landing page (owner, 23 Dec 2026, 09:30: "clone this for the
+// landing page: https://sherbet.framer.website"), with okayish's numbers and wheel (09:33) and the step cards (09:27).
+// Section by section (docs/website/direction.md §20): the pinned hero (the headline of words and status pills in the
+// Players hero's type, the phone climbing in; owner, 10:37 to 10:42), the booking rules in numbers, the four steps as
+// cards, the wheel, the bento, the stacked cards, the three money cards, the questions and the finale with the moving
+// row of dark tiles. Every display headline carries the hero's grammar: one or two marks set among its words, each
+// meaning something for its section (owner, 11:19). Every section has its six parts, each from a named reference. Brand rules win over the
+// references: dark, Sora, Signal only on the main button and the live dot, no gradient, glow, blur or scrim, words
+// never on a photo, photos upright, the pin never turned.
+import { en, site, type PlacedMark } from "@arena/copy";
+import { km, naira } from "@arena/format";
+import { ARENAS, TOURNAMENTS, priceBreakdown, refundPreview } from "@arena/mocks";
 import { Icon, cx } from "@arena/ui-web";
-import { Frame, LabelRoll, Magnetic, Marquee, Ripple, ScrollDepth, TextReveal, pictureSrc, pictureSrcSet } from "../motion";
+import { Faq } from "../Faq";
+import { LiveScreen } from "../LiveScreen";
+import { Frame, LabelRoll, Magnetic, Marquee, Ripple } from "../motion";
+import { Bento } from "./Bento";
 import { Bracket } from "./Bracket";
-import { HowSteps } from "./HowSteps";
+import { HeroStage } from "./HeroStage";
+import { Mark } from "./Mark";
+import { PlanCard } from "./Plans";
 import { Rolling } from "./Rolling";
 import { ScreenRise } from "./ScreenRise";
-import { StatusBoard } from "./StatusBoard";
+import { Stack, type StackItem } from "./Stack";
+import { Stats } from "./Stats";
+import { StepCards } from "./StepCards";
+import { shot } from "./shots";
+import { tie } from "./tie";
+import { SportTile, TICKER } from "./Tile";
+import { Wheel } from "./Wheel";
+import { Words, type WordMark } from "./Words";
 import h from "./home.module.css";
 
 const H = site.home;
 
-/** A headline in lines of so many words. The lines keep their spaces, so the heading reads as one sentence. */
-function lines(text: string, ...counts: number[]): string[] {
-  const words = text.split(" ");
-  let at = 0;
-  return counts.map((n, i) => {
-    const line = words.slice(at, at + n).join(" ");
-    at += n;
-    return i < counts.length - 1 ? `${line} ` : `${line}${at < words.length ? ` ${words.slice(at).join(" ")}` : ""}`;
-  });
-}
-
-/** The real phone screens, captured from the prototype on 22 Dec 2026 (public/website/screens). */
-const SCREENS = ["find", "book", "play", "share"] as const;
-const screen = (name: (typeof SCREENS)[number], alt: string) => ({
-  src: `/website/screens/${name}-390.webp`,
-  srcSet: `/website/screens/${name}-390.webp 390w, /website/screens/${name}-780.webp 780w`,
-  alt,
-});
-
-/** The sports in the marquee, in the copy's order, with their court-from-above pins. */
-const SPORT_PINS: readonly Sport[] = ["football5", "football11", "basketball", "tennis", "volleyball", "padel", "track", "swimming"];
+const STEP_SCREENS = ["find", "book", "play", "share"] as const;
 
 // The money cards use the prototype's own rules (packages/mocks): a ₦12,500 slot, and that booking cancelled 6 hours
 // before under the Moderate policy.
 const price = priceBreakdown(1250000, { online: true });
 const refund = refundPreview({ totalKobo: price.total.amount, paid: true, preset: "moderate", hoursBefore: 6, cancelledBy: "player" });
 
+// The figures in the headlines' marks, read from the same prototype data (site.ts, marks): every naira back when the
+// arena cancels that slot, the nearest arena to the demo player, and the open tournament with the fewest places left.
+const arenaCancels = refundPreview({ totalKobo: price.total.amount, paid: true, preset: "moderate", hoursBefore: 6, cancelledBy: "owner" });
+const nearest = Math.min(...ARENAS.map((a) => a.distanceKm ?? Infinity));
+const fewestLeft = Math.min(...TOURNAMENTS.filter((t) => t.status === "open" || t.status === "few").map((t) => t.teamsTotal - t.teamsTaken));
+
+/** A headline's marks (site.ts), drawn with the hero's one mark component; `{n}` takes the section's figure. */
+function marksOf(list: readonly PlacedMark[] | undefined, n = ""): WordMark[] {
+  return (list ?? []).flatMap((m) => (m.look === "switch" ? [] : [{ after: m.after, node: <Mark mark={m} label={"label" in m ? m.label.replace("{n}", n) : undefined} /> }]));
+}
+
+/** The home's short answers: the players' and owners' own, picked by question (the rest live in the help centre). */
+const PICKED = [
+  "Do I need an account to look around?", "How do I pay?", "What if the arena cancels?", "What if I can't make it?",
+  "Does ARENA review my arena first?", "I have three pitches. What do I do?",
+];
+const ANSWERS = [...(site.players.questions.cards ?? []), ...(site.owners.questions.cards ?? [])];
+const QUESTIONS = PICKED.map((q) => ANSWERS.find((c) => c.title === q)).filter((c): c is { title: string; line: string } => !!c).map((c) => ({ q: tie(c.title), a: tie(c.line) }));
+
 export function Home() {
-  const { hero, how, live, players, owners, tournaments, sports, money, cta } = H;
+  const { hero, stats, how, orbit, live, sports, players, owners, tournaments, money, questions, cta } = H;
   const [getApp, seeHow] = hero.buttons ?? [];
+  const P = site.players;
+  const inviteFigure = /₦[\d,]+/.exec(P.invite.line)?.[0] ?? "";
+  const stack: StackItem[] = [
+    {
+      id: "players", headline: players.headline, marks: marksOf(players.marks, Number.isFinite(nearest) ? km(nearest) : ""), line: players.line, button: players.buttons?.[0], tone: "raised",
+      visual: <Frame shape="arch" tile="hoop-night" alt="" sizes="(min-width: 64rem) 400px, 84vw" ratio="4 / 5" position="50% 40%" className={h.stackArch} />,
+    },
+    {
+      id: "owners", headline: owners.headline, marks: marksOf(owners.marks), line: owners.line, button: owners.buttons?.[0], tone: "night",
+      visual: (
+        <ScreenRise className={h.ownerShot}>
+          <LiveScreen {...shot("owner", owners.screens[0]?.shows ?? "")} desktop sizes="(min-width: 80rem) 640px, 84vw" className={h.ownerScreen} />
+        </ScreenRise>
+      ),
+    },
+    {
+      id: "tournaments", headline: tournaments.headline, marks: marksOf(tournaments.marks, String(fewestLeft)), line: tournaments.line, button: tournaments.buttons?.[0], tone: "raised",
+      visual: <Bracket className={h.stackBracket} />,
+    },
+  ];
+
   return (
     <div className={h.home}>
-      {/* ── Hero ── */}
-      <section className={h.hero} aria-labelledby="home-title">
-        <div className={h.wrap}>
-          <div className={h.heroTop}>
-            <TextReveal as="h1" id="home-title" lines={lines(hero.headline, 1, 2, 2)} className={h.display} />
-            <div className={h.heroAside}>
-              <p className={h.heroLine}>
-                {/* A sentence to a line, so the break falls where the voice does. */}
-                {hero.line.split(/(?<=\.)\s/).map((s) => <span key={s} className={h.sentence}>{s}</span>)}
-              </p>
-              <div className={h.actions}>
-                {getApp && (
-                  <Magnetic>
-                    <Ripple>
-                      <a className={h.go} href={getApp.to} data-main-cta=""><LabelRoll>{getApp.label}</LabelRoll></a>
-                    </Ripple>
-                  </Magnetic>
-                )}
-                {seeHow && (
-                  <a className={h.textLink} href={seeHow.to}>
-                    <LabelRoll>{seeHow.label}</LabelRoll>
-                    <Icon name="down" size={16} className={h.textLinkIcon} />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-          <figure className={h.heroPhoto}>
-            <ScrollDepth depth={0.1} className={h.heroDepth}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a static export with unoptimized images; srcset is ours */}
-              <img className={h.heroImg} src={pictureSrc("court-floodlight", 1280)} srcSet={pictureSrcSet("court-floodlight")}
-                sizes="(min-width: 80rem) 1200px, 100vw" width={1920} height={1280} alt="" fetchPriority="high" decoding="async" />
-              <span className={h.heroPin} aria-hidden="true"><MapPin sport="basketball" status="live" pulse size={48} /></span>
-            </ScrollDepth>
-          </figure>
-        </div>
-      </section>
-
-      {/* ── From phone to pitch ── */}
-      <section id="how" className={cx(h.band, h.how)} aria-labelledby="how-title">
-        <div className={h.wrap}>
-          <HowSteps
-            title={<TextReveal as="h2" id="how-title" on="view" lines={lines(how.headline, 2, 2)} className={h.h2} />}
-            line={how.line}
-            steps={how.cards ?? []}
-            screens={SCREENS.map((n, i) => screen(n, how.screens[i]?.shows ?? ""))}
-          />
-        </div>
-      </section>
-
-      {/* ── Green means it's on ── */}
-      <section className={h.live} aria-labelledby="live-title">
-        <div className={h.wrap}>
-          <div className={h.head}>
-            <TextReveal as="h2" id="live-title" on="view" lines={lines(live.headline, 2, 2)} className={h.h2} />
-            <p className={h.lede}>{live.line}</p>
-          </div>
-          <StatusBoard cards={live.cards ?? []} src={pictureSrc("courts-above", 1280)} srcSet={pictureSrcSet("courts-above")} />
-        </div>
-      </section>
-
-      {/* ── Play tonight, near you ── */}
-      <section className={h.players} aria-labelledby="players-title">
-        <div className={cx(h.wrap, h.split)}>
-          <a className={h.photoLink} href={players.buttons?.[0]?.to} tabIndex={-1} aria-hidden="true" data-cursor="view" data-cursor-label={site.shell.view}>
-            <Frame shape="arch" tile="hoop-night" alt="" sizes="(min-width: 64rem) 460px, 100vw" ratio="4 / 5" depth={0.25} position="50% 40%" />
-          </a>
-          <div className={h.splitCopy}>
-            <TextReveal as="h2" id="players-title" on="view" lines={lines(players.headline, 2, 2)} className={h.h2} />
-            <p className={h.lede}>{players.line}</p>
-            {players.buttons?.[0] && (
-              <a className={h.pill} href={players.buttons[0].to}>
-                <LabelRoll>{players.buttons[0].label}</LabelRoll>
-                <Icon name="chevron" size={16} className={h.pillIcon} />
+      {/* ── Hero: the headline of words and pills (the Players hero's type), the line, the one Signal button, the phone ── */}
+      <HeroStage
+        said={hero.headline}
+        rows={hero.rows ?? []}
+        note={hero.note}
+        line={tie(hero.line)}
+        screen={shot("find", hero.screens[0]?.shows ?? "")}
+        actions={
+          <>
+            {getApp && (
+              <Magnetic>
+                <Ripple>
+                  <a className={h.go} href={getApp.to} data-main-cta=""><LabelRoll>{getApp.label}</LabelRoll></a>
+                </Ripple>
+              </Magnetic>
+            )}
+            {seeHow && (
+              <a className={h.textLink} href={seeHow.to}>
+                <LabelRoll>{seeHow.label}</LabelRoll>
+                <Icon name="down" size={16} className={h.textLinkIcon} />
               </a>
             )}
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
-      {/* ── Fill your arena every night ── */}
-      <section className={h.owners} aria-labelledby="owners-title">
+      {/* ── The booking rules in numbers: okayish's number cards, in sherbet's proof row ── */}
+      <Stats headline={stats.headline} marks={marksOf(stats.marks, naira(arenaCancels.youGetBack.amount))} line={stats.line} cards={stats.cards ?? []} />
+
+      {/* ── From phone to pitch: sherbet's phones, each step a card ── */}
+      <section id="how" className={h.how} aria-labelledby="how-title">
         <div className={h.wrap}>
-          <div className={h.panel}>
-            <div className={h.panelHead}>
-              <TextReveal as="h2" id="owners-title" on="view" lines={lines(owners.headline, 3, 2)} className={h.h2} />
-              <div className={h.panelAside}>
-                <p className={h.panelLine}>{owners.line}</p>
-                {owners.buttons?.[0] && (
-                  <a className={cx(h.pill, h.pillLight)} href={owners.buttons[0].to}>
-                    <LabelRoll>{owners.buttons[0].label}</LabelRoll>
-                    <Icon name="chevron" size={16} className={h.pillIcon} />
-                  </a>
-                )}
-              </div>
-            </div>
-            <ScreenRise className={h.ownerShot}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a static export with unoptimized images; srcset is ours */}
-              <img src="/website/screens/owner-960.webp" srcSet="/website/screens/owner-960.webp 960w, /website/screens/owner-1600.webp 1600w"
-                sizes="(min-width: 80rem) 1072px, 92vw" width={1600} height={1000} alt={owners.screens[0]?.shows ?? ""} loading="lazy" decoding="async" />
-            </ScreenRise>
+          <div className={h.centreHead}>
+            <Words id="how-title" text={how.headline} marks={marksOf(how.marks)} className={h.h2} />
+            <p className={h.lede}>{tie(how.line)}</p>
           </div>
+          <StepCards steps={how.cards ?? []} screens={STEP_SCREENS.map((n, i) => shot(n, how.screens[i]?.shows ?? ""))} />
         </div>
       </section>
 
-      {/* ── Join or start a tournament ── */}
-      <section className={h.tournaments} aria-labelledby="tournaments-title">
-        <div className={cx(h.wrap, h.split, h.splitFlip)}>
-          <div className={h.splitCopy}>
-            <TextReveal as="h2" id="tournaments-title" on="view" lines={lines(tournaments.headline, 3, 2)} className={h.h2} />
-            <p className={h.lede}>{tournaments.line}</p>
-            {tournaments.buttons?.[0] && (
-              <a className={h.pill} href={tournaments.buttons[0].to}>
-                <LabelRoll>{tournaments.buttons[0].label}</LabelRoll>
-                <Icon name="chevron" size={16} className={h.pillIcon} />
-              </a>
-            )}
-          </div>
-          <Bracket className={h.bracket} />
-        </div>
-      </section>
+      {/* ── The wheel: okayish's good bits turning round the phone ── */}
+      <Wheel
+        title={<Words id="orbit-title" text={orbit.headline} marks={marksOf(orbit.marks)} className={h.h2} />}
+        line={orbit.line}
+        cards={orbit.cards ?? []}
+        screen={shot("play", orbit.screens[0]?.shows ?? "")}
+      />
 
-      {/* ── Whatever you play ── */}
-      <section className={h.sports} aria-labelledby="sports-title">
+      {/* ── The bento: sherbet's features ── */}
+      <Bento live={live} sports={sports} sportNames={sports.items ?? []} checkIn={P.checkIn} team={P.team} invite={P.invite} inviteFigure={inviteFigure} />
+
+      {/* ── The stacked cards: sherbet's moments ── */}
+      <Stack items={stack} />
+
+      {/* ── See what you pay: sherbet's plans ── */}
+      <section className={h.plans} aria-labelledby="money-title">
         <div className={h.wrap}>
-          <div className={h.head}>
-            <TextReveal as="h2" id="sports-title" on="view" lines={lines(sports.headline, 1, 2)} className={h.h2} />
-            <p className={h.lede}>{sports.line}</p>
+          <div className={h.centreHead}>
+            <Words id="money-title" text={money.headline} marks={marksOf(money.marks)} className={h.h2} />
+            <p className={h.lede}>{tie(money.line)}</p>
           </div>
-        </div>
-        <Marquee label={sports.headline} pause={site.shell.pause} play={site.shell.play} className={h.marquee}>
-          {(sports.items ?? []).map((item, i) => (
-            <li key={item} className={h.sport}>
-              <PinMark sport={SPORT_PINS[i]} dot="mono" size={56} className={h.sportPin} />
-              <span>{item}</span>
-            </li>
-          ))}
-        </Marquee>
-      </section>
-
-      {/* ── See what you pay ── */}
-      <section className={cx(h.band, h.money)} aria-labelledby="money-title">
-        <div className={h.wrap}>
-          <div className={h.head}>
-            <TextReveal as="h2" id="money-title" on="view" lines={lines(money.headline, 2, 2)} className={h.h2} />
-            <p className={h.lede}>{money.line}</p>
-          </div>
-          <div className={h.moneyGrid}>
+          <ul className={h.plansGrid}>
             {money.cards?.[0] && (
-              <article className={cx(h.card, h.cardMain)}>
-                <span className={h.cardIcon}><Icon name="eye" size={24} /></span>
-                <h3 className={h.cardTitle}>{money.cards[0].title}</h3>
-                <p className={h.cardLine}>{money.cards[0].line}</p>
+              <PlanCard icon="eye" title={money.cards[0].title} line={money.cards[0].line} figure={<Rolling value={naira(price.total.amount)} />} note={en.book.total}>
                 <dl className={h.rows}>
                   <div><dt>{en.book.slot}</dt><dd>{naira(price.slot.amount)}</dd></div>
                   <div><dt>{en.book.serviceFee}</dt><dd>{naira(price.serviceFee.amount)}</dd></div>
-                  <div className={h.rowTotal}><dt>{en.book.total}</dt><dd><Rolling value={naira(price.total.amount)} /></dd></div>
                 </dl>
-              </article>
+              </PlanCard>
             )}
-            <div className={h.moneyStack}>
-              {money.cards?.[1] && (
-                <article className={h.card}>
-                  <span className={h.cardIcon}><Icon name="back" size={24} /></span>
-                  <h3 className={h.cardTitle}>{money.cards[1].title}</h3>
-                  <p className={h.cardLine}>{money.cards[1].line}</p>
-                  <dl className={h.rows}>
-                    <div><dt>{en.cancelFlow.youPaid}</dt><dd>{naira(price.total.amount)}</dd></div>
-                    <div className={h.rowBack}><dt>{en.cancelFlow.youGetBack}</dt><dd><Rolling value={naira(refund.youGetBack.amount)} /></dd></div>
-                  </dl>
-                </article>
-              )}
-              {money.cards?.[2] && (
-                <article className={h.card}>
-                  <span className={h.cardIcon}><Icon name="card" size={24} /></span>
-                  <h3 className={h.cardTitle}>{money.cards[2].title}</h3>
-                  {/* The chips are the card's line, split, so the line itself is not repeated above them. */}
-                  <ul className={h.chips}>
-                    {(money.items ?? []).map((m) => <li key={m}>{m}</li>)}
-                  </ul>
-                </article>
-              )}
-            </div>
-          </div>
+            {money.cards?.[1] && (
+              <PlanCard icon="back" tone="night" title={money.cards[1].title} line={money.cards[1].line} figure={<Rolling value={naira(refund.youGetBack.amount)} />} note={en.cancelFlow.youGetBack}>
+                <dl className={h.rows}>
+                  <div><dt>{en.cancelFlow.youPaid}</dt><dd>{naira(price.total.amount)}</dd></div>
+                </dl>
+              </PlanCard>
+            )}
+            {money.cards?.[2] && (
+              <PlanCard icon="card" tone="chalk" title={money.cards[2].title} line={money.cards[2].line} figure={<Rolling value={String((money.items ?? []).length)} />} note={money.note ?? ""}>
+                <ul className={h.chips}>{(money.items ?? []).map((m) => <li key={m}>{m}</li>)}</ul>
+              </PlanCard>
+            )}
+          </ul>
         </div>
       </section>
 
-      {/* ── Tap the green dot ── */}
-      <section className={h.cta} aria-labelledby="cta-title">
-        <div className={cx(h.wrap, h.ctaGrid)}>
-          <Frame shape="pin" tile="phone-wall" alt="" sizes="(min-width: 64rem) 360px, 70vw" position="50% 12%" className={h.ctaPin} depth={0.1} />
-          <div className={h.ctaCopy}>
-            <TextReveal as="h2" id="cta-title" on="view" lines={lines(cta.headline, 2, 2)} className={h.display} />
-            <p className={h.lede}>{cta.line}</p>
-            <div className={h.ctaRow}>
-              {cta.buttons?.[0] && (
-                <Magnetic>
-                  <Ripple>
-                    <a className={h.dotButton} href={cta.buttons[0].to} data-main-cta="">
-                      <span>{cta.buttons[0].label}</span>
-                      <Icon name="chevron" size={20} />
-                    </a>
-                  </Ripple>
-                </Magnetic>
-              )}
-              <p className={h.note}>{cta.note}</p>
-            </div>
+      {/* ── Good to know: sherbet's questions ── */}
+      <section className={h.questions} aria-labelledby="questions-title">
+        <div className={cx(h.wrap, h.questionsGrid)}>
+          <div className={h.questionsHead}>
+            <Words id="questions-title" text={questions.headline} marks={marksOf(questions.marks)} className={h.h2} />
+            <p className={h.lede}>{tie(questions.line)}</p>
+            {questions.buttons?.[0] && (
+              <a className={h.pill} href={questions.buttons[0].to}>
+                <LabelRoll>{questions.buttons[0].label}</LabelRoll>
+                <Icon name="chevron" size={16} className={h.pillIcon} />
+              </a>
+            )}
           </div>
+          <Faq items={QUESTIONS} look="cards" />
+        </div>
+      </section>
+
+      {/* ── Be there when it's on: sherbet's closing row of tiles and its last call ── */}
+      <section className={h.finale} aria-labelledby="cta-title">
+        <Marquee label={sports.headline} pause={site.shell.pause} play={site.shell.play} className={h.ticker}>
+          {TICKER.map((sport, i) => (
+            <li key={i} className={h.tickerItem}>
+              <SportTile sport={sport} className={h.tickerTile} />
+              <span className="sr-only">{(sports.items ?? [])[i % 8]}</span>
+            </li>
+          ))}
+        </Marquee>
+        <div className={cx(h.wrap, h.finaleBody)}>
+          <Words id="cta-title" text={cta.headline} marks={marksOf(cta.marks)} className={h.finaleTitle} />
+          <p className={h.lede}>{tie(cta.line)}</p>
+          <div className={h.finaleRow}>
+            {cta.buttons?.[0] && (
+              <Magnetic>
+                <Ripple>
+                  <a className={h.go} href={cta.buttons[0].to} data-main-cta=""><LabelRoll>{cta.buttons[0].label}</LabelRoll></a>
+                </Ripple>
+              </Magnetic>
+            )}
+            <a className={cx(h.pill, h.finaleTry)} href={site.tryIt.to} target="_blank" rel="noopener">
+              <LabelRoll>{site.tryIt.label}</LabelRoll>
+              <Icon name="open" size={16} className={h.pillIcon} />
+              <span className="sr-only">({site.tryIt.newTab})</span>
+            </a>
+          </div>
+          <p className={h.note}>{cta.note}</p>
         </div>
       </section>
     </div>

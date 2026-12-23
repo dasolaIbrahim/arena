@@ -66,22 +66,20 @@
   animation-play-state: paused !important;
 }
 
-/* ---- Header: the lockup and two pills; it leaves on the way down and comes back on the way up ---- */
+/* ---- Header: the lockup and the Menu pill only (owner, 23 Dec 2026, 10:38: "there is no need for top menu"), one
+   full-width bar at every size. It stays put. ---- */
 .header {
   position: fixed;
   inset: 0 0 auto;
   z-index: var(--z-toast);
   pointer-events: none;
-  transition: transform var(--duration-enter) var(--easing-brand);
 }
-.header[data-hidden] {
-  transform: translate3d(0, -100%, 0);
-}
-/* Once the page has moved, a solid ground with a hairline sits behind the bar (no blur, no fade to clear). */
+/* Once the page has moved, a solid ground with a hairline sits behind the bar (no blur, no fade). */
 .header::before {
   content: "";
   position: absolute;
   inset: 0;
+  height: var(--bar-h);
   background: var(--color-surface-canvas);
   border-bottom: var(--border-hairline) solid var(--color-line-divider);
   opacity: 0;
@@ -120,92 +118,9 @@
   border-radius: var(--radius-xs);
 }
 .home:focus-visible,
-.try:focus-visible,
-.getApp:focus-visible,
 .menuButton:focus-visible {
   outline: var(--border-focus) solid var(--color-line-focus);
   outline-offset: var(--space-0_5);
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* "Try it in your browser": a quiet text link with the label roll (oko, agenciex, janeb) and the new-tab arrow. */
-.try {
-  display: none;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--layout-tap-target-min);
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-secondary);
-  font-size: var(--type-label-size);
-  line-height: var(--type-label-line);
-  font-weight: var(--type-label-weight);
-  text-decoration: none;
-  transition: color var(--duration-feedback) var(--easing-brand), opacity var(--duration-change) var(--easing-brand);
-}
-.try:hover,
-.try:focus-visible {
-  color: var(--color-text-primary);
-}
-.tryIcon {
-  transition: transform var(--duration-change) var(--easing-brand);
-}
-.try:hover .tryIcon,
-.try:focus-visible .tryIcon {
-  transform: translate3d(var(--space-0_5), calc(var(--space-0_5) * -1), 0);
-}
-@media (min-width: 64rem) {
-  .try { display: inline-flex; }
-}
-
-/* "Get the app": the Signal pill, only while the page's own main button is out of view (one Signal per view). */
-.getApp {
-  display: none;
-  align-items: center;
-  height: var(--layout-tap-target-min);
-  padding-inline: var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-action-go-bg);
-  color: var(--color-action-go-fg);
-  font-size: var(--type-label-size);
-  line-height: var(--type-label-line);
-  font-weight: var(--type-button-weight);
-  text-decoration: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(0, calc(var(--space-2) * -1), 0);
-  transition:
-    opacity var(--duration-change) var(--easing-brand),
-    transform var(--duration-change) var(--easing-brand),
-    visibility 0s linear var(--duration-change),
-    background-color var(--duration-feedback) var(--easing-brand);
-}
-.getApp[data-on] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-}
-.getApp:hover {
-  background: var(--color-action-go-pressed);
-}
-.getApp:active {
-  transform: scale(var(--press-scale));
-}
-@media (min-width: 30rem) {
-  .getApp { display: inline-flex; }
-}
-/* While the menu opens over the page, the bar keeps only the lockup and the button that closes it. */
-.header[data-menu] .try,
-.header[data-menu] .getApp {
-  opacity: 0;
-  visibility: hidden;
-  transition-delay: 0s;
 }
 
 /* The Menu pill: two hairlines that cross into a close mark (milastone's menu pill), the label rolls Menu → Close. */
@@ -369,8 +284,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header { transition: none; }
-  .header[data-hidden] { transform: none; }
+  .header .bar, .header::before { transition: none; }
 }
 
 /* The kit's bank: the same lamps inside a box. */

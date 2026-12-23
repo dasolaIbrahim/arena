@@ -1,11 +1,16 @@
 // The flows the pages' product screens play (LiveScreen; owner, 23 Dec 2026, about 10:45: "whenever a product screenshot
 // is displayed accross the entire website, make sure the screen is animated.. simplicity is key here"). Each key is the
 // first frame a Phone or Browser names; the frames after it were captured from the prototype on 23 Dec 2026, one tap
-// apart, and each tap is where the finger lands on a frame to reach the next one, in % of the screen.
+// apart, and each tap is where the finger lands on a frame to reach the next one, in % of the screen. The home's own
+// flows (book, find, play, share, owner) were captured the same day, one run per flow: find (the map's list → Pitch A),
+// book (8 pm picked → Continue → checkout, held for you), play (?scenario=checkin_open: 240 m → in range), share (the
+// post → Share → the designed card), owner (the web's Overview → Bookings).
 export type Flow = { frames: string[]; taps?: ({ x: number; y: number } | null)[] };
 
 export const FLOWS: Readonly<Record<string, Flow>> = {
   "ab-strike": { frames: ["ab-strike", "ab-strike-2"], taps: [{ x: 20, y: 71 }] },
+  "book": { frames: ["book", "book-2"], taps: [{ x: 76, y: 93 }] },
+  "find": { frames: ["find", "find-2"], taps: [{ x: 50, y: 54 }] },
   "ow-add-arena": { frames: ["ow-add-arena", "ow-add-arena-2"], taps: [{ x: 50, y: 88 }] },
   "ow-earnings": { frames: ["ow-earnings", "ow-earnings-2"], taps: [{ x: 50, y: 49 }] },
   "ow-more": { frames: ["ow-more", "ow-more-2"], taps: [{ x: 50, y: 21 }] },
@@ -32,6 +37,8 @@ export const FLOWS: Readonly<Record<string, Flow>> = {
   "pl-times": { frames: ["pl-times", "pl-times-2", "pl-times-3"], taps: [{ x: 37, y: 48 }, { x: 76, y: 93 }] },
   "pl-tournaments": { frames: ["pl-tournaments", "pl-tournaments-2"], taps: [{ x: 50, y: 73 }] },
   "pl-trophies": { frames: ["pl-trophies", "pl-trophies-2"], taps: [{ x: 50, y: 94 }] },
+  "play": { frames: ["play", "play-2"] },
+  "share": { frames: ["share", "share-2"], taps: [{ x: 88, y: 89 }] },
   "tn-detail": { frames: ["tn-detail", "tn-detail-2"], taps: [{ x: 50, y: 95 }] },
   "tn-new": { frames: ["tn-new", "tn-new-2"], taps: [{ x: 78, y: 5 }] },
 };
