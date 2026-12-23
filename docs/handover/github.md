@@ -1,11 +1,11 @@
-The project is a git repository with its full history. Make your own copy on GitHub once, then every engineer clones that copy.
+The project is on GitHub with its full history, private to the team: https://github.com/dasolaIbrahim/arena. Ask the owner for access, then either work in that repository or make your own copy of it once, and every engineer clones from there.
 
 ## Make it yours on GitHub
 
 If you received it on GitHub, copy it into your organisation. Create a new, empty, private repository (no README, .gitignore or licence: the project has its own), then mirror the original into it:
 
 ```bash
-git clone --bare https://github.com/<from-org>/arena.git
+git clone --bare https://github.com/dasolaIbrahim/arena.git
 cd arena.git
 git push --mirror https://github.com/<your-org>/arena.git
 cd .. && rm -rf arena.git

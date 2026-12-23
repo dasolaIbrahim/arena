@@ -16,7 +16,7 @@ All of it is one static site, https://arena-design-system.netlify.app, whose roo
 
 ## The repository
 
-A pnpm and Turborepo monorepo. Two apps, nine packages, one source of truth for each thing.
+The code is on GitHub, private to the team: https://github.com/dasolaIbrahim/arena (ask the owner for access). A pnpm and Turborepo monorepo. Two apps, nine packages, one source of truth for each thing.
 
 | Path | What it holds |
 |---|---|

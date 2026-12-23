@@ -4,7 +4,7 @@ The front end of ARENA, the home of local sport in Lagos: a phone app for player
 a web app (Next.js: owner dashboard, admin, public pages) and the design system they share. It runs end to end on a
 built-in mock backend today; point it at the real API with one environment variable and nothing else changes.
 
-Live builds: the app at the ARENA app site and the design system (Floodlight) at https://arena-design-system.netlify.app.
+Live at https://arena-design-system.netlify.app: the website at the root, the prototypes' hub at /hub, the phone app at /phone and the design system (Floodlight) at /design-system. The code: https://github.com/dasolaIbrahim/arena (private). To take the project on, start with the handover, `docs/handover/` (PDF: `docs/handover/ARENA-Handover.pdf`).
 
 ## Run it
 
