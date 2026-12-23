@@ -236,7 +236,7 @@ export const site = {
     sports: {
       headline: "Whatever you play",
       line: "Find your sport on the map.",
-      items: ["5-a-side", "Basketball", "Tennis", "Volleyball", "Padel", "Track", "Swimming"],
+      items: ["5-a-side", "11-a-side", "Basketball", "Tennis", "Volleyball", "Padel", "Track", "Swimming"],
       screens: [sc("/phone/explore", "Filters: Sport, with the court-from-above icons")],
     },
     money: {

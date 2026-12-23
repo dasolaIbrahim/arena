@@ -25,6 +25,7 @@ export type Surface = "turf" | "grass" | "hard" | "wood" | "clay" | "sand" | "ta
 /** The grounds each sport is played on; the first is the default. */
 export const SURFACES: Record<Sport, Surface[]> = {
   football5: ["turf", "grass", "hard"],
+  football11: ["grass", "turf"],
   basketball: ["hard", "wood"],
   tennis: ["hard", "clay", "grass"],
   volleyball: ["sand", "wood", "hard"],
@@ -32,7 +33,7 @@ export const SURFACES: Record<Sport, Surface[]> = {
   track: ["tartan", "grass"],
   swimming: ["pool"],
 };
-export const SPORTS: Sport[] = ["football5", "basketball", "tennis", "volleyball", "padel", "track", "swimming"];
+export const SPORTS: Sport[] = ["football5", "football11", "basketball", "tennis", "volleyball", "padel", "track", "swimming"];
 export const AMENITIES: Amenity[] = ["floodlights", "changing_rooms", "parking", "showers", "water", "seating", "tuck_shop", "cctv", "accessible"];
 export const BUFFERS = [0, 10, 15, 30] as const;
 export const SHORTEST = [60, 90, 120] as const;

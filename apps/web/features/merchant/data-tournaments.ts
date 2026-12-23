@@ -622,6 +622,10 @@ export function blankDraft(arenaId: string): TournamentDraft {
 /** Team counts each format allows: a knockout needs a power of two; groups are groups of four, two going through from each. */
 export const TEAM_COUNTS: Record<DeskFormat, number[]> = { knockout: [4, 8, 16, 32], league: [4, 5, 6, 7, 8, 9, 10, 11, 12], groups: [8, 16, 32] };
 export const SQUADS = [5, 6, 7, 8, 9, 10, 11, 12];
+/** 11-a-side squads run bigger: eleven on the pitch and a bench (owner, 23 Dec 2026: 11-a-side joins the sports). */
+export const SQUADS_11 = [11, 12, 13, 14, 15, 16, 18, 20];
+export const squadsFor = (sport?: Sport): number[] => (sport === "football11" ? SQUADS_11 : SQUADS);
+export const squadDefault = (sport?: Sport): number => (sport === "football11" ? 16 : 8);
 
 // ── Query hooks (keys sit under ["m"], so useOwnerAction's refresh covers them)
 export const tk = {

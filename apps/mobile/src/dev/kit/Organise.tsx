@@ -5,10 +5,20 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 import { en } from "@arena/copy";
+import { ARENAS } from "@arena/mocks";
 import { BracketSheet, Button, ChoiceRow, FixtureRow, InviteLink, Rows, Row, Stepper, T, c, photoUri, radius, space } from "@arena/ui-native";
+import { ArenaFinder, ArenaRow, ArenaSearchSheet, FindArenaRow, type Found } from "@/features/tournaments/ArenaSearch";
 import { Spec } from "./parts";
 
 const R = en.tournaments.run;
+const NEAR = ARENAS.filter((a) => a.sport === "football5").slice(0, 3);
+const FIND_STATES: [string, Found][] = [
+  ["Results · nearest first", { kind: "results", items: NEAR }],
+  ["Loading", { kind: "loading" }],
+  ["No match", { kind: "none", q: "Ibadan" }],
+  ["No arenas of this sport", { kind: "empty" }],
+  ["Offline", { kind: "offline" }],
+];
 const ROUNDS = [
   { name: "Quarter-finals", matches: [
     { id: "q1", a: { name: "Office Ballers", score: 3 }, b: { name: "Legal Eagles", score: 1 }, winner: "a" as const },
@@ -26,6 +36,9 @@ export function OrganiseKit() {
   const [goals, setGoals] = useState(2);
   const [pick, setPick] = useState("arena_06");
   const [open, setOpen] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [found, setFound] = useState("");
+  const [text, setText] = useState("");
   return (
     <>
       <Spec label="Stepper · teams 3 to 16 (minus stops at 3) · a score, size l">
@@ -43,6 +56,21 @@ export function OrganiseKit() {
           leading={<Image source={photoUri("/tiles/pitch-lights.jpg")} style={{ width: 48, height: 48, borderRadius: radius.xs }} contentFit="cover" />} />
         <ChoiceRow label={en.tournaments.create.decideLater} note={en.tournaments.create.decideLaterNote} selected={pick === ""} onPress={() => setPick("")} />
       </Spec>
+      <Spec label="Find another arena · after the arenas you booked, before Decide later · opens the search sheet · the search icon sits where the photo does">
+        {NEAR[0] && <ArenaRow a={NEAR[0]} selected={found === NEAR[0].id} onPress={() => setFound(NEAR[0]!.id)} />}
+        <FindArenaRow sport="football5" onPress={() => setFinding(true)} />
+        <ChoiceRow label={en.tournaments.create.decideLater} note={en.tournaments.create.decideLaterNote} selected={false} onPress={() => {}} />
+      </Spec>
+      <Spec label="Arena search · the field, then the states under it · on the step itself for a player who has never booked, in the sheet for the rest">
+        <T v="caption" tone="secondary">{en.tournaments.create.neverBooked("5-a-side")}</T>
+        {FIND_STATES.map(([label, state]) => (
+          <View key={label} style={{ gap: space[3] }}>
+            <T v="label" tone="secondary">{label}</T>
+            <ArenaFinder sport="football5" text={state.kind === "none" ? "Ibadan" : state.kind === "results" ? text : ""} onText={setText} found={state} selected={found} onPick={(a) => setFound(a.id)} />
+          </View>
+        ))}
+      </Spec>
+      <ArenaSearchSheet open={finding} onClose={() => setFinding(false)} sport="football5" selected={found} onPick={(a) => { setFound(a.id); setFinding(false); }} />
       <Spec label="Fixture row · to play, with Add score · played · a draw · your team in semibold">
         <View style={{ borderRadius: radius.lg, backgroundColor: c.surface.base, overflow: "hidden" }}>
           <Rows inset={space[5]}>

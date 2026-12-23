@@ -1,4 +1,4 @@
-// Fixtures: 30 arenas across 12 Lagos venues (docs/14 §4), drafted by the local model (qwen2.5:14b) and shaped here into full
+// Fixtures: 32 arenas across 17 Lagos venues (docs/14 §4; two 11-a-side venues added at the end, 23 Dec 2026), drafted by the local model (qwen2.5:14b) and shaped here into full
 // records. Photos are the credited Unsplash stand-ins in apps/web/public/tiles until real venue photos arrive.
 import type { Amenity, Arena, ArenaSummary, BookedFor, Booking, CancellationPreset, PaymentMode, Photo, PriceBreakdown, Sport, User } from "@arena/api";
 import raw from "./venues.json";
@@ -18,6 +18,12 @@ const PHOTOS: Record<Sport, Photo[]> = {
     { url: "/tiles/pitch-aerial.jpg", alt: "A football pitch from above" },
     { url: "/tiles/day-touch.jpg", alt: "A player controlling the ball on an artificial pitch" },
     { url: "/tiles/turf-calm.jpg", alt: "An empty football pitch by day" },
+  ],
+  // 11-a-side reuses the football tiles that show a full pitch (owner, 23 Dec 2026).
+  football11: [
+    { url: "/tiles/pitch-aerial.jpg", alt: "A football pitch from above" },
+    { url: "/tiles/turf-calm.jpg", alt: "An empty football pitch by day" },
+    { url: "/tiles/night-stride.jpg", alt: "A player in full stride on a floodlit pitch" },
   ],
   basketball: [{ url: "/tiles/hoops-night.jpg", alt: "A basketball court at night" }],
   padel: [{ url: "/tiles/padel-aerial.jpg", alt: "Padel courts from above" }],

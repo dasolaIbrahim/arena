@@ -100,7 +100,7 @@ Rules: never colour alone · badges only (never on the pin, the wordmark, button
 ## 5. Pins by sport, app icon, icons (pp 25-29)
 - **Sport pins:** the head, the point and the dot never change; the court replaces the pitch, drawn from above in the **22 × 13 window** where the pitch was, lines **1.6 units**. Never a ball or a player. Map pins **32 to 48 px**; below 32, the plain mark. Files come in Night, Black and Chalk, and on a Night tile.
 - **App icon:** the mark on Night with the dot lit. Chalk pin centred on its 48 grid in a **76-unit square**, pin height **59.5%** of the icon. iOS 1024 px square with no corners (dark and tinted too); Android 108 dp adaptive icon inside the 66 dp safe circle; web favicon 16 to 48 px, 180 touch icon, 192 and 512.
-- **Icons:** 24-unit grid, draw inside 2 to 22, stroke 1.75 with round caps and joins, radius 2 on rectangles, dots r ≥ 1.25, sizes 16 / 20 / 24 / 32 (bigger: in a tile). One colour from the text beside it; status icons keep their colours. The set: 7 sports, 9 amenities, 10 navigation, 6 status.
+- **Icons:** 24-unit grid, draw inside 2 to 22, stroke 1.75 with round caps and joins, radius 2 on rectangles, dots r ≥ 1.25, sizes 16 / 20 / 24 / 32 (bigger: in a tile). One colour from the text beside it; status icons keep their colours. The set: 8 sports (11-a-side added 23 Dec 2026), 9 amenities, 10 navigation, 6 status.
 
 ## 6. In use (pp 31-53)
 - **In the product:** Night maps, Chalk cards, Signal only where something is live or needs a tap.

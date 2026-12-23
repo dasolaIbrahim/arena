@@ -17,7 +17,7 @@ import { arenaOf, cardStatus, datesLine, joinedAs, listTournaments, useTournamen
 import { YourTournaments } from "./YourTournaments";
 import { feeLabel, isMine, listed } from "./organise";
 
-const SPORTS: readonly (Sport | "all")[] = ["all", "football5", "basketball", "padel"];
+const SPORTS: readonly (Sport | "all")[] = ["all", "football5", "football11", "basketball", "padel"];
 const NEAR = "near";
 const section = (t: Tournament) => (t.status === "ongoing" ? "now" : t.status === "finished" || t.status === "cancelled" ? "finished" : "open");
 

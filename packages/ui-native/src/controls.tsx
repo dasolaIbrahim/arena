@@ -144,13 +144,14 @@ export function Stepper({ value, onChange, min = 0, max = 99, label, lessLabel, 
 /**
  * One choice in a short list, as a tile (the arena chooser's rows, shared from P28 on): a name, one line, a tick when
  * chosen. Chosen steps up to the selected tone and the tick fades in; never an outline. `leading` takes a photo thumb.
+ * `ground="raised"` is for a row inside a sheet, whose own ground is already the base tone (the arena search).
  */
-export function ChoiceRow({ label, note, selected, onPress, leading }: { label: string; note?: string; selected: boolean; onPress: () => void; leading?: ReactNode }) {
+export function ChoiceRow({ label, note, selected, onPress, leading, ground = "base" }: { label: string; note?: string; selected: boolean; onPress: () => void; leading?: ReactNode; ground?: "base" | "raised" }) {
   const on = useAnimatedStyle(() => ({ opacity: withTiming(selected ? 1 : 0, { duration: dur.feedback, easing: ease }) }), [selected]);
   return (
     <Press onPress={() => { buzz("light"); onPress(); }} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={note ? `${label}, ${note}` : label}
       style={{ minHeight: 64, paddingVertical: space[3], paddingLeft: leading ? space[3] : space[5], paddingRight: space[4], borderRadius: radius.md, overflow: "hidden",
-        flexDirection: "row", alignItems: "center", gap: space[4], backgroundColor: c.surface.base }}>
+        flexDirection: "row", alignItems: "center", gap: space[4], backgroundColor: ground === "raised" ? c.surface.raised : c.surface.base }}>
       <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.surface.selected }, on]} />
       {leading}
       <View style={{ flex: 1, gap: space[1] }}>

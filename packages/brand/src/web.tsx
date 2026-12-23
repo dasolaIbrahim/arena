@@ -11,7 +11,7 @@ export { WORDMARK };
  */
 
 export type Status = "live" | "available" | "booked" | "full" | "ask" | "closed";
-export type Sport = "football5" | "basketball" | "tennis" | "volleyball" | "padel" | "track" | "swimming";
+export type Sport = "football5" | "football11" | "basketball" | "tennis" | "volleyball" | "padel" | "track" | "swimming";
 
 /** The mark box, dot included: x 6 to 44.75, y 1.25 to 46.5. */
 export const MARK_BOX = { x: 6, y: 1.25, w: 38.75, h: 45.25 } as const;
@@ -107,6 +107,16 @@ function CourtLines({ sport, stroke }: { sport: Sport; stroke: string }) {
           <path d={`M${cx} ${y}V${y + h}`} />
           <circle cx={cx} cy={cy} r={2.6} />
           <path d={`M${x} ${y + 3.5}H${x + 4}V${y + h - 3.5}H${x} M${x + w} ${y + 3.5}H${x + w - 4}V${y + h - 3.5}H${x + w}`} />
+        </g>
+      );
+    case "football11":
+      // The full-size pitch: wider, taller penalty boxes than the 5-a-side pin (5 × 8 against 4 × 6).
+      return (
+        <g {...p}>
+          {outer}
+          <path d={`M${cx} ${y}V${y + h}`} />
+          <circle cx={cx} cy={cy} r={2.2} />
+          <path d={`M${x} ${y + 2.5}H${x + 5}V${y + h - 2.5}H${x} M${x + w} ${y + 2.5}H${x + w - 5}V${y + h - 2.5}H${x + w}`} />
         </g>
       );
     case "basketball":

@@ -5,7 +5,7 @@ import s from "./ks.module.css";
 
 const GROUPS: Array<[string, IconName[]]> = [
   ["Navigation", ["home", "search", "map", "list", "filter", "tournaments", "live", "notifications", "profile", "bookings"]],
-  ["Sports, courts from above", ["pitch", "basketball", "tennis", "volleyball", "padel", "track", "pool"]],
+  ["Sports, courts from above", ["pitch", "pitch11", "basketball", "tennis", "volleyball", "padel", "track", "pool"]],
   ["Amenities", ["floodlights", "showers", "parking", "tuck_shop", "seating", "cctv", "accessible", "verified", "location", "changing_rooms", "water"]],
   ["Utility", (Object.keys(ICONS) as IconName[]).filter((n) => ["menu", "back", "chevron", "down", "close", "plus", "minus", "check", "share", "scan", "heart", "team", "info", "alert", "clock", "calendar", "camera", "offline", "star", "starOutline"].includes(n))],
 ];

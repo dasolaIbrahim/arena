@@ -2,7 +2,7 @@
 // owner, 18 Dec 2026: "use the icon rules in the brand document to build and use any icon where needed"):
 // 24-unit grid, drawn inside 2 to 22 · stroke 1.75 (--icon-stroke), round caps and joins · radius 2 on rectangles ·
 // dots r ≥ 1.25 · sizes 16 / 20 / 24 / 32 only (bigger goes in a tile) · one colour, taken from the text beside it.
-// The brand set: 7 sports (courts seen from above, never a ball or a player), 9 amenities, 10 navigation; the 6 status
+// The brand set: 8 sports (courts seen from above, never a ball or a player), 9 amenities, 10 navigation; the 6 status
 // symbols live in @arena/brand. Utility icons (back, close, check…) are drawn the same way.
 // ui-web renders the parts with <svg>, ui-native with react-native-svg. A part is stroked unless `fill` is set.
 import type { Amenity, Sport } from "@arena/api";
@@ -39,8 +39,11 @@ export const ICONS = {
     { d: "M9.5 7v12", dash: "2 2.6" },
   ],
 
-  // ── Sports (7): courts from above, each told apart by its lines.
+  // ── Sports (8): courts from above, each told apart by its lines.
   pitch: [p(court), p("M12 5.5v13M2.5 9h3.5v6H2.5M21.5 9H18v6h3.5"), p(circle(12, 12, 2.2))],
+  // 11-a-side (owner, 23 Dec 2026): the full-size pitch. Same outline and centre circle as the 5-a-side pitch, but the
+  // penalty boxes are wider and taller (5 × 8, against 3.5 × 6), so the two read apart at 16 and 20.
+  pitch11: [p(court), p("M12 5.5v13M2.5 8h5v8h-5M21.5 8h-5v8h5"), p(circle(12, 12, 2.2))],
   basketball: [p(court), p("M12 5.5v13M2.5 8c3.6 0 5.5 1.8 5.5 4s-1.9 4-5.5 4M21.5 8c-3.6 0-5.5 1.8-5.5 4s1.9 4 5.5 4"), p(circle(12, 12, 1.75))],
   tennis: [p(court), p("M2.5 8.5h19M2.5 15.5h19M7 8.5v7M17 8.5v7M12 3.5v17")],
   volleyball: [p(court), p("M12 3.5v17M8.5 5.5v13M15.5 5.5v13")],
@@ -117,6 +120,7 @@ export type IconName = keyof typeof ICONS;
 
 export const SPORT_ICON: Record<Sport, IconName> = {
   football5: "pitch",
+  football11: "pitch11",
   basketball: "basketball",
   tennis: "tennis",
   volleyball: "volleyball",

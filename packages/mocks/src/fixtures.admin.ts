@@ -491,7 +491,7 @@ export const isMoneyMetric = (m: ReportMetric) => MONEY_METRICS.has(m);
 const DIM_KEYS: Record<ReportDimension, string[]> = {
   venue: ["Legends Court", "Lekki Sports Park", "Ilupeju Arena", "Unity Courts", "Lekki Padel Club", "Ikeja Turf", "Yaba Sports Hub", "Gbagada Sports Centre"],
   area: ["Surulere", "Lekki Phase 1", "Yaba", "Ikeja", "Ilupeju", "Victoria Island", "Gbagada", "Elsewhere"],
-  sport: ["5-a-side", "Basketball", "Padel", "Tennis", "Volleyball", "Track"],
+  sport: ["5-a-side", "11-a-side", "Basketball", "Padel", "Tennis", "Volleyball", "Track"],
   day: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   payment_mode: ["Paid online", "Pay at the venue"],
 };

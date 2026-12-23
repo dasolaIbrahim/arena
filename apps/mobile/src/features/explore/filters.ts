@@ -19,7 +19,7 @@ export interface Filters {
 
 export const EMPTY: Filters = { sports: [], amenities: [] };
 export const WITHIN: readonly Within[] = [2, 5, 10];
-export const SPORTS: readonly Sport[] = ["football5", "basketball", "tennis", "padel", "volleyball", "track", "swimming"];
+export const SPORTS: readonly Sport[] = ["football5", "football11", "basketball", "tennis", "padel", "volleyball", "track", "swimming"];
 export const AMENITIES: readonly Amenity[] = ["floodlights", "showers", "parking", "tuck_shop", "seating", "cctv", "accessible"];
 /** Price bands in kobo: under ₦10,000, ₦10,000 to ₦20,000, over ₦20,000 an hour. Labels are formatted from these. */
 export const PRICE_LOW = 1_000_000;

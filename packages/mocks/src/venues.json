@@ -515,6 +515,62 @@
      "ratingCount": 72
     }
    ]
+  },
+  {
+   "venueName": "Aguda Green Fields",
+   "area": "Surulere",
+   "address": "Aguda Rd, Surulere",
+   "lat": 6.4838,
+   "lng": 3.3398,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking",
+    "showers",
+    "seating"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Aguda Green Fields",
+     "sport": "football11",
+     "priceWeekdayNaira": 60000,
+     "priceWeekendNaira": 80000,
+     "ratingAvg": 4.6,
+     "ratingCount": 64
+    }
+   ]
+  },
+  {
+   "venueName": "Mainland Greens",
+   "area": "Ogba",
+   "address": "Ogba Rd, Ikeja",
+   "lat": 6.6269,
+   "lng": 3.3391,
+   "indoor": false,
+   "verified": true,
+   "amenities": [
+    "floodlights",
+    "changing_rooms",
+    "parking",
+    "water",
+    "cctv"
+   ],
+   "paymentMode": "prepay",
+   "cancellationPreset": "moderate",
+   "arenas": [
+    {
+     "name": "Mainland Greens",
+     "sport": "football11",
+     "priceWeekdayNaira": 55000,
+     "priceWeekendNaira": 75000,
+     "ratingAvg": 4.4,
+     "ratingCount": 38
+    }
+   ]
   }
  ]
 }

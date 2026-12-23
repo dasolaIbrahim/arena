@@ -10,9 +10,10 @@ import { PinMark } from "@arena/brand";
 import { en } from "@arena/copy";
 import { clock, day, naira } from "@arena/format";
 import { Banner, Button, EmptyState, Icon, IconButton, Input, ProgressSteps, Skeleton, cx } from "@arena/ui-web";
+import type { Sport } from "@arena/api";
 import { TODAY, errorCode, useOwner, useOwnerAction, type Owner } from "../data";
 import {
-  SQUADS, TEAM_COUNTS, blankDraft, clearLocalDraft, feePreview, loadLocalDraft, previewShape, saveLocalDraft, saveTournament, toKobo, useDraftFrom,
+  TEAM_COUNTS, blankDraft, clearLocalDraft, feePreview, loadLocalDraft, previewShape, saveLocalDraft, saveTournament, squadDefault, squadsFor, toKobo, useDraftFrom,
   type DeskFormat, type TournamentDraft,
 } from "../data-tournaments";
 import { PageHead, Panel, QueryState, Select } from "../shared";
@@ -126,6 +127,13 @@ function Stepper({ owner, initial, sourceId }: { owner: Owner; initial?: Tournam
       return n;
     });
   };
+  // Picking an arena brings its sport; a squad that doesn't fit that sport (8 for an 11-a-side pitch) moves to its default.
+  const pickArena = (a: Owner["arenas"][number]) => {
+    const fits = squadsFor(a.sport).includes(draft.squad);
+    setDraft((d) => ({ ...d, arenaId: a.id, squad: fits ? d.squad : squadDefault(a.sport) }));
+    setTouched(true);
+    setErrors((e) => { if (!e.arena) return e; const n = { ...e }; delete n.arena; return n; });
+  };
   const setFormat = (f: DeskFormat) => {
     const allowed = TEAM_COUNTS[f];
     const teams = allowed.includes(draft.teams) ? draft.teams : allowed.reduce((best, n) => (Math.abs(n - draft.teams) < Math.abs(best - draft.teams) ? n : best), allowed[0]!);
@@ -218,8 +226,8 @@ function Stepper({ owner, initial, sourceId }: { owner: Owner; initial?: Tournam
         <section className={s.body} aria-labelledby="tn-step-title">
           <div key={key} className={cx(s.stepBody, dir < 0 && s.stepBack)}>
             <h2 id="tn-step-title" className="t-title-m">{key === "review" ? N.review : N.steps[key]}</h2>
-            {key === "basics" && <Basics d={draft} set={set} e={errors} owner={owner} />}
-            {key === "format" && <FormatStep d={draft} set={set} setFormat={setFormat} e={errors} />}
+            {key === "basics" && <Basics d={draft} set={set} e={errors} owner={owner} onArena={pickArena} />}
+            {key === "format" && <FormatStep d={draft} set={set} setFormat={setFormat} e={errors} sport={owner.arenas.find((a) => a.id === draft.arenaId)?.sport} />}
             {key === "fee" && <FeeStep d={draft} set={set} e={errors} />}
             {key === "bracket" && <BracketStep d={draft} />}
             {key === "review" && <Review d={draft} owner={owner} onEdit={go} />}
@@ -244,7 +252,7 @@ const addDays = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T12:00:00
 type Setter = <K extends keyof TournamentDraft>(k: K, v: TournamentDraft[K]) => void;
 
 // ── Step 1: name, arena (its sport comes with it), when
-function Basics({ d, set, e, owner }: { d: TournamentDraft; set: Setter; e: Errors; owner: Owner }) {
+function Basics({ d, set, e, owner, onArena }: { d: TournamentDraft; set: Setter; e: Errors; owner: Owner; onArena: (a: Owner["arenas"][number]) => void }) {
   return (
     <div className={s.fields}>
       <Input id="tn-name" label={N.name} placeholder={N.namePlaceholder} value={d.name} maxLength={40} error={e.name} onChange={(ev) => set("name", ev.target.value)} autoComplete="off" />
@@ -254,7 +262,7 @@ function Basics({ d, set, e, owner }: { d: TournamentDraft; set: Setter; e: Erro
           {owner.arenas.map((a) => {
             const on = d.arenaId === a.id;
             return (
-              <button key={a.id} type="button" role="radio" aria-checked={on} className={cx(s.choice, on && s.choiceOn)} onClick={() => set("arenaId", a.id)}>
+              <button key={a.id} type="button" role="radio" aria-checked={on} className={cx(s.choice, on && s.choiceOn)} onClick={() => onArena(a)}>
                 <span className={s.choiceHead}>
                   <span className="t-body-strong">{a.name}</span>
                   <Tick on={on} />
@@ -285,7 +293,7 @@ function Basics({ d, set, e, owner }: { d: TournamentDraft; set: Setter; e: Erro
 }
 
 // ── Step 2: format, teams, squad, rules
-function FormatStep({ d, set, setFormat, e }: { d: TournamentDraft; set: Setter; setFormat: (f: DeskFormat) => void; e: Errors }) {
+function FormatStep({ d, set, setFormat, e, sport }: { d: TournamentDraft; set: Setter; setFormat: (f: DeskFormat) => void; e: Errors; sport?: Sport }) {
   const file = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const pick = (f: File | undefined) => {
@@ -315,7 +323,7 @@ function FormatStep({ d, set, setFormat, e }: { d: TournamentDraft; set: Setter;
       </fieldset>
       <div className={s.pair}>
         <Select label={N.teams} value={String(d.teams)} onChange={(v) => set("teams", Number(v))} options={TEAM_COUNTS[d.format].map((n) => ({ value: String(n), label: String(n) }))} />
-        <Select label={N.squad} value={String(d.squad)} onChange={(v) => set("squad", Number(v))} options={SQUADS.map((n) => ({ value: String(n), label: String(n) }))} />
+        <Select label={N.squad} value={String(d.squad)} onChange={(v) => set("squad", Number(v))} options={[...new Set([...squadsFor(sport), d.squad])].sort((x, y) => x - y).map((n) => ({ value: String(n), label: String(n) }))} />
       </div>
       <div className={cx(s.textField, e.rules && s.textFieldInvalid)}>
         <label htmlFor="tn-rules" className={cx("t-label", sh.secondary)}>{N.rules}</label>

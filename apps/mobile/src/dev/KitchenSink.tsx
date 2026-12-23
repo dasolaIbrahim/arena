@@ -38,7 +38,7 @@ const AVATAR = photoUri("/tiles/avatar.jpg");
 
 const ICON_GROUPS: [string, IconName[]][] = [
   ["Navigation", ["home", "search", "map", "list", "filter", "tournaments", "live", "notifications", "profile", "bookings"]],
-  ["Sports, courts from above", ["pitch", "basketball", "tennis", "volleyball", "padel", "track", "pool"]],
+  ["Sports, courts from above", ["pitch", "pitch11", "basketball", "tennis", "volleyball", "padel", "track", "pool"]],
   ["Amenities", ["floodlights", "showers", "parking", "tuck_shop", "seating", "cctv", "accessible", "verified", "location", "changing_rooms", "water"]],
   ["Utility", (Object.keys(ICONS) as IconName[]).filter((n) => ["menu", "back", "chevron", "down", "close", "plus", "minus", "check", "share", "scan", "heart", "team", "info", "alert", "clock", "calendar", "camera", "offline", "star", "starOutline", "pause", "play"].includes(n))],
 ];
@@ -48,6 +48,9 @@ function Icons() {
     <Section title="Icons" note="24 grid · stroke 1.75 · 16 · 20 · 24 · 32">
       <Spec label="Sizes" wrap>
         {([16, 20, 24, 32] as const).map((s) => <View key={s} style={{ width: 64, alignItems: "center", gap: space[2] }}><View style={{ height: 32, justifyContent: "center" }}><Icon name="pitch" size={s} /></View><T v="caption" tone="secondary">{s}</T></View>)}
+      </Spec>
+      <Spec label="5-a-side next to 11-a-side" wrap>
+        {([16, 20, 24, 32] as const).map((s) => <View key={s} style={{ width: 64, alignItems: "center", gap: space[2] }}><View style={{ height: 32, flexDirection: "row", alignItems: "center", gap: space[2] }}><Icon name="pitch" size={s} /><Icon name="pitch11" size={s} /></View><T v="caption" tone="secondary">{s}</T></View>)}
       </Spec>
       {ICON_GROUPS.map(([group, names]) => (
         <Spec key={group} label={group}>
@@ -117,7 +120,7 @@ function Choices() {
   return (
     <Section title="Choices and people" note="Selected is the quiet tone, never white">
       <Spec label="Filter chips" wrap>
-        {(["football5", "basketball", "padel", "tennis", "volleyball"] as const).map((k) => (
+        {(["football5", "football11", "basketball", "padel", "tennis", "volleyball"] as const).map((k) => (
           <Chip key={k} selected={sport === k} onPress={() => setSport(k)} count={k === "football5" ? 18 : undefined}>{en.sport[k]}</Chip>
         ))}
       </Spec>

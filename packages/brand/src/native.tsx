@@ -94,6 +94,8 @@ function CourtLines({ sport, stroke }: { sport: Sport; stroke: string }) {
   switch (sport) {
     case "football5":
       return <G {...p}>{outer}<Path d={`M${cx} ${y}V${y + h}`} /><Circle cx={cx} cy={cy} r={2.6} /><Path d={`M${x} ${y + 3.5}H${x + 4}V${y + h - 3.5}H${x} M${x + w} ${y + 3.5}H${x + w - 4}V${y + h - 3.5}H${x + w}`} /></G>;
+    case "football11":
+      return <G {...p}>{outer}<Path d={`M${cx} ${y}V${y + h}`} /><Circle cx={cx} cy={cy} r={2.2} /><Path d={`M${x} ${y + 2.5}H${x + 5}V${y + h - 2.5}H${x} M${x + w} ${y + 2.5}H${x + w - 5}V${y + h - 2.5}H${x + w}`} /></G>;
     case "basketball":
       return <G {...p}>{outer}<Path d={`M${cx} ${y}V${y + h}`} /><Circle cx={cx} cy={cy} r={2.2} /><Path d={`M${x} ${y + 3}H${x + 5.5}V${y + h - 3}H${x} M${x + w} ${y + 3}H${x + w - 5.5}V${y + h - 3}H${x + w}`} /><Path d={`M${x + 5.5} ${cy - 2.4}A2.4 2.4 0 0 1 ${x + 5.5} ${cy + 2.4} M${x + w - 5.5} ${cy - 2.4}A2.4 2.4 0 0 0 ${x + w - 5.5} ${cy + 2.4}`} /></G>;
     case "tennis":

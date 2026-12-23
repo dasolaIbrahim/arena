@@ -172,7 +172,7 @@ function player(built: boolean): ShareItem {
   const k = en.progress.card;
   const tierLine = k.tierLine(lv.level, tier);
   return item("player", ME.id, built, {
-    headline: p.sport === "football5" ? S.player.headlinePitch : S.player.headlineCourt,
+    headline: p.sport === "football5" || p.sport === "football11" ? S.player.headlinePitch : S.player.headlineCourt,
     line: S.player.line(tierLine, p.rating),
     title: S.player.title(ME.name, p.rating),
     text: S.player.text(ME.name, p.rating),

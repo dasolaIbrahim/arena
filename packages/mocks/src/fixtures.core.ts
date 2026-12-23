@@ -14,6 +14,10 @@ const REVIEWS: Record<Sport, ReviewFixture[]> = {
     { name: "Seun A.", rating: 5, text: "Lights are proper. Turf is kept well and the 7 pm slot starts on time.", when: "Last week" },
     { name: "Chidi O.", rating: 4, text: "Good pitch, parking fills up by 8. Come early.", when: "2 weeks ago" },
   ],
+  football11: [
+    { name: "Kunle A.", rating: 5, text: "A proper full-size pitch. Lights cover both boxes and we had room for subs.", when: "Last week" },
+    { name: "Emeka D.", rating: 4, text: "Grass is good. Come early on Saturdays, the 5 pm slot goes first.", when: "3 weeks ago" },
+  ],
   basketball: [
     { name: "Tunde B.", rating: 5, text: "Best outdoor court on the mainland. Nets are new.", when: "Last week" },
     { name: "Ada N.", rating: 4, text: "Floodlights could be brighter at the far end. Still a good run.", when: "3 weeks ago" },

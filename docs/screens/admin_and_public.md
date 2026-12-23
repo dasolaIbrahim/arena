@@ -24,5 +24,5 @@ Shell: an ink (#0A0B0A) left rail with queue counts; content on the Floodlight d
 | # | Page | Content |
 |---|---|---|
 | PW1 | Arena page `/a/[slug]` | Hero gallery, name + verified, sports, price from, rating, live status (polled), location map, amenities, policies (one line each), reviews excerpt. **Open in app** (deep link) + **Get the app** (store badges). OG image: photo + name + "from ₦12,500/hr" + status |
-| PW2 | Tournament page `/t/[slug]` | Hero, dates, fee, prize, spots left meter, venue, rules summary, **Join in the app**. **OG image designed for WhatsApp** (1200×630): sport court illustration, name, date, fee, "6 spots left" in scoreboard numerals |
+| PW2 | Tournament page `/t/[slug]` | Hero, dates, fee, prize, spots left meter, venue, rules summary, **Join in the app**. **OG image designed for WhatsApp** (1200×630): sport court illustration (11-a-side has its own full-size pitch), name, date, fee, "6 spots left" in scoreboard numerals |
 | PW3 | Landing `/` | Hero: the walkthrough's web version (scroll-linked scenes, `06b_walkthrough.md`) + "There's a game near you. It's on right now." For players (find, book, check in, tournaments) · For owners (fill your arenas, phone bookings, payment links, payouts) · live counter "23 games live in Lagos" · store links · footer. Lighthouse ≥ 95 mobile |

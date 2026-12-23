@@ -2,7 +2,7 @@
 import type { PlayStyle, PlayTime, PlayerPrefs, Sport } from "@arena/api";
 import { en } from "@arena/copy";
 
-export const PREF_SPORTS: readonly Sport[] = ["football5", "basketball", "tennis", "volleyball", "padel", "track", "swimming"];
+export const PREF_SPORTS: readonly Sport[] = ["football5", "football11", "basketball", "tennis", "volleyball", "padel", "track", "swimming"];
 export const PREF_TIMES: readonly PlayTime[] = ["mornings", "afternoons", "evenings", "weekends"];
 export const PREF_STYLES: readonly PlayStyle[] = ["solo", "team", "both"];
 

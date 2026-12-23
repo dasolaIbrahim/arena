@@ -125,6 +125,7 @@ export const en = {
 
   sport: {
     football5: "5-a-side",
+    football11: "11-a-side",
     basketball: "Basketball",
     tennis: "Tennis",
     volleyball: "Volleyball",
@@ -1291,6 +1292,20 @@ export const en = {
       decideLaterNote: "Pick an arena before the first game",
       noArenas: (sport: string) => `No ${sport} arenas on ARENA yet`,
       arenasFailed: "Couldn't load arenas. Try again.",
+      // Search for any arena (owner, 23 Dec 2026, 01:36: "add a way to search for new arena if either they have never booked
+      // an arena or they dont want to use any of the arena on their list"). `sport` is lower-cased by the caller.
+      neverBooked: (sport: string) => `No ${sport} bookings yet. Search for an arena.`,
+      findAnother: "Find another arena",
+      findAnotherNote: (sport: string) => `Search every ${sport} arena`,
+      find: {
+        title: "Find an arena",
+        label: "Search arenas",
+        placeholder: "Name, venue or area",
+        clear: "Clear search",
+        nearest: "Nearest first",
+        noneTitle: (q: string) => `Nothing matches "${q}"`,
+        noneBody: (sport: string) => `Only ${sport} arenas show here. Try an area, like Yaba.`,
+      },
       starts: "First game",
       kickoff: "Kick-off",
       every: (weekday: string, time: string) => `Every ${weekday} · ${time}`,

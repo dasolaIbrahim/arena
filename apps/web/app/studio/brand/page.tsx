@@ -7,6 +7,7 @@ import s from "./brand.module.css";
 const STATUSES: Status[] = ["live", "available", "booked", "full", "ask", "closed"];
 const SPORTS: { sport: Sport; label: string }[] = [
   { sport: "football5", label: "Football (5-a-side)" },
+  { sport: "football11", label: "Football (11-a-side)" },
   { sport: "basketball", label: "Basketball" },
   { sport: "tennis", label: "Tennis" },
   { sport: "padel", label: "Padel" },

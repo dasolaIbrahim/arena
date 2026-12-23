@@ -53,6 +53,8 @@ const court = (sport) => {
   switch (sport) {
     case "football":
       return `${outer}${mid}<circle cx="${cx}" cy="${cy}" r="2.6" ${a}/><path d="M${x} ${y + 3.5}H${x + 4}V${y + h - 3.5}H${x} M${x + w} ${y + 3.5}H${x + w - 4}V${y + h - 3.5}H${x + w}" ${a}/>`;
+    case "football11":
+      return `${outer}${mid}<circle cx="${cx}" cy="${cy}" r="2.2" ${a}/><path d="M${x} ${y + 2.5}H${x + 5}V${y + h - 2.5}H${x} M${x + w} ${y + 2.5}H${x + w - 5}V${y + h - 2.5}H${x + w}" ${a}/>`;
     case "basketball":
       return `${outer}${mid}<circle cx="${cx}" cy="${cy}" r="2.2" ${a}/><path d="M${x} ${y + 3}H${x + 5.5}V${y + h - 3}H${x} M${x + w} ${y + 3}H${x + w - 5.5}V${y + h - 3}H${x + w}" ${a}/><path d="M${x + 5.5} ${cy - 2.4}A2.4 2.4 0 0 1 ${x + 5.5} ${cy + 2.4} M${x + w - 5.5} ${cy - 2.4}A2.4 2.4 0 0 0 ${x + w - 5.5} ${cy + 2.4}" ${a}/>`;
     case "tennis":
@@ -91,7 +93,7 @@ for (const [name, status] of [["live", "live"], ["avail", "available"], ["booked
   files[`pin-${name}-dark.svg`] = svg(pin({ fill: P.chalk, status, id: "m" }));
   files[`pin-${name}-light.svg`] = svg(pin({ fill: P.black, status, id: "m" }));
 }
-for (const sport of ["football", "basketball", "tennis", "padel", "volleyball", "track", "swimming"]) {
+for (const sport of ["football", "football11", "basketball", "tennis", "padel", "volleyball", "track", "swimming"]) {
   files[`pin-${sport}-chalk.svg`] = svg(pin({ fill: P.chalk, dotFill: P.live, sport, id: "m" }));
 }
 // App icon master: a 76-unit Night square, the pin box centred, pin height 59.5%. The stores crop the corners.

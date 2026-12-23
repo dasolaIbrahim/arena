@@ -4,25 +4,25 @@
 // bottom bar; then the invite link and Add teams, which opens the organiser's view (P29).
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, type Sport } from "@arena/api";
+import { ApiError, type Arena, type Sport } from "@arena/api";
 import { en } from "@arena/copy";
-import { arenaName, day, perHour, time, weekday } from "@arena/format";
+import { arenaName, day, time, weekday } from "@arena/format";
 import { SPORT_ICON } from "@arena/icons";
-import { ARENAS, ME, byesFor, is, lagosDay, leagueGames, leagueMatchdays, shareFor, showcase, type Tournament, type TournamentGroupKind } from "@arena/mocks";
-import { Banner, Button, Chip, ChoiceRow, Icon, Input, InviteLink, ProgressSteps, Rise, Row, SegmentedControl, Stepper, T, buzz, c, gutter, photoUri, radius, space, stack } from "@arena/ui-native";
+import { byesFor, lagosDay, leagueGames, leagueMatchdays, shareFor, showcase, type Tournament, type TournamentGroupKind } from "@arena/mocks";
+import { Banner, Button, Chip, ChoiceRow, Icon, Input, InviteLink, ProgressSteps, Rise, Row, SegmentedControl, Stepper, T, buzz, c, gutter, radius, space, stack } from "@arena/ui-native";
 import { Screen, TopBar } from "@/features/shared/Screen";
 import { SharePreview } from "@/features/share";
 import { BottomBar, Group, GroupRow, RowsSkeleton, SectionLabel, Shell, href, useScenarioParam } from "@/features/bookings/lib";
-import { arenaOf, formatLine, net } from "./data";
+import { arenaOf, formatLine } from "./data";
+import { ArenaRow, ArenaSearch, ArenaSearchSheet, FindArenaRow, Settled, bookedFor } from "./ArenaSearch";
 import { copyInvite, createTournament, everyLine, feeLabel, groupLine, inviteUrl, shareOnWhatsApp, useTournamentAction } from "./organise";
 
 const C = en.tournaments.create;
 const R = en.tournaments.run;
 const KINDS: readonly TournamentGroupKind[] = ["workplace", "friends", "school", "college", "other"];
-const SPORTS: readonly Sport[] = ["football5", "basketball", "volleyball", "padel", "tennis"];
+const SPORTS: readonly Sport[] = ["football5", "football11", "basketball", "volleyball", "padel", "tennis"];
 const TIMES = ["07:00", "09:00", "16:00", "17:00", "18:00", "19:00", "20:00"] as const;
 const DAYS = Array.from({ length: 14 }, (_, i) => lagosDay(i + 1));
 const noon = (ymd: string) => showcase.at(ymd, "12:00");
@@ -34,14 +34,14 @@ interface Draft {
   kind?: TournamentGroupKind; name: string; group: string;
   sport: Sport; format: "league" | "knockout"; teams: number;
   /** Not chosen yet (undefined), decided later (""), or an arena id. */
-  arena?: string; date: string; time: string;
+  arena?: string;
+  /** Arenas found by search, newest first: they sit at the top of the list, so a pick is still there when the step is reopened. */
+  found: Arena[];
+  date: string; time: string;
   privacy: "invite" | "open"; paid: boolean; amount: string;
 }
-const FRESH: Draft = { name: "", group: "", sport: "football5", format: "league", teams: 6, date: FRIDAY, time: "18:00", privacy: "invite", paid: false, amount: "" };
+const FRESH: Draft = { name: "", group: "", sport: "football5", format: "league", teams: 6, found: [], date: FRIDAY, time: "18:00", privacy: "invite", paid: false, amount: "" };
 const kobo = (s: string) => (Number(s.replace(/\D/g, "")) || 0) * 100;
-
-/** Arenas for the sport, the player's own area first, four at most. TODO(api): GET /arenas?sport&near. */
-const arenasFor = (sport: Sport) => net(() => (is("empty_everything") ? [] : ARENAS.filter((a) => a.sport === sport).sort((x, y) => Number(y.area === ME.area) - Number(x.area === ME.area)).slice(0, 4)));
 
 export function CreateTournamentScreen() {
   useScenarioParam();
@@ -132,26 +132,37 @@ function Game({ d, patch }: StepProps) {
 }
 
 function Where({ d, patch }: StepProps) {
-  const q = useQuery({ queryKey: ["tournament-arenas", d.sport], queryFn: () => arenasFor(d.sport) });
+  const [finding, setFinding] = useState(false);
+  // The arenas they have booked for this sport. None (never booked) puts the search on the step itself.
+  const q = useQuery({ queryKey: ["tournament-arenas", d.sport], queryFn: () => bookedFor(d.sport) });
   const code = q.error instanceof ApiError ? q.error.code : "server_error";
+  const word = en.sport[d.sport].toLowerCase();
+  // Arenas found by search come first, then the ones they booked (an arena in both shows once, at the top).
+  const found = d.found.filter((a) => a.sport === d.sport);
+  const listed = [...found, ...(q.data ?? []).filter((a) => !found.some((f) => f.id === a.id))];
+  const never = q.isSuccess && listed.length === 0;
+  const pick = (a: Arena) => { patch({ arena: a.id, found: [a, ...d.found.filter((x) => x.id !== a.id)] }); setFinding(false); };
   return (
     <>
       <View style={{ gap: stack.item }}>
         <SectionLabel>{C.arena}</SectionLabel>
         {q.isPending ? <RowsSkeleton rows={3} height={72} /> : q.isError ? (
           <Banner tone={code === "offline" ? "offline" : "warning"} action={en.actions.retry} onAction={() => void q.refetch()}>{code === "offline" ? en.common.offlineTitle : C.arenasFailed}</Banner>
-        ) : q.data.length === 0 ? (
-          <T v="body" tone="secondary">{C.noArenas(en.sport[d.sport])}</T>
+        ) : never ? (
+          <Rise key="never" style={{ gap: stack.item }}>
+            <T v="body" tone="secondary">{C.neverBooked(word)}</T>
+            <ArenaSearch sport={d.sport} selected={d.arena} onPick={pick} />
+          </Rise>
         ) : (
           <View style={{ gap: space[2] }}>
-            {q.data.map((a) => (
-              <ChoiceRow key={a.id} label={arenaName(a)} note={`${a.area} · ${perHour(a.priceWeekday.amount)}`} selected={d.arena === a.id} onPress={() => patch({ arena: a.id })}
-                leading={a.photo ? <Image source={photoUri(a.photo.url)} accessibilityLabel={a.photo.alt} placeholder={a.photo.thumbhash ? { thumbhash: a.photo.thumbhash } : undefined} style={{ width: 48, height: 48, borderRadius: radius.xs }} contentFit="cover" /> : undefined} />
-            ))}
+            {listed.map((a) => <Settled key={a.id}><ArenaRow a={a} selected={d.arena === a.id} onPress={() => patch({ arena: a.id })} /></Settled>)}
+            <FindArenaRow sport={d.sport} onPress={() => setFinding(true)} />
           </View>
         )}
+        {q.isError && <FindArenaRow sport={d.sport} onPress={() => setFinding(true)} />}
         <ChoiceRow label={C.decideLater} note={C.decideLaterNote} selected={d.arena === ""} onPress={() => patch({ arena: "" })} />
       </View>
+      <ArenaSearchSheet open={finding} onClose={() => setFinding(false)} sport={d.sport} selected={d.arena} onPick={pick} />
       <View style={{ gap: stack.item }}>
         <SectionLabel>{C.starts}</SectionLabel>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, gap: space[2] }}>

@@ -1,7 +1,7 @@
 // The top of Home (owner, 19 Dec 2026, with a reference screen: "add these to the homepage"; and "there should be a
 // module for tournaments"). Built in Floodlight, not in the reference's colours: Signal stays a dot and a button, never a
 // tile; one surface step for every container; display type only on the one number each block is about.
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import Animated, { ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
@@ -12,7 +12,7 @@ import { SPORT_ICON } from "@arena/icons";
 import { StatusSymbol } from "@arena/brand/native";
 import type { Tournament } from "@arena/mocks";
 import { palette } from "@arena/tokens";
-import { Avatar, c, dur, ease, Glass, Icon, IconButton, imageFade, photoUri, Press, radius, Row, space, stack, T, useScreenPx } from "@arena/ui-native";
+import { Avatar, c, dur, ease, Glass, gutter, Icon, IconButton, imageFade, photoUri, Press, radius, Row, space, stack, T, useScreenPx } from "@arena/ui-native";
 
 const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
@@ -215,12 +215,12 @@ export function GlanceWidget({ next, now, km: radiusKm, freeNow, fallback, onOpe
 
 const dotOf = (color: string) => <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />;
 
-/** Four sports as circles; pick one to narrow the arenas below, pick it again to see them all. */
-export const HOME_SPORTS: readonly Sport[] = ["football5", "basketball", "padel", "tennis"];
+/** Five sports as circles; pick one to narrow the arenas below, pick it again to see them all. */
+export const HOME_SPORTS: readonly Sport[] = ["football5", "football11", "basketball", "padel", "tennis"];
 function SportCircle({ sport, selected, onPress }: { sport: Sport; selected: boolean; onPress: () => void }) {
   const on = useAnimatedStyle(() => ({ opacity: fade(selected) }), [selected]);
   return (
-    <Press onPress={onPress} accessibilityLabel={en.sport[sport]} accessibilityState={{ selected }} style={{ flex: 1, alignItems: "center", gap: space[2] }}>
+    <Press onPress={onPress} accessibilityLabel={en.sport[sport]} accessibilityState={{ selected }} style={{ width: 80, alignItems: "center", gap: space[2] }}>
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface.base, alignItems: "center", justifyContent: "center" }}>
         <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 32, backgroundColor: c.surface.raised, borderWidth: 1.5, borderColor: c.line.strong }, on]} />
         {/* In its own view so it paints above the highlight on the web too (a positioned layer otherwise wins). */}
@@ -232,9 +232,12 @@ function SportCircle({ sport, selected, onPress }: { sport: Sport; selected: boo
 }
 export function SportRow({ value, onChange }: { value?: Sport; onChange: (s?: Sport) => void }) {
   return (
-    <Row accessibilityRole="radiogroup" accessibilityLabel={en.home.sports} style={{ alignItems: "flex-start" }}>
+    // Five circles are wider than the screen once the names have room (Basketball needs about 76), so the row scrolls,
+    // with the fifth peeking in (owner, 23 Dec 2026: 11-a-side joins after 5-a-side).
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={en.home.sports}
+      style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, gap: space[1], alignItems: "flex-start" }}>
       {HOME_SPORTS.map((s) => <SportCircle key={s} sport={s} selected={value === s} onPress={() => onChange(value === s ? undefined : s)} />)}
-    </Row>
+    </ScrollView>
   );
 }
 

@@ -60,7 +60,7 @@ export function Choices() {
     <Section id="choices" title="Chips, segments, people" note="Selected is the quiet tone, never white">
       <div className={s.specs}>
         <Spec label="Filter chips" wide>
-          {(["football5", "basketball", "padel", "tennis", "volleyball"] as const).map((k) => (
+          {(["football5", "football11", "basketball", "padel", "tennis", "volleyball"] as const).map((k) => (
             <Chip key={k} selected={sport === k} onClick={() => setSport(k)} count={k === "football5" ? 18 : undefined}>{en.sport[k]}</Chip>
           ))}
         </Spec>

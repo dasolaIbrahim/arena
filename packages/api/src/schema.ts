@@ -2,7 +2,7 @@
 // so a backend change shows up as one clear error at the boundary, not a broken screen. Money is always kobo.
 import { z } from "zod";
 
-export const Sport = z.enum(["football5", "basketball", "tennis", "volleyball", "padel", "track", "swimming"]);
+export const Sport = z.enum(["football5", "football11", "basketball", "tennis", "volleyball", "padel", "track", "swimming"]);
 export const ArenaStatus = z.enum(["live", "available", "full", "ask", "closed"]);
 export const ArenaState = z.enum(["available", "booked", "live", "blocked", "closed"]);
 export const PaymentMode = z.enum(["prepay", "pay_at_venue"]);
