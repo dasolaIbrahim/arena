@@ -280,24 +280,7 @@
 
 /* ---- The rolling number ---- */
 .roll {
-  display: inline-flex;
+  display: inline-block;
   font-variant-numeric: tabular-nums;
   white-space: pre;
-}
-.digit {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-}
-.digitSize {
-  visibility: hidden;
-}
-.column {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
 }

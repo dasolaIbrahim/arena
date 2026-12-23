@@ -239,7 +239,7 @@ function BookCard({ p, g }: { p: P; g: Geo }) {
         <span className={st.priceRow}>
           <span className={cx("t-body", st.muted)}>{clockRange(booking.start, booking.end)}</span>
           <motion.span style={{ opacity: priceIn }}>
-            <Roll to={naira(arena.priceWeekday.amount)} t={roll} className="t-score-m" />
+            <Roll to={arena.priceWeekday.amount} step={5000} format={naira} t={roll} className="t-score-m" />
           </motion.span>
         </span>
         <motion.span className={cx("t-caption", st.muted)} style={{ opacity: policy, y: policyY }}>
@@ -301,7 +301,7 @@ function Distance({ p, g }: { p: P; g: Geo }) {
   const t = useTransform(p, (v) => seg(v, 2.1, 2.5));
   return (
     <motion.div className={st.distance} style={{ top: gy(g, HERO.y - 88), opacity }}>
-      <Roll from={metres(DEMO.walkFromM)} to={metres(DEMO.walkToM)} t={t} className="t-score-m" />
+      <Roll from={DEMO.walkFromM} to={DEMO.walkToM} step={10} format={metres} t={t} className="t-score-m" />
     </motion.div>
   );
 }

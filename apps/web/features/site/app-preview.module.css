@@ -6,6 +6,14 @@
   gap: var(--layout-stack-item);
   margin: 0;
 }
+/* Where the stage sits over a photo (the coming-soon page sets --stage-card and --stage-ring), the surface under it is a
+   solid card with a ring of the page's Black: it stays put while the stage dips between scenes, so the photo never shows
+   through. Elsewhere it is nothing. */
+.tilt {
+  border-radius: var(--radius-xl);
+  background: var(--stage-card, transparent);
+  outline: var(--stage-ring, none);
+}
 .stageWrap {
   width: 100%;
 }

@@ -22,7 +22,7 @@ export type SplashStageProps = {
   storageKey?: string;
   /** A selector for the page's own lockup, which the splash's lockup lands on. */
   landOn?: string;
-  /** Play on every mount, with no memory (the kit's Replay). */
+  /** Play on every mount and every page load, with no memory (the kit's Replay; the coming-soon page). `?splash=0` still skips a page load. */
   always?: boolean;
   /** Fill a positioned parent instead of the window (the kit). */
   contained?: boolean;
@@ -33,9 +33,9 @@ export type SplashStageProps = {
 };
 
 /** The gate script, run in the HTML before the first paint. ES5, no dependencies; it marks the stage it sits in. */
-const gateScript = (storageKey: string) => {
+const gateScript = (storageKey: string, always = false) => {
   const key = JSON.stringify(SPLASH_FLAG + storageKey).replace(/</g, "\\u003c");
-  return `(function(){try{var s=document.currentScript,e=s&&s.parentElement;if(!e)return;var q=location.search,f=/[?&]splash=1(&|$)/.test(q),o=/[?&]splash=0(&|$)/.test(q),k=${key},n=false;try{n=sessionStorage.getItem(k)==="1"}catch(x){}if(o||(n&&!f)){e.setAttribute("data-splash-gate","skip")}else{e.setAttribute("data-splash-gate","play");try{sessionStorage.setItem(k,"1")}catch(x){}}}catch(x){}})();`;
+  return `(function(){try{var s=document.currentScript,e=s&&s.parentElement;if(!e)return;var q=location.search,f=/[?&]splash=1(&|$)/.test(q),o=/[?&]splash=0(&|$)/.test(q),k=${key},n=false,a=${always ? "true" : "false"};try{n=sessionStorage.getItem(k)==="1"}catch(x){}if(o||(!a&&n&&!f)){e.setAttribute("data-splash-gate","skip")}else{e.setAttribute("data-splash-gate","play");try{sessionStorage.setItem(k,"1")}catch(x){}}}catch(x){}})();`;
 };
 
 // Without JavaScript nothing could ever bring the page in, so the page shows and the splash stays out.
@@ -112,7 +112,7 @@ export function SplashStage({ storageKey = "app", landOn, always = false, contai
     <div ref={ref} className={s.stage} data-splash-stage="" data-splash={phase} suppressHydrationWarning>
       {/* Only for the server's HTML and its hydration (a page load). A client-side visit creates no script, and decides itself. */}
       {withGate && <noscript><style>{NO_JS}</style></noscript>}
-      {withGate && <script dangerouslySetInnerHTML={{ __html: gateScript(storageKey) }} />}
+      {withGate && <script dangerouslySetInnerHTML={{ __html: gateScript(storageKey, always) }} />}
       <div className={s.page} data-splash-page="">{children}</div>
       {showSplash && (
         <Splash

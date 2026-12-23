@@ -1538,9 +1538,9 @@ export const en = {
     home: "ARENA, home",
     status: "Coming soon",
     skip: "Skip to the waitlist",
-    /** The headline, one line per row; each row rises into place. */
-    headline: ["Lights on", "in Lagos", "soon"],
-    line: "Find, book, play and share local sport. We'll email you the day we open.",
+    /** The headline (owner, 23 Dec 2026, 07:11), in the same four lines at every width, a poster's stack. */
+    headline: ["Find, book,", "play and", "share local", "sport."],
+    line: "Lights on in Lagos soon. We'll email you the day we open.",
     form: {
       label: "Email",
       placeholder: "you@example.com",

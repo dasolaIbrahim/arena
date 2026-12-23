@@ -1,19 +1,17 @@
-/* The page before launch, v3 (23 Dec 2026): v1's hero alone, one screen on Black. The top (the lockup and the Coming
-   soon pill), the hero (the words and the waitlist on the left, the app on the right), the foot (the moving list on a
-   chalk touchline). Behind it, two floodlight beams in flat tones. Signal only on the one button and the logo's dot.
-   No gradients, glows, fades or masks: depth is solid tone steps and hairlines. Tokens only. */
+/* The page before launch, v4 (23 Dec 2026): v1's hero alone, one screen on Black. The top (the lockup and the Coming
+   soon pill), the hero (the words and the waitlist on the left; on the right the brand book's floodlit court at night in
+   the Arch, with the app on a solid card cut into it), the foot (the moving list on a chalk touchline).
+   Signal only on the one button and the logo's dot. No gradients, glows, scrims or masks, and no words on the photo:
+   depth is solid tone steps, hairlines and the photo. Tokens only. */
 
 .page {
-  /* The headline (owner, 23 Dec 2026: "a bit bigger" than v1's 56, then "96px is too big"): 48 on a phone, 5 % of the
-     window between, 72 at most. One property, so it can move in one place. */
-  --display-hero: clamp(calc(var(--type-display-l-size) + var(--space-2)), 5vw, calc(var(--type-display-xl-size) + var(--space-4)));
-  /* The load sequence's step (60 ms), and when it starts: at once, or as the loader hands over (below). */
-  --beat: calc(var(--duration-enter) * 0.15);
+  /* The headline's ceiling (owner, 23 Dec 2026: "a bit bigger" than v1's 56, then "96px is too big"): 72. Below it the
+     headline fits its column (.h1). */
+  --display-hero: calc(var(--type-display-xl-size) + var(--space-4));
+  /* The load sequence's step between parts (150 ms, as porcupine and foyer space theirs), and when it starts: at once, or
+     as the loader hands over (below). */
+  --beat: var(--duration-feedback);
   --seq-at: 0ms;
-  /* The pointer, -0.5 to 0.5 across the window (Ground.tsx), and how far the beams lean with it. */
-  --gx: 0;
-  --gy: 0;
-  --beam-lean: 1.5deg;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -25,7 +23,7 @@
   color: var(--color-text-primary);
 }
 /* The loader plays first (SplashStage's gate, set before the first paint): the sequence waits for its hand-over, the dot
-   lit plus half its pulse (splash.module.css). A skip brings it forward (Ground.tsx). */
+   lit plus half its pulse (splash.module.css). A skip brings it forward (NightArch.tsx). */
 :global([data-splash-gate="play"]) .page {
   --seq-at: calc(var(--duration-reveal) + var(--duration-enter) / 2);
 }
@@ -62,33 +60,6 @@
   outline-offset: var(--space-1);
 }
 
-/* ---- The ground: two floodlights. Each beam is three nested wedges of one flat tone, so the light falls off in hard
-   steps (a poster's light, not a gradient); where the beams cross, the steps add up. ---- */
-.ground {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.beams {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.beam {
-  transform-box: view-box;
-  transform-origin: var(--ox) -40%;
-  transform: rotate(calc(var(--gx) * var(--beam-lean)));
-  transition: transform var(--duration-enter) var(--easing-brand);
-  animation: lightOn var(--duration-change) var(--easing-brand) calc(var(--seq-at) + var(--i, 0) * var(--beat)) both;
-}
-.beam polygon {
-  fill: var(--color-line-divider);
-  fill-opacity: 0.34;
-}
-
 /* ---- The top: the lockup and the status ---- */
 .top {
   display: flex;
@@ -120,7 +91,8 @@
   }
 }
 
-/* The status: a quiet pill. Under the pointer it steps up a tone and the clock's hands go round once. */
+/* The status: a quiet pill that drops into place (outset's header). Under the pointer it steps up a tone and the clock's
+   hands go round once. */
 .status {
   position: relative;
   isolation: isolate;
@@ -132,7 +104,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-surface-raised);
   color: var(--color-text-primary);
-  animation: fade var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 4) both;
+  animation: drop var(--duration-reveal) var(--easing-brand) calc(var(--seq-at) + var(--beat)) both;
 }
 .status::before {
   content: "";
@@ -157,32 +129,41 @@
   }
 }
 
-/* ---- The hero: the words and the form on the left, the app on the right ---- */
+/* ---- The hero: the words and the form on the left, on Black; the night photo and the app on the right ---- */
 .hero {
-  /* The app's width: as wide as the window's height leaves room for (the stage is 390 × 500, plus its steps and
-     caption), between 360 and 480. */
-  --preview-w: clamp(calc(var(--space-20) * 4.5), calc((100svh - var(--space-20) * 4 - var(--space-3)) * 0.78), calc(var(--space-20) * 6));
+  /* The right side is half the hero, 520 to 600 wide. The app keeps its own width (320: the stage's cards need about
+     290); the arch takes the rest, plus the 100 px the app's card cuts into it. */
+  --visual-w: clamp(calc(var(--space-20) * 6.5), 50%, calc(var(--space-20) * 7.5));
+  --stage-w: calc(var(--space-20) * 4);
+  --cut: calc(var(--space-20) + var(--space-5));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--preview-w);
+  grid-template-columns: minmax(0, 1fr) var(--visual-w);
   align-items: center;
   align-content: center;
-  column-gap: var(--space-20);
+  column-gap: var(--space-16);
   padding-block: var(--space-6) var(--space-10);
 }
 .copy {
+  /* The headline sizes itself to this column. */
+  container-type: inline-size;
   display: grid;
   justify-items: start;
   min-width: 0;
 }
+/* The headline, the owner's words in four measured lines at every width, stacked like a poster. It rises into place as
+   one block, the way hoopss and outset bring in theirs. Its widest line, SHARE LOCAL, is 7.31 em wide in Sora ExtraBold,
+   so the size is the column over 7.4: 72 at most (the owner's ceiling), 46 at 390. Older browsers without container
+   units take the clamp. */
 .h1 {
-  --text-stagger: var(--beat);
-  --text-from: calc(var(--seq-at) + var(--beat) * 2);
+  --rise: var(--space-12);
   font-family: var(--font-display), system-ui, sans-serif;
   font-weight: var(--type-display-xl-weight);
-  font-size: var(--display-hero);
+  font-size: clamp(calc(var(--type-display-l-size) + var(--space-1)), 5vw, var(--display-hero));
+  font-size: min(var(--display-hero), 100cqi / 7.4);
   line-height: 1;
   letter-spacing: -0.015em;
   text-transform: uppercase;
+  animation: rise var(--duration-reveal) var(--easing-brand) var(--seq-at) both;
 }
 /* The loader hands focus to the headline for screen readers; it is never a tab stop, so it shows no ring. */
 .h1:focus {
@@ -195,7 +176,7 @@
   line-height: var(--type-lede-line);
   font-weight: var(--type-lede-weight);
   text-wrap: pretty;
-  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 6) both;
+  animation: rise var(--duration-reveal) var(--easing-brand) calc(var(--seq-at) + var(--beat)) both;
 }
 .sentence {
   display: block;
@@ -204,12 +185,70 @@
   width: 100%;
   margin-top: var(--space-10);
   scroll-margin-block: var(--space-12);
-  animation: rise var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 8) both;
+  animation: rise var(--duration-reveal) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 2) both;
 }
+/* The night photo and the app share one cell: the arch at its top left, the app at its right, a third of the way down
+   the arch, so its card cuts into the arch's lower corner and the lamp, the court and the players stay clear. */
+.visual {
+  display: grid;
+  min-width: 0;
+}
+.visual > * {
+  grid-area: 1 / 1;
+}
+/* The Arch (brand book p 44): the pin's head as a window, a semicircle over straight sides, square at the foot. The
+   frame stays whole, upright and still; the photo moves inside it (NightArch.tsx). */
+.arch {
+  position: relative;
+  isolation: isolate;
+  justify-self: start;
+  align-self: start;
+  width: calc(100% - var(--stage-w) + var(--cut));
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+}
+.dolly,
+.pan {
+  width: 100%;
+  height: 100%;
+}
+/* The pointer's pan (--pan-x and --pan-y run from -1 to 1): 12 px across and 8 px up and down, the other way from the
+   pointer, settling on the brand curve over a second, the way the reference's camera trails the pointer. */
+.pan {
+  transform: translate3d(calc(var(--pan-x, 0) * var(--space-3) * -1), calc(var(--pan-y, 0) * var(--space-2) * -1), 0);
+  transition: transform var(--duration-reveal) var(--easing-brand);
+}
+/* At rest the photo stands at 1.1, so the pan and the dolly never show its edge. It enters with the court's lights
+   coming up: out of the dark and in from further back, after the form. */
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  animation: lightsOn calc(var(--duration-reveal) * 1.6) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 2) both;
+}
+/* The scroll's dolly: the camera moves in while the arch crosses the screen. Without view timelines the photo holds. */
+@supports (animation-timeline: view()) {
+  .dolly {
+    animation: dolly linear both;
+    animation-timeline: view();
+  }
+}
+/* The app on its solid card, cut into the arch: a ring of Black round the stage (app-preview.module.css reads
+   --stage-ring) keeps the photo and the map apart. It settles into place from a little closer, as courtiva's hero photo
+   does. */
 .preview {
+  --stage-card: var(--color-surface-base);
+  --stage-ring: var(--space-2) solid var(--color-surface-canvas);
+  position: relative;
+  z-index: 1;
   justify-self: end;
-  width: var(--preview-w);
-  animation: arrive var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 5) both;
+  align-self: start;
+  width: var(--stage-w);
+  margin-top: calc((100% - var(--stage-w) + var(--cut)) * 0.408);
+  animation: settle var(--duration-reveal) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 4) both;
 }
 
 /* ---- The foot: the sports and the areas, slowly, along a chalk touchline that draws itself in ---- */
@@ -226,11 +265,11 @@
   height: var(--border-hairline);
   background: var(--color-line-chalk);
   transform-origin: left center;
-  animation: draw var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat)) both;
+  animation: draw var(--duration-reveal) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 5) both;
 }
 .marquee {
   --marquee-gap: var(--space-8);
-  animation: fade var(--duration-enter) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 10) both;
+  animation: fade var(--duration-reveal) var(--easing-brand) calc(var(--seq-at) + var(--beat) * 5) both;
 }
 .sport,
 .area {
@@ -243,20 +282,31 @@
   color: var(--color-text-secondary);
 }
 
-@keyframes lightOn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 @keyframes fade {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* Up into place from --rise below (20 px, as cursr's lines rise; the headline sets 48, as hoopss's). */
 @keyframes rise {
-  from { opacity: 0; transform: translate3d(0, var(--space-4), 0); }
+  from { opacity: 0; transform: translate3d(0, var(--rise, var(--space-5)), 0); }
   to { opacity: 1; transform: none; }
 }
-@keyframes arrive {
-  from { opacity: 0; transform: translate3d(0, var(--space-6), 0) scale(0.98); }
+@keyframes settle {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+/* The court's lights come up as the camera settles in (extended-moment's stadium, out of the dark into the light). */
+@keyframes lightsOn {
+  from { opacity: 0; transform: scale(1.2); filter: brightness(0.35); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: scale(1.1); filter: brightness(1); }
+}
+@keyframes dolly {
+  from { transform: translate3d(0, -2.5%, 0) scale(1); }
+  to { transform: translate3d(0, 2.5%, 0) scale(1.05); }
+}
+@keyframes drop {
+  from { opacity: 0; transform: translate3d(0, calc(var(--space-6) * -1), 0); }
   to { opacity: 1; transform: none; }
 }
 @keyframes draw {
@@ -278,7 +328,8 @@
     column-gap: var(--space-12);
   }
 }
-/* One column: the words and the form, then the app, then the foot. The page grows with its content. */
+/* One column: the words and the form, then the arch with the app's card over its foot, then the foot. The page grows
+   with its content. */
 @media (max-width: 900px) {
   .page {
     grid-template-rows: auto auto auto;
@@ -288,9 +339,18 @@
     row-gap: var(--space-16);
     padding-block: var(--space-8) var(--space-16);
   }
+  .visual {
+    width: min(100%, calc(var(--space-20) * 5));
+  }
+  .visual > * {
+    grid-area: auto;
+  }
+  .arch {
+    width: 100%;
+  }
   .preview {
-    justify-self: start;
-    width: min(100%, calc(var(--space-20) * 5.5));
+    width: 100%;
+    margin-top: calc(var(--space-12) * -1);
   }
 }
 @media (max-width: 520px) {
@@ -309,23 +369,25 @@
   .form {
     margin-top: var(--space-8);
   }
-  .preview {
+  .visual {
     width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beam,
   .lockup,
   .status,
+  .h1,
   .lede,
   .form,
   .preview,
+  .photo,
+  .dolly,
   .foot::before,
   .marquee {
     animation: none;
   }
-  .beam {
+  .pan {
     transition: none;
     transform: none;
   }
